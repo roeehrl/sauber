@@ -89,6 +89,7 @@ private struct RootView: View {
                 if !model.settings.value.hasFinishedFirstRun, model.access.fullDiskAccess != .granted {
                     model.showsOnboarding = true
                 }
+                await model.context.log.prune(olderThanDays: model.settings.value.logRetentionDays)
                 await model.updates.start()
             }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in

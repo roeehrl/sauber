@@ -74,6 +74,19 @@ public enum ProcessRunner {
             timeout: timeout, input: input, box: ProcessBox())
     }
 
+    /// An app opened from Finder gets a bare PATH, so tools that call other tools (npm needs
+    /// node) would not find them. This adds the usual places.
+    static let defaultEnvironment: [String: String] = {
+        var env = ProcessInfo.processInfo.environment
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        var path = (env["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin").split(separator: ":").map(String.init)
+        for dir in ["/opt/homebrew/bin", "/usr/local/bin", home + "/.local/bin"] where !path.contains(dir) {
+            path.append(dir)
+        }
+        env["PATH"] = path.joined(separator: ":")
+        return env
+    }()
+
     private static func runBlocking(
         _ executable: URL, _ arguments: [String], environment: [String: String]?, currentDirectory: URL?,
         timeout: TimeInterval, input: Data?, box: ProcessBox
@@ -81,7 +94,7 @@ public enum ProcessRunner {
         let process = Process()
         process.executableURL = executable
         process.arguments = arguments
-        if let environment { process.environment = environment }
+        process.environment = environment ?? defaultEnvironment
         if let currentDirectory { process.currentDirectoryURL = currentDirectory }
         let out = Pipe(), err = Pipe()
         process.standardOutput = out
@@ -117,7 +130,9 @@ public enum ProcessRunner {
         DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: timer)
         process.waitUntilExit()
         timer.cancel()
-        group.wait()
+        // A program can leave a child behind that keeps the pipes open (a build daemon).
+        // Take what has arrived rather than waiting for it forever.
+        _ = group.wait(timeout: .now() + 5)
 
         if box.didTimeOut {
             throw ProcessRunnerError.timedOut(executable.lastPathComponent)
@@ -145,7 +160,7 @@ private final class ProcessBox: @unchecked Sendable {
         cancelled = true
         let p = process
         lock.unlock()
-        if let p, p.isRunning { p.terminate() }
+        stop(p)
     }
 
     func timeOut() {
@@ -153,7 +168,16 @@ private final class ProcessBox: @unchecked Sendable {
         timedOut = true
         let p = process
         lock.unlock()
-        if let p, p.isRunning { p.terminate() }
+        stop(p)
+    }
+
+    /// Asks the program to end, and ends it if it has not after a few seconds.
+    private func stop(_ p: Process?) {
+        guard let p, p.isRunning else { return }
+        p.terminate()
+        DispatchQueue.global().asyncAfter(deadline: .now() + 3) {
+            if p.isRunning { kill(p.processIdentifier, SIGKILL) }
+        }
     }
 
     var didTimeOut: Bool {

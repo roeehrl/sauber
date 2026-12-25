@@ -69,9 +69,9 @@ public struct SBButtonStyle: ButtonStyle {
             .foregroundStyle(fg)
             .padding(.horizontal, px)
             .frame(height: h)
-            .background(bg, in: Capsule())
-            .overlay(Capsule().strokeBorder(border, lineWidth: 1))
-            .contentShape(Capsule())
+            .background(bg, in: Capsule(style: .circular))
+            .overlay(Capsule(style: .circular).strokeBorder(border, lineWidth: 1))
+            .contentShape(Capsule(style: .circular))
             .brightness(configuration.isPressed ? (t.isDark ? 0.08 : -0.05) : 0)
             .opacity(enabled ? 1 : 0.45)
     }
@@ -129,7 +129,7 @@ public struct SBRowLink: View {
             .padding(.leading, 12)
             .padding(.trailing, 6)
             .frame(height: 30)
-            .contentShape(Capsule())
+            .contentShape(Capsule(style: .circular))
         }
         .buttonStyle(.plain)
         .fixedSize()
