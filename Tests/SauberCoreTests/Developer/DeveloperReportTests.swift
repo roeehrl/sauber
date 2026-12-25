@@ -47,7 +47,14 @@ import Testing
         #expect(target.detail == "Rust · 10 projects")
         #expect(target.staleBytes == 22_900_000_000)
         #expect(target.totalBytes == 39_600_000_000)
-        #expect(demo.rows.filter(\.holdsData).map(\.title) == ["Unused volumes", "Stopped Colima profiles", "Session history"])
+        #expect(demo.rows.filter(\.holdsData).map(\.title) == [
+            "Unused volumes", "Stopped Colima profiles", "Model downloads", "Session history",
+        ])
+        // The containers panel: 5.3 and 1.7 GB selected, 1.4 and 15.9 GB not.
+        let containers = try #require(demo.group(.containers))
+        #expect(containers.rows.map(\.totalBytes) == [5_300_000_000, 1_700_000_000, 1_400_000_000, 15_900_000_000])
+        #expect(containers.rows.map { selection[$0.id] } == [.all, .all, .nothing, .nothing])
+        #expect(containers.rows.prefix(2).map(\.detail) == ["docker image prune", "docker builder prune"])
     }
 
     @Test func rowsThatHoldDataAreNeverSelectedForTheUser() {

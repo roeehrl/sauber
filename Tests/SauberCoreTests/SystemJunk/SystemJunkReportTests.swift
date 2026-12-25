@@ -166,7 +166,7 @@ import Testing
 
     @Test func systemAndDeveloperCachesAreLeftOut() {
         for name in ["com.apple.nsurlsessiond", "com.apple.bird", "com.apple.Safari", "COM.APPLE.akd", "CloudKit",
-                     "GeoServices", "TemporaryItems", "go-build", "CocoaPods", "ms-playwright", "Homebrew", "deno", "pypoetry",
+                     "GeoServices", "TemporaryItems", "go-build", "CocoaPods", "ms-playwright", "ms-playwright-mcp", "rclone", "Homebrew", "deno", "pypoetry",
                      "com.apple.dt.Xcode", "JetBrains", ".DS_Store", AppInfo.bundleID] {
             #expect(SystemJunkRules.isLeftOutOfAppCaches(name), "\(name) must be left alone")
         }

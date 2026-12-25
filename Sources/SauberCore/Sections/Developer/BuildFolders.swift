@@ -188,6 +188,20 @@ struct BuildFolderFinder: Sendable {
         return false
     }
 
+    /// Whether a repository is checked out in a build folder. It can hold work that exists
+    /// nowhere else: `pip install -e git+…` clones into `.venv/src`, and a worktree can sit in
+    /// an ignored `build`. The places where SwiftPM and CMake put the sources they download
+    /// themselves do not count.
+    static func holdsRepository(_ folder: URL) -> Bool {
+        var downloads: Set<String> = []
+        if folder.lastPathComponent == ".build" {
+            downloads = ["checkouts", "repositories", "index-build/checkouts", "index-build/repositories"]
+        }
+        if FSScan.exists(folder.appendingPathComponent("CMakeCache.txt")) { downloads.insert("_deps") }
+        // Six levels reach an installed package: ".venv/lib/python3.14/site-packages/foo/.git".
+        return FolderContents.holdsRepository(folder, depth: 6, skipping: downloads)
+    }
+
     // MARK: - The walk
 
     private struct Found {
@@ -497,7 +511,8 @@ struct BuildFolderScanner: Sendable {
         let result = finder.find(in: roots(), progress: progress)
 
         let safety = PathSafety(env: env)
-        let folders = result.folders.filter { safety.isSafe($0.url, method: method) }
+        let (folders, checkouts) = await Self.withoutRepositories(
+            result.folders.filter { safety.isSafe($0.url, method: method) })
         let measures = await FSScan.measure(all: folders.map(\.url))
         let cutoff = env.now().addingTimeInterval(-Double(settings.staleBuildFolderDays) * 86_400)
 
@@ -538,8 +553,29 @@ struct BuildFolderScanner: Sendable {
 
         let notes = chosenFolders.compactMap(problem(with:)) + result.unreadable.map {
             "\(env.display($0)) could not be read, so build folders in it are not listed."
-        }
+        } + (checkouts.isEmpty ? [] : [Self.repositoryNote(checkouts.map { env.display($0.url) })])
         return (rows, notes)
+    }
+
+    /// The folders that hold nothing but build output, and the ones a repository is checked
+    /// out in. Those are not offered at all.
+    private static func withoutRepositories(_ folders: [BuildFolder]) async -> (free: [BuildFolder], checkouts: [BuildFolder]) {
+        let holds = await withTaskGroup(of: (Int, Bool).self) { group in
+            for (i, folder) in folders.enumerated() {
+                group.addTask { (i, BuildFolderFinder.holdsRepository(folder.url)) }
+            }
+            var out = [Bool](repeating: true, count: folders.count)
+            for await (i, held) in group { out[i] = held }
+            return out
+        }
+        return (zip(folders, holds).filter { !$1 }.map(\.0), zip(folders, holds).filter { $1 }.map(\.0))
+    }
+
+    static func repositoryNote(_ shown: [String]) -> String {
+        guard let first = shown.first, shown.count > 1 else {
+            return "\(shown.first ?? "") has a source code repository in it, so it is not listed."
+        }
+        return "\(ByteFormat.count(shown.count)) build folders have a source code repository in them, so they are not listed. One is \(first)."
     }
 
     static func rowID(_ kind: BuildFolderKind) -> String {

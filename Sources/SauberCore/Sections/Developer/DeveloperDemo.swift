@@ -42,19 +42,28 @@ public extension DeveloperReport {
 
         func docker(
             _ id: String, _ title: String, _ evidence: String, _ tenths: Int, _ items: Int, _ arguments: [String],
-            holdsData: Bool = false
+            why: String
         ) -> DeveloperRow {
             DeveloperRow(
                 id: "containers." + id, title: title, detail: evidence,
                 parts: [DeveloperPart(
                     id: "containers." + id, title: title, paths: [],
                     method: .command(tool: "docker", arguments: arguments), bytes: gb(tenths), items: items)],
-                holdsData: holdsData,
-                why: holdsData
-                    ? "Volumes keep what containers wrote: databases, uploads. Nothing recreates that."
-                    : "Docker pulls or builds these again when a container needs them.",
-                whatHappens: "Docker removes them itself.")
+                why: why, whatHappens: "Docker removes them itself.")
         }
+
+        // Seven volumes of the same size, 1.4 GB together.
+        let volumes = DeveloperRow(
+            id: "containers.volumes", title: "Unused volumes", detail: "docker volume rm <name>",
+            parts: (1...7).map { n in
+                let name = String(format: "%012x", 0x4a5d_90c1_0000 + n)
+                return DeveloperPart(
+                    id: "containers.volumes:" + name, title: "Volume \(name)", paths: [],
+                    method: .command(tool: "docker", arguments: ["volume", "rm", name]), bytes: gb(2))
+            },
+            holdsData: true,
+            why: "Volumes keep what containers wrote: databases, uploads. Nothing recreates that.",
+            whatHappens: "Docker removes exactly the volumes that were found, by name.")
 
         let colima = DeveloperRow(
             id: "containers.colima", title: "Stopped Colima profiles", detail: "colima delete build e2e",
@@ -75,9 +84,11 @@ public extension DeveloperReport {
             whatHappens: "Colima deletes the profile and its disk.")
 
         let containers = DeveloperGroup(id: .containers, rows: [
-            docker("images", "Unused images", "docker image prune -a", 53, 31, ["image", "prune", "-a", "-f"]),
-            docker("stopped", "Stopped containers", "docker container prune", 17, 12, ["container", "prune", "-f"]),
-            docker("volumes", "Unused volumes", "docker volume prune", 14, 7, ["volume", "prune", "-f"], holdsData: true),
+            docker("images", "Unused images", "docker image prune", 53, 31, ["image", "prune", "-f"],
+                   why: "Images without a tag that no container uses. Most are what a newer build of the same image left behind."),
+            docker("buildCache", "Build cache", "docker builder prune", 17, 12, ["builder", "prune", "-f"],
+                   why: "Layers kept from earlier image builds. The next build makes them again."),
+            volumes,
             colima,
         ])
 
@@ -167,9 +178,7 @@ public extension DeveloperReport {
                 parts: [DeveloperPart(
                     id: "ai.models", title: "Model downloads", paths: [url(".cache/huggingface/hub")],
                     method: .deleteContents, bytes: gb(16), items: 38)],
-                safe: false,
-                why: "Models can be downloaded again, but that takes a while, so this is your call.",
-                whatHappens: "The downloaded models are deleted. Access tokens are not touched."),
+                holdsData: true, why: AIToolScanner.modelsWhy, whatHappens: AIToolScanner.modelsWhatHappens),
             DeveloperRow(
                 id: "ai.sessions", title: "Session history", detail: "~/.claude ~/.codex ~/.gemini",
                 parts: [DeveloperPart(

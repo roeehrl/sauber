@@ -74,6 +74,35 @@ import Testing
         #expect(c.verdict(for: fixture.url("Library/Containers/com.example.app/Data/Library/Caches")) == nil)
     }
 
+    @Test func signedInBrowserProfilesInACacheFolderAreKept() throws {
+        let fixture = try DiskMapFixture()
+        let profiles = [
+            "ms-playwright-mcp/mcp-chrome-7ab21c", "ms-playwright/daemon/4f1c/ud-default-chromium", "some-robot/profiles/work",
+        ]
+        for path in profiles { try fixture.file("Library/Caches/\(path)/Default/Cookies") }
+        try fixture.file("Library/Caches/checkout/project/.git/HEAD")
+        try fixture.file("Library/Caches/ms-playwright/chromium-1260/program")
+        try fixture.file("Library/Caches/plain/cookies/blob")
+        try fixture.file("Library/Caches/rclone/vfs/drive/draft.txt")
+        let c = classifier(fixture)
+        for path in profiles + ["ms-playwright", "checkout/project", "rclone/vfs"] {
+            #expect(c.verdict(for: fixture.url("Library/Caches/\(path)"))?.state == .keep, "\(path)")
+        }
+        for path in ["ms-playwright/chromium-1260", "plain", "plain/cookies"] {
+            #expect(c.verdict(for: fixture.url("Library/Caches/\(path)"))?.state == .safe, "\(path)")
+        }
+    }
+
+    @Test func aBuildFolderWithARepositoryInItIsKept() throws {
+        let fixture = try DiskMapFixture()
+        try fixture.text("Projects/py/requirements.txt", "requests")
+        try fixture.text("Projects/py/.venv/pyvenv.cfg", "home = /usr/bin")
+        try fixture.file("Projects/py/.venv/src/foo/.git/HEAD")
+        fixture.age("Projects", days: 120)
+        #expect(classifier(fixture).verdict(for: fixture.url("Projects/py/.venv"))?.state == .keep)
+        #expect(classifier(fixture) { $0.developerScope = .everything }.verdict(for: fixture.url("Projects/py/.venv"))?.state == .keep)
+    }
+
     @Test func pnpmKeepsWhatProjectsLinkTo() throws {
         let fixture = try DiskMapFixture()
         let used = try fixture.file("Library/pnpm/store/v10/files/aa/used")
@@ -102,7 +131,7 @@ import Testing
         let fixture = try DiskMapFixture()
         let paths = [
             ".gradle/caches", ".cache/uv", "Library/Caches/go-build", "Library/Caches/CocoaPods", "Library/pnpm/store",
-            "Library/Caches/ms-playwright", ".npm/_cacache", ".cargo/registry/cache", "Library/Developer/Xcode/DerivedData",
+            "Library/Caches/ms-playwright/chromium-1260", ".npm/_cacache", ".cargo/registry/cache", "Library/Developer/Xcode/DerivedData",
         ]
         for path in paths { try fixture.file(path + "/inside/file") }
         let c = classifier(fixture)

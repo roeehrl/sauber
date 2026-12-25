@@ -113,15 +113,13 @@ import Testing
         let summary = await DeveloperCleaner(context: context).clean(report, selection: report.defaultSelection())
 
         let deletes = fx.calls("xcrun").filter { $0.hasPrefix("simctl delete") }
-        #expect(Set(deletes) == [
-            "simctl delete \(XcodeScanTests.old)", "simctl delete \(XcodeScanTests.unavailable)",
-            "simctl delete \(XcodeScanTests.neverBooted)",
-        ])
+        #expect(Set(deletes) == ["simctl delete \(XcodeScanTests.old)", "simctl delete \(XcodeScanTests.neverBooted)"])
         #expect(!fx.exists("\(devices)/\(XcodeScanTests.old)"))
         #expect(fx.exists("\(devices)/\(XcodeScanTests.recent)"))
         #expect(fx.exists("\(devices)/\(XcodeScanTests.booted)"))
-        #expect(summary.freedBytes >= 90_000)
-        #expect(summary.outcomes.count == 3)
+        #expect(fx.exists("\(devices)/\(XcodeScanTests.unavailable)"))
+        #expect(summary.freedBytes >= 60_000)
+        #expect(summary.outcomes.count == 2)
     }
 
     @Test func aToolCleansItsOwnCache() async throws {
@@ -260,6 +258,9 @@ import Testing
     @Test func whatDockerFreedIsAskedOfDocker() async throws {
         let fx = try DeveloperFixture()
         let before = fx.base.appendingPathComponent("before.json"), after = fx.base.appendingPathComponent("after.json")
+        let details = fx.base.appendingPathComponent("details.json"), detailsAfter = fx.base.appendingPathComponent("details-after.json")
+        try Data(ContainerTests.details.utf8).write(to: details)
+        try Data(#"{"Images":[],"Containers":[],"Volumes":[],"BuildCache":[]}"#.utf8).write(to: detailsAfter)
         try Data(ContainerTests.summary.utf8).write(to: before)
         try Data("""
         {"Active":"14","Reclaimable":"19MB (1%)","Size":"11.5GB","TotalCount":"15","Type":"Images"}
@@ -274,16 +275,19 @@ import Testing
         case "$*" in
           'context inspect'*) echo 'unix:///var/run/docker.sock'; exit 0;;
           'system df --format json') if [ -e '\(pruned.path)' ]; then cat '\(after.path)'; else cat '\(before.path)'; fi; exit 0;;
-          'system df -v --format json') exit 1;;
+          'system df -v --format json') if [ -e '\(pruned.path)' ]; then cat '\(detailsAfter.path)'; else cat '\(details.path)'; fi; exit 0;;
           *prune*) touch '\(pruned.path)'; exit 0;;
         esac
         exit 64
         """)
         let context = fx.context()
         let report = await DeveloperScanner(context: context).scan()
-        let selection = report.defaultSelection()
+        var selection = report.defaultSelection()
         #expect(selection["containers.images"] == .all)
         #expect(selection["containers.volumes"] == DeveloperSelection.nothing)
+        // The rest only because the test, like a user, selects it.
+        selection["containers.taggedImages"] = .all
+        selection["containers.stopped"] = .all
 
         let dry = await DeveloperCleaner(context: context).clean(report, selection: selection, dryRun: true)
         #expect(dry.freedBytes == 7_519_000_000 + 1_657_000_000)
@@ -291,9 +295,76 @@ import Testing
 
         let summary = await DeveloperCleaner(context: context).clean(report, selection: selection)
         let prunes = fx.calls("docker").filter { $0.contains("prune") }
-        #expect(prunes == ["image prune -a -f", "container prune -f"])
+        #expect(prunes == ["image prune -f", "image prune -a -f", "container prune -f"])
         #expect(summary.freedBytes == (7_519_000_000 - 19_000_000) + 1_657_000_000)
-        #expect(summary.removedItems == (56 - 1) + 18)
+        #expect(summary.outcomes.allSatisfy { $0.failures.isEmpty && $0.skipped == nil })
+    }
+
+    @Test func onlyTheVolumesThatWereFoundAreRemoved() async throws {
+        let fx = try DeveloperFixture()
+        let summaryFile = fx.base.appendingPathComponent("df.json"), details = fx.base.appendingPathComponent("dfv.json")
+        try Data(ContainerTests.summary.utf8).write(to: summaryFile)
+        try Data(ContainerTests.details.utf8).write(to: details)
+        try fx.tool("docker", """
+        case "$*" in
+          'context inspect'*) echo 'unix:///var/run/docker.sock'; exit 0;;
+          'system df --format json') cat '\(summaryFile.path)'; exit 0;;
+          'system df -v --format json') cat '\(details.path)'; exit 0;;
+        esac
+        echo "$*" >> "$LOG"
+        """)
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        // Removing the containers first leaves their own volumes without one. Those were never
+        // shown, so nothing may be run that takes whatever is unused by then.
+        _ = await DeveloperCleaner(context: context).clean(
+            report, selection: ["containers.stopped": .all, "containers.volumes": .all])
+        #expect(fx.calls("docker") == ["container prune -f", "volume rm 4a5d"])
+    }
+
+    @Test func uvKeepsItsCacheWhileItRuns() async throws {
+        let fx = try DeveloperFixture()
+        try fx.file(".cache/uv/wheels-v6/a.whl", bytes: 20_000)
+        try fx.tool("uv", "echo \"$*\" >> \"$LOG\"\nif [ \"$1 $2\" = 'cache dir' ]; then echo '\(fx.url(".cache/uv").path)'; fi")
+        let context = fx.context()
+        let idle = await DeveloperScanner(context: context, runningCommands: { ["/usr/bin/uvular serve"] }).scan()
+        #expect(idle.defaultSelection()["packages.uv"] == .all)
+        for command in ["uv run pytest -q", "/opt/homebrew/bin/uvx ruff check"] {
+            let busy = await DeveloperScanner(context: context, runningCommands: { [command] }).scan()
+            #expect(busy.row("packages.uv")?.blocked == "In use", "\(command)")
+            // Started after the scan.
+            let summary = await DeveloperCleaner(context: context, runningCommands: { [command] })
+                .clean(idle, selection: ["packages.uv": .all])
+            #expect(summary.outcomes.first?.skipped?.hasSuffix("is running") == true, "\(command)")
+        }
+        #expect(!fx.calls("uv").contains("cache clean"))
+    }
+
+    @Test func aRepositoryCheckedOutSinceTheScanKeepsItsBuildFolder() async throws {
+        let fx = try DeveloperFixture()
+        try fx.file("git/py/pyproject.toml")
+        try fx.file("git/py/.venv/pyvenv.cfg")
+        try fx.file("git/py/.venv/bin/python", bytes: 20_000)
+        try fx.age("git/py", days: 90)
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        #expect(report.defaultSelection()["build.venv"] == .all)
+        try fx.file("git/py/.venv/src/foo/.git/HEAD")
+        try fx.age("git/py", days: 90)
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: ["build.venv": .all])
+        #expect(summary.outcomes.first?.skipped == "it has a source code repository in it")
+        #expect(fx.exists("git/py/.venv/src/foo/.git/HEAD"))
+    }
+
+    @Test func modelsStayWhileTheProgramThatRunsThemIsOpen() async throws {
+        let fx = try AIToolTests.fixture()
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        let summary = await DeveloperCleaner(context: context, runningCommands: { ["/opt/homebrew/bin/ollama serve"] })
+            .clean(report, selection: ["ai.models": .all])
+        #expect(summary.outcomes.contains { $0.skipped == "ollama is running" })
+        #expect(fx.exists(".ollama/models/blobs/sha256-abc"))
+        #expect(fx.children(".cache/huggingface/hub").isEmpty)
     }
 
     @Test func nothingSelectedRemovesNothing() async throws {
@@ -315,9 +386,27 @@ import Testing
         let text = try String(contentsOf: listing, encoding: .utf8)
         try Data(text.replacingOccurrences(of: "\"Shutdown\"", with: "\"Booted\"").utf8).write(to: listing)
         let summary = await DeveloperCleaner(context: context).clean(report, selection: report.defaultSelection())
-        #expect(summary.outcomes.count == 3)
+        #expect(summary.outcomes.count == 2)
         #expect(summary.outcomes.allSatisfy { $0.skipped == "it is running" })
         #expect(!fx.calls("xcrun").contains { $0.hasPrefix("simctl delete") })
+    }
+
+    @Test func aSimulatorUsedSinceTheScanStaysEvenWhenItIsUnavailable() async throws {
+        let fx = try XcodeScanTests.simulatorFixture(unavailableUsedDaysAgo: 90)
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        let id = "xcode.simulators." + XcodeScanTests.unavailable
+        #expect(report.row("xcode.simulators")?.parts.first { $0.id == id }?.stale == true)
+        // Booted and shut down again under another Xcode, which this one does not know.
+        let listing = fx.base.appendingPathComponent("devices.json")
+        let text = try String(contentsOf: listing, encoding: .utf8)
+        let now = ISO8601DateFormatter().string(from: Date())
+        let changed = text.replacingOccurrences(
+            of: "\"lastUsedAt\": \"[^\"]*\"", with: "\"lastUsedAt\": \"\(now)\"", options: .regularExpression)
+        try Data(changed.utf8).write(to: listing)
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: ["xcode.simulators": .stale])
+        #expect(summary.outcomes.first { $0.id == id }?.skipped == "it was used since the scan")
+        #expect(fx.exists("Library/Developer/CoreSimulator/Devices/\(XcodeScanTests.unavailable)"))
     }
 
     @Test func aBuildFolderSomethingRunsFromStays() async throws {
@@ -358,6 +447,12 @@ import Testing
         #expect(report.row("packages.playwright")?.blocked == "In use")
         #expect(report.defaultSelection()["packages.playwright"] == DeveloperSelection.nothing)
         #expect(report.row("packages.npm")?.blocked == nil)
+
+        // Any of the builds counts, not only the first.
+        try fx.file("Library/Caches/ms-playwright/webkit-2200/Playwright", bytes: 40_000)
+        let second = fx.url("Library/Caches/ms-playwright/webkit-2200/Playwright").path
+        let other = await DeveloperScanner(context: context, runningCommands: { [second] }).scan()
+        #expect(other.row("packages.playwright")?.blocked == "In use")
 
         // Started after the scan.
         let earlier = await DeveloperScanner(context: context).scan()

@@ -50,18 +50,24 @@ public final class SystemJunkModel: CleaningSectionModel {
     // MARK: - Scan
 
     /// Looks at the disk, one kind after the other, and shows each kind as soon as it has
-    /// been measured. Changes nothing.
+    /// been measured. Changes nothing. When it is stopped, the last complete result comes
+    /// back; the first scan has none, so it keeps what it measured until then.
     public func scan() async {
         guard !phase.isScanning, !isCleaning else { return }
         if context.isDemo {
             loadDemo()
             return
         }
+        let complete = measuredKinds.count == SystemJunkKindID.allCases.count ? report : nil
         lastClean = nil
         measuredKinds = []
         phase = .scanning("~/Library/Logs")
         let scanner = SystemJunkScanner(context: context)
         let survey = await scanner.survey()
+        if Task.isCancelled {
+            stop(backTo: complete)
+            return
+        }
 
         var kinds: [SystemJunkKind] = []
         show(SystemJunkReport(kinds: kinds), complete: false)
@@ -74,13 +80,27 @@ public final class SystemJunkModel: CleaningSectionModel {
             measuredKinds.insert(kind)
             show(SystemJunkReport(kinds: kinds), complete: false)
         }
-        if Task.isCancelled {
-            // A scan that was stopped keeps what it measured; the rest reads "not scanned".
-            phase = measuredKinds.isEmpty ? .idle : .ready
+        let found = Task.isCancelled ? nil : await scanner.report(kinds: kinds, survey: survey)
+        guard let found, !Task.isCancelled else {
+            stop(backTo: complete)
             return
         }
-        show(await scanner.report(kinds: kinds, survey: survey))
+        show(found)
         phase = .ready
+    }
+
+    /// Ends a scan that was stopped. A part of the figures must not pass for all of them, so
+    /// the complete result from before is shown again, minus what was turned off meanwhile.
+    /// Without one the kinds measured so far stay, and the rest reads "not scanned".
+    private func stop(backTo complete: SystemJunkReport?) {
+        if let complete {
+            show(complete, complete: false)
+            measuredKinds = Set(SystemJunkKindID.allCases)
+        } else if measuredKinds.isEmpty {
+            report = nil
+            selection = []
+        }
+        phase = measuredKinds.isEmpty ? .idle : .ready
     }
 
     public func loadDemo() {

@@ -16,16 +16,30 @@ struct DockerUsage: Sendable, Equatable {
     var containers = Kind()
     var volumes = Kind()
     var buildCache = Kind()
-    /// Unused volumes without a name, the ones `docker volume prune` removes. Nil when the
-    /// detailed listing was not available.
-    var anonymousVolumes: (count: Int, bytes: Int64)?
+
+    /// A volume no container uses and nobody gave a name: Docker made the name up.
+    struct Volume: Sendable, Equatable {
+        var name: String
+        var bytes: Int64
+    }
+
+    /// Images without a tag that no container uses, the ones `docker image prune` removes.
+    struct Untagged: Sendable, Equatable {
+        var count = 0
+        var bytes: Int64 = 0
+    }
+
+    // What only the detailed listing says. All nil when it was not available.
+    var unusedVolumes: [Volume]?
+    var untaggedImages: Untagged?
     var unusedImages: Int?
     var stoppedContainers: Int?
 
-    static func == (a: DockerUsage, b: DockerUsage) -> Bool {
-        a.images == b.images && a.containers == b.containers && a.volumes == b.volumes && a.buildCache == b.buildCache
-            && a.anonymousVolumes?.count == b.anonymousVolumes?.count && a.anonymousVolumes?.bytes == b.anonymousVolumes?.bytes
-            && a.unusedImages == b.unusedImages && a.stoppedContainers == b.stoppedContainers
+    /// What an unused image with a tag takes: everything that is reclaimable but the images
+    /// without one, which have a row of their own.
+    var unusedTagged: (bytes: Int64, items: Int) {
+        (max(images.reclaimableBytes - (untaggedImages?.bytes ?? 0), 0),
+         max((unusedImages ?? images.unused) - (untaggedImages?.count ?? 0), 0))
     }
 
     /// Reads `docker system df --format json`: one JSON object per line, every value a
@@ -55,29 +69,50 @@ struct DockerUsage: Sendable, Equatable {
     }
 
     /// Adds what `docker system df -v --format json` knows: which volumes have no name and
-    /// no container, how many images no container uses, how many containers are stopped.
+    /// no container, which images have no tag and no container, how many containers are
+    /// stopped.
     mutating func addDetails(_ data: Data) {
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
         if let volumes = object["Volumes"] as? [[String: Any]] {
-            var count = 0
-            var bytes: Int64 = 0
-            for v in volumes {
+            unusedVolumes = volumes.compactMap { v in
                 let labels = v["Labels"] as? String ?? ""
-                guard Self.int(v["Links"]) == 0, (v["Links"] as? String) != "N/A",
+                guard let name = v["Name"] as? String, Self.isPlainName(name),
+                      // Anything but a plain zero does not say that it is unused.
+                      (v["Links"] as? String) == "0" || (v["Links"] as? Int) == 0,
                       labels.contains("com.docker.volume.anonymous")
-                else { continue }
-                count += 1
-                bytes += (v["Size"] as? String).flatMap(DockerSize.bytes) ?? 0
+                else { return nil }
+                return Volume(name: name, bytes: (v["Size"] as? String).flatMap(DockerSize.bytes) ?? 0)
             }
-            anonymousVolumes = (count, bytes)
         }
         if let images = object["Images"] as? [[String: Any]] {
-            unusedImages = images.filter { ($0["Containers"] as? String) == "0" }.count
+            let unused = images.filter { ($0["Containers"] as? String) == "0" }
+            unusedImages = unused.count
+            // An image has a line for each of its names, and counts as untagged only when
+            // none of them has a tag. A line that does not say is taken to have one.
+            let tagged = Set(images.filter { ($0["Tag"] as? String) != "<none>" }.compactMap { $0["ID"] as? String })
+            var untagged = Untagged()
+            for image in unused where (image["Tag"] as? String) == "<none>" {
+                if let id = image["ID"] as? String, tagged.contains(id) { continue }
+                untagged.count += 1
+                // What it shares with other images stays when it goes.
+                let own = (image["UniqueSize"] as? String).flatMap(DockerSize.bytes)
+                untagged.bytes += own ?? (image["Size"] as? String).flatMap(DockerSize.bytes) ?? 0
+            }
+            untagged.bytes = min(untagged.bytes, self.images.reclaimableBytes)
+            untaggedImages = untagged
         }
         if let containers = object["Containers"] as? [[String: Any]] {
             let stopped: Set<String> = ["exited", "created", "dead"]
             stoppedContainers = containers.filter { stopped.contains(($0["State"] as? String ?? "").lowercased()) }.count
         }
+    }
+
+    /// A volume's name becomes an argument of `docker volume rm`, so only what Docker itself
+    /// allows in a name passes: it cannot be taken for an option.
+    static func isPlainName(_ name: String) -> Bool {
+        func isPlain(_ c: Character) -> Bool { c.isASCII && (c.isLetter || c.isNumber) }
+        guard let first = name.first, isPlain(first), name.count <= 255 else { return false }
+        return name.allSatisfy { isPlain($0) || "_.-".contains($0) }
     }
 
     private static func int(_ value: Any?) -> Int {
@@ -117,8 +152,8 @@ struct ColimaProfile: Sendable, Equatable {
     }
 }
 
-/// Finds what containers leave behind: Docker's unused images, stopped containers and
-/// volumes, and Colima profiles that are stopped. Docker is only asked, with a short
+/// Finds what containers leave behind: Docker's unused images, stopped containers, build
+/// cache and volumes, and Colima profiles that are stopped. Docker is only asked, with a short
 /// timeout; if it does not answer, nothing of it is offered.
 struct ContainerScanner: Sendable {
     let context: AppContext
@@ -128,6 +163,7 @@ struct ContainerScanner: Sendable {
     static let elsewhere = "Docker is connected to another computer, so nothing of it is offered."
     static let unknownPlace = "Docker did not say which computer it is connected to, so nothing of it is offered."
     static let noAnswer = "Docker did not answer in time, so nothing of it is offered."
+    static let noDetails = "Docker did not list its images and volumes one by one, so untagged images and unused volumes are not shown."
 
     init(context: AppContext) {
         self.context = context
@@ -190,14 +226,17 @@ struct ContainerScanner: Sendable {
         progress("docker system df")
         let (found, note) = await dockerUsage()
         guard let usage = found else { return ([], note) }
-        return (Self.rows(for: usage), nil)
+        return (Self.rows(for: usage), usage.unusedVolumes == nil || usage.untaggedImages == nil ? Self.noDetails : nil)
     }
+
+    /// The start of the IDs of the volumes' parts. The rest is the volume's name.
+    static let volumePartPrefix = "containers.volumes:"
 
     static func rows(for usage: DockerUsage) -> [DeveloperRow] {
         var rows: [DeveloperRow] = []
         func row(
-            _ id: String, _ title: String, _ arguments: [String], bytes: Int64, items: Int, holdsData: Bool = false,
-            why: String, whatHappens: String
+            _ id: String, _ title: String, _ arguments: [String], bytes: Int64, items: Int, safe: Bool = true,
+            holdsData: Bool = false, why: String, whatHappens: String
         ) {
             guard bytes > 0 else { return }
             let method = CleanMethod.command(tool: "docker", arguments: arguments)
@@ -205,27 +244,43 @@ struct ContainerScanner: Sendable {
                 id: "containers." + id, title: title, detail: method.commandLine ?? "",
                 parts: [DeveloperPart(
                     id: "containers." + id, title: title, paths: [], method: method, bytes: bytes, items: max(items, 1))],
-                holdsData: holdsData, why: why, whatHappens: whatHappens))
+                safe: safe, holdsData: holdsData, why: why, whatHappens: whatHappens))
         }
-        row("images", "Unused images", ["image", "prune", "-a", "-f"],
-            bytes: usage.images.reclaimableBytes, items: usage.unusedImages ?? usage.images.unused,
-            why: "Images no container uses. Docker pulls or builds them again when one is needed.",
-            whatHappens: "Docker removes every image that no container uses.")
+        row("images", "Unused images", ["image", "prune", "-f"],
+            bytes: usage.untaggedImages?.bytes ?? 0, items: usage.untaggedImages?.count ?? 0,
+            why: "Images without a tag that no container uses. Most are what a newer build of the same image left behind.",
+            whatHappens: "Docker removes the unused images that have no tag. Images with a tag stay.")
+        let tagged = usage.unusedTagged
+        row("taggedImages", "Unused tagged images", ["image", "prune", "-a", "-f"],
+            bytes: tagged.bytes, items: tagged.items, safe: false,
+            why: "Images with a tag that no container uses. Docker can pull the ones that came from a registry again. Images you built, loaded or committed on this Mac may not be recoverable, so this is your call.",
+            whatHappens: "Docker removes every image that no container uses, with or without a tag.")
         row("stopped", "Stopped containers", ["container", "prune", "-f"],
             bytes: usage.containers.reclaimableBytes, items: usage.stoppedContainers ?? usage.containers.unused,
-            why: "Containers that have exited. Their images stay, so they can be started fresh.",
-            whatHappens: "Docker removes every stopped container.")
+            holdsData: true,
+            why: "Containers that have exited. A stopped container keeps the files that were written inside it, and you can start it again.",
+            whatHappens: "Docker removes every stopped container. Files written inside them are deleted too. Their images and volumes stay.")
         row("buildCache", "Build cache", ["builder", "prune", "-f"],
             bytes: usage.buildCache.reclaimableBytes, items: usage.buildCache.unused,
             why: "Layers kept from earlier image builds. The next build makes them again.",
             whatHappens: "Docker removes the build cache that nothing uses.")
-        // `docker volume prune` removes volumes without a name; the detailed listing says
-        // how much that is. Without it the figure is all unused volumes.
-        row("volumes", "Unused volumes", ["volume", "prune", "-f"],
-            bytes: usage.anonymousVolumes?.bytes ?? usage.volumes.reclaimableBytes,
-            items: usage.anonymousVolumes?.count ?? usage.volumes.unused, holdsData: true,
-            why: "Volumes keep what containers wrote: databases, uploads. Nothing recreates that.",
-            whatHappens: "Docker removes the volumes no container uses.")
+
+        // `docker volume prune` removes whatever is unused when it runs, and that includes the
+        // volumes of containers removed a moment before. So the volumes found now are removed
+        // one by one, by name, and Docker refuses any that came into use since.
+        let volumes = (usage.unusedVolumes ?? []).filter { $0.bytes > 0 }.sorted { $0.bytes > $1.bytes }
+        if !volumes.isEmpty {
+            let parts = volumes.map { volume in
+                DeveloperPart(
+                    id: volumePartPrefix + volume.name, title: "Volume \(volume.name.prefix(12))", paths: [],
+                    method: .command(tool: "docker", arguments: ["volume", "rm", volume.name]), bytes: volume.bytes)
+            }
+            rows.append(DeveloperRow(
+                id: "containers.volumes", title: "Unused volumes", detail: "docker volume rm <name>",
+                evidence: parts.compactMap(\.method.commandLine).joined(separator: "\n"), parts: parts, holdsData: true,
+                why: "Volumes keep what containers wrote: databases, uploads. Nothing recreates that. Volumes with a name of their own are not listed.",
+                whatHappens: "Docker removes exactly the volumes that were found, by name. One that a container uses again stays."))
+        }
         return rows
     }
 

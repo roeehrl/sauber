@@ -30,6 +30,43 @@ import Testing
         #expect(npm.totalBytes >= 40_000)
     }
 
+    @Test func ofPlaywrightsFolderOnlyTheBrowserBuildsGo() async throws {
+        let fx = try DeveloperFixture()
+        let folder = "Library/Caches/ms-playwright"
+        let builds = ["chromium-1260", "chromium_headless_shell-1260", "ffmpeg-1013", "firefox-1572", "webkit-2388"]
+        for build in builds { try fx.file("\(folder)/\(build)/program", bytes: 40_000) }
+        // Saved sessions, signed-in profiles, and what Sauber does not know.
+        let kept = [
+            "daemon/4f1c/default.session", "daemon/4f1c/ud-default-chromium/Default/Cookies", "mcp-chrome-7ab21c/Default/Login Data",
+            "b/sessions.json", ".links/3f2a", "chromium-profile/Default/Cookies", "chromium-1/Local State",
+        ]
+        for path in kept { try fx.file("\(folder)/\(path)") }
+
+        let context = fx.context()
+        let row = try #require(await rows(fx, context).first)
+        #expect(row.id == "packages.playwright")
+        #expect(row.detail == "~/Library/Caches/ms-playwright")
+        #expect(row.parts.flatMap(\.paths).map(\.lastPathComponent) == builds)
+        #expect(row.totalBytes < 5 * 60_000)
+
+        let report = await DeveloperScanner(context: context).scan()
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: report.defaultSelection())
+        #expect(summary.outcomes.allSatisfy { $0.failures.isEmpty && $0.skipped == nil })
+        for build in builds { #expect(!fx.exists("\(folder)/\(build)"), "\(build)") }
+        for path in kept { #expect(fx.exists("\(folder)/\(path)"), "\(path)") }
+        // Without a build there is no row.
+        #expect(await rows(fx, context).isEmpty)
+    }
+
+    @Test func aPlaywrightBuildIsToldByItsName() {
+        for name in ["chromium-1260", "chromium_tip_of_tree-1300", "webkit_mac14_arm64_special-2251"] {
+            #expect(PlaywrightBuilds.isBuild(name), "\(name)")
+        }
+        for name in ["daemon", "b", "chromium", "chromium-", "chromium-12a", "mcp-chrome-12", "ud-default-chromium", "chromiumish-1", "ud-chromium-1", "-1"] {
+            #expect(!PlaywrightBuilds.isBuild(name), "\(name)")
+        }
+    }
+
     @Test func anInstalledToolCleansItsOwnCacheAndTheRowShowsTheCommand() async throws {
         let fx = try DeveloperFixture()
         try fx.file(".npm/_cacache/index-v5/aa/one", bytes: 20_000)
@@ -116,7 +153,7 @@ import Testing
     @Test func excludedCachesAreLeftOut() async throws {
         let fx = try DeveloperFixture()
         try fx.file(".npm/_cacache/a", bytes: 20_000)
-        try fx.file("Library/Caches/ms-playwright/chromium/chrome", bytes: 20_000)
+        try fx.file("Library/Caches/ms-playwright/chromium-1140/chrome", bytes: 20_000)
         let found = await rows(fx, fx.context { $0.exclusions = ["~/.npm"] })
         #expect(found.map(\.id) == ["packages.playwright"])
     }
@@ -159,7 +196,7 @@ import Testing
         // The engine follows the setting; the stand-in home has its own Trash.
         let context = fx.context { $0.cacheRemoval = .trash }
         let report = await DeveloperScanner(context: context).scan()
-        #expect(report.row("packages.playwright")?.parts.first?.method == .deleteContents)
+        #expect(report.row("packages.playwright")?.parts.first?.method == .delete)
         _ = await DeveloperCleaner(context: context).clean(report, selection: report.defaultSelection())
         #expect(fx.children("Library/Caches/ms-playwright").isEmpty)
         #expect(fx.children(".Trash") == ["chromium-1140", "firefox-1465"])

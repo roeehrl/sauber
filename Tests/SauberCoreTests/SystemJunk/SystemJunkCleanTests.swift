@@ -180,6 +180,43 @@ import Testing
         #expect(fx.exists("~/Documents/thesis.txt"))
     }
 
+    @Test func aProfileMadeAfterTheScanKeepsItsFolder() async throws {
+        let fx = try SystemJunkFixture()
+        defer { fx.remove() }
+        try fx.file("~/Library/Caches/robot/data.bin", bytes: big)
+        let scanner = SystemJunkScanner(context: fx.context())
+        let rows = await scanner.scan().items
+        #expect(rows.count == 1)
+        try fx.file("~/Library/Caches/robot/profile/Default/Login Data")
+        let plan = await scanner.cleanRequests(for: rows)
+        #expect(plan.requests.isEmpty)
+        #expect(plan.held.map(\.skipped) == [SystemJunkItem.holdsProfile])
+    }
+
+    @Test func aCacheARunningProgramNamesIsLeftAlone() async throws {
+        let fx = try SystemJunkFixture()
+        defer { fx.remove() }
+        try fx.file("~/Library/Caches/myserver/data.bin", bytes: big)
+        try fx.file("~/Library/Caches/other/data.bin", bytes: big)
+        var scanner = SystemJunkScanner(context: fx.context())
+        let rows = await scanner.scan().items
+        #expect(rows.count == 2)
+
+        // A server started in Terminal is not an app, and it wrote its cache days ago.
+        let server = "/usr/local/bin/myserver --cache-dir \(fx.url("~/Library/Caches/myserver").path)"
+        scanner.runningCommands = { [server] }
+        let plan = await scanner.cleanRequests(for: rows)
+        #expect(plan.requests.flatMap(\.paths).map(\.lastPathComponent) == ["other"])
+        #expect(plan.held.map(\.skipped) == ["a running program is using it"])
+        #expect(plan.held.first?.title == "myserver")
+
+        // Not knowing what runs is the same as it running.
+        scanner.runningCommands = { nil }
+        let blind = await scanner.cleanRequests(for: rows)
+        #expect(blind.requests.isEmpty)
+        #expect(blind.held.count == 2)
+    }
+
     @Test func anOpenAppHoldsBackOnlyItsOwnPartOfAFoldedRow() async throws {
         let fx = try SystemJunkFixture()
         defer { fx.remove() }

@@ -13,11 +13,20 @@ import Testing
 
     /// `docker system df -v --format json`, cut down to the fields Sauber reads.
     static let details = """
-    {"Images":[{"Containers":"0","Size":"95.3MB"},{"Containers":"2","Size":"1GB"},{"Containers":"0","Size":"12MB"}],
+    {"Images":[
+       {"ID":"sha256:a1","Repository":"shop","Tag":"3","Containers":"0","Size":"95.3MB","UniqueSize":"20MB"},
+       {"ID":"sha256:b2","Repository":"postgres","Tag":"17","Containers":"2","Size":"1GB","UniqueSize":"1GB"},
+       {"ID":"sha256:c3","Repository":"<none>","Tag":"<none>","Containers":"0","Size":"900MB","UniqueSize":"12MB"},
+       {"ID":"sha256:d4","Repository":"<none>","Tag":"<none>","Containers":"1","Size":"800MB","UniqueSize":"700MB"},
+       {"ID":"sha256:a1","Repository":"registry.example/shop","Tag":"<none>","Containers":"0","Size":"95.3MB","UniqueSize":"20MB"}],
      "Containers":[{"State":"running","Size":"81.9kB"},{"State":"exited","Size":"1.2MB"},{"State":"created","Size":"0B"}],
      "Volumes":[
        {"Labels":"com.docker.volume.anonymous=","Links":"0","Name":"4a5d","Size":"300MB"},
        {"Labels":"com.docker.volume.anonymous=","Links":"1","Name":"57b2","Size":"2GB"},
+       {"Labels":"com.docker.volume.anonymous=","Links":"0","Name":"--force","Size":"1GB"},
+       {"Labels":"com.docker.volume.anonymous=","Links":"N/A","Name":"9c1e","Size":"1GB"},
+       {"Labels":"com.docker.volume.anonymous=","Links":"","Name":"77aa","Size":"1GB"},
+       {"Labels":"com.docker.volume.anonymous=","Links":null,"Name":"88bb","Size":"1GB"},
        {"Labels":"com.docker.compose.project=shop","Links":"0","Name":"shop_db","Size":"1GB"}],
      "BuildCache":[]}
     """
@@ -48,25 +57,67 @@ import Testing
     @Test func onlyVolumesWithoutNameOrContainerCountAsPrunable() throws {
         var usage = try #require(DockerUsage.parseSummary(Self.summary))
         usage.addDetails(Data(Self.details.utf8))
-        #expect(usage.anonymousVolumes?.count == 1)
-        #expect(usage.anonymousVolumes?.bytes == 300_000_000)
-        #expect(usage.unusedImages == 2)
+        #expect(usage.unusedVolumes == [.init(name: "4a5d", bytes: 300_000_000)])
         #expect(usage.stoppedContainers == 2)
+        #expect(DockerUsage.isPlainName("shop_db-1.old"))
+        for name in ["", "-f", "--force", "a b", "a/b", "../x", "a;b", ".x", String(repeating: "a", count: 256)] {
+            #expect(!DockerUsage.isPlainName(name), "\(name)")
+        }
     }
 
-    @Test func imagesAndContainersAreSelectedVolumesAreNot() throws {
+    @Test func onlyImagesWithoutAnyTagCountAsUntagged() throws {
+        var usage = try #require(DockerUsage.parseSummary(Self.summary))
+        #expect(usage.untaggedImages == nil)
+        usage.addDetails(Data(Self.details.utf8))
+        // Not the one a container uses, nor the one that has a tag under another name. What an
+        // image shares with others is not freed.
+        #expect(usage.untaggedImages == .init(count: 1, bytes: 12_000_000))
+    }
+
+    @Test func onlyWhatDockerMakesAgainIsSelected() throws {
         var usage = try #require(DockerUsage.parseSummary(Self.summary))
         usage.addDetails(Data(Self.details.utf8))
         let rows = ContainerScanner.rows(for: usage)
-        #expect(rows.map(\.title) == ["Unused images", "Stopped containers", "Unused volumes"])
-        #expect(rows.map(\.detail) == ["docker image prune -a -f", "docker container prune -f", "docker volume prune -f"])
-        #expect(rows.map(\.totalBytes) == [7_519_000_000, 1_657_000_000, 300_000_000])
-        #expect(rows.map(\.holdsData) == [false, false, true])
-        #expect(rows.map { $0.defaultSelection(scope: .everything) } == [.all, .all, .nothing])
-        #expect(rows[0].parts.first?.method == .command(tool: "docker", arguments: ["image", "prune", "-a", "-f"]))
-        #expect(rows[0].parts.first?.items == 2)
+        #expect(rows.map(\.title) == ["Unused images", "Unused tagged images", "Stopped containers", "Unused volumes"])
+        #expect(rows.map(\.detail) == [
+            "docker image prune -f", "docker image prune -a -f", "docker container prune -f", "docker volume rm <name>",
+        ])
+        // The untagged images are counted once, in their own row.
+        #expect(rows.map(\.totalBytes) == [12_000_000, 7_519_000_000 - 12_000_000, 1_657_000_000, 300_000_000])
+        #expect(rows.map(\.holdsData) == [false, false, true, true])
+        for scope in SauberSettings.DeveloperScope.allCases {
+            #expect(rows.map { $0.defaultSelection(scope: scope) } == [.all, .nothing, .nothing, .nothing])
+        }
+        #expect(rows[0].parts.first?.method == .command(tool: "docker", arguments: ["image", "prune", "-f"]))
+        #expect(rows[0].parts.first?.items == 1)
+        #expect(rows[1].why.contains("may not be recoverable"))
+        #expect(rows[2].whatHappens.contains("Files written inside them are deleted too"))
         // Docker's data is not in a folder Sauber could remove itself.
         #expect(rows.flatMap(\.parts).allSatisfy { $0.paths.isEmpty })
+    }
+
+    @Test func removingEveryUnusedImageTakesTheUntaggedOnesOutOfTheReportToo() throws {
+        var usage = try #require(DockerUsage.parseSummary(Self.summary))
+        usage.addDetails(Data(Self.details.utf8))
+        let report = DeveloperReport(
+            groups: [DeveloperGroup(id: .containers, rows: ContainerScanner.rows(for: usage))], scope: .staleOnly)
+        #expect(report.removing(partIDs: ["containers.taggedImages"]).rows.map(\.id) == ["containers.stopped", "containers.volumes"])
+        #expect(report.removing(partIDs: ["containers.images"]).row("containers.taggedImages") != nil)
+    }
+
+    @Test func withoutTheDetailsNoImageIsSelectedAndNoVolumeIsOffered() throws {
+        let usage = try #require(DockerUsage.parseSummary(Self.summary))
+        let rows = ContainerScanner.rows(for: usage)
+        #expect(rows.map(\.id) == ["containers.taggedImages", "containers.stopped"])
+        #expect(rows.allSatisfy { $0.defaultSelection(scope: .everything) == DeveloperSelection.nothing })
+    }
+
+    @Test func theBuildCacheIsSelected() throws {
+        let usage = try #require(DockerUsage.parseSummary(
+            #"{"Active":"0","Reclaimable":"2GB","Size":"2GB","TotalCount":"12","Type":"Build Cache"}"#))
+        let row = try #require(ContainerScanner.rows(for: usage).first)
+        #expect(row.detail == "docker builder prune -f")
+        #expect(row.defaultSelection(scope: .staleOnly) == .all)
     }
 
     @Test func aDaemonThatIsNotRunningGivesANoteAndNothingToClean() async throws {
@@ -105,7 +156,9 @@ import Testing
         """)
         let group = await ContainerScanner(context: fx.context()).scan(progress: { _ in })
         #expect(group.note == nil)
-        #expect(group.rows.map(\.id) == ["containers.images", "containers.stopped", "containers.volumes"])
+        #expect(group.rows.map(\.id) == [
+            "containers.images", "containers.taggedImages", "containers.stopped", "containers.volumes",
+        ])
         #expect(fx.calls("docker") == [
             "context inspect --format {{.Endpoints.docker.Host}}", "system df --format json", "system df -v --format json",
         ])
@@ -199,8 +252,10 @@ import Testing
         let usage = try #require(DockerUsage.parseSummary(Self.summary))
         let report = DeveloperReport(
             groups: [DeveloperGroup(id: .containers, rows: ContainerScanner.rows(for: usage))], scope: .staleOnly)
-        let summary = await DeveloperCleaner(context: context).clean(report, selection: report.defaultSelection())
+        let summary = await DeveloperCleaner(context: context).clean(
+            report, selection: ["containers.taggedImages": .all, "containers.stopped": .all])
         #expect(summary.freedBytes == 0)
+        #expect(summary.outcomes.count == 2)
         #expect(summary.outcomes.allSatisfy { $0.skipped == ContainerScanner.elsewhere })
         #expect(!fx.calls("docker").contains { $0.contains("prune") })
     }

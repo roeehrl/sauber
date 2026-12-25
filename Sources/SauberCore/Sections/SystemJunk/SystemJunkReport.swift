@@ -130,8 +130,12 @@ public struct SystemJunkItem: Sendable, Codable, Identifiable, Hashable {
     /// put it in a cache folder, but it can hold work that exists nowhere else.
     public static let holdsRepository = "Holds a source code repository"
 
+    /// What `blocked` says of a folder with a browser profile in it: cookies and sign-ins that
+    /// nothing brings back.
+    public static let holdsProfile = "Holds a browser profile with sign-ins"
+
     /// It is not held back for now but for good: it holds something that does not rebuild itself.
-    public var isNotJunk: Bool { blocked == Self.holdsRepository }
+    public var isNotJunk: Bool { blocked == Self.holdsRepository || blocked == Self.holdsProfile }
 
     /// What happens to the row, given where Settings sends caches. The clean engine follows
     /// the setting as it is at the time of the clean, so the words do too.
