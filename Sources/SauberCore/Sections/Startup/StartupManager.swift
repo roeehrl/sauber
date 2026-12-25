@@ -55,7 +55,7 @@ public struct StartupManager: Sendable {
     /// signature, so the answer does not rest on what a caller put into `control`.
     public static func isProtected(_ item: StartupItem) -> Bool {
         isSaubers(item) || (item.label.hasPrefix("com.apple.")
-            && ((item.signing == .apple && !item.runsCommand) || item.signing == .unknown))
+            && ((item.signing == .apple && !item.runsCommand) || item.signing == .unknown || item.signing == .missing))
     }
 
     static func isSaubers(_ item: StartupItem) -> Bool {
@@ -84,6 +84,7 @@ public struct StartupManager: Sendable {
             guard item.kind == .launchDaemon, Self.isPlainLabel(item.label) else {
                 return .refused("Sauber does not hand this label to the helper tool.")
             }
+            guard !isDefinedByMacOS(item) else { return .refused(Self.sharesLabel(item)) }
             do {
                 let reply = try await context.helper.run(.setSystemDaemon(label: item.label, enabled: on))
                 guard reply.ok else {
@@ -102,27 +103,35 @@ public struct StartupManager: Sendable {
             guard isStillTheSame(item) else {
                 return .failed("\(item.name) has changed since the scan. Scan again.")
             }
+            // launchd goes by the label alone. If macOS or another file has a job of the same
+            // label, these commands would hit that one.
+            guard !isDefinedByMacOS(item) else { return .refused(Self.sharesLabel(item)) }
             let target = "\(system.guiDomain)/\(item.label)"
+            let before = await loaded(item, URL(fileURLWithPath: path))
+            switch before {
+            case .noAnswer: return .failed("launchctl could not be started, so nothing was changed.")
+            case .unclear: return .failed("launchd did not say whether \(item.name) is running, so nothing was changed.")
+            case .otherJob: return .refused(Self.sharesLabel(item))
+            case .no, .yes: break
+            }
             guard let first = await system.launchctl([on ? "enable" : "disable", target]) else {
                 return .failed("launchctl could not be started, so nothing was changed.")
             }
             guard first.ok else {
                 return .failed("launchd would not turn \(item.name) \(on ? "on" : "off"): \(Self.reason(first))")
             }
-            // The record is changed. Now match what is running to it. launchd answers with
-            // an error when the job is already in the state asked for, so the result that
-            // counts is whether the job is loaded afterwards.
-            if on {
-                _ = await system.launchctl(["bootstrap", system.guiDomain, path])
-            } else {
-                _ = await system.launchctl(["bootout", target])
-            }
-            let loaded = await system.launchctl(["print", target])?.ok
+            // The record is changed. Now match what is running to it. The result that counts
+            // is whether the job is loaded afterwards.
             await record(item, on: on)
             if on {
-                return .changed(isOn: true, note: loaded == false ? "\(item.name) is allowed again and starts at the next login." : nil)
+                if before == .no { _ = await system.launchctl(["bootstrap", system.guiDomain, path]) }
+                let after = await system.launchctl(["print", target])?.ok
+                return .changed(isOn: true, note: after == false ? "\(item.name) is allowed again and starts at the next login." : nil)
             }
-            return .changed(isOn: false, note: loaded == true ? "\(item.name) is off from the next login. It is still running now." : nil)
+            guard before == .yes else { return .changed(isOn: false, note: nil) }
+            _ = await system.launchctl(["bootout", target])
+            return .changed(isOn: false, note: await hasStopped(target)
+                ? nil : "\(item.name) is off from the next login. It is still running now.")
         }
     }
 
@@ -147,31 +156,92 @@ public struct StartupManager: Sendable {
             return .failed("\(item.name) has changed since the scan. Scan again.")
         }
 
-        // Stop it first: a file that is removed while its job is loaded keeps running until
-        // the next login. `bootout` reports an error for a job that is not loaded, so what is
-        // checked is the state afterwards. If that cannot be checked, nothing is removed.
-        let target = "\(system.guiDomain)/\(item.label)"
-        guard await system.launchctl(["bootout", target]) != nil,
-              let check = await system.launchctl(["print", target])
-        else {
-            return .failed("launchctl could not be started, so \(item.name) was left in place.")
-        }
-        guard !check.ok else {
-            return .failed("\(item.name) could not be stopped, so it was left in place.")
-        }
-
         let request = CleanRequest(
             id: item.id, section: .startup, title: "Remove \(item.name)", paths: [file], method: .trash)
-        let summary = await context.engine.run([request], logTitle: "Remove startup item")
-        guard let outcome = summary.outcomes.first, outcome.failures.isEmpty, outcome.skipped == nil,
-              outcome.removedItems > 0
-        else {
+        // Ask the engine first, so a job is not stopped for a file that may not be removed.
+        if let why = Self.problem(await context.engine.run([request], dryRun: true)) {
+            return .failed("\(item.name) was left in place: \(why)")
+        }
+
+        // Stop it: a file that is removed while its job is loaded keeps running until the next
+        // login. Only a job that was loaded from this very file is stopped. If that cannot be
+        // checked, nothing is removed.
+        let target = "\(system.guiDomain)/\(item.label)"
+        let before = await loaded(item, file)
+        switch before {
+        case .noAnswer: return .failed("launchctl could not be started, so \(item.name) was left in place.")
+        case .unclear: return .failed("launchd did not say whether \(item.name) is running, so it was left in place.")
+        case .no, .otherJob: break
+        case .yes:
+            _ = await system.launchctl(["bootout", target])
+            guard await hasStopped(target) else {
+                return .failed("\(item.name) could not be stopped, so it was left in place.")
+            }
+        }
+
+        if let why = Self.problem(await context.engine.run([request], logTitle: "Remove startup item")) {
             // Put things back as they were: the file is still there, so the job should be too.
-            _ = await system.launchctl(["bootstrap", system.guiDomain, file.path])
-            let why = summary.outcomes.first.flatMap { $0.failures.first ?? $0.skipped } ?? "nothing was moved"
+            if before == .yes { _ = await system.launchctl(["bootstrap", system.guiDomain, file.path]) }
             return .failed("\(item.name) could not be moved to the Trash: \(why)")
         }
         return .removed
+    }
+
+    /// Why the engine did not do the one thing it was asked, or nil if it did.
+    private static func problem(_ summary: CleanSummary) -> String? {
+        guard let outcome = summary.outcomes.first else { return "nothing was moved" }
+        if let why = outcome.failures.first ?? outcome.skipped { return why }
+        return outcome.removedItems > 0 ? nil : "nothing was moved"
+    }
+
+    // MARK: - What launchd has under this label
+
+    private enum Loaded {
+        /// Not loaded.
+        case no
+        /// Loaded from the item's own file.
+        case yes
+        /// A job with the same label is loaded from somewhere else.
+        case otherJob
+        /// launchctl could not be started.
+        case noAnswer
+        /// It answered with something other than the job or "no such job".
+        case unclear
+    }
+
+    private func loaded(_ item: StartupItem, _ file: URL) async -> Loaded {
+        guard let out = await system.launchctl(["print", "\(system.guiDomain)/\(item.label)"]) else { return .noAnswer }
+        // 113: "Could not find service".
+        guard out.ok else { return out.status == 113 ? .no : .unclear }
+        guard let path = LaunchctlOutput.service(out.text).plistPath else { return .otherJob }
+        func real(_ url: URL) -> String { url.resolvingSymlinksInPath().path }
+        return real(URL(fileURLWithPath: path)) == real(file) ? .yes : .otherJob
+    }
+
+    /// `bootout` can return before the job is gone, so look a few times (five seconds in all).
+    private func hasStopped(_ target: String) async -> Bool {
+        for look in 0..<20 {
+            if look > 0 { try? await Task.sleep(for: system.settle) }
+            guard let out = await system.launchctl(["print", target]) else { return false }
+            if out.status == 113 { return true }
+        }
+        return false
+    }
+
+    /// macOS itself has a job with this label. An item may borrow the label of one, and
+    /// launchd would then turn the real one off.
+    private func isDefinedByMacOS(_ item: StartupItem) -> Bool {
+        let folder = context.env.expand(item.kind == .launchDaemon ? "/System/Library/LaunchDaemons" : "/System/Library/LaunchAgents")
+        if FSScan.exists(folder.appendingPathComponent(item.label + ".plist")) { return true }
+        return FSScan.children(folder).contains { file in
+            guard file.pathExtension == "plist", case .job(let job) = LaunchdJob.read(file) else { return false }
+            return job.label == item.label
+        }
+    }
+
+    private static func sharesLabel(_ item: StartupItem) -> String {
+        "\(item.name) uses the same label as another job, so turning it off or on would change that one too. "
+            + (item.canRemove ? "Its file can still be removed." : "Sauber leaves it alone.")
     }
 
     // MARK: - Checks

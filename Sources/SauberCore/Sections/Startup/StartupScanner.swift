@@ -43,7 +43,11 @@ public struct StartupScanner: Sendable {
         }
 
         progress("Login items")
-        let records = await backgroundItemRecords()
+        let dump = await backgroundItemRecords()
+        let records = dump?.filter(\.isUnderstood)
+        // Entries of the system's record that Sauber can make nothing of are counted and
+        // said out loud: the list would otherwise look complete when it is not.
+        var lost = (dump?.count ?? 0) - (records?.count ?? 0)
         if records == nil {
             unread.insert(.loginItem)
             notes.append("Login items could not be read without the helper tool.")
@@ -75,7 +79,7 @@ public struct StartupScanner: Sendable {
                     // Some installers leave a daemon's file readable by root only. launchd
                     // still says what it runs.
                     let label = file.deletingPathExtension().lastPathComponent
-                    let job = await jobFromLaunchd(label: label, kind: folder.kind)
+                    let job = await jobFromLaunchd(label: label, kind: folder.kind, file: file)
                     add(Found(kind: folder.kind, source: folder.source, label: label, definition: file, job: job,
                               record: index.job(label, folder.kind), unreadable: true))
                 case .notAJob:
@@ -110,17 +114,30 @@ public struct StartupScanner: Sendable {
         // What only the system's record knows: apps set to open at login, and items of apps
         // that are kept somewhere other than the Applications folders.
         for record in index.records {
-            if record.isLoginItem {
-                guard let place = index.place(of: record, resolve: resolve), FSScan.exists(place.item) else { continue }
+            if record.opensAtLogin {
+                // An app whose own login helper is already listed is one item, not two.
+                if !record.isLoginItem, index.hasLoginHelper(record) { continue }
+                guard let place = index.place(of: record, resolve: resolve) else {
+                    lost += 1
+                    continue
+                }
+                // The system keeps the records of apps that were deleted. Those open nothing.
+                guard FSScan.exists(place.item) else { continue }
                 let label = record.bundleID ?? record.label
                 add(Found(kind: .loginItem, source: .systemRecord, label: label, definition: place.item, app: place.app, record: record))
             } else if record.isAgent || record.isDaemon, !record.isLegacy {
                 let kind: StartupKind = record.isDaemon ? .launchDaemon : .launchAgent
-                guard let place = index.place(of: record, resolve: resolve),
-                      case .job(let job) = LaunchdJob.read(place.item)
-                else { continue }
+                guard let place = index.place(of: record, resolve: resolve) else {
+                    lost += 1
+                    continue
+                }
+                guard case .job(let job) = LaunchdJob.read(place.item) else { continue }
                 add(Found(kind: kind, source: .appBundle, label: job.label, definition: place.item, job: job, app: place.app, record: record))
             }
+        }
+
+        if lost > 0 {
+            notes.append("Login items: \(StartupReport.count(lost, "more entry", "more entries")) could not be understood.")
         }
 
         progress("Checking who signed them")
@@ -146,7 +163,12 @@ public struct StartupScanner: Sendable {
 
         if !Task.isCancelled {
             let new = StartupMemory.note(
-                items.map { ($0.id, $0.kind) }, unread: unread, now: now, file: StartupMemory.file(in: context.paths))
+                zip(items, found).map { item, one in
+                    // An app's own job that launchd does not know was only found because the
+                    // system's record could be read, so it is news only if that is not new.
+                    let onlyRecorded = one.source == .appBundle && !launchd.knows(one.label, one.kind)
+                    return (item.id, onlyRecorded ? .loginItem : item.kind)
+                }, unread: unread, now: now, file: StartupMemory.file(in: context.paths))
             for i in items.indices where new.contains(items[i].id) {
                 items[i].isNew = true
                 var facts = facts(for: items[i], found: found[i])
@@ -172,7 +194,9 @@ public struct StartupScanner: Sendable {
     /// The system's record of login and background items, read by the helper. Nil when
     /// there is no helper or it could not read the record.
     private func backgroundItemRecords() async -> [BackgroundItemRecord]? {
-        guard let reply = try? await context.helper.run(.dumpBackgroundItems), reply.ok else { return nil }
+        guard let reply = try? await context.helper.run(.dumpBackgroundItems), reply.ok,
+              BackgroundItemsParser.looksLikeADump(reply.output)
+        else { return nil }
         let uid = Int(system.uid)
         return BackgroundItemsParser.parse(reply.output).filter { $0.uid == nil || $0.uid == uid || $0.uid == -2 }
     }
@@ -203,15 +227,18 @@ public struct StartupScanner: Sendable {
     }
 
     /// What launchd itself says a job runs, for a property list this account may not open.
-    private func jobFromLaunchd(label: String, kind: StartupKind) async -> LaunchdJob? {
+    /// The label is a guess from the file's name, so launchd has to name the same file.
+    private func jobFromLaunchd(label: String, kind: StartupKind, file: URL) async -> LaunchdJob? {
         guard StartupManager.isPlainLabel(label) else { return nil }
         let domain = kind == .launchDaemon ? "system" : system.guiDomain
         guard let out = await system.launchctl(["print", "\(domain)/\(label)"]), out.ok else { return nil }
         let detail = LaunchctlOutput.service(out.text)
-        guard let program = detail.program else { return nil }
+        guard let program = detail.program, let path = detail.plistPath,
+              resolve(path).resolvingSymlinksInPath().path == file.resolvingSymlinksInPath().path
+        else { return nil }
         return LaunchdJob(
             label: label, program: program, arguments: detail.arguments, runAtLoad: detail.runAtLoad,
-            keepAlive: detail.keepAlive ? .always : .no)
+            keepAlive: detail.keepAlive ? .always : .no, startInterval: detail.startInterval)
     }
 
     /// A path from a property list or the system's record as a place on this disk. A path
@@ -274,12 +301,15 @@ public struct StartupScanner: Sendable {
         while index < arguments.count {
             let argument = arguments[index]
             index += 1
-            if argument == "-c", Self.shells.contains(name), index < arguments.count {
+            // The command may come after several flags in one: "bash -lc '…'".
+            if Self.shells.contains(name), Self.isFlag(argument, with: "c") {
+                guard index < arguments.count else { return command }
                 // "sh -c 'exec /path/to/tool serve'": the tool is the subject, if the
                 // command starts with one.
                 return firstProgram(inCommand: arguments[index]).map(fileSubject) ?? command
             }
             if ["-c", "-e", "-m"].contains(argument) { return command }
+            if ["perl", "ruby"].contains(name), Self.isFlag(argument, with: "e") { return command }
             if argument.hasPrefix("-") { continue }
             if name == "env", argument.contains("="), !argument.hasPrefix("/") { continue }
             guard argument.hasPrefix("/") || argument.hasPrefix("~/") else { return command }
@@ -288,6 +318,21 @@ public struct StartupScanner: Sendable {
             return Subject(url: url, isScript: true, isShell: Self.shells.contains(name), interpreter: name)
         }
         return command
+    }
+
+    /// "-lc" has the flag "c"; "--rcfile" is one long word and has none.
+    private static func isFlag(_ argument: String, with letter: Character) -> Bool {
+        argument.hasPrefix("-") && !argument.hasPrefix("--") && argument.dropFirst().contains(letter)
+    }
+
+    /// Folders macOS keeps sealed: nothing but the system can put a file there, so a plain
+    /// script in one is Apple's although scripts carry no signature.
+    private static let sealedFolders = ["/System", "/bin", "/sbin", "/usr/bin", "/usr/sbin", "/usr/lib", "/usr/libexec"]
+
+    private func isSealed(_ url: URL) -> Bool {
+        let path = url.resolvingSymlinksInPath().path
+        guard !path.hasPrefix("/System/Volumes/Data/") else { return false }
+        return Self.sealedFolders.contains { path.hasPrefix(context.env.expand($0).resolvingSymlinksInPath().path + "/") }
     }
 
     /// A program or a script that is run directly.
@@ -300,6 +345,9 @@ public struct StartupScanner: Sendable {
     /// file: "exec '/usr/local/bin/tool' serve" → /usr/local/bin/tool. Anything more
     /// involved (pipes, "cd … &&", a path with spaces) gives nil.
     private func firstProgram(inCommand command: String) -> URL? {
+        // More than one command: the first one does not speak for the rest.
+        let plain = command.replacingOccurrences(of: "2>&1", with: "")
+        guard !plain.contains(where: { ";|&`\n".contains($0) }), !plain.contains("$(") else { return nil }
         let skipped: Set<String> = ["exec", "nohup", "nice", "command"]
         for word in command.split(whereSeparator: { $0 == " " || $0 == "\t" || $0 == "\n" }) {
             let token = word.trimmingCharacters(in: CharacterSet(charactersIn: "'\""))
@@ -392,6 +440,7 @@ public struct StartupScanner: Sendable {
                 signatures[url.path] = signing
             }
         }
+        if signing == .unsigned, let url = subject.url, isSealed(url) { signing = .apple }
         // The system's record names the developer where a certificate does not.
         let recorded = found.record?.developerName ?? index.parent(of: found.record)?.developerName
         if case .developer(let name, let team) = signing, name.hasPrefix("Team "), let recorded {
@@ -407,7 +456,9 @@ public struct StartupScanner: Sendable {
             name = known.name(for: found.label)
         } else if found.kind == .loginItem {
             // A helper inside an app goes by the app's name: nobody knows "LaunchAtLogin".
-            name = index.parent(of: found.record)?.name ?? appName ?? recordName ?? StartupText.name(fromLabel: found.label)
+            // The record may hang under a developer instead; that is not the item's name.
+            let parent = index.parent(of: found.record).flatMap { $0.isApp ? $0.name : nil }
+            name = parent ?? appName ?? recordName ?? StartupText.name(fromLabel: found.label)
         } else {
             name = recordName ?? appName ?? StartupText.name(fromLabel: found.label)
         }
@@ -453,13 +504,16 @@ public struct StartupScanner: Sendable {
         // How it can be changed.
         let saubers = isSaubers(found.label)
         // Apple's own: named so and running a program Apple signed. A command handed to
-        // Apple's shell does not count. When the signature cannot be read, it is left alone.
+        // Apple's shell does not count. When there is no signature to read, it is left alone.
         let applesOwn = found.label.hasPrefix("com.apple.")
-            && ((signing == .apple && !subject.isCommand) || signing == .unknown)
+            && ((signing == .apple && !subject.isCommand) || signing == .unknown || signing == .missing)
         let control: StartupControl
         if saubers || applesOwn {
             control = .locked
         } else if found.kind == .loginItem || found.source == .appBundle || found.source == .systemRecord {
+            control = .systemSettings
+        } else if found.unreadable, found.job == nil, launchd.disabled(found.kind)?[found.label] == nil {
+            // The label is only a guess from the file's name, and launchd does not know it.
             control = .systemSettings
         } else if found.kind == .launchDaemon {
             control = .helper
@@ -597,6 +651,13 @@ struct RecordIndex: Sendable {
 
     func loginItem(_ bundleID: String) -> BackgroundItemRecord? {
         loginItems[bundleID]
+    }
+
+    /// The app carries a helper that opens at login in its place.
+    func hasLoginHelper(_ app: BackgroundItemRecord) -> Bool {
+        app.embeddedIdentifiers.contains { id in
+            byIdentifier[id].map { $0.isLoginItem && $0.isEnabled } ?? false
+        }
     }
 
     /// The app or developer a record hangs under.

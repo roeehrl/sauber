@@ -9,12 +9,15 @@ public struct BackgroundItemRecord: Sendable, Equatable {
     public var name: String?
     public var developerName: String?
     public var teamID: String?
-    /// "app", "login item", "agent", "daemon", "legacy agent", "legacy daemon", "developer".
+    /// "app", "user item", "login item", "agent", "daemon", "developer" and a few more, with
+    /// words such as "legacy", "curated" or "managed" in front: "curated legacy daemon".
     public var type: String
     public var typeCode: UInt64?
     public var flags: [String]
     /// "enabled" or "disabled", "allowed" or "disallowed", "visible", "notified".
     public var disposition: [String]
+    /// The same as bits: 1 enabled, 2 allowed, 4 hidden, 8 notified.
+    public var dispositionCode: UInt64?
     /// A number for the type, a dot, then the label or bundle ID: "8.com.example.agent".
     public var identifier: String
     /// A file URL, or a path inside the parent app: "Contents/Library/LoginItems/Helper.app/".
@@ -28,6 +31,7 @@ public struct BackgroundItemRecord: Sendable, Equatable {
     public init(
         uid: Int? = nil, uuid: String? = nil, name: String? = nil, developerName: String? = nil, teamID: String? = nil,
         type: String = "", typeCode: UInt64? = nil, flags: [String] = [], disposition: [String] = [],
+        dispositionCode: UInt64? = nil,
         identifier: String = "", url: String? = nil, executablePath: String? = nil, bundleID: String? = nil,
         parentIdentifier: String? = nil, embeddedIdentifiers: [String] = [], associatedBundleIDs: [String] = []
     ) {
@@ -40,6 +44,7 @@ public struct BackgroundItemRecord: Sendable, Equatable {
         self.typeCode = typeCode
         self.flags = flags
         self.disposition = disposition
+        self.dispositionCode = dispositionCode
         self.identifier = identifier
         self.url = url
         self.executablePath = executablePath
@@ -49,16 +54,65 @@ public struct BackgroundItemRecord: Sendable, Equatable {
         self.associatedBundleIDs = associatedBundleIDs
     }
 
-    public var isLoginItem: Bool { type.contains("login item") }
-    public var isAgent: Bool { type.contains("agent") }
-    public var isDaemon: Bool { type.contains("daemon") }
+    /// A helper inside an app that opens at login.
+    public var isLoginItem: Bool { isType("login item", 0x4) }
+    public var isAgent: Bool { isType("agent", 0x8) }
+    public var isDaemon: Bool { isType("daemon", 0x10) }
+    public var isApp: Bool { isType("app", 0x2) }
+    /// Something the user added to "Open at Login" that is not an app: a document, a server.
+    public var isUserItem: Bool { isType("user item", 0x1) }
+    public var isDeveloper: Bool { isType("developer", 0x20) }
     /// A launchd property list in one of the Library folders, not one bundled in an app.
-    public var isLegacy: Bool { type.contains("legacy") || flags.contains { $0.contains("legacy") } }
-
-    /// The switch in System Settings is on, and the Mac's owner has not blocked the item.
-    public var isOn: Bool {
-        disposition.contains("enabled") && !disposition.contains("disallowed")
+    public var isLegacy: Bool {
+        type.contains("legacy") || flags.contains { $0.contains("legacy") } || (typeCode ?? 0) & 0x10000 != 0
     }
+
+    /// By the type's name, or by its number when the name is one Sauber does not know.
+    private func isType(_ name: String, _ bit: UInt64) -> Bool {
+        if let known = Self.baseType(type) { return known == name }
+        return (typeCode ?? 0) & 0xFFFF == bit
+    }
+
+    /// The types macOS 27 prints. Those that do not start anything (Spotlight importers,
+    /// Quick Look, input methods) are known so they are not mistaken for damage.
+    private static let baseTypes = [
+        "user item", "login item", "app", "developer", "agent", "daemon", "spotlight", "dock tile", "smart card",
+        "color picker", "input method", "quicklook", "background tasks", "background app refresh",
+    ]
+
+    /// "curated legacy daemon" → "daemon"
+    private static func baseType(_ type: String) -> String? {
+        baseTypes.first { type == $0 || type.hasSuffix(" " + $0) }
+    }
+
+    /// The entry says what it is and has an identifier. One that does not is counted and
+    /// reported by the scanner.
+    public var isUnderstood: Bool {
+        guard !identifier.isEmpty else { return false }
+        return Self.baseType(type) != nil || [0x1, 0x2, 0x4, 0x8, 0x10, 0x20].contains((typeCode ?? 0) & 0xFFFF)
+    }
+
+    /// Registered to start. The record of an app that only carries other items is "disabled".
+    public var isEnabled: Bool {
+        if disposition.contains("disabled") { return false }
+        if disposition.contains("enabled") { return true }
+        return dispositionCode.map { $0 & 0x1 != 0 } ?? true
+    }
+
+    /// The user has not switched it off in System Settings.
+    public var isAllowed: Bool {
+        if disposition.contains("disallowed") { return false }
+        if disposition.contains("allowed") { return true }
+        return dispositionCode.map { $0 & 0x2 != 0 } ?? true
+    }
+
+    /// It will start on its own.
+    public var isOn: Bool { isEnabled && isAllowed }
+
+    /// It belongs under "Open at Login": a login helper, or an app or another thing that is
+    /// itself set to open. Every app with a background item has a record too, but one that
+    /// is not enabled does not open at login.
+    public var opensAtLogin: Bool { isLoginItem || ((isApp || isUserItem) && isEnabled) }
 
     /// The label or bundle ID: the identifier without its leading type number.
     public var label: String {
@@ -107,8 +161,17 @@ public struct BackgroundItemRecord: Sendable, Equatable {
 ///       Embedded Item Identifiers:
 ///         #1: 4.eu.exelban.Stats.LaunchAtLogin
 ///
-/// The parser is forgiving: keys it does not know are skipped, and "(null)" is no value.
+/// The keys, types and disposition words are the ones in macOS 27's own formatter
+/// (BackgroundTaskManagement.framework and its daemon). The parser is forgiving: keys it does
+/// not know are skipped, "(null)" is no value, and an entry it can make nothing of is still
+/// returned, with `isUnderstood` false, so that it can be reported.
 public enum BackgroundItemsParser {
+    /// The text has the shape of a dump at all. A different format, or an error message
+    /// printed with a good exit status, must not read as "no login items".
+    public static func looksLikeADump(_ text: String) -> Bool {
+        text.contains("Records for UID ") || parse(text).contains(where: \.isUnderstood)
+    }
+
     public static func parse(_ text: String) -> [BackgroundItemRecord] {
         var records: [BackgroundItemRecord] = []
         var current: BackgroundItemRecord?
@@ -117,9 +180,7 @@ public enum BackgroundItemsParser {
         var listKey: String?
 
         func finish() {
-            if let record = current, !record.identifier.isEmpty || record.name != nil {
-                records.append(record)
-            }
+            if let record = current { records.append(record) }
             current = nil
             listKey = nil
         }
@@ -134,9 +195,15 @@ public enum BackgroundItemsParser {
                 uid = Int(rest.prefix { $0 == "-" || $0.isNumber })
                 continue
             }
-            if line.hasPrefix("#"), line.hasSuffix(":"), Int(line.dropFirst().dropLast()) != nil {
+            if line.hasSuffix(":"), let hash = line.lastIndex(of: "#"), !line[..<hash].contains(":"),
+               Int(line[line.index(after: hash)...].dropLast()) != nil {
                 finish()
                 current = BackgroundItemRecord(uid: uid)
+                continue
+            }
+            // What follows the items of one user.
+            if line == "Items:" || line.hasPrefix("MDM Payload UUIDs") || line.hasPrefix("=====") {
+                finish()
                 continue
             }
             guard current != nil else { continue }
@@ -170,7 +237,9 @@ public enum BackgroundItemsParser {
                 current?.type = name
                 current?.typeCode = code
             case "Flags": current?.flags = bracketed(value)
-            case "Disposition": current?.disposition = bracketed(value)
+            case "Disposition":
+                current?.disposition = bracketed(value)
+                current?.dispositionCode = nameAndCode(value).1
             case "Identifier": current?.identifier = text ?? ""
             case "URL": current?.url = text
             case "Executable Path": current?.executablePath = text
@@ -186,8 +255,8 @@ public enum BackgroundItemsParser {
 
     /// "legacy agent (0x10008)" → ("legacy agent", 0x10008)
     private static func nameAndCode(_ value: String) -> (String, UInt64?) {
-        guard let open = value.range(of: " (", options: .backwards), value.hasSuffix(")") else { return (value, nil) }
-        let name = String(value[..<open.lowerBound])
+        guard let open = value.range(of: "(", options: .backwards), value.hasSuffix(")") else { return (value, nil) }
+        let name = value[..<open.lowerBound].trimmingCharacters(in: .whitespaces)
         var digits = String(value[open.upperBound...].dropLast())
         var radix = 10
         if digits.hasPrefix("0x") {
@@ -199,7 +268,9 @@ public enum BackgroundItemsParser {
 
     /// "[enabled, allowed, visible, notified] (0xb)" → ["enabled", "allowed", "visible", "notified"]
     private static func bracketed(_ value: String) -> [String] {
-        guard let open = value.firstIndex(of: "["), let close = value.lastIndex(of: "]"), open < close else { return [] }
+        guard let open = value.firstIndex(of: "[") else { return [] }
+        let close = value.lastIndex(of: "]") ?? value.endIndex
+        guard open < close else { return [] }
         return value[value.index(after: open)..<close]
             .split(separator: ",")
             .map { $0.trimmingCharacters(in: .whitespaces) }

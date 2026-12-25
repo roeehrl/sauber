@@ -168,10 +168,13 @@ import Testing
         \tdomain = system
         \tpid = 350
         \tlast exit code = 0
+        \trun interval = 30 seconds
         \tproperties = keepalive | runatload | inferred program
         }
         """
         let detail = LaunchctlOutput.service(text)
+        #expect(detail.startInterval == 30)
+        #expect(LaunchctlOutput.service("gui/501/x = {\n\tpath = (submitted by smd.102)\n}").plistPath == nil)
         #expect(detail.program == "/usr/local/bin/exampled")
         #expect(detail.arguments == ["--serve", "--port=8080"])
         #expect(detail.plistPath == "/Library/LaunchDaemons/com.example.daemon.plist")
@@ -260,7 +263,58 @@ import Testing
         #expect(parsed.first?.isLegacy == false)
     }
 
+    @Test func anAppOpensAtLoginOnlyWhenItIsEnabledItself() throws {
+        // An app has a record because it carries another item...
+        let container = try #require(records.first { $0.identifier == "2.eu.exelban.Stats" })
+        #expect(container.isApp && !container.opensAtLogin)
+        // ...or because the user set it to open at login.
+        let parsed = BackgroundItemsParser.parse("""
+         #1:
+                          Type: app (0x2)
+                   Disposition: [enabled, disallowed, hidden, alerted] (pending authorization) (0x5)
+            Identifier: 2.com.example.app
+             Assoc. Bundle IDs: [com.example.one, com.example.two ]
+        """)
+        let app = try #require(parsed.first)
+        #expect(app.opensAtLogin && app.isEnabled && !app.isAllowed && !app.isOn)
+        #expect(app.dispositionCode == 0x5)
+        #expect(app.associatedBundleIDs == ["com.example.one", "com.example.two"])
+    }
+
+    @Test func typesAndSwitchesAreAlsoReadFromTheirNumbers() throws {
+        let parsed = BackgroundItemsParser.parse("""
+         #1:
+              Type: curated legacy daemon (0x90010)
+              Identifier: 16.a
+         #2:
+              Type: hintergrundagent (0x10008)
+              Disposition: (0x2)
+              Identifier: 8.b
+        """)
+        #expect(parsed.count == 2)
+        #expect(parsed[0].isDaemon && parsed[0].isLegacy && parsed[0].isOn && !parsed[0].isApp)
+        #expect(parsed[1].isAgent && parsed[1].isLegacy && parsed[1].isUnderstood && !parsed[1].isOn)
+    }
+
+    @Test func whatCannotBeUnderstoodIsKeptAndMarked() {
+        let parsed = BackgroundItemsParser.parse("""
+         #1:
+              Shape: something new
+         #2:
+              Type: login item (0x4)
+              Identifier: 4.com.example.good
+         #3:
+              Type: hologram (0x4000)
+              Identifier: 16384.com.example.hologram
+         MDM Payload UUIDs:
+           1: 5E3B9F60-7C12-4D0E-A9B4-1F2C3D4E5F02
+        """)
+        #expect(parsed.map(\.isUnderstood) == [false, true, false])
+    }
+
     @Test func textThatIsNotADumpGivesNothing() {
+        #expect(!BackgroundItemsParser.looksLikeADump("Error fetching the database dump: denied\n"))
+        #expect(BackgroundItemsParser.looksLikeADump(BackgroundItemsFixture.dump))
         #expect(BackgroundItemsParser.parse("").isEmpty)
         #expect(BackgroundItemsParser.parse("sfltool: authorization denied\n").isEmpty)
     }

@@ -11,8 +11,6 @@ public struct StartupScreen: View {
     public init() {}
 
     static let footnote = "Turning an item off keeps the app installed. It only stops starting on its own."
-    /// Extra room around the summary line, so it and the panels sit where the mockup has them.
-    static let summaryInsets = EdgeInsets(top: 1.5, leading: 0, bottom: 4, trailing: 0)
 
     public var body: some View {
         @Bindable var model = app.startup
@@ -21,18 +19,15 @@ public struct StartupScreen: View {
         }) {
             if let report = model.report {
                 SummaryLine(report.figure, report.summary)
-                    .padding(Self.summaryInsets)
                 HStack(alignment: .top, spacing: 14) {
                     StartupLists(model: model, report: report)
                     StartupInspector(model: model, report: report)
                 }
                 .frame(maxHeight: .infinity)
                 FooterBar(model.notice ?? Self.footnote)
-                    .frame(height: 76)
             } else {
                 StartupNotScanned(model: model)
                 FooterBar(Self.footnote)
-                    .frame(height: 76)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
@@ -61,7 +56,6 @@ private struct StartupNotScanned: View {
 
     var body: some View {
         SummaryLine("Startup items", "have not been looked at yet. Looking only reads; it changes nothing.")
-            .padding(StartupScreen.summaryInsets)
         Panel {
             VStack(spacing: 14) {
                 if case .scanning(let what) = model.phase {
@@ -92,8 +86,7 @@ private struct StartupLists: View {
     let model: StartupModel
     let report: StartupReport
 
-    /// A row and the hairline under it: the mockup's 44-point rows.
-    private static let rowHeight: CGFloat = 43
+    /// A row and the hairline under it.
     private static let pitch: CGFloat = 44
     private static let tableHead: CGFloat = 33
     private static let panelHead: CGFloat = 46
@@ -109,7 +102,7 @@ private struct StartupLists: View {
                 let rows = Self.rows(height: geo.size.height, login: login.count, background: background.count)
                 VStack(spacing: 0) {
                     PanelHeader(
-                        "Opens at login",
+                        "Opens at login", note: report.notes.first { $0.hasPrefix("Login items: ") },
                         trailing: !report.loginItemsRead && login.isEmpty ? "Not read" : count(login.count, shown: rows.login))
                     if login.isEmpty {
                         loginPlaceholder
@@ -181,14 +174,10 @@ private struct StartupLists: View {
     private func table(_ items: [StartupItem], rows: Int) -> some View {
         let scrolls = items.count > rows
         return SBTable(
-            columns: columns, rows: items, rowHeight: Self.rowHeight, selection: model.selectedItem?.id,
+            columns: columns, rows: items, rowHeight: Self.pitch, selection: model.selectedItem?.id,
             scrolls: scrolls, onSelect: { model.select($0) }
         )
         .frame(height: Self.tableHead + CGFloat(rows) * Self.pitch)
-        .overlay(alignment: .bottom) {
-            // The table draws hairlines between rows. The one under the last row is ours.
-            if !scrolls { Hairline() }
-        }
         .padding(.horizontal, 4)
     }
 
@@ -199,7 +188,8 @@ private struct StartupLists: View {
             SBColumn("Item", width: 0.43) { item in
                 HStack(spacing: 10) {
                     StartupIcon(item: item, size: 28, showsAppIcon: showsAppIcons)
-                    StartupName(name: item.name, vendor: item.vendor)
+                    // Long names are cut in the middle: what tells two apart is often at the end.
+                    TwoLine(item.name, item.vendor, monoDetail: false, spacing: 3.5)
                 }
             },
             SBColumn("Kind", width: 0.28) { item in
@@ -215,23 +205,6 @@ private struct StartupLists: View {
                 StartupSwitch(model: model, item: item)
             },
         ]
-    }
-}
-
-/// A name over who is behind it, with the mockup's line spacing for rows that carry an icon.
-private struct StartupName: View {
-    @Environment(\.theme) private var t
-    let name: String
-    let vendor: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 3.5) {
-            // Cut long names in the middle: what tells two of them apart is often at the end.
-            Text(name).font(.sb(12.5, .medium)).foregroundStyle(t.ink).truncationMode(.middle)
-            Text(vendor).font(.sb(11.5)).foregroundStyle(t.ink3).truncationMode(.tail)
-        }
-        .lineLimit(1)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

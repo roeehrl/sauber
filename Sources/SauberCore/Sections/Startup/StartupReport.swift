@@ -294,8 +294,8 @@ public struct StartupReport: SectionReport {
         attention = new > 0 ? Attention("\(ByteFormat.count(new)) new", tone: .amber) : nil
     }
 
-    static func count(_ n: Int, _ noun: String) -> String {
-        "\(ByteFormat.count(n)) \(n == 1 ? noun : noun + "s")"
+    static func count(_ n: Int, _ noun: String, _ plural: String? = nil) -> String {
+        "\(ByteFormat.count(n)) \(n == 1 ? noun : plural ?? noun + "s")"
     }
 }
 
@@ -380,12 +380,12 @@ public extension StartupReport {
             job("Td", "tailscaled", "Tailscale Inc.", .launchDaemon, "com.tailscale.tailscaled",
                 demoDate(2024, 11, 8), tone: 3, source: .daemons, program: "/usr/local/bin/tailscaled",
                 when: "At startup, and kept running", signing: .developer(name: "Tailscale Inc.", team: "W5364U7YZB"),
-                read: "Runs for the whole Mac, as root, from startup. It is signed by Tailscale Inc. It usually belongs to an app that needs to do something your account cannot."),
+                read: "Runs for the whole Mac, as root. It is signed by Tailscale Inc. It usually belongs to an app that needs to do something your account cannot."),
             job("Sh", "Stats SMC Helper", "Serhiy Mytrovtsiy", .launchDaemon, "eu.exelban.Stats.SMC.Helper",
                 demoDate(2025, 3, 14), tone: 0, source: .daemons,
                 program: "/Library/PrivilegedHelperTools/eu.exelban.Stats.SMC.Helper",
                 when: "When Stats asks for it", signing: .developer(name: "Serhiy Mytrovtsiy", team: "RP2S87B72W"),
-                read: "Runs for the whole Mac, as root, from startup. It is signed by Serhiy Mytrovtsiy. It usually belongs to an app that needs to do something your account cannot.",
+                read: "Runs for the whole Mac, as root. It is signed by Serhiy Mytrovtsiy. It usually belongs to an app that needs to do something your account cannot.",
                 running: false, exit: StartupExit(code: 0)),
             job("Ch", "ChatGPT Helper", "OpenAI", .launchAgent, "com.openai.chat.helper",
                 demoDate(2025, 6, 3), tone: 1, source: .sharedAgents,

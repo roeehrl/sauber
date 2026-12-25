@@ -218,10 +218,12 @@ import Testing
         let trashed = await context.journal.restorable()
         #expect(trashed.count == 1)
         #expect(trashed.first?.original == file.path)
+        // The stand-in Trash, not the one of whoever runs the tests.
+        #expect(FSScan.exists(fx.home.appendingPathComponent(".Trash/\(file.lastPathComponent)")))
         let entries = await context.log.entries()
         #expect(entries.first?.title == "Remove startup item")
 
-        // Take the fixture out of the Trash again.
+        // And it can be put back.
         if let entry = trashed.first {
             try await context.journal.putBack(entry.id)
             #expect(FSScan.exists(file))
@@ -254,6 +256,88 @@ import Testing
 
         let off = await StartupManager(context: fx.context(), system: fx.system(nil)).setEnabled(item, false)
         #expect(off == .failed("launchctl could not be started, so nothing was changed."))
+    }
+
+    @Test func aJobThatTakesAMomentToStopIsWaitedFor() async throws {
+        let fx = try StartupFixture()
+        defer { fx.cleanUp() }
+        let item = try agent(fx)
+        let launchd = FakeLaunchd(guiJobs: ["local.backup-sync": (4242, nil)], lingering: ["local.backup-sync": 3])
+        #expect(await StartupManager(context: fx.context(), system: fx.system(launchd)).remove(item) == .removed)
+    }
+
+    @Test func aJobThatIsNotLoadedIsNotStoppedOrStarted() async throws {
+        let fx = try StartupFixture()
+        defer { fx.cleanUp() }
+        let item = try agent(fx)
+        let launchd = FakeLaunchd()
+        let manager = StartupManager(context: fx.context(), system: fx.system(launchd))
+        #expect(await manager.setEnabled(item, false) == .changed(isOn: false, note: nil))
+        #expect(await launchd.changes == [["disable", "gui/501/local.backup-sync"]])
+        #expect(await manager.remove(item) == .removed)
+        #expect(await launchd.changes.count == 1)
+    }
+
+    @Test func aBorrowedLabelNeverStopsTheRealJob() async throws {
+        let fx = try StartupFixture()
+        defer { fx.cleanUp() }
+        // An unsigned script that calls itself Finder, while the real one is running.
+        var item = try agent(fx, "com.apple.Finder")
+        let launchd = FakeLaunchd(
+            guiJobs: ["com.apple.Finder": (600, nil)],
+            paths: ["com.apple.Finder": "/System/Library/LaunchAgents/com.apple.Finder.plist"])
+        let context = fx.context()
+        let manager = StartupManager(context: context, system: fx.system(launchd))
+        guard case .refused = await manager.setEnabled(item, false) else {
+            Issue.record("the real job would have been turned off")
+            return
+        }
+        #expect(await launchd.changes.isEmpty)
+
+        // The same while the real one is not loaded, whatever its file is called.
+        let quiet = FakeLaunchd()
+        try fx.plist(in: fx.place("/System/Library/LaunchAgents"), "Finder", ["Label": "com.apple.Finder", "Program": "/x"])
+        guard case .refused = await StartupManager(context: context, system: fx.system(quiet)).setEnabled(item, false) else {
+            Issue.record("the real job would have been turned off")
+            return
+        }
+        #expect(await quiet.changes.isEmpty)
+
+        // A daemon with a borrowed label is not handed to the helper either.
+        try fx.plist(in: fx.place("/System/Library/LaunchDaemons"), "ssh", ["Label": "com.openssh.sshd", "Program": "/x"])
+        var daemon = try agent(fx, "com.openssh.sshd", in: fx.daemons, source: .daemons)
+        daemon.kind = .launchDaemon
+        daemon.control = .helper
+        let helper = FakeHelper()
+        guard case .refused = await StartupManager(context: fx.context(helper: helper), system: fx.system(quiet)).setEnabled(daemon, false) else {
+            Issue.record("the real daemon would have been turned off")
+            return
+        }
+        #expect(await helper.tasks.isEmpty)
+
+        // Its own file can go, and the real job keeps running.
+        #expect(await manager.remove(item) == .removed)
+        #expect(await launchd.changes.isEmpty)
+        #expect(await launchd.isLoaded("com.apple.Finder"))
+        item.signing = .missing
+        #expect(StartupManager.isProtected(item))
+    }
+
+    @Test func aJobIsNotStoppedWhenItsFileIsExcluded() async throws {
+        let fx = try StartupFixture()
+        defer { fx.cleanUp() }
+        let item = try agent(fx)
+        let launchd = FakeLaunchd(guiJobs: ["local.backup-sync": (4242, nil)])
+        let context = fx.context()
+        context.settings.update { $0.exclusions = ["~/Library/LaunchAgents"] }
+        let outcome = await StartupManager(context: context, system: fx.system(launchd)).remove(item)
+        guard case .failed(let why) = outcome else {
+            Issue.record("expected a failure, got \(outcome)")
+            return
+        }
+        #expect(why.contains("excluded in Settings"))
+        #expect(await launchd.changes.isEmpty)
+        #expect(FSScan.exists(URL(fileURLWithPath: try #require(item.path))))
     }
 
     @Test func onlyAgentsInTheUsersOwnFolderAreRemoved() async throws {

@@ -110,6 +110,9 @@ public enum StartupRead {
         if looksLikeApple, f.signing == .unknown {
             return "It is named like a part of macOS and Sauber could not check who signed it, so it is left alone."
         }
+        if looksLikeApple, f.signing == .missing {
+            return "It is named like a part of macOS and its program is not on this Mac, so it starts nothing. Sauber leaves it alone."
+        }
         if f.signing == .missing {
             let advice = f.canRemove ? " It is safe to remove." : (f.control == .locked ? "" : " You can turn it off.")
             return "Its program is no longer on this Mac, so it fails every time it starts. This is usually what an uninstalled app left behind." + advice
@@ -160,7 +163,7 @@ public enum StartupRead {
                 return "New since the last scan. It is signed by \(name), so it most likely came with an app you installed or updated recently.\(root) Turn it off if you did not expect it."
             }
             return f.kind == .launchDaemon
-                ? "Runs for the whole Mac, as root, from startup. \(signedBy(name)) It usually belongs to an app that needs to do something your account cannot."
+                ? "Runs for the whole Mac, as root. \(signedBy(name)) It usually belongs to an app that needs to do something your account cannot."
                 : "Runs in your account. \(signedBy(name)) Turning it off keeps the app; the app may only lose what this does in the background."
         case .apple:
             let lead = f.isNew ? "New since the last scan. " : ""

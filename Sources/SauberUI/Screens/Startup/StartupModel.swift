@@ -36,6 +36,8 @@ public final class StartupModel: SectionModel {
     public var headline: String { report?.headline ?? "" }
     public var attention: Attention? { report?.attention }
     public var sidebarBadge: String? { attention?.text }
+    /// The names of what was not there at the last scan, for the menu bar.
+    public var newStartupItemNames: [String] { (report?.items ?? []).filter(\.isNew).map(\.name) }
 
     public func scan() async {
         phase = .scanning("Startup items")
@@ -43,8 +45,9 @@ public final class StartupModel: SectionModel {
         let found = await scanner.scan { [weak self] text in
             Task { @MainActor in self?.scanning(text) }
         }
-        report = found
-        phase = .ready
+        // A scan that was stopped half way knows only half: keep what was there before.
+        if !Task.isCancelled { report = found }
+        phase = report == nil ? .idle : .ready
     }
 
     private func scanning(_ what: String) {

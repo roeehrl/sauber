@@ -29,9 +29,8 @@ public struct StartupMemory: Codable, Sendable, Equatable {
     /// Notes the items of this scan and returns the ids that are new. Nothing is new on the
     /// very first scan: there is nothing to compare with.
     ///
-    /// `unread` names the kinds this scan could not read in full. Items of those kinds that
-    /// are missing from the scan are not forgotten, or they would all come back as "new"
-    /// the next time they can be read.
+    /// `unread` names the kinds this scan could not read in full. Nothing is forgotten by
+    /// such a scan, or what it could not see would come back as "new" the next time.
     public static func note(
         _ items: [(id: String, kind: StartupKind)], unread: Set<StartupKind> = [], now: Date, file: URL
     ) -> Set<String> {
@@ -51,11 +50,10 @@ public struct StartupMemory: Codable, Sendable, Equatable {
             memory.firstSeen[item.id] = memory.kindsRead.contains(item.kind.rawValue) ? now : memory.baseline
         }
         // Something that went away and comes back later is new again, so what is gone is
-        // forgotten, but only where this scan could really see that it is gone.
-        let present = Set(items.map(\.id))
-        let unreadPrefixes = unread.map { $0.rawValue + ":" }
-        memory.firstSeen = memory.firstSeen.filter { entry in
-            present.contains(entry.key) || unreadPrefixes.contains { entry.key.hasPrefix($0) }
+        // forgotten, but only by a scan that could see everything.
+        if unread.isEmpty {
+            let present = Set(items.map(\.id))
+            memory.firstSeen = memory.firstSeen.filter { present.contains($0.key) }
         }
         memory.kindsRead = Array(Set(memory.kindsRead).union(readNow)).sorted()
         memory.lastScan = now

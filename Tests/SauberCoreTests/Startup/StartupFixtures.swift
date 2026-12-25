@@ -33,7 +33,7 @@ struct StartupFixture {
         return AppContext(
             env: env, paths: AppPaths(support: home.appendingPathComponent("Library/Application Support/Sauber")),
             settings: SettingsStore(file: nil), log: ActivityLog(directory: nil), journal: TrashJournal(file: nil),
-            helper: helper ?? UnavailableHelper())
+            helper: helper ?? UnavailableHelper(), moveToTrash: CleanEngine.fixtureTrash(home: home))
     }
 
     var userAgents: URL { home.appendingPathComponent("Library/LaunchAgents") }
@@ -85,16 +85,18 @@ struct StartupFixture {
     /// The stand-in for launchd and code signatures. Signatures are read for real from the
     /// fixture files unless `signed` names a file (by the end of its path).
     func system(_ launchd: FakeLaunchd? = nil, signed: [String: StartupSigning] = [:]) -> StartupSystem {
-        StartupSystem(
+        let folders = [userAgents, sharedAgents]
+        return StartupSystem(
             uid: FakeLaunchd.uid,
             launchctl: { arguments in
                 guard let launchd else { return nil }
-                return await launchd.run(arguments)
+                return await launchd.run(arguments, folders: folders)
             },
             signature: { url in
                 for (suffix, signing) in signed where url.path.hasSuffix(suffix) { return signing }
                 return StartupSignature.read(url)
-            })
+            },
+            settle: .zero)
     }
 }
 
@@ -114,13 +116,18 @@ actor FakeLaunchd {
     var systemDisabled: [String: Bool] = [:]
     /// Jobs that keep running whatever `bootout` says.
     var unstoppable: Set<String> = []
+    /// The "path" of a loaded job, where it is not the file of that name in the fixture's
+    /// LaunchAgents folders.
+    var paths: [String: String] = [:]
+    /// How often a stopped job is still there when it is looked at.
+    var lingering: [String: Int] = [:]
     /// What `launchctl print system/<label>` answers for a job, where a test sets it.
     var serviceDetails: [String: String] = [:]
 
     init(
         guiJobs: [String: (pid: Int, status: Int?)] = [:], systemJobs: [String: (pid: Int, status: Int?)] = [:],
         guiDisabled: [String: Bool] = [:], systemDisabled: [String: Bool] = [:], unstoppable: Set<String> = [],
-        serviceDetails: [String: String] = [:]
+        serviceDetails: [String: String] = [:], paths: [String: String] = [:], lingering: [String: Int] = [:]
     ) {
         self.guiJobs = guiJobs
         self.systemJobs = systemJobs
@@ -128,6 +135,8 @@ actor FakeLaunchd {
         self.systemDisabled = systemDisabled
         self.unstoppable = unstoppable
         self.serviceDetails = serviceDetails
+        self.paths = paths
+        self.lingering = lingering
     }
 
     /// The commands that change something.
@@ -142,7 +151,7 @@ actor FakeLaunchd {
         serviceDetails[label] = text
     }
 
-    func run(_ arguments: [String]) -> ProcessOutput {
+    func run(_ arguments: [String], folders: [URL]) -> ProcessOutput {
         calls.append(arguments)
         func out(_ status: Int32, _ text: String = "", _ error: String = "") -> ProcessOutput {
             ProcessOutput(status: status, stdout: Data(text.utf8), stderr: Data(error.utf8))
@@ -158,9 +167,14 @@ actor FakeLaunchd {
             return out(0, "\n\tdisabled services = {\n" + lines.joined(separator: "\n") + "\n\t}\n")
         case "print":
             if let label {
-                return guiJobs[label] != nil
-                    ? out(0, "\(target) = {\n\tstate = running\n}\n")
-                    : out(113, "", "Could not find service \"\(label)\" in domain for user gui: 501")
+                if guiJobs[label] == nil, let left = lingering[label], left > 0, calls.contains(["bootout", target]) {
+                    lingering[label] = left - 1
+                } else if guiJobs[label] == nil {
+                    return out(113, "", "Bad request.\nCould not find service \"\(label)\" in domain for user gui: 501")
+                }
+                let file = folders.map { $0.appendingPathComponent("\(label).plist") }.first { FSScan.exists($0) }
+                let path = paths[label] ?? file?.path ?? "(submitted by smd.102)"
+                return out(0, "\(target) = {\n\tactive count = 1\n\tpath = \(path)\n\ttype = LaunchAgent\n\tstate = running\n}\n")
             }
             if target.hasPrefix("system/") {
                 let name = String(target.dropFirst("system/".count))
@@ -227,7 +241,8 @@ actor FakeHelper: PrivilegedHelper {
     }
 }
 
-/// `sfltool dumpbtm` output in the shape macOS prints it, for a Mac with two login items
+/// `sfltool dumpbtm` output in the shape macOS 27 prints it (the keys, the types and the bits
+/// after them are those of its formatter; the entries are made up), for a Mac with two login items
 /// (one an app, one a helper inside an app), a launch agent turned off in System Settings,
 /// a daemon, and a record whose file is gone. Paths are those of the fixture.
 enum BackgroundItemsFixture {
@@ -283,7 +298,7 @@ enum BackgroundItemsFixture {
           Team Identifier: RP2S87B72W
                      Type: app (0x2)
                     Flags: [  ] (0)
-              Disposition: [enabled, allowed, visible, notified] (0xb)
+              Disposition: [disabled, allowed, visible, notified] (0xa)
                Identifier: 2.eu.exelban.Stats
                       URL: file:///Applications/Stats.app/
                Generation: 4
@@ -312,7 +327,7 @@ enum BackgroundItemsFixture {
           Team Identifier: 57T9237FN3
                      Type: login item (0x4)
                     Flags: [  ] (0)
-              Disposition: [disabled, allowed, visible, not notified] (0x6)
+              Disposition: [disabled, allowed, visible, not notified] (0x2)
                Identifier: 4.net.whatsapp.WhatsApp
                       URL: file:///Applications/WhatsApp.app/
                Generation: 7

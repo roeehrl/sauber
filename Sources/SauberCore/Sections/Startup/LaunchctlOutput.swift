@@ -24,6 +24,8 @@ public struct LaunchdServiceDetail: Sendable, Equatable {
     public var plistPath: String?
     public var runAtLoad = false
     public var keepAlive = false
+    /// Seconds between runs.
+    public var startInterval: Int?
     public var state = LaunchdJobState()
 
     public init() {}
@@ -141,8 +143,10 @@ public enum LaunchctlOutput {
             guard depth == 1, let eq = line.range(of: " = ") else { continue }
             let key = String(line[..<eq.lowerBound]), value = String(line[eq.upperBound...])
             switch key {
-            case "path": detail.plistPath = value
+            // A job an app registered says "(submitted by smd.102)" instead of a path.
+            case "path": detail.plistPath = value.hasPrefix("/") ? value : nil
             case "program": detail.program = value
+            case "run interval": detail.startInterval = value.split(separator: " ").first.flatMap { Int($0) }
             case "pid": detail.state.pid = Int(value).flatMap { $0 > 0 ? $0 : nil }
             case "last exit code": detail.state.lastExit = Int(value)
             case "properties":

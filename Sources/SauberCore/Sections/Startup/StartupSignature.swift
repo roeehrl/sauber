@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import Security
 
@@ -9,7 +10,12 @@ public enum StartupSignature {
     /// not, because that would read the whole bundle and the question here is only "who
     /// signed this".
     public static func read(_ url: URL) -> StartupSigning {
-        guard FileManager.default.fileExists(atPath: url.path) else { return .missing }
+        // "Missing" is a strong word: it is what makes Sauber say an item is safe to remove.
+        // Only a path that is really not there counts, not one this account may not look at.
+        var st = stat()
+        guard stat(url.path, &st) == 0 else {
+            return (errno == ENOENT || errno == ENOTDIR) && !isOnAbsentVolume(url) ? .missing : .unknown
+        }
 
         var created: SecStaticCode?
         guard SecStaticCodeCreateWithPath(url as CFURL, [], &created) == errSecSuccess, let code = created else {
@@ -41,6 +47,13 @@ public enum StartupSignature {
         }
         let summary = SecCertificateCopySubjectSummary(leaf) as String? ?? ""
         return .developer(name: developerName(certificate: summary, team: team), team: team)
+    }
+
+    /// The path is on a disk that is not connected right now: "/Volumes/Backup/bin/tool".
+    static func isOnAbsentVolume(_ url: URL) -> Bool {
+        let parts = url.standardizedFileURL.pathComponents
+        guard parts.count > 3, parts[1] == "Volumes" else { return false }
+        return !FSScan.exists(URL(fileURLWithPath: "/Volumes/" + parts[2]))
     }
 
     /// Statuses that mean "there is a signature and the file no longer matches it".

@@ -12,15 +12,19 @@ public struct StartupSystem: Sendable {
     public var launchctl: @Sendable ([String]) async -> ProcessOutput?
     /// Who signed the program at this place.
     public var signature: @Sendable (URL) -> StartupSigning
+    /// How long to wait between two looks at a job that was told to stop.
+    public var settle: Duration
 
     public init(
         uid: UInt32,
         launchctl: @escaping @Sendable ([String]) async -> ProcessOutput?,
-        signature: @escaping @Sendable (URL) -> StartupSigning
+        signature: @escaping @Sendable (URL) -> StartupSigning,
+        settle: Duration = .milliseconds(250)
     ) {
         self.uid = uid
         self.launchctl = launchctl
         self.signature = signature
+        self.settle = settle
     }
 
     /// The real thing. launchd is only asked when `env` is the real system: a stand-in root

@@ -353,6 +353,100 @@ import Testing
         #expect(console.control == .helper)
     }
 
+    @Test func aCommandIsNeverMistakenForAMissingProgram() async throws {
+        let fx = try StartupFixture()
+        defer { fx.cleanUp() }
+        try fx.file("/usr/local/bin/tool", "binary")
+        try fx.file("/usr/libexec/plain-script", "#!/bin/sh\ntrue\n")
+        // Flags in one word, with a command that starts with a path.
+        try fx.plist(in: fx.userAgents, "local.login-shell", ["ProgramArguments": ["/bin/bash", "-lc", "/usr/local/bin/tool --serve"]])
+        // Two commands: the first does not speak for the second.
+        try fx.plist(in: fx.userAgents, "local.chain", ["ProgramArguments": ["/bin/sh", "-c", "/usr/local/bin/tool; curl example.invalid"]])
+        // A script of macOS itself carries no signature, but only macOS can put it there.
+        try fx.plist(in: fx.userAgents, "com.apple.plain", ["ProgramArguments": ["/usr/libexec/plain-script"]])
+        // Named like Apple's, and its program is gone: left alone.
+        try fx.plist(in: fx.userAgents, "com.apple.gone", ["ProgramArguments": ["/usr/libexec/gone"]])
+        let signed: [String: StartupSigning] = ["bin/tool": .developer(name: "Tool Makers", team: "TOOLMAKERS")]
+        let report = await StartupScanner(context: fx.context(), system: fx.system(FakeLaunchd(), signed: signed)).scan()
+
+        let shell = try #require(report.item("launchAgent:local.login-shell"))
+        #expect(shell.vendor == "Tool Makers")
+        let chain = try #require(report.item("launchAgent:local.chain"))
+        #expect(chain.runsCommand)
+        #expect(chain.vendor == "Shell command")
+        let plain = try #require(report.item("launchAgent:com.apple.plain"))
+        #expect(plain.signing == .apple && plain.control == .locked && !plain.canRemove)
+        let gone = try #require(report.item("launchAgent:com.apple.gone"))
+        #expect(gone.signing == .missing && gone.control == .locked && !gone.canRemove)
+        #expect(!gone.read.contains("safe to remove"))
+    }
+
+    @Test func appsSetToOpenAtLoginAreListed() async throws {
+        let fx = try StartupFixture()
+        defer { fx.cleanUp() }
+        try fx.app("Rectangle", bundleID: "com.knollsoft.Rectangle")
+        try fx.app("Carrier", bundleID: "com.example.carrier")
+        let dump = """
+        ========================
+         Records for UID 501 : 3F2504E0-4F89-11D3-9A0C-0305E82C3301
+        ========================
+
+         ServiceManagement migrated: true
+         LaunchServices registered: true
+
+         Items:
+
+         #1:
+                         UUID: 0D6A7C2B-1E44-4A77-B0C1-6E2F8A9D3B01
+                         Name: Rectangle
+               Developer Name: Ryan Hanson
+              Team Identifier: XSYZ3E4B7D
+                         Type: app (0x2)
+                        Flags: [  ] (0)
+                  Disposition: [enabled, allowed, notified] (0xb)
+                   Identifier: 2.com.knollsoft.Rectangle
+                          URL: file:///Applications/Rectangle.app/
+            Bundle Identifier: com.knollsoft.Rectangle
+                   Generation: 4
+            Parent Identifier: Ryan Hanson
+
+         #2:
+                         Name: Ryan Hanson
+                         Type: developer (0x20)
+                  Disposition: [disabled, allowed, not notified] (0x2)
+                   Identifier: Ryan Hanson
+                          URL: (null)
+
+         #3:
+                         Name: Carrier
+                         Type: app (0x2)
+                  Disposition: [disabled, allowed, notified] (0xa)
+                   Identifier: 2.com.example.carrier
+                          URL: file:///Applications/Carrier.app/
+
+         #4:
+                         Name: Nobody knows
+                  Disposition: [enabled, allowed, notified] (0xb)
+
+         #5:
+                         Name: Lost
+                         Type: login item (0x4)
+                  Disposition: [enabled, allowed, notified] (0xb)
+                   Identifier: 4.com.example.lost
+                          URL: Contents/Library/LoginItems/Lost.app
+            Parent Identifier: 2.com.example.not-there
+        """
+        let report = await StartupScanner(
+            context: fx.context(helper: FakeHelper(dump: dump)), system: fx.system(FakeLaunchd())).scan()
+        #expect(report.loginItemsRead)
+        // By the app's name, not the developer's it hangs under.
+        #expect(report.loginItems.map(\.name) == ["Rectangle"])
+        #expect(report.loginItems.first?.isOn == true)
+        #expect(report.loginItems.first?.id == "loginItem:com.knollsoft.Rectangle")
+        // One entry makes no sense and one leads nowhere: both are said, not dropped.
+        #expect(report.notes == ["Login items: 2 more entries could not be understood."])
+    }
+
     // MARK: - Degrading
 
     @Test func withoutTheHelperLoginItemsAreReportedAsUnread() async throws {
@@ -380,6 +474,9 @@ import Testing
         let report = await scan(fx, helper: FakeHelper(dump: nil))
         #expect(!report.loginItemsRead)
         #expect(report.backgroundItems.count == 12)
+        // Neither does an error printed with a good exit status count as an empty record.
+        let nonsense = await scan(fx, helper: FakeHelper(dump: "Error fetching the database dump: denied"))
+        #expect(!nonsense.loginItemsRead)
     }
 
     @Test func withoutTheHelperALoginHelperLaunchdHasLoadedIsStillShown() async throws {
@@ -440,6 +537,8 @@ import Testing
         #expect(unknown.runs.isEmpty)
         #expect(unknown.when == "Not readable")
         #expect(unknown.signing == .unknown)
+        // Its label is only a guess from the file's name, so the helper is not asked to act on it.
+        #expect(unknown.control == .systemSettings)
         #expect(unknown.read.hasPrefix("Only an administrator may read its property list"))
     }
 
