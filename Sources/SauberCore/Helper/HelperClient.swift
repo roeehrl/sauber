@@ -7,7 +7,7 @@ import Synchronization
 /// The helper is a launch daemon inside the app (`Contents/Library/LaunchDaemons`), so macOS
 /// installs and removes it with the app, lists it under Login Items, and asks the user to
 /// allow it once. Tasks go over XPC to the helper's Mach service; the connection only
-/// opens to a helper signed by the same team as the app.
+/// opens to Sauber's helper, signed by the same team as the app.
 public final class SauberHelperClient: PrivilegedHelper {
     private let requirement: String
 
@@ -16,13 +16,15 @@ public final class SauberHelperClient: PrivilegedHelper {
 
     /// Nil unless `team` is an Apple developer team.
     public init?(team: String) {
-        guard let requirement = HelperSigning.requirement(team: team) else { return nil }
+        guard let requirement = HelperSigning.requirement(team: team, identifiers: HelperSigning.helperIdentifiers) else {
+            return nil
+        }
         self.requirement = requirement
     }
 
     /// Whether this copy of the app carries the helper at all.
     public static var isBundled: Bool {
-        guard let app = AppInfo.appBundleURL else { return false }
+        guard let app = SauberBundle.url else { return false }
         let fm = FileManager.default
         return fm.fileExists(atPath: app.appendingPathComponent("Contents/Library/LaunchDaemons/\(plistName)").path)
             && fm.isExecutableFile(atPath: app.appendingPathComponent("Contents/MacOS/SauberHelper").path)

@@ -99,10 +99,16 @@ public final class SecureFolder {
         defer { closedir(dir) }
         rewinddir(dir)
         var out: [String] = []
+        // The name is read where it lies. An entry is only as long as its name, so copying
+        // the whole record out would read past its end.
+        guard let nameOffset = MemoryLayout<dirent>.offset(of: \dirent.d_name) else { return [] }
         while let entry = readdir(dir) {
             let length = Int(entry.pointee.d_namlen)
-            let name = withUnsafeBytes(of: entry.pointee.d_name) { String(decoding: $0.prefix(length), as: UTF8.self) }
-            if Self.isPlainName(name) { out.append(name) }
+            let bytes = UnsafeRawBufferPointer(start: UnsafeRawPointer(entry).advanced(by: nameOffset), count: length)
+            // A name that is not text cannot be asked for again by name, so it is left out
+            // and what it names is left alone.
+            guard let name = String(validating: bytes, as: UTF8.self), Self.isPlainName(name) else { continue }
+            out.append(name)
         }
         return out.sorted()
     }
@@ -131,6 +137,44 @@ public final class SecureFolder {
         guard depth < Self.maximumDepth, st.st_dev == device, let folder = subfolder(name) else { return tally }
         for child in folder.names() {
             tally.add(folder.measure(child, depth: depth + 1))
+        }
+        return tally
+    }
+
+    /// What the folder `name` holds, without the folder itself. Nothing if it is not a
+    /// folder.
+    public func measureContents(of name: String) -> SecureTally {
+        var tally = SecureTally()
+        guard let st = status(of: name), Self.isFolder(st), st.st_dev == device, let folder = subfolder(name) else {
+            return tally
+        }
+        for child in folder.names() {
+            tally.add(folder.measure(child, depth: 1))
+        }
+        return tally
+    }
+
+    /// Empties the folder `name` and keeps the folder itself, with its owner and its
+    /// permissions. Nothing happens if it is not a folder.
+    public func removeContents(of name: String) -> SecureTally {
+        var tally = SecureTally()
+        guard let st = status(of: name), Self.isFolder(st) else { return tally }
+        let shown = path + "/" + name
+        guard st.st_dev == device else {
+            tally.fail("\(shown) is on another volume")
+            return tally
+        }
+        guard let folder = subfolder(name) else {
+            tally.fail("\(shown) could not be opened")
+            return tally
+        }
+        // The folder that was opened must be the one that was looked at a moment ago.
+        guard folder.inode == st.st_ino, folder.device == st.st_dev else {
+            tally.fail("\(shown) changed while it was being emptied")
+            return tally
+        }
+        for child in folder.names() {
+            tally.add(folder.remove(child, depth: 1))
         }
         return tally
     }

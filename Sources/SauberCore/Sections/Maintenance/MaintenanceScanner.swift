@@ -51,7 +51,7 @@ public struct MaintenanceScanner: Sendable {
     /// on the real system.
     public var schedule: ScheduleInstaller {
         ScheduleInstaller(
-            env: context.env, appBundle: AppInfo.appBundleURL, userID: userID,
+            env: context.env, appBundle: SauberBundle.url, userID: userID,
             launchctl: context.env.isRealRoot ? URL(fileURLWithPath: "/bin/launchctl") : nil)
     }
 

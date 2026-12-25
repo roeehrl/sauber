@@ -6,7 +6,7 @@ public enum HelperFactory {
     /// answers code signed by its own team. A build without both (`swift build`, tests, an
     /// ad hoc signature) gets the stand-in that says the helper is not available.
     public static func make() -> any PrivilegedHelper {
-        guard AppInfo.appBundleURL != nil,
+        guard SauberBundle.url != nil,
               let team = HelperSigning.ownTeamIdentifier(),
               let client = SauberHelperClient(team: team)
         else { return UnavailableHelper() }

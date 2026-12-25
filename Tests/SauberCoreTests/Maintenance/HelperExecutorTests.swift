@@ -1,4 +1,5 @@
 import Foundation
+import Security
 import Testing
 @testable import SauberCore
 
@@ -199,7 +200,9 @@ import Testing
         let cleaned = run.execute(.cleanSystemJunk, callerUID: 501)
         #expect(cleaned.ok)
         #expect(cleaned.bytes == measured.bytes)
-        #expect(!fx.exists("/Library/Caches/com.vendor.app"))
+        // The cache folder is emptied and stays.
+        #expect(!fx.exists("/Library/Caches/com.vendor.app/blob.bin"))
+        #expect(fx.exists("/Library/Caches/com.vendor.app"))
         #expect(!fx.exists("/Library/Logs/old.log"))
         #expect(fx.exists("/Library/Logs/new.log"))
     }
@@ -275,6 +278,61 @@ import Testing
         #expect(HelperSigning.requirement(team: "\" or anchor") == nil)
         #expect(SauberHelperClient(team: "not a team") == nil)
         #expect(SauberHelperClient(team: "AB12CD34EF") != nil)
+    }
+
+    @Test func theHelperAnswersOnlySaubersAppAndCommand() {
+        #expect(HelperSigning.appIdentifiers == ["io.github.roeehrl.sauber", "io.github.roeehrl.sauber.cli"])
+        #expect(HelperSigning.requirement(team: "AB12CD34EF", identifiers: HelperSigning.appIdentifiers)
+            == "(identifier \"io.github.roeehrl.sauber\" or identifier \"io.github.roeehrl.sauber.cli\") and anchor apple generic and certificate leaf[subject.OU] = \"AB12CD34EF\"")
+    }
+
+    @Test func theAppTalksOnlyToSaubersHelper() {
+        #expect(HelperSigning.helperIdentifiers == [AppInfo.helperLabel])
+        #expect(HelperSigning.requirement(team: "AB12CD34EF", identifiers: HelperSigning.helperIdentifiers)
+            == "(identifier \"io.github.roeehrl.sauber.helper\") and anchor apple generic and certificate leaf[subject.OU] = \"AB12CD34EF\"")
+    }
+
+    @Test func aRequirementIsNeverBuiltFromAnythingElse() {
+        #expect(HelperSigning.requirement(team: "AB12CD34EF", identifiers: []) == nil)
+        #expect(HelperSigning.requirement(team: "not a team", identifiers: HelperSigning.appIdentifiers) == nil)
+        for identifier in ["", "a b", "a\" or anchor apple", "a/b", "sauber*", "naïve.app"] {
+            #expect(HelperSigning.requirement(team: "AB12CD34EF", identifiers: ["io.github.roeehrl.sauber", identifier]) == nil)
+            #expect(!HelperSigning.isSigningIdentifier(identifier))
+        }
+        #expect(HelperSigning.isSigningIdentifier("io.github.roeehrl.sauber-2.cli"))
+    }
+
+    @Test func theRequirementsAreOnesMacOSUnderstands() throws {
+        for identifiers in [HelperSigning.appIdentifiers, HelperSigning.helperIdentifiers] {
+            let text = try #require(HelperSigning.requirement(team: "AB12CD34EF", identifiers: identifiers))
+            var requirement: SecRequirement?
+            #expect(SecRequirementCreateWithString(text as CFString, SecCSFlags(), &requirement) == errSecSuccess)
+            #expect(requirement != nil)
+        }
+    }
+
+    @Test func onlySauberCountsAsTheApp() async throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        func app(_ name: String, identifier: String?) throws -> URL {
+            let app = try fx.folder("/Applications/\(name).app")
+            let contents = try fx.folder("/Applications/\(name).app/Contents")
+            if let identifier {
+                let info: [String: Any] = ["CFBundleIdentifier": identifier, "CFBundleShortVersionString": "1.0"]
+                try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
+                    .write(to: contents.appendingPathComponent("Info.plist"))
+            }
+            return app
+        }
+        #expect(SauberBundle.isSauber(try app("Sauber", identifier: AppInfo.bundleID)))
+        #expect(!SauberBundle.isSauber(try app("Xcode", identifier: "com.apple.dt.Xcode")))
+        #expect(!SauberBundle.isSauber(try app("Other", identifier: AppInfo.bundleID + ".other")))
+        #expect(!SauberBundle.isSauber(try app("Bare", identifier: nil)))
+        #expect(!SauberBundle.isSauber(fx.url("/Applications/Missing.app")))
+        // The test runner is not inside Sauber.app, whatever app it is inside.
+        #expect(SauberBundle.url == nil)
+        #expect(!SauberBundle.showsSampleData)
+        #expect(await HelperFactory.make().status() == .unavailable)
     }
 }
 

@@ -165,11 +165,14 @@ public final class MaintenanceModel: SectionModel {
     public func applySchedule(_ settings: SauberSettings) async {
         scheduleProblem = nil
         guard !context.isDemo else { return }
+        // The same work as `ScheduledScan.apply`, in this context's home folder: a model on
+        // stand-in data never reaches the real LaunchAgents folder or launchd.
+        let installer = MaintenanceScanner(context: context).schedule
         let failure: String? = await withCheckedContinuation { continuation in
             // launchctl is slow enough to keep off the main thread.
             DispatchQueue.global(qos: .userInitiated).async {
                 do {
-                    try ScheduledScan.apply(settings)
+                    try installer.apply(settings)
                     continuation.resume(returning: nil)
                 } catch {
                     continuation.resume(returning: "\(error)")

@@ -123,6 +123,23 @@ import Testing
         #expect(!FSScan.exists(installer.plistURL))
     }
 
+    @Test func anAppThatMacOSRunsFromATemporaryPlaceIsNotScheduled() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        try fx.tool("/private/var/folders/xx/T/AppTranslocation/1234-ABCD/d/Sauber.app/Contents/Resources/bin/sauber")
+        let app = fx.url("/private/var/folders/xx/T/AppTranslocation/1234-ABCD/d/Sauber.app")
+        let installer = makeInstaller(fx, app: app)
+        #expect(throws: ScheduleError.appWillMove) { try installer.apply(weekly()) }
+        #expect(!FSScan.exists(installer.plistURL))
+        // Turning the schedule off still works from there.
+        try installer.apply(SauberSettings())
+    }
+
+    @Test func theRealScheduleIsOutOfReachOfATestRun() throws {
+        // The test runner sits inside some other app, or none: never Sauber.app.
+        #expect(ScheduleInstaller.live().appBundle == nil)
+    }
+
     @Test func aFileThatIsNotSaubersLaunchAgentDoesNotCountAsInstalled() throws {
         let fx = try MaintenanceFixture()
         defer { fx.cleanUp() }

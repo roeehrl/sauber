@@ -6,6 +6,7 @@ import Synchronization
 public enum ScheduleError: Error, Sendable, Equatable, CustomStringConvertible {
     case notInAppBundle
     case commandMissing(String)
+    case appWillMove
     case cannotWrite(String)
     case cannotRemove(String)
     case launchctl(String)
@@ -14,6 +15,7 @@ public enum ScheduleError: Error, Sendable, Equatable, CustomStringConvertible {
         switch self {
         case .notInAppBundle: "Sauber is not running from its app, so nothing was changed"
         case .commandMissing(let path): "The scan command is missing from the app: \(path)"
+        case .appWillMove: "macOS is running Sauber from a temporary place. Move it to the Applications folder and open it again, then set the schedule"
         case .cannotWrite(let why): "The schedule could not be saved: \(why)"
         case .cannotRemove(let why): "The schedule could not be removed: \(why)"
         case .launchctl(let why): "macOS did not accept the schedule: \(why)"
@@ -24,12 +26,14 @@ public enum ScheduleError: Error, Sendable, Equatable, CustomStringConvertible {
 /// "Open Sauber at login".
 public enum LoginItem {
     public static var isEnabled: Bool {
-        isTheApp && SMAppService.mainApp.status == .enabled
+        isTheApp && !SauberBundle.showsSampleData && SMAppService.mainApp.status == .enabled
     }
 
     /// Adds Sauber to the user's login items or takes it out. Throws when this is not the
     /// app itself, or when macOS refuses.
     public static func setEnabled(_ on: Bool) throws {
+        // Sample data: the switch moves and nothing is registered.
+        guard !SauberBundle.showsSampleData else { return }
         guard isTheApp else { throw ScheduleError.notInAppBundle }
         let service = SMAppService.mainApp
         if on {
@@ -86,9 +90,11 @@ public struct ScheduleInstaller: Sendable {
         self.launchctl = launchctl
     }
 
+    /// The real thing: the user's own LaunchAgents folder and launchd. Only Sauber.app
+    /// counts as the app, and a copy started to show sample data changes nothing.
     public static func live() -> ScheduleInstaller {
         ScheduleInstaller(
-            env: .live(), appBundle: AppInfo.appBundleURL, userID: getuid(),
+            env: SauberBundle.showsSampleData ? .demo() : .live(), appBundle: SauberBundle.url, userID: getuid(),
             launchctl: URL(fileURLWithPath: "/bin/launchctl"))
     }
 
@@ -175,6 +181,9 @@ public struct ScheduleInstaller: Sendable {
         guard FileManager.default.isExecutableFile(atPath: program.path) else {
             throw ScheduleError.commandMissing(program.path)
         }
+        // An app opened straight from a download runs from a folder macOS makes up for the
+        // occasion. A schedule that points there would stop working without a word.
+        guard !program.pathComponents.contains("AppTranslocation") else { throw ScheduleError.appWillMove }
         let data: Data
         do {
             data = try plistData(settings, program: program)

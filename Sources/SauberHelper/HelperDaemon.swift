@@ -21,9 +21,10 @@ enum HelperDaemon {
             exit(64)
         }
 
-        // Only code signed by the same developer team as this helper may talk to it. A
-        // helper without a team (an ad hoc build) has no one it can trust and refuses all.
-        let requirement = HelperSigning.sameTeamRequirement()
+        // Only Sauber's app and command, signed by the same developer team as this helper,
+        // may talk to it. A helper without a team (an ad hoc build) has no one it can trust
+        // and refuses all.
+        let requirement = HelperSigning.callerRequirement()
         if requirement == nil {
             FileHandle.standardError.write(Data("SauberHelper is not signed by a developer team: every connection is refused.\n".utf8))
         }

@@ -69,15 +69,19 @@ import Testing
         #expect(done.bytes == measured.bytes)
         #expect(done.files == measured.files)
 
-        // Gone: the caches and the old logs.
-        for path in ["/Library/Caches/com.vendor.app", "/Library/Caches/loose-cache.db", "/Library/Logs/old.log",
+        // Gone: what the caches held, the loose cache file and the old logs.
+        for path in ["/Library/Caches/com.vendor.app/blob.bin", "/Library/Caches/com.vendor.app/deep",
+                     "/Library/Caches/com.vendor.app/escape", "/Library/Caches/loose-cache.db", "/Library/Logs/old.log",
                      "/Library/Logs/DiagnosticReports/crash.ips", "/private/var/log/system.log.3.gz"] {
             #expect(!fx.exists(path), "\(path) should be gone")
         }
-        // Still there: kept caches, hidden files, links, new logs, files that are not logs,
-        // the folders themselves, and everything a link points to.
+        // Still there: the cache folder itself (emptied), kept caches, hidden files, links,
+        // new logs, files that are not logs, the folders themselves, and everything a link
+        // points to.
+        #expect(FSScan.children(fx.url("/Library/Caches/com.vendor.app")).isEmpty)
         for path in [
-            "/Library/Caches", "/Library/Caches/ColorSync/profiles.bin", "/Library/Caches/Desktop Pictures/lock.png",
+            "/Library/Caches", "/Library/Caches/com.vendor.app",
+            "/Library/Caches/ColorSync/profiles.bin", "/Library/Caches/Desktop Pictures/lock.png",
             "/Library/Caches/com.apple.iconservices.store/icons.bin",
             "/Library/Caches/com.apple.amsengagementd.classicdatavault/vault.bin", "/Library/Caches/.hidden",
             "/Library/Caches/link-to-documents", "/Users/tester/Documents/thesis.txt", "/Users/tester/Documents/old.log",
@@ -89,6 +93,40 @@ import Testing
 
         // A second pass finds nothing left to do.
         #expect(plan.measure().items.isEmpty)
+    }
+
+    @Test func aCacheFolderKeepsItsPermissionsWhenItIsEmptied() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        try fx.file("/Library/Caches/com.vendor.daemon/state/blob.bin", bytes: 20_000)
+        let folder = fx.url("/Library/Caches/com.vendor.daemon")
+        try FileManager.default.setAttributes([.posixPermissions: 0o711], ofItemAtPath: folder.path)
+        let before = try #require(try FileManager.default.attributesOfItem(atPath: folder.path)[.systemFileNumber] as? NSNumber)
+
+        let done = HelperJunkPlan(root: fx.root).clean()
+        #expect(done.failures.isEmpty)
+        #expect(done.items.map(\.path) == ["/Library/Caches/com.vendor.daemon"])
+        #expect(done.bytes >= 20_000)
+
+        // The very same folder, not a new one in its place.
+        let attributes = try FileManager.default.attributesOfItem(atPath: folder.path)
+        #expect(attributes[.systemFileNumber] as? NSNumber == before)
+        #expect((attributes[.posixPermissions] as? NSNumber)?.intValue == 0o711)
+        #expect(FSScan.children(folder).isEmpty)
+    }
+
+    @Test func aCacheThatIsALinkToAFolderIsNeitherEmptiedNorRemoved() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        try fx.file("/Users/tester/Documents/thesis.txt")
+        try fx.link("/Library/Caches/com.vendor.app", to: "/Users/tester/Documents")
+        let plan = HelperJunkPlan(root: fx.root)
+        #expect(plan.measure().items.isEmpty)
+        let done = plan.clean()
+        #expect(done.items.isEmpty)
+        #expect(done.failures.isEmpty)
+        #expect(fx.exists("/Library/Caches/com.vendor.app"))
+        #expect(fx.exists("/Users/tester/Documents/thesis.txt"))
     }
 
     @Test func aLogFolderThatIsALinkIsLeftAlone() throws {
@@ -196,6 +234,58 @@ import Testing
         #expect(tree.failures.isEmpty)
         #expect(!fx.exists("/Library/Caches/tree"))
         #expect(fx.exists("/Users/tester/Documents/thesis.txt"))
+    }
+
+    @Test func emptyingAFolderKeepsTheFolderAndWhatLinksPointTo() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        try fx.file("/Users/tester/Documents/thesis.txt")
+        try fx.file("/Library/Caches/tree/inner/file", bytes: 20_000)
+        try fx.file("/Library/Caches/tree/.hidden", bytes: 4_096)
+        try fx.link("/Library/Caches/tree/link", to: "/Users/tester/Documents")
+        try fx.file("/Library/Caches/loose")
+        try fx.link("/Library/Caches/linked", to: "/Users/tester/Documents")
+        let folder = try #require(SecureFolder.open("/Library/Caches", below: fx.root))
+
+        let measured = folder.measureContents(of: "tree")
+        #expect(measured.items == 3)
+        #expect(measured.bytes >= 24_000)
+        #expect(fx.exists("/Library/Caches/tree/inner/file"))
+
+        let emptied = folder.removeContents(of: "tree")
+        #expect(emptied.items == 3)
+        #expect(emptied.bytes == measured.bytes)
+        #expect(emptied.failures.isEmpty)
+        #expect(fx.exists("/Library/Caches/tree"))
+        #expect(folder.subfolder("tree")?.names() == [])
+        #expect(fx.exists("/Users/tester/Documents/thesis.txt"))
+
+        // A file and a link are not folders: nothing is measured and nothing happens.
+        for name in ["loose", "linked", "missing", "..", "tree/inner"] {
+            #expect(folder.measureContents(of: name) == SecureTally())
+            #expect(folder.removeContents(of: name) == SecureTally())
+        }
+        #expect(fx.exists("/Library/Caches/loose"))
+        #expect(fx.exists("/Library/Caches/linked"))
+        #expect(fx.exists("/Users/tester/Documents/thesis.txt"))
+    }
+
+    @Test func aFolderWithManyLongNamesIsListedWhole() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        let long = String(repeating: "n", count: 200)
+        var expected: [String] = []
+        for i in 0..<600 {
+            let name = "\(long)-\(String(format: "%04d", i)).cache"
+            expected.append(name)
+            try fx.file("/Library/Caches/many/\(name)", bytes: 1)
+        }
+        try fx.file("/Library/Caches/many/ünïcödé-名前.cache", bytes: 1)
+        let folder = try #require(SecureFolder.open("/Library/Caches/many", below: fx.root))
+        let names = folder.names()
+        #expect(names.count == 601)
+        #expect(Set(names).isSuperset(of: expected))
+        #expect(names.contains { $0.hasSuffix("名前.cache") })
     }
 
     @Test func namesThatAreNotOneStepAreRefused() throws {

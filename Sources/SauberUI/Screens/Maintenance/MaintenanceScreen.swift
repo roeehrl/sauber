@@ -379,7 +379,8 @@ private struct HelperPanel: View {
                     }
                     .padding(.horizontal, 10)
                     .frame(height: 44)
-                    .disabled(model.helperBusy || model.report == nil)
+                    // Not while a task is running: removing the helper would cut it off.
+                    .disabled(model.helperBusy || model.report == nil || !model.running.isEmpty)
                 }
             }
         }

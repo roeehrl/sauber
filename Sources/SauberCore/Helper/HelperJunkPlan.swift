@@ -22,6 +22,8 @@ public struct HelperJunkItem: Sendable, Equatable {
 /// name a path, it can only ask for this list to be measured or cleared.
 ///
 /// - Caches: what is directly inside /Library/Caches, except a few that are not plain caches.
+///   A cache folder is emptied and stays, so whoever owns it finds it where it was, with
+///   the owner and permissions it had. A loose file is removed.
 /// - Logs: log files in /Library/Logs and /private/var/log that have not changed for a
 ///   week. Folders stay; so does any file that is not named like a log.
 ///
@@ -99,7 +101,12 @@ public struct HelperJunkPlan: Sendable {
             for name in caches.names() where !Self.isKeptCache(name) {
                 // Only real files and folders. A link stays where it is.
                 guard let st = caches.status(of: name), SecureFolder.isFolder(st) || SecureFolder.isFile(st) else { continue }
-                let tally = remove ? caches.remove(name) : caches.measure(name)
+                let tally: SecureTally
+                if SecureFolder.isFolder(st) {
+                    tally = remove ? caches.removeContents(of: name) : caches.measureContents(of: name)
+                } else {
+                    tally = remove ? caches.remove(name) : caches.measure(name)
+                }
                 result.failures += tally.failures
                 if tally.bytes > 0 || tally.items > 0 {
                     result.items.append(HelperJunkItem(
