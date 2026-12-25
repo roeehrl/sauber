@@ -61,6 +61,9 @@ done
 [ -x "$ROOT/scripts/build-app.sh" ] || die "scripts/build-app.sh is missing"
 [ -r "$KEY" ] || die "release key not found at $KEY; create it once with scripts/make-release-key.sh"
 [ -z "$NOTES_FILE" ] || [ -r "$NOTES_FILE" ] || die "cannot read NOTES_FILE $NOTES_FILE"
+# The script works from the repository's root: keep relative paths pointing where they did.
+case "$KEY" in /*) ;; *) KEY="$PWD/$KEY" ;; esac
+case "$NOTES_FILE" in "" | /*) ;; *) NOTES_FILE="$PWD/$NOTES_FILE" ;; esac
 
 say "Checking the tag and the working tree"
 cd "$ROOT"

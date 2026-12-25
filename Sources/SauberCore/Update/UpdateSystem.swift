@@ -92,7 +92,9 @@ public enum DiskImage {
             throw UpdateError.imageFailed(UpdateError.text(error))
         }
         guard second.ok else {
-            throw UpdateError.imageFailed(second.errorText.trimmingCharacters(in: .whitespacesAndNewlines))
+            // The reason is the last line; before it hdiutil says that it is deprecated.
+            let reason = second.errorText.split(whereSeparator: \.isNewline).last.map(String.init)
+            throw UpdateError.imageFailed(reason ?? "hdiutil ended with status \(second.status)")
         }
     }
 

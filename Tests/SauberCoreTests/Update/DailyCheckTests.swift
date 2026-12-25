@@ -99,6 +99,38 @@ import Testing
         let result = await updater.dailyCheck()
         #expect(result.status == nil)
         #expect(result.problem == .needsToken)
+
+        // GitHub has answered: that was the check of the day, and it still says why.
+        clock.advance(hours: 12)
+        let again = await updater.dailyCheck()
+        #expect(again.problem == .needsToken)
+        #expect(empty.count(SignedRelease.latest) == 1)
+        clock.advance(hours: 12.1)
+        _ = await updater.dailyCheck()
+        #expect(empty.count(SignedRelease.latest) == 2)
+    }
+
+    @Test func aRefusalKeepsWhatWasFoundBefore() async {
+        context.settings.update { $0.updateCheck = .on }
+        _ = await updater().dailyCheck()
+        clock.advance(hours: 25)
+        github.serve(SignedRelease.latest, status: 401)
+        for _ in 0..<2 {
+            let result = await updater().dailyCheck()
+            #expect(result.problem == .tokenRefused)
+            #expect(result.status?.release.version == "1.5.0")
+        }
+        #expect(fetches == 2)
+    }
+
+    @Test func aNewTokenIsTriedAtOnce() async throws {
+        context.settings.update { $0.updateCheck = .on }
+        github.serve(SignedRelease.latest, status: 401)
+        #expect(await updater().dailyCheck().problem == .tokenRefused)
+        try release.publish(on: github)
+        let updater = updater()
+        try updater.storeToken("ghp_new")
+        #expect(await updater.dailyCheck().fetched)
     }
 
     @Test func aCheckTheUserAsksForAlwaysFetches() async throws {

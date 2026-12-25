@@ -325,7 +325,9 @@ private struct UpdateChecksGroup: View {
         return VStack(spacing: 0) {
             if !first { Hairline() }
             HStack(spacing: 10) {
+                // The mockup's key lies on its side, with the bow at the bottom left.
                 SBIcon(icon, size: 16).foregroundStyle(t.ink3)
+                    .rotationEffect(.degrees(icon == .key ? -135 : 0))
                 Text(UpdateCLI.name(step)).font(.sb(13, .medium)).lineLimit(1)
                     .frame(width: 124, alignment: .leading)
                 Text(failure ?? text).font(.sb(12)).foregroundStyle(failure == nil ? t.ink3 : t.red)
@@ -384,9 +386,9 @@ private struct UpdateDailyCheckGroup: View {
         UpdateGroup(title: "Checking for new versions", trailing: UpdateWording.lastChecked(m.lastChecked)) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(title).font(.sb(13, .medium)).lineLimit(1)
+                    Text(title).font(.sb(13, .medium)).lineLimit(1).frame(minHeight: 17)
                     Text("Only the release list is fetched; nothing about you is sent.")
-                        .font(.sb(12)).foregroundStyle(t.ink3).lineLimit(2)
+                        .font(.sb(12)).foregroundStyle(t.ink3).lineLimit(2).frame(minHeight: 17)
                 }
                 Spacer(minLength: 0)
                 SBSwitch(Binding(get: { m.dailyCheck == .on }, set: { m.setDailyCheck($0) }), label: title)
@@ -412,9 +414,9 @@ private struct UpdateTokenGroup: View {
         UpdateGroup(title: "GitHub access") {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("GitHub token").font(.sb(13, .medium)).lineLimit(1)
+                    Text("GitHub token").font(.sb(13, .medium)).lineLimit(1).frame(minHeight: 17)
                     Text("Read-only is enough. Kept in your Keychain.")
-                        .font(.sb(12)).foregroundStyle(t.ink3).lineLimit(2)
+                        .font(.sb(12)).foregroundStyle(t.ink3).lineLimit(2).frame(minHeight: 17)
                 }
                 .layoutPriority(1)
                 Spacer(minLength: 0)

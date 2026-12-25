@@ -136,7 +136,7 @@ public struct Updater: Sendable {
 
     /// The check Sauber makes by itself: only when the user allowed it, and at most once
     /// in 24 hours; in between it answers from what it remembers. Quiet when GitHub cannot
-    /// be reached.
+    /// be reached. "GitHub said no" counts as the day's check too; being offline does not.
     public func dailyCheck() async -> DailyCheck {
         let remembered = cachedStatus()
         guard !context.isDemo, context.settings.value.updateCheck == .on else {
@@ -148,9 +148,16 @@ public struct Updater: Sendable {
                 return DailyCheck(status: remembered, fetched: false, problem: nil)
             }
         }
+        if let refused = readRecord()?.refused {
+            let age = context.env.now().timeIntervalSince(refused.at)
+            if age >= 0, age < Self.checkInterval {
+                return DailyCheck(status: remembered, fetched: false, problem: refused.reason.error)
+            }
+        }
         do {
             return DailyCheck(status: try await checkNow(), fetched: true, problem: nil)
         } catch {
+            remember(refusal: error)
             return DailyCheck(
                 status: remembered, fetched: false,
                 problem: (error as? UpdateError) ?? .offline(UpdateError.text(error)))
@@ -159,12 +166,32 @@ public struct Updater: Sendable {
 
     /// The answer of the last check, from the state file.
     public func cachedStatus() -> UpdateStatus? {
-        guard !context.isDemo, let record: CheckRecord = read(checkFile) else { return nil }
-        return UpdateStatus(release: record.release, checkedAt: record.at, current: parts.currentVersion)
+        guard let record = readRecord(), let release = record.release, let at = record.at else { return nil }
+        return UpdateStatus(release: release, checkedAt: at, current: parts.currentVersion)
+    }
+
+    private func readRecord() -> CheckRecord? {
+        context.isDemo ? nil : read(checkFile)
     }
 
     private func remember(_ status: UpdateStatus) {
         write(CheckRecord(at: status.checkedAt, release: status.release), to: checkFile)
+    }
+
+    /// Notes that GitHub answered but showed no release, so the daily check does not ask
+    /// again all day long. Keeps what an earlier check found.
+    private func remember(refusal error: any Error) {
+        guard let reason = CheckRecord.Reason(error) else { return }
+        var record = readRecord() ?? CheckRecord()
+        record.refused = CheckRecord.Refusal(at: context.env.now(), reason: reason)
+        write(record, to: checkFile)
+    }
+
+    /// With another token GitHub may answer differently: the next daily check asks.
+    private func forgetRefusal() {
+        guard var record = readRecord(), record.refused != nil else { return }
+        record.refused = nil
+        write(record, to: checkFile)
     }
 
     // MARK: - The token
@@ -177,6 +204,7 @@ public struct Updater: Sendable {
         guard !context.isDemo else { return }
         guard let token = GitHubToken.clean(text) else { throw UpdateError.notAToken }
         try parts.tokens.write(token)
+        forgetRefusal()
     }
 
     public func removeToken() throws {
@@ -204,9 +232,43 @@ public struct Updater: Sendable {
 
     // MARK: - State files
 
+    /// What the last checks came back with.
     private struct CheckRecord: Codable {
-        var at: Date
-        var release: Release
+        /// The newest release found, and when.
+        var at: Date?
+        var release: Release?
+        /// The last time GitHub answered without showing a release, if that came after.
+        var refused: Refusal?
+
+        struct Refusal: Codable {
+            var at: Date
+            var reason: Reason
+        }
+
+        /// The answers that will be the same an hour later. Anything else (no network, a
+        /// GitHub outage) is worth another try and is not written down.
+        enum Reason: String, Codable {
+            case needsToken, tokenCannotSeeRepository, tokenRefused, noReleases
+
+            init?(_ error: any Error) {
+                switch error as? UpdateError {
+                case .needsToken: self = .needsToken
+                case .tokenCannotSeeRepository: self = .tokenCannotSeeRepository
+                case .tokenRefused: self = .tokenRefused
+                case .noReleases: self = .noReleases
+                default: return nil
+                }
+            }
+
+            var error: UpdateError {
+                switch self {
+                case .needsToken: .needsToken
+                case .tokenCannotSeeRepository: .tokenCannotSeeRepository
+                case .tokenRefused: .tokenRefused
+                case .noReleases: .noReleases
+                }
+            }
+        }
     }
 
     var checkFile: URL { context.paths.state.appendingPathComponent("update-check.json") }

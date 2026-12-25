@@ -265,6 +265,19 @@ import Testing
         #expect(!entries.contains { $0.kind == .update })
     }
 
+    @Test func anInstallThatIsStoppedStillClearsUpAfterItself() async throws {
+        // Stopped while macOS looks at the new app: nothing is replaced, nothing is left.
+        var stopping = system()
+        stopping.assess = { _ in withUnsafeCurrentTask { $0?.cancel() } }
+        let updater = updater(system: stopping)
+        let release = try await latest()
+        let install = Task { try await updater.install(release) }
+        await #expect(throws: CancellationError.self) { try await install.value }
+        #expect(appVersion(at: installed) == "1.4.2")
+        #expect(leftBeside(installed).isEmpty)
+        #expect(downloads.isEmpty)
+    }
+
     @Test func refusesWhatIsNotNewer() async throws {
         let release = try await latest()
         await #expect(throws: UpdateError.alreadyNewest("1.5.0")) {

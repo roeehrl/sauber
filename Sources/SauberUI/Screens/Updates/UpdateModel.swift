@@ -228,7 +228,8 @@ public final class UpdateModel {
     private func show(_ error: any Error) {
         problem = UpdateError.text(error)
         if let known = error as? UpdateError {
-            if known.wantsToken { needsToken = true }
+            // Being offline says nothing about the token; any other answer does.
+            if case .offline = known {} else { needsToken = known.wantsToken }
             if case .blocked(let why) = known { blocker = why }
         }
     }
@@ -243,7 +244,7 @@ public final class UpdateModel {
             problem = UpdateError.text(error)
             return
         }
-        needsToken = false
+        // The row stays until GitHub has answered with the new token.
         await checkNow()
     }
 

@@ -75,7 +75,10 @@ extension Updater {
         }
 
         events(.stage(.cleaningUp))
-        let left = await clearAway(folders)
+        // In a task of its own: an install that was stopped half-way must still be able to
+        // eject the disk image and clear its folders away.
+        let used = folders
+        let left = await Task { await clearAway(used) }.value
         var done = try outcome.get()
         if !left.isEmpty {
             done.leftBehind = left
