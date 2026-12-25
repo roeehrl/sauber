@@ -8,6 +8,7 @@ public enum SafetyError: Error, Sendable, Equatable, CustomStringConvertible {
     case protected(String)
     case tooBroad(String)
     case leavesItsFolder(String)
+    case anotherVolume(String)
 
     public var description: String {
         switch self {
@@ -17,6 +18,7 @@ public enum SafetyError: Error, Sendable, Equatable, CustomStringConvertible {
         case .protected(let p): "\(p) is protected and is never removed"
         case .tooBroad(let p): "\(p) is a whole top-level folder"
         case .leavesItsFolder(let p): "\(p) leads through a link to somewhere else"
+        case .anotherVolume(let p): "\(p) is on another disk, which Sauber does not clean"
         }
     }
 }
@@ -81,6 +83,18 @@ public struct PathSafety: Sendable {
         if std.path != real.path, relative(real, to: homeResolved) == nil, !isAllowedOutsideHome(real, method: method) {
             throw SafetyError.leavesItsFolder(path)
         }
+        try checkVolume(std)
+    }
+
+    /// Throws when `url` is on another volume than the folders Sauber cleans: a disk, disk
+    /// image or network share is mounted there or further up. A mounted disk looks like any
+    /// other folder, and removing it would remove everything on the disk.
+    public func checkVolume(_ url: URL) throws {
+        // Nothing there, so nothing to remove.
+        guard let volume = env.volume(of: url) else { return }
+        let below = relative(url, to: env.home) ?? relative(url, to: homeResolved)
+        let expected = env.volume(of: below == nil ? url.deletingLastPathComponent() : homeResolved)
+        guard volume == expected else { throw SafetyError.anotherVolume(url.path) }
     }
 
     public func isSafe(_ url: URL, method: CleanMethod) -> Bool {

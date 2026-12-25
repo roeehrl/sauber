@@ -48,9 +48,50 @@ import Testing
         #expect(!seen.contains("index.js"))
     }
 
+    @Test(arguments: ["/a/b/c.txt", "/a/Ünïcode 名.txt", "/a", "/", "plain", "/a/.hidden", "/a/b c/d e"])
+    func theLastNameIsWhatFoundationSays(path: String) {
+        #expect(FSScan.lastName(path) == (path as NSString).lastPathComponent)
+    }
+
+    @Test func temporaryMemoryIsGivenBackDuringAWalk() throws {
+        let h = try TestHome()
+        defer { h.remove() }
+        try h.folder("data")
+        let files = FSScan.entriesPerPool + 50
+        for i in 0..<files {
+            FileManager.default.createFile(atPath: h.url("data/\(i)").path, contents: nil)
+        }
+        // One object per entry that only goes when its autorelease pool ends.
+        var made = 0, most = 0
+        let alive = Alive()
+        FSScan.walk(h.url("data")) { _ in
+            _ = Unmanaged.passRetained(Temporary(alive)).autorelease()
+            made += 1
+            most = max(most, alive.count)
+            return .proceed
+        }
+        #expect(made == files + 1)
+        #expect(most <= FSScan.entriesPerPool)
+    }
+
     @Test func aMissingPathMeasuresAsNothing() {
         #expect(FSScan.measure(URL(fileURLWithPath: "/nonexistent-\(UUID().uuidString)")).bytes == 0)
     }
+}
+
+private final class Alive {
+    var count = 0
+}
+
+private final class Temporary: NSObject {
+    private let alive: Alive
+
+    init(_ alive: Alive) {
+        self.alive = alive
+        alive.count += 1
+    }
+
+    deinit { alive.count -= 1 }
 }
 
 @Suite struct SystemEnvironmentTests {
@@ -114,6 +155,108 @@ import Testing
         try Data("not json".utf8).write(to: file)
         #expect(SettingsStore(file: file).value == SauberSettings())
     }
+
+    /// A settings file with the given text, in a folder of its own.
+    private func file(_ text: String) throws -> (dir: URL, file: URL) {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("sauber-settings-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let file = dir.appendingPathComponent("settings.json")
+        try Data(text.utf8).write(to: file)
+        return (dir, file)
+    }
+
+    private func names(in dir: URL) -> [String] {
+        FSScan.children(dir).map(\.lastPathComponent).sorted()
+    }
+
+    @Test func aBadValueOnlyResetsThatSetting() throws {
+        let (dir, file) = try file(#"""
+            {"exclusions": ["~/Projects/keep"], "weeklyScan": true, "logRetentionDays": "ten",
+             "appearance": "aLookFromTheFuture", "hasFinishedFirstRun": true, "afterScheduledScan": "cleanSafe"}
+            """#)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = SettingsStore(file: file)
+        #expect(store.value.exclusions == ["~/Projects/keep"])
+        #expect(store.value.weeklyScan)
+        #expect(store.value.hasFinishedFirstRun)
+        #expect(store.value.afterScheduledScan == .cleanSafe)
+        #expect(store.value.logRetentionDays == 30)
+        #expect(store.value.appearance == .system)
+        #expect(!store.lostExclusions)
+        #expect(store.isTrustworthy)
+        store.update { $0.units = .decimal }
+        #expect(SettingsStore(file: file).value.exclusions == ["~/Projects/keep"])
+        #expect(names(in: dir) == ["settings.json"])
+    }
+
+    @Test func aFileThatCannotBeReadIsKeptBesideTheNewOne() throws {
+        let broken = #"{"exclusions": ["~/Projects/keep"], "weeklyScan": tru"#
+        let (dir, file) = try file(broken)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = SettingsStore(file: file)
+        #expect(store.lostExclusions)
+        #expect(!store.isTrustworthy)
+        // Reading alone changes nothing.
+        #expect(names(in: dir) == ["settings.json"])
+
+        store.update { $0.weeklyScan = true }
+        #expect(names(in: dir) == ["settings.json", "settings.json.broken"])
+        #expect(try String(contentsOf: dir.appendingPathComponent("settings.json.broken"), encoding: .utf8) == broken)
+        store.update { $0.weeklyScan = false }
+        #expect(names(in: dir) == ["settings.json", "settings.json.broken"])
+
+        // A second broken file does not take the place of the first.
+        try Data("not json".utf8).write(to: file)
+        SettingsStore(file: file).update { $0.weeklyScan = true }
+        #expect(names(in: dir) == ["settings.json", "settings.json.broken", "settings.json.broken-2"])
+        #expect(try String(contentsOf: dir.appendingPathComponent("settings.json.broken"), encoding: .utf8) == broken)
+    }
+
+    @Test func lostExclusionsAreRememberedUntilTheUserSetsThem() throws {
+        let (dir, file) = try file("not json")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        SettingsStore(file: file).update {
+            $0.weeklyScan = true
+            $0.afterScheduledScan = .cleanSafe
+        }
+        // Another setting was saved, but the list is still gone, also for the next process.
+        let next = SettingsStore(file: file)
+        #expect(next.value.weeklyScan)
+        #expect(next.lostExclusions)
+        #expect(next.value.afterScheduledScan == .reportOnly)
+        next.update { $0.exclusions = ["~/Projects/keep"] }
+        #expect(!next.lostExclusions)
+        #expect(!SettingsStore(file: file).lostExclusions)
+    }
+
+    @Test func theUserCanSayThatNothingIsExcluded() throws {
+        let (dir, file) = try file("[]")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = SettingsStore(file: file)
+        #expect(store.lostExclusions)
+        store.confirmExclusions()
+        #expect(store.isTrustworthy)
+        #expect(SettingsStore(file: file).isTrustworthy)
+    }
+
+    @Test func whatCanBeReadOfDamagedExclusionsIsUsed() throws {
+        let (dir, file) = try file(#"{"exclusions": ["~/Projects/keep", 7], "weeklyScan": true, "afterScheduledScan": "cleanSafe"}"#)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = SettingsStore(file: file)
+        #expect(store.value.exclusions == ["~/Projects/keep"])
+        #expect(store.value.weeklyScan)
+        #expect(store.lostExclusions)
+        // A scheduled scan only reports while it is not known what to leave alone.
+        #expect(store.value.afterScheduledScan == .reportOnly)
+        store.update { $0.weeklyScan = false }
+        #expect(names(in: dir) == ["settings.json", "settings.json.broken"])
+    }
+
+    @Test func noFileYetIsNotALoss() {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("sauber-none-\(UUID().uuidString)/settings.json")
+        #expect(SettingsStore(file: file).isTrustworthy)
+        #expect(SettingsStore(file: nil).isTrustworthy)
+    }
 }
 
 @Suite struct RecordsTests {
@@ -130,6 +273,94 @@ import Testing
         #expect(await log.entries().map(\.title) == ["Verify startup disk", "Scan"])
         // A second log on the same folder reads what the first wrote.
         #expect(await ActivityLog(directory: dir).entries().count == 2)
+    }
+
+    /// Puts `count` files in the Trash and notes them in `journal`.
+    private func trash(_ count: Int, _ h: TestHome, _ journal: TrashJournal, name: String = "f") async throws {
+        for i in 0..<count {
+            let trashed = try h.file(".Trash/\(name)\(i)", bytes: 1)
+            await journal.record(original: h.url("Downloads/\(name)\(i)"), trashed: trashed, bytes: 1)
+        }
+    }
+
+    private func inode(_ url: URL) -> UInt64 {
+        var st = stat()
+        return lstat(url.path, &st) == 0 ? UInt64(st.st_ino) : 0
+    }
+
+    @Test func notingAFileInTheJournalOnlyAddsToIt() async throws {
+        let h = try TestHome()
+        defer { h.remove() }
+        let file = h.url("support/journal.json")
+        let journal = TrashJournal(file: file)
+        try await trash(1, h, journal)
+        let first = inode(file)
+        let start = try Data(contentsOf: file)
+        #expect(first != 0)
+        try await trash(5, h, journal, name: "g")
+        // The same file, longer: writing it anew would give another one.
+        #expect(inode(file) == first)
+        let all = try Data(contentsOf: file)
+        #expect(all.starts(with: start))
+        #expect(all.split(separator: UInt8(ascii: "\n")).count == 6)
+        let restorable = await TrashJournal(file: file).restorable()
+        #expect(restorable.map(\.trashed).map { ($0 as NSString).lastPathComponent } == ["g4", "g3", "g2", "g1", "g0", "f0"])
+    }
+
+    @Test func theJournalForgetsWhatLeftTheTrashWhenItIsNextUsed() async throws {
+        let h = try TestHome()
+        defer { h.remove() }
+        let file = h.url("support/journal.json")
+        try await trash(3, h, TrashJournal(file: file))
+        try FileManager.default.removeItem(at: h.url(".Trash/f0"))
+        try FileManager.default.removeItem(at: h.url(".Trash/f1"))
+        // Nobody asks what can be put back; another file is moved to the Trash.
+        try await trash(1, h, TrashJournal(file: file), name: "g")
+        let lines = try Data(contentsOf: file).split(separator: UInt8(ascii: "\n"))
+        #expect(lines.count == 2)
+    }
+
+    @Test func aJournalFromAnEarlierVersionIsReadAndGoesOn() async throws {
+        let h = try TestHome()
+        defer { h.remove() }
+        let file = try h.file("support/journal.json")
+        let trashed = try h.file(".Trash/old.txt")
+        let old = TrashedItem(
+            id: UUID(), date: Date(timeIntervalSince1970: 1_700_000_000), original: h.url("Downloads/old.txt").path,
+            trashed: trashed.path, bytes: 4096)
+        let e = JSONEncoder()
+        e.dateEncodingStrategy = .iso8601
+        try e.encode([old]).write(to: file)
+        let journal = TrashJournal(file: file)
+        try await trash(1, h, journal)
+        #expect(await journal.restorable().count == 2)
+        #expect(await TrashJournal(file: file).restorable().last == old)
+        try await journal.putBack(old.id)
+        #expect(h.exists("Downloads/old.txt"))
+        #expect(await TrashJournal(file: file).restorable().count == 1)
+    }
+
+    @Test func aLineThatWasCutOffDoesNotSpoilTheNext() async throws {
+        let h = try TestHome()
+        defer { h.remove() }
+        let file = h.url("support/journal.json")
+        try await trash(2, h, TrashJournal(file: file))
+        let whole = try Data(contentsOf: file)
+        try whole.dropLast(20).write(to: file)
+        try await trash(1, h, TrashJournal(file: file), name: "g")
+        #expect(await TrashJournal(file: file).restorable().count == 2)
+    }
+
+    @Test func twoProcessesCanAddToTheSameJournal() async throws {
+        let h = try TestHome()
+        defer { h.remove() }
+        let file = h.url("support/journal.json")
+        let app = TrashJournal(file: file), command = TrashJournal(file: file)
+        try await trash(1, h, app, name: "a")
+        try await trash(1, h, command, name: "b")
+        try await trash(1, h, app, name: "c")
+        #expect(await app.restorable().count == 3)
+        #expect(await command.restorable().count == 3)
     }
 
     @Test func putBackRefusesToOverwrite() async throws {

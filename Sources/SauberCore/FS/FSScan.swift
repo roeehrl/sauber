@@ -49,7 +49,7 @@ public struct FSEntry {
     /// An iCloud placeholder: reading its contents would download it.
     public let isDataless: Bool
 
-    public var name: String { (path as NSString).lastPathComponent }
+    public var name: String { FSScan.lastName(path) }
     public var url: URL { URL(fileURLWithPath: path) }
 }
 
@@ -58,6 +58,15 @@ public enum FSWalkStep: Sendable {
     /// For a folder: do not go into it.
     case skipChildren
     case stop
+}
+
+/// The size of something, and what a walk of it met that is not part of it.
+public struct FSSurvey: Sendable, Equatable {
+    public var size = FSMeasure()
+    /// The folders in it where another volume is mounted. What they hold is not counted.
+    public var mounts: [String] = []
+
+    public init() {}
 }
 
 /// Reads folders. Nothing here changes the disk, follows a symlink, or opens a file, so an
@@ -75,10 +84,20 @@ public enum FSScan {
         guard let stream = fts_open(&argv, options, nil) else { return }
         defer { fts_close(stream) }
 
-        var seen = 0
-        while let ent = fts_read(stream) {
-            seen += 1
-            if seen % 4096 == 0, Task.isCancelled { return }
+        // What a visit leaves to be released later is released now and then during the
+        // walk, not at its end: a walk can meet millions of files.
+        while autoreleasepool(invoking: { visitSome(stream, visit) }) {
+            if Task.isCancelled { return }
+        }
+    }
+
+    /// How many entries are visited before temporary memory is given back.
+    static let entriesPerPool = 1024
+
+    /// Visits the next entries of a walk. False when the walk is over.
+    private static func visitSome(_ stream: UnsafeMutablePointer<FTS>, _ visit: (FSEntry) -> FSWalkStep) -> Bool {
+        for _ in 0..<entriesPerPool {
+            guard let ent = fts_read(stream) else { return false }
             let info = Int32(ent.pointee.fts_info)
             let kind: FSEntry.Kind
             switch info {
@@ -109,17 +128,35 @@ public enum FSScan {
             case .proceed: break
             case .skipChildren:
                 if kind == .folder { fts_set(stream, ent, FTS_SKIP) }
-            case .stop: return
+            case .stop: return false
             }
         }
+        return true
     }
 
     /// The size of a file, or of a folder and everything in it. A file with several hard
     /// links is counted once.
     public static func measure(_ url: URL) -> FSMeasure {
+        survey(url).size
+    }
+
+    /// The size of a file or folder, and the folders in it where another volume is mounted.
+    /// `volume` says which volume an entry is on; see `SystemEnvironment.volume`.
+    public static func survey(_ url: URL, volume: (_ path: String, _ device: Int32) -> Int32 = { $1 }) -> FSSurvey {
         var m = FSMeasure()
+        var mounts: [String] = []
         var linked = Set<UInt64>()
+        var own: Int32?
         walk(url) { e in
+            if e.kind == .folder {
+                let on = volume(e.path, e.device)
+                if e.depth == 0 {
+                    own = on
+                } else if on != own {
+                    mounts.append(e.path)
+                    return .skipChildren
+                }
+            }
             switch e.kind {
             case .file:
                 if e.links > 1, !linked.insert(e.inode).inserted { return .proceed }
@@ -138,7 +175,10 @@ public enum FSScan {
             }
             return .proceed
         }
-        return m
+        var out = FSSurvey()
+        out.size = m
+        out.mounts = mounts
+        return out
     }
 
     /// Several places measured at once.
@@ -156,6 +196,14 @@ public enum FSScan {
     /// What a folder holds, hidden files included. Empty if it cannot be read.
     public static func children(_ url: URL) -> [URL] {
         (try? FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: nil, options: [])) ?? []
+    }
+
+    /// The last name in a path. Works on the Swift string itself: `NSString` makes a
+    /// temporary copy for every file, which adds up over a whole disk.
+    public static func lastName(_ path: String) -> String {
+        guard let slash = path.utf8.lastIndex(of: UInt8(ascii: "/")) else { return path }
+        let after = path.utf8.index(after: slash)
+        return after == path.utf8.endIndex ? path : String(path[after...])
     }
 
     /// Whether something is at the path. A symlink counts even when it points nowhere.

@@ -47,6 +47,15 @@ struct TestHome {
         return u
     }
 
+    /// A stand-in for a command-line tool.
+    @discardableResult
+    func script(_ path: String, _ body: String) throws -> URL {
+        let u = try file(path)
+        try "#!/bin/sh\n\(body)\n".write(to: u, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: u.path)
+        return u
+    }
+
     func exists(_ path: String) -> Bool {
         FSScan.exists(url(path))
     }
