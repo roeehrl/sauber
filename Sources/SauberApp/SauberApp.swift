@@ -93,15 +93,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
-        guard !model.context.isDemo else { return }
-        // The user may have come back from System Settings, or freed space elsewhere.
-        model.access.refresh()
-        model.refreshVolume()
+        model.becameActive()
     }
 
-    /// Without the menu bar item there would be no way back to the app.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        !model.settings.value.showMenuBarItem && !model.isBusy
+        model.endsWithLastWindow
     }
 }
 

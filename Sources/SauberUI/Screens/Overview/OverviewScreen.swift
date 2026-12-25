@@ -265,11 +265,12 @@ struct OverviewReady: View {
         OverviewLayout(
             tools: {},
             hero: {
-                OverviewHero(eyebrow: "\(v.name) · not scanned yet") {
+                OverviewHero(eyebrow: "\(v.name) · \(app.scheduledScan.map { "weekly scan \(Fmt.ago($0.result.date))" } ?? "not scanned yet")") {
                     BigFigure(number: app.gb(v.usedBytes), unit: "GB")
                     Tagline(text: "in use of \(app.size(v.totalBytes))")
                 } sub: {
-                    HeroSentence(text: "\(app.size(v.freeBytes)) is free. A scan shows what is safe to clear and what deserves a look.")
+                    HeroSentence(text: app.scheduledScanNote
+                        ?? "\(app.size(v.freeBytes)) is free. A scan shows what is safe to clear and what deserves a look.")
                 } trailing: {
                     SBButton("Scan \(v.name)", kind: .primary, size: .large) { app.startScan() }
                 }
@@ -361,7 +362,8 @@ struct OverviewScanning: View {
                 checkRow(false, app.protection, .shield, "Protection", demo: (.idle, "Queued"))
             },
             footer: {
-                FooterBar("You can keep working. Sauber only reads during a scan.", height: 68) {
+                // What the weekly scan had to say stays on screen while Sauber looks again.
+                FooterBar(app.scheduledScanNote ?? "You can keep working. Sauber only reads during a scan.", height: 68) {
                     SBButton("Stop", size: .large, icon: .stop) { app.stopScan() }
                 }
             })
@@ -439,6 +441,7 @@ struct OverviewScanning: View {
 struct OverviewResults: View {
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var t
+    @State private var confirmsData = false
 
     var body: some View {
         let v = app.volume
@@ -452,9 +455,7 @@ struct OverviewResults: View {
                     BigFigure(number: app.gb(app.safeBytes), unit: "GB")
                     Tagline(text: "safe to clear")
                 } sub: {
-                    HeroSentence(text: app.reviewBytes > 0
-                        ? "Another \(app.size(app.reviewBytes)) is worth a look. Nothing is removed until you choose Clean."
-                        : "Nothing is removed until you choose Clean.")
+                    HeroSentence(text: sentence)
                 } trailing: {
                     BeforeAfter(beforeLabel: "Free now", before: app.size(v.freeBytes),
                                 afterLabel: "After cleaning", after: app.size(app.freeAfterCleaning))
@@ -481,21 +482,46 @@ struct OverviewResults: View {
                 health(false, app.protection, app.protection.attention?.tone == .accent ? .shieldCheck : .shield, "Protection")
             },
             footer: {
-                FooterBar(cleaning
-                    ? "Clearing \(app.cleanProgress?.title ?? "")…"
-                    : "Caches and build folders are deleted. Your own files go to the Trash.", height: 68) {
+                FooterBar(footerNote, height: 68) {
                     SBButton("Review everything", size: .large) { app.selection = .systemJunk }.disabled(cleaning)
                     if cleaning {
                         HStack(spacing: 10) { Spinner(size: 16); Text("Cleaning").font(.sb(14, .semibold)) }
                             .padding(.horizontal, 22).frame(height: 40)
                     } else {
                         SBButton("Clean \(app.size(app.safeBytes))", kind: .primary, size: .large) {
-                            Task { await app.cleanSelected() }
+                            if app.selectedRowsHoldingData.isEmpty {
+                                Task { await app.cleanSelected() }
+                            } else {
+                                confirmsData = true
+                            }
                         }
-                        .disabled(app.safeBytes == 0)
+                        .disabled(!app.canClean)
                     }
                 }
             })
+            // The same question as on the Developer screen, where these rows were ticked.
+            .confirmationDialog(AppModel.dataQuestion, isPresented: $confirmsData, titleVisibility: .visible) {
+                Button("Clean \(app.size(app.safeBytes))", role: .destructive) {
+                    Task { await app.cleanSelected(includingData: true) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text(app.dataWarning)
+            }
+    }
+
+    private var sentence: String {
+        // The weekly scan ran after this list was made.
+        if let note = app.scheduledScanNote { return note + " Rescan to see what is there now." }
+        return app.reviewBytes > 0
+            ? "Another \(app.size(app.reviewBytes)) is worth a look. Nothing is removed until you choose Clean."
+            : "Nothing is removed until you choose Clean."
+    }
+
+    private var footerNote: String {
+        if app.phase == .cleaning { return "Clearing \(app.cleanProgress?.title ?? "")…" }
+        if let busy = app.sectionAtWork { return "\(busy.title) is being scanned or cleaned. You can clean here when that is done." }
+        return app.cleanConsequence
     }
 
     private func foundRow(_ first: Bool, _ m: any CleaningSectionModel, _ icon: Icon, _ title: String, _ detail: String) -> some View {
@@ -535,8 +561,10 @@ struct OverviewDone: View {
         let v = app.volume
         let s = app.cleanSummary ?? .nothing
         let freed = s.freedBytes
-        let keep = max(v.usedBytes - app.reviewBytes, 0)
-        let trashed = s.outcomes.contains { $0.section == .largeFiles && $0.freedBytes > 0 }
+        // What is in the Trash is still in use, and is drawn as cleared.
+        let keep = max(v.usedBytes - app.reviewBytes - app.trashedBytes, 0)
+        let remarks = s.remarks
+        let ago = Fmt.ago(app.lastClean)
         OverviewLayout(
             tools: {},
             hero: {
@@ -545,9 +573,10 @@ struct OverviewDone: View {
                         .font(.sb(60, .semibold)).kerning(-2.4).lineLimit(1).fixedSize()
                     Tagline(text: "\(app.size(freed)) cleared")
                 } sub: {
-                    HeroSentence(text: "\(Fmt.count(s.removedItems, "item")) removed. " + (trashed
-                        ? "Your own files went to the Trash, so you can put them back."
-                        : "Nothing went to the Trash, because everything cleared can be rebuilt or downloaded again."))
+                    // What was left alone matters more than where the rest went: that is at the foot then.
+                    HeroSentence(text: "\(Fmt.count(s.removedItems, "item")) removed. " + (remarks ?? app.cleanedWhereTo))
+                        // A tool's own words can be longer than the two lines there are.
+                        .help(remarks ?? "")
                 } trailing: {
                     BeforeAfter(beforeLabel: "Free before", before: app.size(app.freeBeforeClean),
                                 afterLabel: "Free now", after: app.size(v.freeBytes))
@@ -555,11 +584,11 @@ struct OverviewDone: View {
             },
             map: {
                 TileMap(app.tiles([(keep, .keep), (app.reviewBytes, .review), (freed, .freed), (app.freeBeforeClean, .free)]),
-                        label: "Disk map after cleaning: \(app.size(keep)) kept, \(app.size(app.reviewBytes)) still worth a look, \(app.size(freed)) just cleared, \(app.size(app.freeBeforeClean)) already free")
+                        label: "Disk map after cleaning: \(app.size(keep)) kept, \(app.size(app.reviewBytes)) still worth a look, \(app.size(freed)) cleared \(ago), \(app.size(app.freeBeforeClean)) already free")
             },
             legend: [
                 LegendItem(.keep, "Keep", app.size(keep)), LegendItem(.review, "Worth a look", app.size(app.reviewBytes)),
-                LegendItem(.freed, "Cleared just now", app.size(freed)), LegendItem(.free, "Free before", app.size(app.freeBeforeClean)),
+                LegendItem(.freed, "Cleared \(ago)", app.size(freed)), LegendItem(.free, "Free before", app.size(app.freeBeforeClean)),
             ],
             left: {
                 SmallPanelHeader("Cleared", trailing: app.size(freed))
@@ -586,7 +615,8 @@ struct OverviewDone: View {
                 }
             },
             footer: {
-                FooterBar("Sauber never empties the Trash or deletes your documents on its own.", height: 68) {
+                FooterBar(remarks == nil || s.removedItems == 0
+                    ? "Sauber never empties the Trash or deletes your documents on its own." : app.cleanedWhereTo, height: 68) {
                     SBButton("Scan again", size: .large, icon: .refresh) { app.finishClean() }
                     SBButton("Done", kind: .primary, size: .large) { app.finishClean() }
                 }

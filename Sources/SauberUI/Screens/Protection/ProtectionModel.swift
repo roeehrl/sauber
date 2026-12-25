@@ -28,12 +28,16 @@ public final class ProtectionModel: SectionModel {
     public private(set) var selectedTraces: Set<String> = []
     public private(set) var isClearing = false
     public private(set) var deepActivity: DeepActivity = .idle
+    /// Traces are being cleared, or ClamAV or its updater is running.
+    public var isWorking: Bool { isClearing || deepActivity != .idle }
     /// What the last action did, for the foot of the screen.
     public private(set) var notice: String?
     /// VirusTotal's verdicts, by the path of the file or app that was looked up.
     public private(set) var verdicts: [String: VirusTotalVerdict] = [:]
     public private(set) var hasVirusTotalKey = false
     public private(set) var keyError: String?
+    /// The key is on its way to the Keychain or out of it.
+    public private(set) var isChangingKey = false
     public private(set) var copiedInstallCommand = false
 
     private let scanner: ProtectionScanner
@@ -50,6 +54,8 @@ public final class ProtectionModel: SectionModel {
     /// Kept between lookups: it remembers when it last asked, which keeps every run together
     /// under VirusTotal's limit, and what the answers were.
     private var virusTotal: VirusTotalClient?
+    /// Counts what was asked of the Keychain, so a slow answer does not undo a newer one.
+    @ObservationIgnored private var keyRequests = 0
 
     public convenience init(context: AppContext) {
         self.init(
@@ -255,33 +261,57 @@ public final class ProtectionModel: SectionModel {
 
     /// Whether a key is saved. Asked only when the user opens the VirusTotal sheet, so the
     /// Keychain is not touched otherwise.
-    public func refreshKeyState() {
-        hasVirusTotalKey = !(secret.read() ?? "").isEmpty
+    ///
+    /// The Keychain can stop to ask the user something before it answers. So this, saving
+    /// and removing all wait for it away from the main actor, and the app stays usable.
+    public func refreshKeyState() async {
         keyError = nil
+        let secret = self.secret
+        let mine = nextKeyRequest()
+        let isSaved = await Task.detached { !(secret.read() ?? "").isEmpty }.value
+        if mine == keyRequests { hasVirusTotalKey = isSaved }
     }
 
-    public func saveVirusTotalKey(_ key: String) {
+    /// Saves the key. True when it is in the Keychain.
+    @discardableResult
+    public func saveVirusTotalKey(_ key: String) async -> Bool {
         let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        do {
-            try secret.save(trimmed)
-            hasVirusTotalKey = true
-            keyError = nil
-            startLookups()
-        } catch {
-            keyError = "\(error)"
-        }
+        guard !trimmed.isEmpty else { return false }
+        let secret = self.secret
+        guard await changeKey({ try secret.save(trimmed) }) else { return false }
+        hasVirusTotalKey = true
+        startLookups()
+        return true
     }
 
-    public func removeVirusTotalKey() {
-        do {
-            try secret.remove()
-            hasVirusTotalKey = false
-            keyError = nil
-            lookupTask?.cancel()
-        } catch {
-            keyError = "\(error)"
-        }
+    public func removeVirusTotalKey() async {
+        let secret = self.secret
+        guard await changeKey({ try secret.remove() }) else { return }
+        hasVirusTotalKey = false
+        lookupTask?.cancel()
+    }
+
+    /// Runs one change to the Keychain and notes why it failed, if it did.
+    private func changeKey(_ change: @escaping @Sendable () throws -> Void) async -> Bool {
+        guard !isChangingKey else { return false }
+        isChangingKey = true
+        defer { isChangingKey = false }
+        _ = nextKeyRequest()
+        let problem = await Task.detached { () -> String? in
+            do {
+                try change()
+                return nil
+            } catch {
+                return "\(error)"
+            }
+        }.value
+        keyError = problem
+        return problem == nil
+    }
+
+    private func nextKeyRequest() -> Int {
+        keyRequests += 1
+        return keyRequests
     }
 
     /// Call after the setting was switched: starts or stops the lookups.

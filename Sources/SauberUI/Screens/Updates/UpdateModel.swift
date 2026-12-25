@@ -60,11 +60,11 @@ public final class UpdateModel {
     /// The line under the checks after an update, when the model itself knows it (the demo).
     public private(set) var afterUpdateNote: String?
 
-    /// Whether a scan or a clean is running. The app sets it; an install waits while it
-    /// is true.
-    @ObservationIgnored public var isBusy: () -> Bool = { false } {
-        didSet { hasBusyCheck = true }
-    }
+    /// Whether Sauber is scanning, cleaning or changing something. The app sets it; an
+    /// install waits while it is true.
+    @ObservationIgnored public var isBusy: () -> Bool = { false }
+    /// Called right before the new version is opened, so the app can note where it was.
+    @ObservationIgnored public var beforeReopen: () -> Void = {}
     /// Quits the app after an install. The app may replace it.
     @ObservationIgnored public var quit: () -> Void = { NSApplication.shared.terminate(nil) }
     /// The app's settings. When set, the answer to the daily-check question is saved
@@ -81,7 +81,6 @@ public final class UpdateModel {
 
     @ObservationIgnored private let updater: Updater
     @ObservationIgnored private var started = false
-    @ObservationIgnored private var hasBusyCheck = false
     @ObservationIgnored private var unsavedAnswer: SauberSettings.UpdateCheck?
     @ObservationIgnored private var waitTask: Task<Void, Never>?
     @ObservationIgnored private var installTask: Task<Void, Never>?
@@ -104,6 +103,9 @@ public final class UpdateModel {
     public var lastChecked: Date? { status?.checkedAt }
     /// Whether the newest release is newer than this copy.
     public var isNewer: Bool { status?.isNewer ?? false }
+    /// An install is waiting, running, or about to open the new version. If the app ended
+    /// now, there would be no update, or nothing would open again after it.
+    public var needsTheApp: Bool { activity == .waiting || activity == .installing || waitsToReopen }
     public var passedChecks: Int { checks.values.filter { $0 == .passed }.count }
 
     public func state(of step: UpdateCheckStep) -> UpdateCheckState {
@@ -115,7 +117,10 @@ public final class UpdateModel {
     /// Called once at start-up: clears away what an interrupted update left, says "updated"
     /// if this is the first launch after one, then asks the question or runs the daily
     /// check.
-    public func start() async {
+    ///
+    /// - Parameter helper: What came of bringing the helper tool to this version, which the
+    ///   app does before this.
+    public func start(helper: HelperRefresh.Outcome = .current) async {
         guard !context.isDemo, !started else { return }
         started = true
         let updater = self.updater
@@ -129,7 +134,7 @@ public final class UpdateModel {
             if !done.leftBehind.isEmpty {
                 problem = "The update could not clear away: \(done.leftBehind.joined(separator: ", "))"
             }
-            await carryHelperOver()
+            await noteHelper(helper)
         }
         syncSettings()
         if dailyCheck == .on { await runDailyCheck() }
@@ -158,14 +163,6 @@ public final class UpdateModel {
     /// The Keychain may ask the user something before it answers: off the main actor.
     @concurrent nonisolated private static func store(_ token: String, _ updater: Updater) async throws {
         try updater.storeToken(token)
-    }
-
-    /// Takes from the Updates pane what the app did not set itself: the settings to save
-    /// the daily-check answer through, and how to tell that a scan or a clean is running.
-    public func adopt(settings: SettingsModel, isBusy: @escaping () -> Bool) {
-        if self.settings == nil { self.settings = settings }
-        if !hasBusyCheck { self.isBusy = isBusy }
-        syncSettings()
     }
 
     /// Takes the daily-check setting from the settings again, in case it changed elsewhere.
@@ -276,7 +273,7 @@ public final class UpdateModel {
 
     // MARK: - Install
 
-    /// "Install and Restart". If a scan or a clean is running, the install waits for it.
+    /// "Install and Restart". If Sauber is busy with something, the install waits for it.
     public func install() {
         guard activity == .idle, isNewer else { return }
         if context.isDemo {
@@ -408,8 +405,9 @@ public final class UpdateModel {
     }
 
     /// Opens the new version and quits this one.
-    private func reopen(as version: String) {
+    func reopen(as version: String) {
         waitsToReopen = false
+        beforeReopen()
         do {
             try updater.relaunch()
         } catch {
@@ -425,21 +423,16 @@ public final class UpdateModel {
 
     // MARK: - After an update
 
-    /// The helper tool is part of the app. If the one that is running is from the version
-    /// before, it is registered again so macOS starts the new one.
-    private func carryHelperOver() async {
-        let helper = context.helper
-        guard await helper.status() == .installed else { return }
-        if await helper.version() == currentVersion {
-            helperCarriedOver = true
-            return
-        }
-        do {
-            try await helper.uninstall()
-            try await helper.install()
-            helperCarriedOver = true
-        } catch {
-            helperCarriedOver = false
+    /// The helper tool is part of the app, and is registered again after an update so macOS
+    /// starts the new one. This notes whether that worked, for the line under the checks.
+    private func noteHelper(_ outcome: HelperRefresh.Outcome) async {
+        switch outcome {
+        case .refreshed: helperCarriedOver = true
+        case .failed: helperCarriedOver = false
+        case .current:
+            // Either it runs this version already, or there is none, or it does not answer.
+            guard await context.helper.status() == .installed else { return }
+            helperCarriedOver = await context.helper.version() == currentVersion
         }
     }
 

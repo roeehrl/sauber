@@ -9,6 +9,18 @@ public final class AppModel {
     /// Where the Overview is in its loop: scan, look, clean, done.
     public enum Phase: Sendable, Equatable { case ready, scanning, results, cleaning, done }
 
+    /// What became of what the last clean removed.
+    enum CleanFate: Sendable, Equatable {
+        /// Deleted, and all of it can be made or downloaded again.
+        case deleted
+        /// Deleted, with rows among it that hold data. The user was asked first.
+        case deletedWithData
+        /// The user's own files are in the Trash; the rest was deleted.
+        case ownFilesInTrash
+        /// Settings sends caches and build folders to the Trash too.
+        case allInTrash
+    }
+
     public let context: AppContext
     public let settings: SettingsModel
 
@@ -21,6 +33,13 @@ public final class AppModel {
     public private(set) var secondsLeft: Int?
     public private(set) var cleanProgress: CleanProgress?
     public private(set) var cleanSummary: CleanSummary?
+    /// When the last clean ended.
+    public private(set) var lastClean: Date?
+    private(set) var cleanFate: CleanFate = .deleted
+    /// What of the last clean is in the Trash, so it still takes up space.
+    private(set) var trashedBytes: Int64 = 0
+    /// The weekly scan, when it ran after the app last looked at the disk itself.
+    private(set) var scheduledScan: ScheduledScanRecord?
     /// Free space before the last clean, for "Free before → Free now".
     public private(set) var freeBeforeClean: Int64 = 0
     /// The first-run sheet that asks for Full Disk Access.
@@ -43,16 +62,49 @@ public final class AppModel {
     public let access: AccessModel
 
     private var scanTask: Task<Void, Never>?
+    /// Brings the helper tool to this version at start-up.
+    @ObservationIgnored private var helperCheck: Task<HelperRefresh.Outcome, Never>?
     @ObservationIgnored private var hasStarted = false
     /// What Developer had found when the last clean began, for "more in Developer".
     public private(set) var developerFoundBeforeClean: Int64 = 0
-    private var scanStarted: Date?
     private var lastScanSeconds: Double
 
-    public init(context: AppContext) {
+    /// Reads the disk's three numbers.
+    @ObservationIgnored private let diskReader: @Sendable () -> VolumeInfo
+    /// Counts the readings that were asked for, so a slow one does not undo a newer one.
+    @ObservationIgnored private var volumeReads = 0
+    @ObservationIgnored private let notifier: AppNotifier
+    /// How often the free space is read while something shows it or watches it.
+    @ObservationIgnored private let watchInterval: Duration
+    @ObservationIgnored private var volumeWatch: Task<Void, Never>?
+    @ObservationIgnored private var changeWatch: Task<Void, Never>?
+    /// The user has been told that space is low, and it has not recovered since.
+    @ObservationIgnored private var hasWarnedOfLowSpace = false
+    @ObservationIgnored private var isWarning = false
+    /// The weekly scan that already made the app look for itself, by its date.
+    @ObservationIgnored private var followedScan: Date?
+
+    public convenience init(context: AppContext) {
+        self.init(context: context, notifier: .standard(for: context))
+    }
+
+    /// With the parts that reach outside replaced, for tests.
+    init(
+        context: AppContext, notifier: AppNotifier, diskReader: (@Sendable () -> VolumeInfo)? = nil,
+        watchInterval: Duration = .seconds(180)
+    ) {
+        let home = context.env.home.path, isDemo = context.isDemo
+        // A new URL each time: a URL remembers what it was told about its volume.
+        let startupDisk: @Sendable () -> VolumeInfo = {
+            isDemo ? .demo : VolumeInfo.of(URL(fileURLWithPath: home))
+        }
+        let read = diskReader ?? startupDisk
         self.context = context
+        self.notifier = notifier
+        self.diskReader = read
+        self.watchInterval = watchInterval
         self.settings = SettingsModel(store: context.settings)
-        self.volume = VolumeInfo.startup(context.env)
+        self.volume = read()
         self.systemJunk = SystemJunkModel(context: context)
         self.developer = DeveloperModel(context: context)
         self.largeFiles = LargeFilesModel(context: context)
@@ -65,29 +117,125 @@ public final class AppModel {
         self.updates = UpdateModel(context: context)
         self.stats = StatsModel(context: context)
         self.access = AccessModel(context: context)
-        self.lastScanSeconds = Self.readLastScanSeconds(context) ?? 60
+        self.lastScanSeconds = Self.lastScanFile(context).text.flatMap(Double.init) ?? 60
+        self.hasWarnedOfLowSpace = Self.lowSpaceFile(context).written != nil
         updates.settings = settings
         updates.isBusy = { [weak self] in self?.isBusy ?? false }
+        updates.beforeReopen = { [weak self] in self?.noteWhereItWas() }
     }
 
     /// The sections in the order of the sidebar.
     public var sections: [any SectionModel] { SectionID.allCases.compactMap(model(for:)) }
 
     /// Something is being scanned, removed or changed. An update waits for it, and closing
-    /// the last window does not end the app.
-    public var isBusy: Bool {
-        phase == .scanning || phase == .cleaning || sections.contains { $0.isWorking }
+    /// the last window does not end the app. An update itself does not count: it would wait
+    /// for itself.
+    public var isBusy: Bool { busyWork != nil }
+
+    /// What Sauber is busy with, as the Updates pane names it.
+    public enum BusyWork: Sendable, Equatable { case scan, clean, other }
+
+    public var busyWork: BusyWork? {
+        if phase == .cleaning { return .clean }
+        if isChanging, !protection.isDeepScanning { return .other }
+        if phase == .scanning || protection.isDeepScanning || sections.contains(where: { $0.phase.isScanning }) { return .scan }
+        return nil
     }
+
+    /// Something is being removed or changed, by the Overview, in a section, in the popover
+    /// or in Settings.
+    private var isChanging: Bool {
+        phase == .cleaning || sections.contains { $0.isWorking } || stats.isEmptyingTrash || access.helperIsBusy
+    }
+
+    /// Whether the app may end when its last window closes. With the menu bar item there is
+    /// a way back to it, so it stays. Without one it ends, unless it is in the middle of
+    /// something or an update is on its way.
+    public var endsWithLastWindow: Bool {
+        !settings.value.showMenuBarItem && !isBusy && !updates.needsTheApp
+    }
+
+    // MARK: - Start-up and coming back
 
     /// What runs once when the app starts, whether or not a window is open.
     public func start() async {
         guard !context.isDemo, !hasStarted else { return }
         hasStarted = true
+        // After an update the helper that is running is still the old one. That is put right
+        // below, once, so the Maintenance screen need not look.
+        maintenance.checksHelperVersion = false
+        let was = ReopenState.take(context)
+        // Set before anything can start a scan: a scan asks the helper too, and waits for this.
+        let helperCheck = Task { [helper = context.helper] in await Self.renew(helper, afterUpdate: was != nil) }
+        self.helperCheck = helperCheck
         beginFirstRun()
+        if let was { reopen(where: was) }
+        noteScheduledScan()
+        watchForChanges()
+        watchVolume()
         await context.log.prune(olderThanDays: settings.value.logRetentionDays)
-        // After an update the helper that is running is still the old one.
-        _ = await HelperRefresh.refreshIfOutdated(context.helper)
-        await updates.start()
+        let helper = await helperCheck.value
+        if case .failed(let why) = helper { maintenance.noteHelperProblem(why) }
+        if helper != .current {
+            await access.refreshHelper()
+            if maintenance.report != nil { await maintenance.refresh() }
+        }
+        await updates.start(helper: helper)
+    }
+
+    /// Registers the helper again if it is not from this version. Right after an update that
+    /// goes for one that does not answer as well: what macOS has on file for it may be the
+    /// app that was replaced.
+    private static func renew(_ helper: any PrivilegedHelper, afterUpdate: Bool) async -> HelperRefresh.Outcome {
+        let outcome = await HelperRefresh.refreshIfOutdated(helper)
+        guard afterUpdate, outcome == .current, await helper.status() == .installed, await helper.version() == nil
+        else { return outcome }
+        do {
+            try await helper.uninstall()
+            try await helper.install()
+            return .refreshed(from: "")
+        } catch {
+            return .failed("\(error)")
+        }
+    }
+
+    /// The user came back to the app: from System Settings, from Finder, or by way of a
+    /// notification.
+    public func becameActive() {
+        guard !context.isDemo else { return }
+        access.refresh()
+        refreshVolume()
+        // macOS can say this while the app is still starting. Then start-up looks itself.
+        if hasStarted { noteScheduledScan() }
+    }
+
+    /// Written down right before an update restarts the app.
+    private func noteWhereItWas() {
+        ReopenState(section: selection, hadScan: lastScan != nil || phase == .scanning).write(context)
+    }
+
+    /// The first launch after an update: back to the section that was open, and if there was
+    /// a scan, a new one.
+    private func reopen(where was: ReopenState) {
+        if selection == .overview { selection = was.section }
+        if was.hadScan, !showsOnboarding { startScan() }
+    }
+
+    /// Looks whether the weekly scan ran since the app last scanned. If so, its result is
+    /// shown, and the first time the app scans for itself so that the details are there. A
+    /// list the user already has in front of them is left alone.
+    func noteScheduledScan() {
+        guard let record = ScheduledScanRecord.read(context) else { return }
+        // The file with the last scan's duration is written when a scan ends.
+        let looked = lastScan ?? Self.lastScanFile(context).written ?? .distantPast
+        guard record.result.date > looked else {
+            scheduledScan = nil
+            return
+        }
+        scheduledScan = record
+        guard phase == .ready, !showsOnboarding, followedScan != record.result.date else { return }
+        followedScan = record.result.date
+        startScan()
     }
 
     // MARK: - What the Overview shows
@@ -122,8 +270,52 @@ public final class AppModel {
         cleaningSections.reduce(0) { $0 + max($1.totals.foundBytes - $1.selectedBytes, 0) }
     }
     public var keepBytes: Int64 { max(volume.usedBytes - safeBytes - reviewBytes, 0) }
-    public var freeAfterCleaning: Int64 { volume.freeBytes + safeBytes }
+    /// What will be free after a clean. What goes to the Trash does not count: it takes up
+    /// its space until the Trash is emptied.
+    public var freeAfterCleaning: Int64 { volume.freeBytes + max(safeBytes - bytesForTrash, 0) }
+
+    /// How much of what is selected goes to the Trash.
+    private var bytesForTrash: Int64 {
+        let cachesToo = settings.value.cacheRemoval == .trash
+        let parts = developer.report?.selectedParts(developer.selection) ?? []
+        let junk = (systemJunk.report?.items ?? []).filter { $0.source == .files && systemJunk.isSelected($0) }
+        return largeFiles.selectedBytes + (cachesToo ? junk.reduce(0) { $0 + $1.bytes } : 0)
+            + parts.filter { $0.method == .trash || (cachesToo && !$0.method.isCommand) }.reduce(0) { $0 + $1.bytes }
+    }
+
+    /// Selected rows that hold data nothing can bring back. A clean leaves them out unless
+    /// the user was asked about them by name.
+    public var selectedRowsHoldingData: [DeveloperRow] { developer.selectedRowsHoldingData }
+
+    /// A section that is being scanned or cleaned on its own screen right now. Its list is
+    /// about to change, so the Overview does not clean from it.
+    public var sectionAtWork: SectionID? {
+        cleaningSections.first { $0.phase.isScanning || $0.isWorking }?.section
+    }
+
+    /// Whether the Clean buttons of the Overview and the menu bar may be pressed. While the
+    /// Trash is being emptied nothing new is put in it.
+    public var canClean: Bool {
+        phase == .results && safeBytes > 0 && sectionAtWork == nil && !stats.isEmptyingTrash
+    }
+
+    /// Whether the Trash may be emptied. Not while something is being cleaned: that can move
+    /// the user's own files there, and they would be deleted without having been asked about.
+    public var canEmptyTrash: Bool {
+        phase != .cleaning && !protection.isClearing
+            // Protection also works through its deep scan, which only reads.
+            && !sections.contains { $0.section != .protection && $0.isWorking }
+    }
+
     public var units: ByteUnits { settings.value.units }
+
+    /// The small figure beside a section in the sidebar. The sections write it in the units
+    /// of the settings file, which cannot be observed, so the setting is read here too:
+    /// whoever shows the figure is then drawn again when the units change.
+    func sidebarBadge(for section: SectionID) -> String? {
+        _ = units
+        return model(for: section)?.sidebarBadge
+    }
 
     /// What a section is looking at right now, for the line under the headline.
     public var currentActivity: String {
@@ -145,16 +337,22 @@ public final class AppModel {
         scanProgress = 0
         secondsLeft = Int(lastScanSeconds)
         cleanSummary = nil
-        let started = Date()
-        scanStarted = started
         let models = scannedSections
         let estimate = max(lastScanSeconds, 5)
+        let previous = scanTask
 
         scanTask = Task { [weak self] in
+            // The sections of a scan that was stopped take a moment to end. Until they have,
+            // they would not start another one.
+            await previous?.value
+            // At start-up the helper may be on its way out to make room for its new version.
+            _ = await self?.helperCheck?.value
+            guard !Task.isCancelled else { return }
+            let started = Date()
             let ticker = Task { [weak self] in
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .milliseconds(400))
-                    guard let self, self.phase == .scanning else { return }
+                    guard !Task.isCancelled, let self, self.phase == .scanning else { return }
                     let elapsed = Date().timeIntervalSince(started)
                     let done = Double(models.filter { $0.phase == .ready }.count) / Double(max(models.count, 1))
                     self.scanProgress = min(max(done, min(elapsed / estimate, 0.95)), 0.99)
@@ -163,16 +361,18 @@ public final class AppModel {
             }
             await withTaskGroup(of: Void.self) { group in
                 for m in models {
-                    group.addTask { await m.scan() }
+                    group.addTask { await Self.look(m) }
                 }
             }
             ticker.cancel()
             guard let self, !Task.isCancelled else { return }
             let seconds = Date().timeIntervalSince(started)
-            self.volume = VolumeInfo.startup(self.context.env)
+            await self.readVolume()
+            guard !Task.isCancelled else { return }
             self.lastScan = Date()
+            self.scheduledScan = nil
             self.lastScanSeconds = seconds
-            Self.writeLastScanSeconds(seconds, self.context)
+            Self.lastScanFile(self.context).write("\((seconds * 10).rounded() / 10)")
             self.scanProgress = 1
             self.phase = .results
             await self.context.log.record(ActivityEntry(
@@ -182,17 +382,36 @@ public final class AppModel {
         }
     }
 
+    /// Has one section look at the disk. A section that is already scanning on its own
+    /// screen does not start again, so that scan is waited for and counts.
+    static func look(_ m: any SectionModel) async {
+        // These do not scan while they remove something. The others can.
+        let waitsForWork = m is any CleaningSectionModel || m.section == .applications
+        var joined = false
+        while m.phase.isScanning || (waitsForWork && m.isWorking) {
+            joined = m.phase.isScanning
+            try? await Task.sleep(for: .milliseconds(50))
+            guard !Task.isCancelled else { return }
+        }
+        if joined, m.phase == .ready { return }
+        await m.scan()
+    }
+
     public func stopScan() {
+        // The task is kept: the next scan waits for it to end.
         scanTask?.cancel()
-        scanTask = nil
         if phase == .scanning { phase = lastScan == nil ? .ready : .results }
     }
 
     // MARK: - Clean
 
-    /// Removes what is selected in the cleaning sections.
-    public func cleanSelected() async {
-        guard phase == .results, safeBytes > 0 else { return }
+    /// Removes what is selected in the cleaning sections. Rows that hold data are left out
+    /// and stay ticked, unless `includingData` says that the user was asked about them.
+    public func cleanSelected(includingData: Bool = false) async {
+        guard canClean else { return }
+        let data = selectedRowsHoldingData
+        let dataBytes = data.reduce(0) { $0 + $1.bytes(developer.selection(of: $1)) }
+        guard includingData || safeBytes > dataBytes else { return }
         developerFoundBeforeClean = developer.totals.foundBytes
         freeBeforeClean = volume.freeBytes
         if context.isDemo {
@@ -202,16 +421,75 @@ public final class AppModel {
         phase = .cleaning
         let start = Date()
         var summary = CleanSummary()
-        let work = cleaningSections.filter { $0.selectedBytes > 0 }
+        let ticks = includingData ? [:] : untick(data)
+        let bound = trashBound()
+        var work = cleaningSections.filter { $0.selectedBytes > 0 }
+        if !includingData, !selectedRowsHoldingData.isEmpty {
+            // They could not be left out, so nothing of that section is touched.
+            work.removeAll { $0.section == .developer }
+            summary.outcomes.append(CleanOutcome(
+                id: "developer.data", section: .developer, title: SectionID.developer.title,
+                skipped: "rows that hold data are selected"))
+        }
         for (i, m) in work.enumerated() {
             cleanProgress = CleanProgress(done: i, total: work.count, title: m.section.title, freedBytes: summary.freedBytes)
+            guard !m.phase.isScanning, !m.isWorking else {
+                // Started on the section's own screen while the sections before it were cleaned.
+                summary.outcomes.append(CleanOutcome(
+                    id: "\(m.section.rawValue).busy", section: m.section, title: m.section.title,
+                    skipped: "it was being scanned or cleaned on its own screen"))
+                continue
+            }
             summary.merge(await m.cleanSelected(dryRun: false))
         }
+        tickAgain(ticks)
         summary.seconds = Date().timeIntervalSince(start)
         cleanProgress = nil
         cleanSummary = summary
-        volume = VolumeInfo.startup(context.env)
+        let trashed = summary.outcomes.filter { $0.removedItems > 0 && bound($0) }
+        trashedBytes = trashed.reduce(0) { $0 + $1.freedBytes }
+        cleanFate = if !trashed.isEmpty {
+            settings.value.cacheRemoval == .trash ? .allInTrash : .ownFilesInTrash
+        } else {
+            includingData && !data.isEmpty ? .deletedWithData : .deleted
+        }
+        await readVolume()
+        lastClean = Date()
         phase = .done
+    }
+
+    /// Takes the ticks off some Developer rows and says what they were.
+    private func untick(_ rows: [DeveloperRow]) -> [String: DeveloperSelection] {
+        var was: [String: DeveloperSelection] = [:]
+        for row in rows {
+            was[row.id] = developer.selection(of: row)
+            set(row, to: .nothing)
+        }
+        return was
+    }
+
+    private func tickAgain(_ ticks: [String: DeveloperSelection]) {
+        for row in developer.report?.rows ?? [] {
+            if let was = ticks[row.id] { set(row, to: was) }
+        }
+    }
+
+    /// A row's checkbox goes round three states at most.
+    private func set(_ row: DeveloperRow, to wanted: DeveloperSelection) {
+        for _ in 0..<3 where developer.selection(of: row) != wanted { developer.toggle(row) }
+    }
+
+    /// Tells, for a clean that is about to start, which outcomes are moves to the Trash.
+    private func trashBound() -> (CleanOutcome) -> Bool {
+        let cachesToo = settings.value.cacheRemoval == .trash
+        let parts = developer.report?.selectedParts(developer.selection) ?? []
+        let own = Set(parts.filter { $0.method == .trash }.map(\.id))
+        // A tool that cleans its own cache and the helper delete, whatever the setting says.
+        let deleted = Set(parts.filter(\.method.isCommand).map(\.id))
+            .union((systemJunk.report?.items ?? []).filter { $0.source != .files }.map(\.id))
+        return { outcome in
+            outcome.section == .largeFiles || own.contains(outcome.id) || (cachesToo && !deleted.contains(outcome.id))
+        }
     }
 
     /// Leaves the "done" screen and looks at the disk again.
@@ -221,8 +499,94 @@ public final class AppModel {
         startScan()
     }
 
+    // MARK: - Free space
+
+    /// Reads the disk's three numbers again and shows them when they arrive.
     public func refreshVolume() {
-        volume = VolumeInfo.startup(context.env)
+        Task { await readVolume() }
+    }
+
+    /// macOS can take a moment to work out what is free, so it is asked off the main actor.
+    func readVolume() async {
+        guard !context.isDemo else { return }
+        volumeReads += 1
+        let mine = volumeReads
+        let read = diskReader
+        let found = await Task.detached { read() }.value
+        guard mine == volumeReads, found != volume else { return }
+        volume = found
+    }
+
+    /// Reads the free space again whenever something has been removed, wherever that was:
+    /// on a section's own screen, or the Trash in the popover.
+    private func watchForChanges() {
+        changeWatch = Task { [weak self] in
+            for await changing in Observations({ [weak self] in self?.isChanging ?? false }) {
+                guard let self else { return }
+                if !changing { await self.readVolume() }
+            }
+        }
+    }
+
+    /// Keeps the free space up to date for the menu bar and for the warning, every few
+    /// minutes for as long as the app runs.
+    private func watchVolume() {
+        let interval = watchInterval
+        volumeWatch = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: interval)
+                guard !Task.isCancelled, let self else { return }
+                await self.lookAtFreeSpace()
+            }
+        }
+    }
+
+    /// One round of the watch. Reads nothing when nobody shows the figure or waits for it.
+    func lookAtFreeSpace() async {
+        let s = settings.value
+        if !s.warnWhenSpaceIsLow { forgetLowSpaceWarning() }
+        guard s.warnWhenSpaceIsLow || (s.showMenuBarItem && s.menuBarShowsFreeSpace) else { return }
+        await readVolume()
+        warnIfSpaceIsLow()
+    }
+
+    /// Posts one notice when the free space falls below the level in Settings, and none
+    /// after that until the space has recovered. That takes a tenth more than the level, so
+    /// a figure that hovers around it does not bring one notice after the other.
+    @discardableResult
+    func warnIfSpaceIsLow() -> Task<Void, Never>? {
+        let s = settings.value, free = volume.freeBytes
+        // A disk of size zero is one macOS would not say anything about.
+        guard !context.isDemo, volume.totalBytes > 0 else { return nil }
+        if free >= s.lowSpaceBytes + s.lowSpaceBytes / 10 { forgetLowSpaceWarning() }
+        guard s.warnWhenSpaceIsLow, free < s.lowSpaceBytes, !hasWarnedOfLowSpace, !isWarning else { return nil }
+        isWarning = true
+        let notice = ScheduledNotice(
+            title: "\(volume.name) has \(size(free)) free", body: "Open Sauber to see what is safe to clear.")
+        // The first notice may have to wait until the user has answered macOS's question.
+        return Task {
+            let posted = await notifier.post(notice)
+            isWarning = false
+            guard posted else { return }
+            hasWarnedOfLowSpace = true
+            Self.lowSpaceFile(context).write("warned")
+        }
+    }
+
+    private func forgetLowSpaceWarning() {
+        guard hasWarnedOfLowSpace else { return }
+        hasWarnedOfLowSpace = false
+        Self.lowSpaceFile(context).forget()
+    }
+
+    /// Call when settings changed: asks macOS for permission to post notifications when the
+    /// weekly scan or the low-space warning was just switched on.
+    func notificationsMayBeNeeded(from old: SauberSettings, to new: SauberSettings) {
+        guard !context.isDemo,
+              (new.weeklyScan && !old.weeklyScan) || (new.warnWhenSpaceIsLow && !old.warnWhenSpaceIsLow)
+        else { return }
+        let ask = notifier.ask
+        Task { await ask() }
     }
 
     // MARK: - Demo
@@ -239,6 +603,9 @@ public final class AppModel {
         stats.loadDemo()
         access.loadDemo()
         lastScan = Date().addingTimeInterval(-60)
+        scheduledScan = nil
+        cleanFate = .deleted
+        trashedBytes = 0
         switch phase {
         case .ready:
             lastScan = nil
@@ -260,24 +627,16 @@ public final class AppModel {
                                  removedItems: systemJunk.selectedItems, skipped: nil, failures: []),
                 ], seconds: 38)
             volume.freeBytes += dev + junk
+            lastClean = Date()
         }
         self.phase = phase
     }
 
-    // MARK: - Remembering how long a scan takes
+    // MARK: - Remembered between launches
 
-    private static func stateFile(_ context: AppContext) -> URL {
-        context.paths.state.appendingPathComponent("last-scan-seconds")
-    }
+    /// How long the last scan took. The file's own date says when it ended.
+    static func lastScanFile(_ context: AppContext) -> StateFile { StateFile("last-scan-seconds", context) }
 
-    private static func readLastScanSeconds(_ context: AppContext) -> Double? {
-        guard !context.isDemo, let s = try? String(contentsOf: stateFile(context), encoding: .utf8) else { return nil }
-        return Double(s.trimmingCharacters(in: .whitespacesAndNewlines))
-    }
-
-    private static func writeLastScanSeconds(_ seconds: Double, _ context: AppContext) {
-        guard !context.isDemo else { return }
-        try? FileManager.default.createDirectory(at: context.paths.state, withIntermediateDirectories: true)
-        try? String(format: "%.1f", seconds).write(to: stateFile(context), atomically: true, encoding: .utf8)
-    }
+    /// There while the user has been told that space is low and it has not recovered.
+    static func lowSpaceFile(_ context: AppContext) -> StateFile { StateFile("low-space-warned", context) }
 }

@@ -126,9 +126,9 @@ What reviewers criticise in CleanMyMac, and the answer here: distracting animati
 | Check | At most once a day, release list only; **Check Now** in Settings |
 | Notice | A link at the foot of the sidebar and a row in the menu bar popover. Never a dialog |
 | Install | **Install and Restart** in Settings, Updates. The four checks are listed and tick off as they pass |
-| While busy | If a scan or a clean is running, the install waits for it, with "Install now" as the override |
+| While busy | If a scan, a clean or anything else that changes the disk is running, the install waits for it, with "Install now" as the override |
 | Swap | New app beside the old one, one rename, old app restored on failure |
-| After | Sauber reopens where you were, with the last scan. The activity log records the update |
+| After | Sauber reopens in the section you were in. If there was a scan it scans again, so nothing is listed that is no longer there; what the old scan found is not kept. The activity log records the update |
 | Command line | `sauber update`, with `--check`, `--yes` and `--json` |
 
 **Where Sauber differs, because it holds more privilege than hopsesh:**

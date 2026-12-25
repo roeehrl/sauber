@@ -251,7 +251,7 @@ private struct RoutinePanel: View {
                 PanelHeader("Routine", icon: .calendar)
                 SettingRow("Scan every week", ScheduledScan.summary(settings.value)) {
                     SBSwitch(
-                        Binding(get: { settings.value.weeklyScan }, set: { settings.value.weeklyScan = $0; apply() }),
+                        Binding(get: { settings.value.weeklyScan }, set: { change(\.weeklyScan, to: $0) }),
                         label: "Scan every week")
                 }
                 SettingRow(
@@ -263,14 +263,14 @@ private struct RoutinePanel: View {
                          (id: SauberSettings.AfterScheduledScan.cleanSafe, title: "Clean up")],
                         selection: Binding(
                             get: { settings.value.afterScheduledScan },
-                            set: { settings.value.afterScheduledScan = $0; apply() }),
+                            set: { change(\.afterScheduledScan, to: $0) }),
                         label: "After a scheduled scan")
                 }
                 SettingRow("Warn when free space is low", lowSpaceNote) {
                     SBSwitch(
                         Binding(
                             get: { settings.value.warnWhenSpaceIsLow },
-                            set: { settings.value.warnWhenSpaceIsLow = $0; apply() }),
+                            set: { change(\.warnWhenSpaceIsLow, to: $0) }),
                         label: "Warn when free space is low")
                 }
                 if let problem = app.maintenance.scheduleProblem {
@@ -292,8 +292,11 @@ private struct RoutinePanel: View {
         return "Below \(Fmt.size(app.settings.value.lowSpaceBytes, app.units)) free"
     }
 
-    private func apply() {
+    private func change<Value>(_ setting: WritableKeyPath<SauberSettings, Value>, to new: Value) {
+        let old = app.settings.value
+        app.settings.value[keyPath: setting] = new
         let settings = app.settings.value
+        app.notificationsMayBeNeeded(from: old, to: settings)
         Task { await app.maintenance.applySchedule(settings) }
     }
 }

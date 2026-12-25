@@ -13,7 +13,7 @@ public final class MaintenanceModel: SectionModel {
 
     /// Tasks that are running right now.
     public private(set) var running: Set<MaintenanceTaskID> = []
-    public var isWorking: Bool { !running.isEmpty }
+    public var isWorking: Bool { !running.isEmpty || helperBusy }
     /// Why a task's last run failed or did not start, shown on its row until it runs again.
     public private(set) var problems: [MaintenanceTaskID: String] = [:]
     /// The helper is being installed or removed.
@@ -23,7 +23,9 @@ public final class MaintenanceModel: SectionModel {
     /// Why the schedule could not be changed.
     public private(set) var scheduleProblem: String?
 
-    private var checkedHelperVersion = false
+    /// The first read after a launch restarts a helper that is still the version before an
+    /// update. The app turns this off when it does that itself.
+    @ObservationIgnored var checksHelperVersion = true
     /// The change to the schedule that is being made, so the next one waits its turn.
     private var scheduling: Task<Void, Never>?
 
@@ -64,10 +66,8 @@ public final class MaintenanceModel: SectionModel {
             return
         }
         phase = .scanning("Maintenance tasks")
-        // Once per launch: an app that has just been updated restarts a helper that is
-        // still the old version.
-        if !checkedHelperVersion {
-            checkedHelperVersion = true
+        if checksHelperVersion {
+            checksHelperVersion = false
             if case .failed(let why) = await HelperRefresh.refreshIfOutdated(context.helper) {
                 helperProblem = why
             }
@@ -125,6 +125,11 @@ public final class MaintenanceModel: SectionModel {
     }
 
     // MARK: - Helper tool
+
+    /// The app could not bring the helper to its own version at start-up.
+    func noteHelperProblem(_ why: String) {
+        helperProblem = why
+    }
 
     /// Registers the helper with macOS. macOS then asks the user to allow it.
     public func installHelper() async {

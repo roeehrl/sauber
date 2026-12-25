@@ -16,16 +16,7 @@ public struct UpdatesPane: View {
             content
             ScrollView { content }.scrollIndicators(.automatic)
         }
-        .task {
-            // The model needs two things from the app: its settings, and whether a scan or
-            // a clean is running. Whatever the app has not handed over itself is taken here.
-            let app = self.app
-            app.updates.adopt(settings: app.settings) { [weak app] in
-                guard let app else { return false }
-                return app.phase == .scanning || app.phase == .cleaning
-                    || SectionID.allCases.contains { app.model(for: $0)?.phase.isScanning == true }
-            }
-        }
+        .task { app.updates.syncSettings() }
     }
 
     private var content: some View {
@@ -77,7 +68,7 @@ private struct UpdateHead: View {
 
     var body: some View {
         let m = app.updates
-        let face = Face(m, cleaning: app.phase == .cleaning)
+        let face = Face(m, busy: app.busyWork)
         HStack(spacing: 14) {
             AppMark(size: 44)
             VStack(alignment: .leading, spacing: 0) {
@@ -131,7 +122,12 @@ private struct UpdateHead: View {
         let title: String
         let detail: String
 
-        init(_ m: UpdateModel, cleaning: Bool) {
+        init(_ m: UpdateModel, busy: AppModel.BusyWork?) {
+            let then = switch busy {
+            case .clean: "when the clean finishes"
+            case .other: "when Sauber has finished what it is doing"
+            case .scan, nil: "when the scan finishes"
+            }
             let newest = m.release?.version ?? ""
             switch m.activity {
             case .installing:
@@ -142,13 +138,13 @@ private struct UpdateHead: View {
                 if m.problem != nil {
                     detail = "Quit and reopen Sauber to use it."
                 } else if m.waitsToReopen {
-                    detail = cleaning ? "Reopens when the clean finishes" : "Reopens when the scan finishes"
+                    detail = "Reopens \(then)"
                 } else {
                     detail = "Sauber reopens by itself in a moment."
                 }
             case .waiting:
                 title = "Sauber \(m.currentVersion)"
-                detail = cleaning ? "Installs when the clean finishes" : "Installs when the scan finishes"
+                detail = "Installs \(then)"
             case .checking:
                 title = "Sauber \(m.currentVersion)"
                 detail = "Asking GitHub for the newest version."

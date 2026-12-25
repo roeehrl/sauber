@@ -95,6 +95,7 @@ private struct PopoverContent: View {
         // A question names a size. When the size changes under it, the question is taken
         // back, so that what is agreed to is always what was read.
         .onChange(of: app.safeBytes) { if asking == .clean { asking = nil } }
+        .onChange(of: app.selectedRowsHoldingData.map(\.id)) { if asking == .clean { asking = nil } }
         .onChange(of: app.stats.trash) { if asking == .emptyTrash { asking = nil } }
     }
 
@@ -147,10 +148,11 @@ private struct PopoverContent: View {
                 (app.safeBytes, .safe, "safe to clear"), (v.freeBytes, .free, "free"),
             ]
         case .done:
-            let freed = min(app.cleanSummary?.freedBytes ?? 0, v.freeBytes)
+            // What is in the Trash is not free yet, so it is not drawn as cleared space.
+            let freed = min(max((app.cleanSummary?.freedBytes ?? 0) - app.trashedBytes, 0), v.freeBytes)
             return [
                 (max(v.usedBytes - app.reviewBytes, 0), .keep, "to keep"), (app.reviewBytes, .review, "worth a look"),
-                (freed, .freed, "cleared just now"), (v.freeBytes - freed, .free, "free before"),
+                (freed, .freed, "cleared \(Fmt.ago(app.lastClean))"), (v.freeBytes - freed, .free, "free before"),
             ]
         }
     }
@@ -191,10 +193,10 @@ private struct PopoverContent: View {
 
     private var scanLine: String {
         switch app.phase {
-        case .ready: "Not scanned yet"
+        case .ready: app.scheduledScan.map { "Weekly scan \(Fmt.ago($0.result.date))" } ?? "Not scanned yet"
         case .scanning: "Scanning"
         case .results, .cleaning: "Scanned \(Fmt.ago(app.lastScan))"
-        case .done: "Cleaned just now"
+        case .done: "Cleaned \(Fmt.ago(app.lastClean))"
         }
     }
 
@@ -221,6 +223,7 @@ private struct PopoverContent: View {
                 figureRow(size(app.safeBytes), "safe to clear") {
                     SBButton("Review") { open(.overview) }
                     SBButton("Clean", kind: .primary) { asking = .clean }
+                        .disabled(!app.canClean)
                 }
             } else {
                 figureRow("Nothing to clear", app.reviewBytes > 0 ? "\(size(app.reviewBytes)) is worth a look" : "This disk is tidy", small: true) {
@@ -232,8 +235,14 @@ private struct PopoverContent: View {
                 BusyLabel(text: "Cleaning")
             }
         case .done:
-            figureRow(size(app.cleanSummary?.freedBytes ?? 0), "cleared") {
-                SBButton("Details") { open(.overview) }
+            VStack(alignment: .leading, spacing: 6) {
+                figureRow(size(app.cleanSummary?.freedBytes ?? 0), app.trashedBytes > 0 ? "cleared, some of it to the Trash" : "cleared") {
+                    SBButton("Details") { open(.overview) }
+                }
+                if let remarks = app.cleanSummary?.remarks {
+                    Text(remarks).font(.sb(12)).foregroundStyle(t.ink2).lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }
@@ -256,28 +265,24 @@ private struct PopoverContent: View {
         }
     }
 
-    /// What a clean does with what it removes, as Settings has it.
-    private var cleanConsequence: String {
-        app.settings.value.cacheRemoval == .trash
-            ? "Caches, build folders and your own files all go to the Trash."
-            : "Caches and build folders are deleted. Your own files go to the Trash."
-    }
-
-    /// Asked before anything is removed. It names the size, and the button that removes is
-    /// not where the first button was, so a double click cannot confirm by accident.
+    /// Asked before anything is removed. It names the size and the rows that hold data, and
+    /// the button that removes is not where the first button was, so a double click cannot
+    /// confirm by accident.
     private var cleanQuestion: some View {
         let amount = size(app.safeBytes)
+        let holdsData = !app.selectedRowsHoldingData.isEmpty
         return VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Clean \(amount)?").font(.sb(13.5, .semibold))
-                Text(cleanConsequence)
+                Text(holdsData ? AppModel.dataQuestion : "Clean \(amount)?").font(.sb(13.5, .semibold))
+                Text(holdsData ? app.dataWarning : app.cleanConsequence)
                     .font(.sb(12)).foregroundStyle(t.ink2).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 8) {
-                SBButton("Clean \(amount)", kind: .primary) {
+                SBButton("Clean \(amount)", kind: holdsData ? .danger : .primary) {
                     asking = nil
-                    Task { await app.cleanSelected() }
+                    Task { await app.cleanSelected(includingData: holdsData) }
                 }
+                .disabled(!app.canClean)
                 SBButton("Cancel") { asking = nil }
                     .keyboardShortcut(.cancelAction)
                 Spacer(minLength: 0)
@@ -374,6 +379,7 @@ private struct PopoverContent: View {
                     // something else by now, nothing is deleted and the row says so.
                     Task { await app.stats.emptyTrash(confirmed: trash) }
                 }
+                .disabled(!app.canEmptyTrash)
                 SBButton("Cancel", size: .small) { asking = nil }
                     .keyboardShortcut(.cancelAction)
             }
@@ -386,7 +392,7 @@ private struct PopoverContent: View {
                     // A clean moves the user's own files to the Trash. It is not emptied
                     // under a clean that is still running.
                     SBButton("Empty", size: .small) { asking = .emptyTrash }
-                        .disabled(app.phase == .cleaning)
+                        .disabled(!app.canEmptyTrash)
                 }
             }
         }
