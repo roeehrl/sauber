@@ -64,7 +64,7 @@ public struct SBSwitch: View {
         Button {
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) { isOn.toggle() }
         } label: {
-            Capsule()
+            Capsule(style: .circular)
                 .fill(isOn ? t.accent : t.switchOff)
                 .frame(width: 36, height: 22)
                 .overlay(alignment: isOn ? .trailing : .leading) {
@@ -126,16 +126,16 @@ public struct SBSegmented<ID: Hashable>: View {
                     .lineLimit(1)
                     .padding(.horizontal, 12)
                     .frame(height: 26)
-                    .background(on ? t.glassOn : .clear, in: Capsule())
-                    .contentShape(Capsule())
+                    .background(on ? t.glassOn : .clear, in: Capsule(style: .circular))
+                    .contentShape(Capsule(style: .circular))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
         .padding(2)
-        .background(t.glass, in: Capsule())
-        .overlay(Capsule().strokeBorder(t.glassLine, lineWidth: 1))
+        .background(t.glass, in: Capsule(style: .circular))
+        .overlay(Capsule(style: .circular).strokeBorder(t.glassLine, lineWidth: 1))
         .fixedSize()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
@@ -167,8 +167,8 @@ public struct SBSearchField: View {
         }
         .padding(.horizontal, 11)
         .frame(width: width, height: 30)
-        .background(t.glass, in: Capsule())
-        .overlay(Capsule().strokeBorder(t.glassLine, lineWidth: 1))
+        .background(t.glass, in: Capsule(style: .circular))
+        .overlay(Capsule(style: .circular).strokeBorder(t.glassLine, lineWidth: 1))
     }
 }
 
@@ -213,14 +213,14 @@ public struct SBMenuLabel: View {
     public var body: some View {
         HStack(spacing: 6) {
             Text(title).font(.sb(12.5, .medium)).foregroundStyle(t.ink).lineLimit(1)
-            SBIcon(.chevronDown, size: 13).foregroundStyle(t.ink3)
+            SBIcon(.chevronDown, size: 12).foregroundStyle(t.ink3)
         }
         .padding(.leading, 12)
-        .padding(.trailing, 9)
-        .frame(height: 30)
-        .background(t.glass, in: Capsule())
-        .overlay(Capsule().strokeBorder(t.glassLine, lineWidth: 1))
-        .contentShape(Capsule())
+        .padding(.trailing, 10)
+        .frame(height: 28)
+        .background(t.glass, in: Capsule(style: .circular))
+        .overlay(Capsule(style: .circular).strokeBorder(t.glassLine, lineWidth: 1))
+        .contentShape(Capsule(style: .circular))
     }
 }
 
@@ -271,7 +271,7 @@ public struct Pill: View {
         .foregroundStyle(c.fg)
         .padding(.horizontal, 8)
         .frame(height: 20)
-        .background(c.bg, in: Capsule())
+        .background(c.bg, in: Capsule(style: .circular))
         .fixedSize()
     }
 }
@@ -414,10 +414,10 @@ public struct SizeBar: View {
     }
 
     public var body: some View {
-        Capsule().fill(t.free)
+        Capsule(style: .circular).fill(t.free)
             .frame(width: width, height: 4)
             .overlay(alignment: .leading) {
-                Capsule().fill(color ?? t.keep3).frame(width: max(width * min(max(fraction, 0), 1), 0), height: 4)
+                Capsule(style: .circular).fill(color ?? t.keep3).frame(width: max(width * min(max(fraction, 0), 1), 0), height: 4)
             }
             .accessibilityHidden(true)
     }
