@@ -1,0 +1,133 @@
+import Foundation
+
+/// Why Sauber refuses to remove something.
+public enum SafetyError: Error, Sendable, Equatable, CustomStringConvertible {
+    case notAbsolute(String)
+    case traversal(String)
+    case outsideAllowedPlaces(String)
+    case protected(String)
+    case tooBroad(String)
+    case leavesItsFolder(String)
+
+    public var description: String {
+        switch self {
+        case .notAbsolute(let p): "\(p) is not a full path"
+        case .traversal(let p): "\(p) contains \"..\""
+        case .outsideAllowedPlaces(let p): "\(p) is outside the places Sauber cleans"
+        case .protected(let p): "\(p) is protected and is never removed"
+        case .tooBroad(let p): "\(p) is a whole top-level folder"
+        case .leavesItsFolder(let p): "\(p) leads through a link to somewhere else"
+        }
+    }
+}
+
+/// The one place that decides whether a path may be removed. Every clean goes through it,
+/// and it says no whenever it is unsure.
+public struct PathSafety: Sendable {
+    public let env: SystemEnvironment
+
+    public init(env: SystemEnvironment) {
+        self.env = env
+    }
+
+    /// Folders below home that are never touched, whatever a rule says.
+    public static let protectedHomePaths: [String] = [
+        "Library/Keychains", "Library/Mail", "Library/Messages", "Library/Mobile Documents",
+        "Library/CloudStorage", "Library/Calendars", "Library/Contacts", "Library/Photos",
+        "Library/Application Support/AddressBook", "Library/Application Support/MobileSync",
+        "Library/Application Support/com.apple.TCC",
+        "Library/Accounts", "Library/Cookies", "Library/HomeKit", "Library/IdentityServices",
+        ".ssh", ".gnupg", ".aws", ".kube", ".m2", ".rustup", ".docker/config.json", ".config/gh",
+        ".zshrc", ".zprofile", ".bashrc", ".bash_profile", ".gitconfig", ".netrc",
+    ]
+
+    /// File types that hold a library of the user's own things.
+    public static let protectedExtensions: Set<String> = [
+        "photoslibrary", "musiclibrary", "tvlibrary", "keychain", "keychain-db", "sparsebundle",
+        "vmwarevm", "pvm", "utm", "qcow2", "vmdk", "vdi", "raw",
+    ]
+
+    /// Throws unless `url` may be removed with `method`.
+    public func check(_ url: URL, method: CleanMethod) throws {
+        let path = url.path
+        guard path.hasPrefix("/") else { throw SafetyError.notAbsolute(path) }
+        guard !url.pathComponents.contains("..") else { throw SafetyError.traversal(path) }
+        let std = url.standardizedFileURL
+
+        // The folder the thing is in must really be where its path says: a link on the way
+        // may not lead out of the places Sauber cleans. The last part is never followed.
+        let parent = std.deletingLastPathComponent().resolvingSymlinksInPath()
+        let real = parent.appendingPathComponent(std.lastPathComponent)
+
+        for candidate in [std, real] {
+            try checkPlace(candidate, method: method, displayed: path)
+        }
+        if std.path != real.path, relative(real, to: homeResolved) == nil, !isAllowedOutsideHome(real, method: method) {
+            throw SafetyError.leavesItsFolder(path)
+        }
+    }
+
+    public func isSafe(_ url: URL, method: CleanMethod) -> Bool {
+        (try? check(url, method: method)) != nil
+    }
+
+    // MARK: - Rules
+
+    private var homeResolved: URL { env.home.resolvingSymlinksInPath() }
+
+    private func checkPlace(_ url: URL, method: CleanMethod, displayed: String) throws {
+        let rel = relative(url, to: env.home) ?? relative(url, to: homeResolved)
+        guard let rel else {
+            guard isAllowedOutsideHome(url, method: method) else { throw SafetyError.outsideAllowedPlaces(displayed) }
+            return
+        }
+        guard !rel.isEmpty else { throw SafetyError.tooBroad(displayed) }
+
+        let joined = rel.joined(separator: "/")
+        for p in Self.protectedHomePaths where joined == p || joined.hasPrefix(p + "/") {
+            throw SafetyError.protected(displayed)
+        }
+        for part in rel {
+            let ext = (part as NSString).pathExtension.lowercased()
+            if Self.protectedExtensions.contains(ext) { throw SafetyError.protected(displayed) }
+        }
+        // Apple's own containers hold app data. Only their cache folders may be emptied.
+        if rel.count >= 3, rel[0] == "Library", rel[1] == "Containers" || rel[1] == "Group Containers" {
+            let owner = rel[2]
+            if owner.hasPrefix("com.apple.") || owner.hasPrefix("group.com.apple.") {
+                let inCaches = rel.count >= 6 && rel[3] == "Data" && rel[4] == "Library" && rel[5] == "Caches"
+                if !inCaches { throw SafetyError.protected(displayed) }
+            }
+        }
+        // A whole top-level folder of home is too much to remove in one go. The Trash is the
+        // one exception, and only to be emptied.
+        if rel.count == 1 {
+            if rel[0] == ".Trash", method == .deleteContents { return }
+            if FSScan.isFolder(url) { throw SafetyError.tooBroad(displayed) }
+        }
+        // "~/Library/<folder>" is still too broad to remove. Only Caches and Logs may be
+        // emptied whole.
+        if rel.count == 2, rel[0] == "Library", FSScan.isFolder(url) {
+            guard method == .deleteContents, ["Caches", "Logs"].contains(rel[1]) else {
+                throw SafetyError.tooBroad(displayed)
+            }
+        }
+    }
+
+    /// Outside home, the app itself only moves applications to the Trash. Everything else
+    /// that belongs to the system goes through the helper, which has its own short list.
+    private func isAllowedOutsideHome(_ url: URL, method: CleanMethod) -> Bool {
+        guard method == .trash, url.pathExtension == "app" else { return false }
+        let apps = env.expand("/Applications")
+        guard let rel = relative(url, to: apps) ?? relative(url, to: apps.resolvingSymlinksInPath()) else { return false }
+        return rel.count == 1 || (rel.count == 2 && rel[0] == "Utilities")
+    }
+
+    /// The path parts of `url` below `base`, or nil if it is not below it.
+    private func relative(_ url: URL, to base: URL) -> [String]? {
+        let a = url.standardizedFileURL.pathComponents
+        let b = base.standardizedFileURL.pathComponents
+        guard a.count >= b.count, Array(a.prefix(b.count)) == b else { return nil }
+        return Array(a.dropFirst(b.count))
+    }
+}

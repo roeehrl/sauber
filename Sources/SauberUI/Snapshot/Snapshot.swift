@@ -1,0 +1,127 @@
+import AppKit
+import SauberCore
+import SwiftUI
+
+/// Draws every screen with the sample data from the mockups and saves each as a PNG, so a
+/// screen can be compared with its mockup without opening the app. Run it with
+/// `SauberApp --snapshot <folder> [name …]`.
+public enum Snapshot {
+    public struct Shot {
+        /// The file name without ".png". The same as the mockup it is compared with.
+        public let name: String
+        public let size: CGSize
+        public let dark: Bool
+        public let view: () -> AnyView
+    }
+
+    /// One shot per mockup in `design/mockups/screens`.
+    public static var shots: [Shot] {
+        let main = MainWindow.defaultSize
+        func window(_ name: String, _ section: SectionID, phase: AppModel.Phase = .results, dark: Bool = true,
+                    _ prepare: @escaping (AppModel) -> Void = { _ in }) -> Shot {
+            Shot(name: name, size: main, dark: dark) {
+                let app = demoModel(phase, dark: dark)
+                app.selection = section
+                prepare(app)
+                return AnyView(MainWindow().environment(app))
+            }
+        }
+        func settings(_ name: String, _ tab: SettingsTab, _ state: UpdateModel.DemoState = .available) -> Shot {
+            Shot(name: name, size: SettingsWindow.size, dark: true) {
+                let app = demoModel(.results, dark: true)
+                app.settingsTab = tab
+                app.updates.loadDemo(state)
+                return AnyView(SettingsWindow().environment(app))
+            }
+        }
+        return [
+            window("Main", .overview),
+            window("Ready", .overview, phase: .ready) { $0.updates.loadDemo(.question) },
+            window("Scanning", .overview, phase: .scanning) { $0.updates.loadDemo(.updated) },
+            window("Done", .overview, phase: .done) { $0.updates.loadDemo(.updated) },
+            window("SystemJunk", .systemJunk) { $0.updates.loadDemo(.updated) },
+            window("Developer", .developer) { $0.updates.loadDemo(.updated) },
+            window("LargeFiles", .largeFiles) { $0.updates.loadDemo(.updated) },
+            window("Duplicates", .duplicates) { $0.updates.loadDemo(.updated) },
+            window("Applications", .applications) { $0.updates.loadDemo(.updated) },
+            window("Startup", .startup) { $0.updates.loadDemo(.updated) },
+            window("Maintenance", .maintenance) { $0.updates.loadDemo(.updated) },
+            window("DiskMap", .diskMap) { $0.updates.loadDemo(.updated) },
+            window("Protection", .protection) { $0.updates.loadDemo(.updated) },
+            window("Onboarding", .overview, phase: .ready) {
+                $0.updates.loadDemo(.updated)
+                $0.showsOnboarding = true
+            },
+            window("Light", .overview, dark: false),
+            Shot(name: "MenuBar", size: CGSize(width: 440, height: 658), dark: true) {
+                let app = demoModel(.results, dark: true)
+                return AnyView(MenuBarStage().environment(app))
+            },
+            settings("Settings", .general),
+            settings("Updates", .updates, .available),
+            settings("UpdateInstalling", .updates, .installing),
+            settings("UpdateDone", .updates, .updated),
+        ]
+    }
+
+    static func demoModel(_ phase: AppModel.Phase, dark: Bool) -> AppModel {
+        let app = AppModel(context: .demo())
+        app.settings.value.appearance = dark ? .dark : .light
+        app.loadDemo(phase)
+        return app
+    }
+
+    /// Renders the named shots (all of them if `names` is empty) into `directory`.
+    /// Returns the files written.
+    @discardableResult
+    public static func render(to directory: URL, names: [String] = []) throws -> [URL] {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        var written: [URL] = []
+        for shot in shots where names.isEmpty || names.contains(shot.name) {
+            let url = directory.appendingPathComponent(shot.name + ".png")
+            try png(of: shot.view(), size: shot.size, dark: shot.dark).write(to: url)
+            written.append(url)
+        }
+        return written
+    }
+
+    /// One view drawn into a PNG. The view is put in a window that is never shown.
+    public static func png(of view: AnyView, size: CGSize, dark: Bool) throws -> Data {
+        let hosting = NSHostingView(rootView: view.frame(width: size.width, height: size.height))
+        hosting.frame = NSRect(origin: .zero, size: size)
+        let window = NSWindow(
+            contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless], backing: .buffered, defer: false)
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        window.isReleasedWhenClosed = false
+        window.contentView = hosting
+        hosting.layoutSubtreeIfNeeded()
+        // Give SwiftUI a few turns of the run loop to settle: canvases and lazy stacks draw late.
+        for _ in 0..<6 {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            hosting.layoutSubtreeIfNeeded()
+        }
+        guard let rep = hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds) else {
+            throw SnapshotError.cannotDraw
+        }
+        hosting.cacheDisplay(in: hosting.bounds, to: rep)
+        window.close()
+        guard let data = rep.representation(using: .png, properties: [:]) else { throw SnapshotError.cannotDraw }
+        return data
+    }
+
+    public enum SnapshotError: Error { case cannotDraw }
+}
+
+/// The menu bar popover on a stand-in desktop, as the mockup shows it.
+private struct MenuBarStage: View {
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            LinearGradient(colors: [.hex(0x262B31), .hex(0x14171A), .hex(0x0C0D0F)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            MenuBarPopover()
+                .background(Color.hex(0x1B1E22, 0.9), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.13), lineWidth: 1))
+                .padding(.top, 38)
+                .padding(.trailing, 12)
+        }
+    }
+}

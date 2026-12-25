@@ -1,0 +1,608 @@
+import SauberCore
+import SwiftUI
+
+/// The Overview: one scan, one figure, one Clean button. It walks through four states:
+/// before a scan, scanning, results, and cleaned.
+public struct OverviewScreen: View {
+    @Environment(AppModel.self) private var app
+
+    public init() {}
+
+    public var body: some View {
+        switch app.phase {
+        case .ready: OverviewReady()
+        case .scanning: OverviewScanning()
+        case .results, .cleaning: OverviewResults()
+        case .done: OverviewDone()
+        }
+    }
+}
+
+// MARK: - Shared pieces
+
+/// The top of every Overview state: small capitals, a headline, a sentence, and something
+/// on the right.
+struct OverviewHero<Headline: View, Sub: View, Trailing: View>: View {
+    let eyebrow: String
+    @ViewBuilder let headline: Headline
+    @ViewBuilder let sub: Sub
+    @ViewBuilder let trailing: Trailing
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 32) {
+            VStack(alignment: .leading, spacing: 11) {
+                Eyebrow(eyebrow)
+                HStack(alignment: .firstTextBaseline, spacing: 14) { headline }
+                    .frame(height: 62)
+                sub.frame(minHeight: 18, alignment: .leading)
+            }
+            .layoutPriority(1)
+            Spacer(minLength: 0)
+            HStack(alignment: .bottom, spacing: 20) { trailing }
+                .fixedSize()
+                .padding(.bottom, 2)
+        }
+        .padding(.top, 8)
+        .padding(.bottom, 20)
+    }
+}
+
+/// The big number with its unit.
+struct BigFigure: View {
+    @Environment(\.theme) private var t
+    let number: String
+    let unit: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(number).font(.sb(60, .semibold)).kerning(-2.1).tabular()
+            Text(unit).font(.sb(60)).kerning(-2.1).foregroundStyle(t.ink2)
+        }
+        .lineLimit(1)
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct Tagline: View {
+    @Environment(\.theme) private var t
+    let text: String
+
+    var body: some View {
+        Text(text).font(.sb(19)).kerning(-0.19).foregroundStyle(t.ink2).lineLimit(1)
+    }
+}
+
+struct HeroSentence: View {
+    @Environment(\.theme) private var t
+    let text: String
+
+    var body: some View {
+        Text(text).font(.sb(13)).foregroundStyle(t.ink2).lineLimit(2)
+    }
+}
+
+struct StatFigure: View {
+    @Environment(\.theme) private var t
+    let label: String
+    let value: String
+    var accent = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(label).font(.sb(11.5)).foregroundStyle(t.ink3)
+            Text(value).font(.sb(21, .semibold)).kerning(-0.42).tabular().foregroundStyle(accent ? t.accentText : t.ink)
+        }
+        .lineLimit(1)
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct BeforeAfter: View {
+    @Environment(\.theme) private var t
+    let beforeLabel: String
+    let before: String
+    let afterLabel: String
+    let after: String
+
+    var body: some View {
+        StatFigure(label: beforeLabel, value: before)
+        SBIcon(.arrow, size: 18).foregroundStyle(t.ink3).padding(.bottom, 5)
+        StatFigure(label: afterLabel, value: after, accent: true)
+    }
+}
+
+/// A row in the "Space to clear" list.
+struct ClearRow<Lead: View, Action: View>: View {
+    @Environment(\.theme) private var t
+    let first: Bool
+    let icon: Icon
+    let tone: Tone
+    let title: String
+    let detail: String
+    var size: String = ""
+    var sub: String = ""
+    var strong = true
+    @ViewBuilder let lead: Lead
+    @ViewBuilder let action: Action
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if !first { Hairline() }
+            HStack(spacing: 14) {
+                lead
+                IconTile(icon, size: 30, tone: tone)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title).font(.sb(13.5, .semibold)).lineLimit(1)
+                    Text(detail).font(.sb(12)).foregroundStyle(t.ink3).lineLimit(1)
+                }
+                .layoutPriority(1)
+                Spacer(minLength: 0)
+                if !size.isEmpty || !sub.isEmpty {
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text(size).font(.sb(14, .semibold)).foregroundStyle(strong ? t.ink : t.ink2)
+                        Text(sub).font(.sb(11.5)).foregroundStyle(t.ink3)
+                    }
+                    .tabular()
+                    .lineLimit(1)
+                    .fixedSize()
+                }
+                action
+            }
+            .padding(.leading, 14)
+            .padding(.trailing, 8)
+            .frame(height: 58)
+            .hoverRow()
+        }
+    }
+}
+
+/// A row in the "Also checked" list. The whole row opens the section.
+struct HealthRow<Trailing: View>: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.theme) private var t
+    let first: Bool
+    let icon: Icon
+    var tone: Tone = .neutral
+    let title: String
+    let detail: String
+    let action: () -> Void
+    @ViewBuilder let trailing: Trailing
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if !first { Hairline() }
+            Button(action: action) {
+                HStack(spacing: 12) {
+                    IconTile(icon, size: 30, tone: tone)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(title).font(.sb(13.5, .semibold)).foregroundStyle(t.ink).lineLimit(1)
+                        Text(detail).font(.sb(12)).foregroundStyle(t.ink3).lineLimit(1)
+                    }
+                    .layoutPriority(1)
+                    Spacer(minLength: 0)
+                    trailing
+                    SBIcon(.chevron, size: 14).foregroundStyle(t.ink3)
+                }
+                .padding(.leading, 14)
+                .padding(.trailing, 10)
+                .frame(height: 58)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .hoverRow()
+        }
+    }
+}
+
+/// The two lists under the tile map, side by side, three to two.
+struct LowerPanels<Left: View, Right: View>: View {
+    @ViewBuilder let left: Left
+    @ViewBuilder let right: Right
+
+    var body: some View {
+        GeometryReader { geo in
+            let gap: CGFloat = 16
+            let leftWidth = (geo.size.width - gap) * 0.6
+            HStack(alignment: .top, spacing: gap) {
+                Panel { VStack(spacing: 0) { left } }.frame(width: leftWidth)
+                Panel { VStack(spacing: 0) { right } }.frame(width: geo.size.width - gap - leftWidth)
+            }
+        }
+        .frame(height: 216)
+        .padding(.top, 22)
+    }
+}
+
+/// The frame all four states share.
+struct OverviewLayout<Tools: View, Hero: View, Map: View, Left: View, Right: View, Footer: View>: View {
+    @ViewBuilder let tools: Tools
+    @ViewBuilder let hero: Hero
+    @ViewBuilder let map: Map
+    let legend: [LegendItem]
+    @ViewBuilder let left: Left
+    @ViewBuilder let right: Right
+    @ViewBuilder let footer: Footer
+
+    var body: some View {
+        ScreenScaffold("Overview", tools: { tools }) {
+            hero
+            map
+            Legend(legend).padding(.top, 14)
+            LowerPanels(left: { left }, right: { right })
+            Spacer(minLength: 0)
+            footer
+        }
+    }
+}
+
+extension AppModel {
+    func gb(_ bytes: Int64) -> String { ByteFormat.gigabytes(bytes, units: units) }
+    func size(_ bytes: Int64) -> String { ByteFormat.string(bytes, units: units) }
+
+    /// Whole tiles for the disk, one per gigabyte.
+    var totalTiles: Int { max(ByteFormat.wholeGigabytes(volume.totalBytes, units: units), 1) }
+
+    func tiles(_ parts: [(Int64, TileKind)]) -> [TileSegment] {
+        let counts = TileLayout.tiles(for: parts.map { Double($0.0) }, total: totalTiles)
+        return zip(counts, parts).map { TileSegment($0, $1.1) }
+    }
+}
+
+// MARK: - Before a scan
+
+struct OverviewReady: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.theme) private var t
+
+    var body: some View {
+        let v = app.volume
+        OverviewLayout(
+            tools: {},
+            hero: {
+                OverviewHero(eyebrow: "\(v.name) · not scanned yet") {
+                    BigFigure(number: app.gb(v.usedBytes), unit: "GB")
+                    Tagline(text: "in use of \(app.size(v.totalBytes))")
+                } sub: {
+                    HeroSentence(text: "\(app.size(v.freeBytes)) is free. A scan shows what is safe to clear and what deserves a look.")
+                } trailing: {
+                    SBButton("Scan \(v.name)", kind: .primary, size: .large) { app.startScan() }
+                }
+            },
+            map: {
+                TileMap(app.tiles([(v.usedBytes, .keep), (v.freeBytes, .free)]),
+                        label: "Disk map of \(v.name): \(app.size(v.usedBytes)) in use, \(app.size(v.freeBytes)) free")
+            },
+            legend: [LegendItem(.keep, "In use", app.size(v.usedBytes)), LegendItem(.free, "Free", app.size(v.freeBytes))],
+            left: {
+                SmallPanelHeader("Space to clear")
+                waiting(true, .code, "Developer", "Xcode, simulators, package caches, build folders, containers")
+                waiting(false, .sparkle, "System Junk", "Logs, app caches, browser caches, updater leftovers")
+                waiting(false, .archive, "Large & Old Files", "Big files you have not opened in a long time")
+            },
+            right: {
+                SmallPanelHeader("Also checked")
+                HealthRow(first: true, icon: .window, title: "Applications", detail: "Updates, unused apps, leftovers",
+                          action: { app.selection = .applications }) {}
+                HealthRow(first: false, icon: .power, title: "Startup Items", detail: "What runs at login and in the background",
+                          action: { app.selection = .startup }) {}
+                HealthRow(first: false, icon: .shield, title: "Protection", detail: "Known malware and suspicious launch items",
+                          action: { app.selection = .protection }) {}
+            },
+            footer: {
+                FooterBar("A full scan takes about a minute on this Mac. Scanning only reads; it changes nothing.")
+            })
+    }
+
+    private func waiting(_ first: Bool, _ icon: Icon, _ title: String, _ detail: String) -> some View {
+        ClearRow(first: first, icon: icon, tone: .neutral, title: title, detail: detail) {
+            StatusDot(.idle)
+        } action: {
+            Text("Not scanned").font(.sb(12)).foregroundStyle(t.ink3).padding(.trailing, 10)
+        }
+    }
+}
+
+// MARK: - Scanning
+
+struct OverviewScanning: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.theme) private var t
+
+    var body: some View {
+        let v = app.volume
+        let demo = app.context.isDemo
+        // In the demo the screen shows the moment the mockup shows.
+        let found: Int64 = demo ? 112_400_000_000 : app.safeBytes
+        let examined = Int64(Double(v.usedBytes) * app.scanProgress)
+        let keptSoFar = max(examined - found, 0)
+        let pending = max(v.usedBytes - examined, 0)
+        let left = app.cleaningSections.filter { $0.phase != .ready }.count
+        OverviewLayout(
+            tools: {},
+            hero: {
+                OverviewHero(eyebrow: "Scanning \(v.name)") {
+                    BigFigure(number: app.gb(found), unit: "GB")
+                    Tagline(text: "found so far")
+                } sub: {
+                    Text(demo ? "~/Library/Developer/CoreSimulator/Devices/7A030354/data/Library/Caches" : app.currentActivity)
+                        .font(.sbMono(12)).foregroundStyle(t.ink3).lineLimit(1).truncationMode(.middle)
+                } trailing: {
+                    progress
+                }
+            },
+            map: {
+                TileMap(app.tiles([(keptSoFar, .keep), (found, .safe), (pending, .pending), (v.freeBytes, .free)]),
+                        sweeping: true,
+                        label: "Disk map while scanning: \(app.size(examined)) examined, \(app.size(found)) of it clearable, \(app.size(pending)) still to scan, \(app.size(v.freeBytes)) free")
+            },
+            legend: [
+                LegendItem(.keep, "Examined", app.size(examined)), LegendItem(.safe, "Clearable so far", app.size(found)),
+                LegendItem(.pending, "Still to scan", app.size(pending)), LegendItem(.free, "Free", app.size(v.freeBytes)),
+            ],
+            left: {
+                SmallPanelHeader("Space to clear", trailing: demo ? "2 of 3 areas left" : "\(left) of 3 areas left")
+                scanRow(true, app.developer, .code, "Developer", busyText: "Measuring simulators and build folders",
+                        demo: (.busy, "93.8 GB so far"))
+                scanRow(false, app.systemJunk, .sparkle, "System Junk", busyText: "Logs, app caches, browser caches, updater leftovers",
+                        demo: (.done, "18.6 GB"))
+                scanRow(false, app.largeFiles, .archive, "Large & Old Files", busyText: "Waiting for the file index",
+                        demo: (.idle, "Queued"))
+            },
+            right: {
+                SmallPanelHeader("Also checked")
+                checkRow(true, app.applications, .window, "Applications", demo: (.busy, "64 apps read · checking for updates"))
+                checkRow(false, app.startup, .power, "Startup Items", demo: (.done, "14 items found"))
+                checkRow(false, app.protection, .shield, "Protection", demo: (.idle, "Queued"))
+            },
+            footer: {
+                FooterBar("You can keep working. Sauber only reads during a scan.") {
+                    SBButton("Stop", size: .large, icon: .stop) { app.stopScan() }
+                }
+            })
+    }
+
+    private var progress: some View {
+        let pct = Int((app.scanProgress * 100).rounded())
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("\(pct)%").font(.sb(21, .semibold)).kerning(-0.42).tabular()
+                Spacer(minLength: 0)
+                if let s = app.secondsLeft {
+                    Text(s >= 90 ? "about \(Int((Double(s) / 60).rounded())) minutes left" : "about \(s) seconds left")
+                        .font(.sb(11.5)).foregroundStyle(t.ink3)
+                }
+            }
+            GeometryReader { geo in
+                Capsule().fill(t.mark).frame(width: geo.size.width * app.scanProgress)
+            }
+            .frame(height: 5)
+            .background(t.free, in: Capsule())
+        }
+        .frame(width: 220)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Scan progress")
+        .accessibilityValue("\(pct) percent")
+    }
+
+    private func status(_ m: any SectionModel) -> StatusDot.Kind {
+        switch m.phase {
+        case .ready, .failed: .done
+        case .scanning: .busy
+        case .idle: .idle
+        }
+    }
+
+    private func scanRow(
+        _ first: Bool, _ m: any CleaningSectionModel, _ icon: Icon, _ title: String, busyText: String,
+        demo: (StatusDot.Kind, String)
+    ) -> some View {
+        let isDemo = app.context.isDemo
+        let kind = isDemo ? demo.0 : status(m)
+        let live: String = switch m.phase {
+        case .ready: app.size(m.totals.foundBytes)
+        case .scanning: m.totals.foundBytes > 0 ? "\(app.size(m.totals.foundBytes)) so far" : "Scanning"
+        case .idle: "Queued"
+        case .failed: "Could not scan"
+        }
+        let right = isDemo ? demo.1 : live
+        return ClearRow(first: first, icon: icon, tone: kind == .idle ? .neutral : .accent, title: title, detail: busyText) {
+            StatusDot(kind)
+        } action: {
+            Text(right).font(.sb(12)).foregroundStyle(t.ink2).tabular().padding(.trailing, 10)
+        }
+    }
+
+    private func checkRow(_ first: Bool, _ m: any SectionModel, _ icon: Icon, _ title: String, demo: (StatusDot.Kind, String)) -> some View {
+        let isDemo = app.context.isDemo
+        let kind = isDemo ? demo.0 : status(m)
+        let live: String = switch m.phase {
+        case .ready: m.headline
+        case .scanning(let what): what.isEmpty ? "Checking" : what
+        case .idle: "Queued"
+        case .failed(let why): why
+        }
+        let detail = isDemo ? demo.1 : live
+        return HealthRow(first: first, icon: icon, title: title, detail: detail, action: { app.selection = m.section }) {
+            if kind != .idle { StatusDot(kind) }
+        }
+    }
+}
+
+// MARK: - Results
+
+struct OverviewResults: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.theme) private var t
+
+    var body: some View {
+        let v = app.volume
+        let cleaning = app.phase == .cleaning
+        OverviewLayout(
+            tools: {
+                SBButton("Rescan", icon: .refresh) { app.startScan() }.disabled(cleaning)
+            },
+            hero: {
+                OverviewHero(eyebrow: "\(v.name) · scanned \(Fmt.ago(app.lastScan))") {
+                    BigFigure(number: app.gb(app.safeBytes), unit: "GB")
+                    Tagline(text: "safe to clear")
+                } sub: {
+                    HeroSentence(text: app.reviewBytes > 0
+                        ? "Another \(app.size(app.reviewBytes)) is worth a look. Nothing is removed until you choose Clean."
+                        : "Nothing is removed until you choose Clean.")
+                } trailing: {
+                    BeforeAfter(beforeLabel: "Free now", before: app.size(v.freeBytes),
+                                afterLabel: "After cleaning", after: app.size(app.freeAfterCleaning))
+                }
+            },
+            map: {
+                TileMap(app.tiles([(app.keepBytes, .keep), (app.reviewBytes, .review), (app.safeBytes, .safe), (v.freeBytes, .free)]),
+                        label: "Disk map of \(v.name): \(app.size(app.keepBytes)) to keep, \(app.size(app.reviewBytes)) worth a look, \(app.size(app.safeBytes)) safe to clear, \(app.size(v.freeBytes)) free")
+            },
+            legend: [
+                LegendItem(.keep, "Keep", app.size(app.keepBytes)), LegendItem(.review, "Worth a look", app.size(app.reviewBytes)),
+                LegendItem(.safe, "Safe to clear", app.size(app.safeBytes)), LegendItem(.free, "Free", app.size(v.freeBytes)),
+            ],
+            left: {
+                SmallPanelHeader("Space to clear", trailing: "\(app.size(app.safeBytes)) selected")
+                foundRow(true, app.developer, .code, "Developer", "Simulators, package caches, stale build folders")
+                foundRow(false, app.systemJunk, .sparkle, "System Junk", "Logs, app caches, browser caches, updater leftovers")
+                foundRow(false, app.largeFiles, .archive, "Large & Old Files", app.largeFiles.headline)
+            },
+            right: {
+                SmallPanelHeader("Also checked")
+                health(true, app.applications, .window, "Applications")
+                health(false, app.startup, .power, "Startup Items")
+                health(false, app.protection, app.protection.attention?.tone == .accent ? .shieldCheck : .shield, "Protection")
+            },
+            footer: {
+                FooterBar(cleaning
+                    ? "Clearing \(app.cleanProgress?.title ?? "")…"
+                    : "Caches and build folders are deleted. Your own files go to the Trash.") {
+                    SBButton("Review everything", size: .large) { app.selection = .systemJunk }.disabled(cleaning)
+                    if cleaning {
+                        HStack(spacing: 10) { Spinner(size: 16); Text("Cleaning").font(.sb(14, .semibold)) }
+                            .padding(.horizontal, 22).frame(height: 40)
+                    } else {
+                        SBButton("Clean \(app.size(app.safeBytes))", kind: .primary, size: .large) {
+                            Task { await app.cleanSelected() }
+                        }
+                        .disabled(app.safeBytes == 0)
+                    }
+                }
+            })
+    }
+
+    private func foundRow(_ first: Bool, _ m: any CleaningSectionModel, _ icon: Icon, _ title: String, _ detail: String) -> some View {
+        let state = m.selectionState
+        let found = m.totals.foundBytes
+        let sub: String = switch state {
+        case .on: "all of it"
+        case .mixed: "of \(app.size(found)) found"
+        case .off: found > 0 ? "your call" : "nothing found"
+        }
+        return ClearRow(
+            first: first, icon: icon, tone: state == .off ? .neutral : .accent, title: title, detail: detail,
+            size: app.size(state == .off ? found : m.selectedBytes), sub: sub, strong: state != .off
+        ) {
+            SBCheckbox(state, label: "Include \(title)") { m.setAllSelected(state == .off) }
+        } action: {
+            SBRowLink { app.selection = m.section }
+        }
+    }
+
+    private func health(_ first: Bool, _ m: any SectionModel, _ icon: Icon, _ title: String) -> some View {
+        HealthRow(first: first, icon: icon, title: title, detail: m.headline, action: { app.selection = m.section }) {
+            if m.section != .applications, let a = m.attention {
+                Pill(a.text, tone: Tone(a.tone), icon: a.tone == .accent ? .check : nil)
+            }
+        }
+    }
+}
+
+// MARK: - Cleaned
+
+struct OverviewDone: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.theme) private var t
+
+    var body: some View {
+        let v = app.volume
+        let s = app.cleanSummary ?? .nothing
+        let freed = s.freedBytes
+        let keep = max(v.usedBytes - app.reviewBytes, 0)
+        let trashed = s.outcomes.contains { $0.section == .largeFiles && $0.freedBytes > 0 }
+        OverviewLayout(
+            tools: {},
+            hero: {
+                OverviewHero(eyebrow: "Finished in \(Fmt.count(max(Int(s.seconds.rounded()), 1), "second"))") {
+                    (Text("Sauber") + Text(".").foregroundStyle(t.accentText))
+                        .font(.sb(60, .semibold)).kerning(-2.4).lineLimit(1).fixedSize()
+                    Tagline(text: "\(app.size(freed)) cleared")
+                } sub: {
+                    HeroSentence(text: "\(Fmt.count(s.removedItems, "item")) removed. " + (trashed
+                        ? "Your own files went to the Trash, so you can put them back."
+                        : "Nothing went to the Trash, because everything cleared can be rebuilt or downloaded again."))
+                } trailing: {
+                    BeforeAfter(beforeLabel: "Free before", before: app.size(app.freeBeforeClean),
+                                afterLabel: "Free now", after: app.size(v.freeBytes))
+                }
+            },
+            map: {
+                TileMap(app.tiles([(keep, .keep), (app.reviewBytes, .review), (freed, .freed), (app.freeBeforeClean, .free)]),
+                        label: "Disk map after cleaning: \(app.size(keep)) kept, \(app.size(app.reviewBytes)) still worth a look, \(app.size(freed)) just cleared, \(app.size(app.freeBeforeClean)) already free")
+            },
+            legend: [
+                LegendItem(.keep, "Keep", app.size(keep)), LegendItem(.review, "Worth a look", app.size(app.reviewBytes)),
+                LegendItem(.freed, "Cleared just now", app.size(freed)), LegendItem(.free, "Free before", app.size(app.freeBeforeClean)),
+            ],
+            left: {
+                SmallPanelHeader("Cleared", trailing: app.size(freed))
+                cleared(true, .developer, .code, "Developer", "Simulators, Gradle, package caches, stale build folders", s)
+                cleared(false, .systemJunk, .sparkle, "System Junk", "Logs, app caches, browser caches, updater leftovers", s)
+                ClearRow(first: false, icon: .doc, tone: .neutral, title: "Cleaning log",
+                         detail: "Every path removed, with sizes, kept for \(app.settings.value.logRetentionDays) days") {
+                    StatusDot(.idle)
+                } action: {
+                    SBRowLink("Open") { app.selection = .maintenance }
+                }
+            },
+            right: {
+                SmallPanelHeader("Next")
+                let more = max(app.developer.totals.foundBytes - s.freed(in: .developer), 0)
+                HealthRow(first: true, icon: .code, title: "\(app.size(more)) more in Developer",
+                          detail: "Fresh build folders and idle container disks", action: { app.selection = .developer }) {}
+                HealthRow(first: false, icon: .archive, title: "\(app.size(app.largeFiles.totals.foundBytes)) in Large & Old Files",
+                          detail: "\(Fmt.count(app.largeFiles.totals.items, "file")) waiting for your call",
+                          action: { app.selection = .largeFiles }) {}
+                HealthRow(first: false, icon: .calendar, title: "Scan every week", detail: scheduleText,
+                          action: { app.openSettings(.schedule) }) {
+                    Pill(app.settings.value.weeklyScan ? "On" : "Off", tone: app.settings.value.weeklyScan ? .accent : .neutral)
+                }
+            },
+            footer: {
+                FooterBar("Sauber never empties the Trash or deletes your documents on its own.") {
+                    SBButton("Scan again", size: .large, icon: .refresh) { app.finishClean() }
+                    SBButton("Done", kind: .primary, size: .large) { app.finishClean() }
+                }
+            })
+    }
+
+    private var scheduleText: String {
+        let s = app.settings.value
+        let days = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"]
+        let day = days[min(max(s.scheduleWeekday - 1, 0), 6)]
+        return "\(day) at \(String(format: "%02d:00", s.scheduleHour)), \(s.afterScheduledScan == .reportOnly ? "report only" : "clears what is safe")"
+    }
+
+    private func cleared(_ first: Bool, _ section: SectionID, _ icon: Icon, _ title: String, _ detail: String, _ s: CleanSummary) -> some View {
+        let bytes = s.freed(in: section)
+        return ClearRow(first: first, icon: icon, tone: bytes > 0 ? .accent : .neutral, title: title, detail: detail,
+                        size: app.size(bytes), sub: Fmt.count(s.items(in: section), "item")) {
+            StatusDot(bytes > 0 ? .done : .idle)
+        } action: {
+            Color.clear.frame(width: 8)
+        }
+    }
+}
