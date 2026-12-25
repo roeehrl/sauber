@@ -112,6 +112,13 @@ public struct CleanProgress: Sendable {
     public var total: Int
     public var title: String
     public var freedBytes: Int64
+
+    public init(done: Int, total: Int, title: String, freedBytes: Int64) {
+        self.done = done
+        self.total = total
+        self.title = title
+        self.freedBytes = freedBytes
+    }
 }
 
 /// Removes things. Every path is checked by `PathSafety` first, apps that must be closed
@@ -123,6 +130,8 @@ public struct CleanEngine: Sendable {
     /// Moves one thing to the Trash and says where it ended up. Tests put a stand-in here
     /// so nothing lands in the real Trash.
     public let moveToTrash: @Sendable (URL) throws -> URL
+    /// Whether caches are deleted or moved to the Trash, as set in Settings.
+    public let cacheRemoval: @Sendable () -> SauberSettings.CacheRemoval
 
     /// The only tools a clean may start. Commands come from Sauber's own rules, never from
     /// anything read off the disk.
@@ -133,12 +142,14 @@ public struct CleanEngine: Sendable {
 
     public init(
         env: SystemEnvironment, journal: TrashJournal, log: ActivityLog,
-        moveToTrash: (@Sendable (URL) throws -> URL)? = nil
+        moveToTrash: (@Sendable (URL) throws -> URL)? = nil,
+        cacheRemoval: @escaping @Sendable () -> SauberSettings.CacheRemoval = { .delete }
     ) {
         self.env = env
         self.journal = journal
         self.log = log
         self.moveToTrash = moveToTrash ?? Self.systemTrash
+        self.cacheRemoval = cacheRemoval
     }
 
     /// The real Trash, through Finder's own mechanism.
@@ -244,7 +255,19 @@ public struct CleanEngine: Sendable {
                 }
                 guard FSScan.exists(url) else { continue }
                 let targets = request.method == .deleteContents ? FSScan.children(url) : [url]
+                // Emptying the Trash is the one case that cannot itself go to the Trash.
+                let isTrash = url.standardizedFileURL.path == env.home.appendingPathComponent(".Trash").path
+                let toTrash = request.method == .trash || (!isTrash && cacheRemoval() == .trash)
                 for target in targets {
+                    if Task.isCancelled { break }
+                    if request.method == .deleteContents, !isTrash {
+                        do {
+                            try safety.check(target, method: .delete)
+                        } catch {
+                            outcome.failures.append("\(error)")
+                            continue
+                        }
+                    }
                     let size = FSScan.measure(target)
                     if dryRun {
                         outcome.freedBytes += size.bytes
@@ -252,7 +275,7 @@ public struct CleanEngine: Sendable {
                         continue
                     }
                     do {
-                        if request.method == .trash {
+                        if toTrash {
                             let trashed = try moveToTrash(target)
                             await journal.record(original: target, trashed: trashed, bytes: size.bytes)
                         } else {

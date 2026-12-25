@@ -31,6 +31,44 @@ import Testing
         #expect(!h.exists("Library/Caches/com.example/sub"))
     }
 
+    @Test func aFolderThatIsALinkIsNeverEmptied() async throws {
+        let h = try TestHome()
+        defer { h.remove() }
+        // DerivedData moved to another disk, with a link left in its place.
+        try h.file("Archive/DerivedData/keep.o")
+        try h.folder("Library/Developer/Xcode")
+        let link = h.url("Library/Developer/Xcode/DerivedData")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: h.url("Archive/DerivedData"))
+        let summary = await h.context.engine.run([request("dd", [link], .deleteContents)])
+        #expect(h.exists("Archive/DerivedData/keep.o"))
+        #expect(summary.removedItems == 0)
+        #expect(summary.outcomes.first?.failures.count == 1)
+    }
+
+    @Test func emptyingAFolderLeavesProtectedChildren() async throws {
+        let h = try TestHome()
+        defer { h.remove() }
+        try h.file("Library/Caches/com.example/disk.qcow2")
+        try h.file("Library/Caches/com.example/a.bin")
+        _ = await h.context.engine.run([request("c", [h.url("Library/Caches/com.example")], .deleteContents)])
+        #expect(h.exists("Library/Caches/com.example/disk.qcow2"))
+        #expect(!h.exists("Library/Caches/com.example/a.bin"))
+    }
+
+    @Test func cachesGoToTheTrashWhenSettingsSaySo() async throws {
+        let h = try TestHome()
+        defer { h.remove() }
+        try h.file("Library/Caches/com.example/a.bin")
+        let context = h.context
+        context.settings.update { $0.cacheRemoval = .trash }
+        _ = await context.engine.run([request("c", [h.url("Library/Caches/com.example")], .delete)])
+        #expect(!h.exists("Library/Caches/com.example"))
+        #expect(h.exists(".Trash/com.example/a.bin"))
+        // Emptying the Trash still empties it.
+        _ = await context.engine.run([request("t", [h.url(".Trash")], .deleteContents)])
+        #expect(!h.exists(".Trash/com.example"))
+    }
+
     @Test func trashMovesTheFileAndRemembersWhereItWas() async throws {
         let h = try TestHome()
         defer { h.remove() }

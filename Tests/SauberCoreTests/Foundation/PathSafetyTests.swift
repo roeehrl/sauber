@@ -122,6 +122,15 @@ import Testing
         #expect(!safety.isSafe(link.appendingPathComponent("keep.txt"), method: .delete))
     }
 
+    @Test func caseDoesNotGetPastTheProtectedList() throws {
+        let h = try TestHome()
+        defer { h.remove() }
+        try h.file("Library/Keychains/login.keychain-db")
+        let safety = PathSafety(env: h.env)
+        #expect(!safety.isSafe(h.url("library/keychains/x"), method: .delete))
+        #expect(!safety.isSafe(h.url(".SSH/id_ed25519"), method: .delete))
+    }
+
     @Test func aLinkToAProtectedPlaceIsNotFollowed() throws {
         let h = try TestHome()
         defer { h.remove() }

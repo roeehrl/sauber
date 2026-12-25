@@ -81,7 +81,9 @@ public final class AppContext: Sendable {
         self.settings = settings
         self.log = log
         self.journal = journal
-        self.engine = CleanEngine(env: env, journal: journal, log: log, moveToTrash: moveToTrash)
+        self.engine = CleanEngine(
+            env: env, journal: journal, log: log, moveToTrash: moveToTrash,
+            cacheRemoval: { settings.value.cacheRemoval })
         self.helper = helper
     }
 
