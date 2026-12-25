@@ -85,6 +85,11 @@ public final class ApplicationsModel: SectionModel {
         let found = await scanner.scan { [weak self] text in
             Task { @MainActor in self?.noteProgress(text) }
         }
+        // A scan that was stopped has measured only some apps. Keep what was there before.
+        if Task.isCancelled {
+            phase = report == nil ? .idle : .ready
+            return
+        }
         adopt(found)
         phase = .ready
     }

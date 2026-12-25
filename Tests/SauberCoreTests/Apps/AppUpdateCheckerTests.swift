@@ -211,7 +211,7 @@ import Testing
 
     @Test func homebrewSaysWhichCasksAreOutdated() async {
         let outdated = Data(#"{"formulae": [], "casks": [{"name": "foo-app", "installed_versions": ["1.0"], "current_version": "1.1,45"}]}"#.utf8)
-        #expect(BrewCasks.outdated(outdated) == ["foo-app": "1.1"])
+        #expect(BrewCasks.outdated(outdated) == ["foo-app": BrewCasks.Outdated(current: "1.1", installed: "1.0")])
         #expect(BrewCasks.outdated(Data("Error: no".utf8)) == nil)
 
         let casks = [BrewCask(token: "foo-app", apps: ["Foo.app"]), BrewCask(token: "bar-app", apps: ["Bar.app"])]
@@ -231,6 +231,23 @@ import Testing
         let nothing = await silent.check([foo, bar])
         #expect(nothing.states[foo.appID]?.isUnknown == true)
         #expect(nothing.states[bar.appID]?.isUnknown == true)
+    }
+
+    @Test func anAppThatUpdatedItselfIsNotOutdatedWhateverHomebrewRemembers() async {
+        func state(_ version: String, installed: String, current: String) async -> AppUpdateState? {
+            let answer = Data(#"{"casks": [{"name": "foo-app", "installed_versions": ["\#(installed)"], "current_version": "\#(current)"}]}"#.utf8)
+            let checker = AppUpdateChecker(
+                fetch: nil, brewOutdated: { answer }, casks: [BrewCask(token: "foo-app", apps: ["Foo.app"])])
+            let foo = subject("Foo", version: version)
+            return await checker.check([foo]).states[foo.appID]
+        }
+        #expect(await state("1.1", installed: "1.0", current: "1.1") == .upToDate)
+        #expect(await state("1.2", installed: "1.0", current: "1.1") == .upToDate)
+        #expect(await state("1.0", installed: "1.0", current: "1.1")?.update != nil)
+        // The same version with a newer build is an update.
+        #expect(await state("1.1", installed: "1.1,44", current: "1.1,45")?.update != nil)
+        // A cask without version numbers: only Homebrew can tell.
+        #expect(await state("1.0", installed: "latest", current: "latest")?.update != nil)
     }
 
     @Test func homebrewAnswersWhenTheAppsOwnFeedDoesNot() async {

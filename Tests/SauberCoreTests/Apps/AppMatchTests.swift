@@ -13,6 +13,9 @@ import Testing
         #expect(!AppMatch.isID("com.foo.ap", "com.foo.app"))
         #expect(!AppMatch.isID("xcom.foo.app", "com.foo.app"))
         #expect(!AppMatch.isID("", ""))
+        // An app may claim any ID. A vendor's shared folder is not up for claiming.
+        #expect(!AppMatch.isID("Google", "google"))
+        #expect(!AppMatch.isID("Caches", "Caches"))
     }
 
     @Test func aSuffixMustFollowTheWholeID() {
@@ -40,6 +43,7 @@ import Testing
         #expect(!AppMatch.labelBelongs("com.foo.app2.helper", to: "com.foo.app"))
         #expect(!AppMatch.labelBelongs("com.foo", to: "com.foo.app"))
         #expect(!AppMatch.labelBelongs("anything", to: ""))
+        #expect(!AppMatch.labelBelongs("com.foo.app", to: "com"))
     }
 
     @Test func anAppNameMatchesOnlyTheWholeName() {

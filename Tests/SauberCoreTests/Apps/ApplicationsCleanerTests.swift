@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import SauberCore
 
-/// Uninstall, reset and leftover removal, on fixtures in a temporary folder. The real
-/// cleans move the fixtures to the Trash and the tests take them out again.
+/// Uninstall, reset and leftover removal, on fixtures in a temporary folder. What goes to
+/// the Trash goes to ".Trash" in the stand-in home, never the real one.
 @Suite struct ApplicationsCleanerTests {
     /// Foo with a cache, a preference file, support files and a folder of the user's own
     /// documents, beside a neighbour whose ID differs by one character.
@@ -57,7 +57,6 @@ import Testing
 
         let result = await cleaner.uninstall(app, parts: ticked(app))
         let trashed = await context.journal.restorable()
-        await f.emptyTrashed(context)
 
         #expect(result.problems.isEmpty)
         #expect(result.removedApps == [app.id])
@@ -88,7 +87,6 @@ import Testing
 
         let result = await ApplicationsCleaner(context: context, resetPermissions: nil)
             .uninstall(app, parts: ticked(app).union([own.id]))
-        await f.emptyTrashed(context)
         #expect(result.problems.isEmpty)
         #expect(!f.exists("Documents/Foo"))
     }
@@ -186,7 +184,6 @@ import Testing
 
         let result = await ApplicationsCleaner(context: context, resetPermissions: nil)
             .uninstall(app, parts: Set(app.parts.map(\.id)).subtracting(app.parts.filter(\.isYourFiles).map(\.id)))
-        await f.emptyTrashed(context)
         #expect(result.problems.isEmpty)
         #expect(!FSScan.exists(app.url))
         #expect(f.exists("Library/Caches/com.foo.app/cache"))
@@ -210,7 +207,6 @@ import Testing
 
         let result = await ApplicationsCleaner(context: context, resetPermissions: nil)
             .uninstall(app, parts: ticked(app).union([system.id]))
-        await f.emptyTrashed(context)
         #expect(result.problems.isEmpty)
         #expect(result.removedParts[app.id]?.contains("system") == true)
         // The helper was asked for exactly the two paths, each as "remove this leftover".
@@ -234,7 +230,6 @@ import Testing
         // Even with everything ticked, a reset takes neither the app nor the user's files.
         let result = await ApplicationsCleaner(context: context, resetPermissions: nil)
             .reset(app, parts: Set(app.parts.map(\.id)))
-        await f.emptyTrashed(context)
 
         #expect(result.problems.isEmpty)
         #expect(result.removedApps.isEmpty)
@@ -270,7 +265,6 @@ import Testing
 
         let result = await ApplicationsCleaner(context: context).removeLeftovers([leftover])
         let trashed = await context.journal.restorable()
-        await f.emptyTrashed(context)
         #expect(result.problems.isEmpty)
         #expect(result.removedLeftovers == ["com.gone.app"])
         #expect(!f.exists("Library/Caches/com.gone.app"))
@@ -294,6 +288,48 @@ import Testing
         #expect(result.removedLeftovers.isEmpty)
         #expect(result.problems.count == 1)
         #expect(f.exists("Library/Caches/com.gone.app/cache"))
+    }
+
+    @Test func aLeftoverWhoseAppIsBackIsLeftAlone() async throws {
+        let f = try AppsFixture()
+        defer { f.remove() }
+        try f.file("Library/Caches/com.gone.app/cache", bytes: 2_000_000)
+        try f.file("Library/Preferences/com.gone.app.plist")
+        for path in ["Library/Caches/com.gone.app", "Library/Preferences/com.gone.app.plist"] { try f.age(path, days: 90) }
+        let context = f.context()
+        let report = await ApplicationsScanner(context: context, probes: .offline).scan()
+        let leftover = try #require(report.leftovers.first)
+
+        // Installed again after the scan: the files are its own now.
+        try f.app("Gone", id: "com.gone.app")
+        let result = await ApplicationsCleaner(context: context).removeLeftovers([leftover])
+        #expect(result.removedLeftovers.isEmpty)
+        #expect(result.problems.count == 1)
+        #expect(f.exists("Library/Caches/com.gone.app/cache"))
+        #expect(f.exists("Library/Preferences/com.gone.app.plist"))
+    }
+
+    @Test func dataThatIsNotTickedStaysWhenItsAppGoes() async throws {
+        let f = try AppsFixture()
+        defer { f.remove() }
+        try f.app("Paper", id: "com.example.paper")
+        try f.file("Library/Containers/com.example.paper/Data/Documents/novel.txt")
+        try f.app("Machines", id: "com.example.machines")
+        try f.file("Library/Containers/com.example.machines/Data/disk.qcow2")
+        let context = f.context()
+        let report = await ApplicationsScanner(context: context, probes: .offline).scan()
+        let cleaner = ApplicationsCleaner(context: context, resetPermissions: nil)
+
+        let paper = try #require(report.apps.first { $0.name == "Paper" })
+        let first = await cleaner.uninstall(paper, parts: ticked(paper))
+        #expect(first.removedApps == [paper.id])
+        #expect(f.exists("Library/Containers/com.example.paper/Data/Documents/novel.txt"))
+
+        // A disk image of a virtual machine stays even if everything is ticked.
+        let machines = try #require(report.apps.first { $0.name == "Machines" })
+        let second = await cleaner.uninstall(machines, parts: Set(machines.parts.map(\.id)))
+        #expect(second.removedApps == [machines.id])
+        #expect(f.exists("Library/Containers/com.example.machines/Data/disk.qcow2"))
     }
 
     // MARK: - The demo

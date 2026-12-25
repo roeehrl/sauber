@@ -263,17 +263,28 @@ public enum BrewCasks {
         return s.allSatisfy { $0.isASCII && ($0.isLowercase || $0.isNumber || "@+._-".contains($0)) }
     }
 
-    /// What `brew outdated --cask --greedy --json=v2` printed: cask name → the version on offer.
-    /// Nil when the output is not that.
-    public static func outdated(_ data: Data) -> [String: String]? {
+    /// A cask Homebrew has a newer version of.
+    public struct Outdated: Sendable, Equatable {
+        /// The version on offer.
+        public var current: String
+        /// The version Homebrew remembers installing. The app may have updated itself since.
+        public var installed: String?
+    }
+
+    /// What `brew outdated --cask --greedy --json=v2` printed, by cask name. Nil when the
+    /// output is not that.
+    public static func outdated(_ data: Data) -> [String: Outdated]? {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let casks = root["casks"] as? [[String: Any]]
         else { return nil }
-        var out: [String: String] = [:]
+        // "1.2.3,456" is a version and a build: the version is what people read.
+        func readable(_ s: String) -> String { s.split(separator: ",").first.map(String.init) ?? s }
+        var out: [String: Outdated] = [:]
         for cask in casks {
             guard let name = cask["name"] as? String, let current = cask["current_version"] as? String else { continue }
-            // "1.2.3,456" is a version and a build: the version is what people read.
-            out[name] = current.split(separator: ",").first.map(String.init) ?? current
+            // Older versions of Homebrew print one version here, newer ones a list.
+            let installed = (cask["installed_versions"] as? [String])?.last ?? cask["installed_versions"] as? String
+            out[name] = Outdated(current: readable(current), installed: installed.map(readable))
         }
         return out
     }
@@ -474,15 +485,27 @@ public struct AppUpdateChecker: Sendable {
                 out[app.appID] = .unknown("Homebrew did not answer")
                 continue
             }
-            if let version = outdated[cask.token] {
+            if let offer = outdated[cask.token], !Self.hasUpdatedItself(app, past: offer) {
                 out[app.appID] = .available(AppUpdate(
                     id: app.appID, name: app.name, bundleID: app.bundleID, installedVersion: app.version,
-                    availableVersion: version, channel: .homebrew, action: .brew("brew upgrade --cask \(cask.token)")))
+                    availableVersion: offer.current, channel: .homebrew, action: .brew("brew upgrade --cask \(cask.token)")))
             } else {
                 out[app.appID] = .upToDate
             }
         }
         return out
+    }
+
+    /// Many apps Homebrew installed update themselves, and Homebrew goes on listing them as
+    /// outdated. What counts is the version of the app that is there.
+    static func hasUpdatedItself(_ app: Subject, past offer: BrewCasks.Outdated) -> Bool {
+        guard offer.current != "latest", !app.version.isEmpty else { return false }
+        switch VersionCompare.compare(app.version, offer.current) {
+        case .orderedDescending: return true
+        case .orderedAscending: return false
+        // The same version: a new build of it, unless Homebrew installed an older version.
+        case .orderedSame: return offer.installed.map { VersionCompare.compare($0, app.version) != .orderedSame } ?? false
+        }
     }
 
     // MARK: Plumbing
@@ -527,7 +550,7 @@ public struct AppUpdateChecker: Sendable {
     public static func liveBrewOutdated(_ env: SystemEnvironment) -> (@Sendable () async -> Data?)? {
         guard let brew = env.tool("brew") else { return nil }
         return {
-            var environment = ProcessInfo.processInfo.environment
+            var environment = ProcessRunner.defaultEnvironment
             environment["HOMEBREW_NO_AUTO_UPDATE"] = "1"
             environment["HOMEBREW_NO_ANALYTICS"] = "1"
             environment["HOMEBREW_NO_ENV_HINTS"] = "1"

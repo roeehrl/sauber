@@ -176,6 +176,51 @@ import Testing
         #expect(app.defaultRemovalBytes == app.parts.filter { $0.kind == .bundle || $0.kind == .caches }.reduce(0) { $0 + $1.bytes })
     }
 
+    @Test func dataOfTheUserInsideAnAppsFolderIsFoundAndNotTicked() async throws {
+        let f = try AppsFixture()
+        defer { f.remove() }
+        for name in ["Paper", "Base", "Machines", "Plain"] { try f.app(name, id: "com.example.\(name.lowercased())") }
+        // Documents the app keeps in its container, a database, and a virtual machine.
+        try f.file("Library/Containers/com.example.paper/Data/Documents/novel.txt")
+        try f.file("Library/Application Support/Base/var-17/PG_VERSION")
+        try f.file("Library/Containers/com.example.machines/Data/Library/disk.qcow2")
+        // Only the app's own files: a hidden file in Documents is one of them.
+        try f.file("Library/Containers/com.example.plain/Data/Documents/.state/index")
+        try f.file("Library/Containers/com.example.plain/Data/Library/settings")
+
+        let report = await scan(f.context())
+        func data(_ name: String) throws -> AppPart {
+            try #require(report.apps.first { $0.name == name }?.parts.first { $0.kind == .container || $0.kind == .support })
+        }
+        for name in ["Paper", "Base"] {
+            let part = try data(name)
+            #expect(part.holdsData)
+            #expect(!part.selected)
+            #expect(part.blocked == nil)
+        }
+        let machine = try data("Machines")
+        #expect(machine.blocked != nil)
+        #expect(!machine.selected)
+        let plain = try data("Plain")
+        #expect(!plain.holdsData)
+        #expect(plain.selected)
+    }
+
+    @Test func aFileMacOSKeepsInAContainerIsNoSignOfUse() async throws {
+        let f = try AppsFixture()
+        defer { f.remove() }
+        try f.app("Boxed", id: "com.example.boxed")
+        try f.file("Library/Containers/com.example.boxed/Data/file")
+        try f.age("Library/Containers/com.example.boxed", days: 300)
+        try f.file("Library/Containers/com.example.boxed/.com.apple.containermanagerd.metadata.plist")
+
+        let old = Date().addingTimeInterval(-400 * 86_400)
+        let report = await scan(f.context(), ApplicationsProbes(dateAdded: { _ in old }))
+        let app = try #require(report.apps.first)
+        #expect(app.isUnused)
+        #expect(try #require(app.lastOpened) < Date().addingTimeInterval(-290 * 86_400))
+    }
+
     @Test func aLinkIsNeverTakenForAnAppsFolder() async throws {
         let f = try AppsFixture()
         defer { f.remove() }

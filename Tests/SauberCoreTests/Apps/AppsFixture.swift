@@ -27,11 +27,7 @@ struct AppsFixture {
 
     /// A context whose helper tool is whatever the test passes in.
     func context(helper: any PrivilegedHelper) -> AppContext {
-        AppContext(
-            env: .fixture(home: home, root: base),
-            paths: AppPaths(support: home.appendingPathComponent("Library/Application Support/Sauber")),
-            settings: SettingsStore(file: nil), log: ActivityLog(directory: nil), journal: TrashJournal(file: nil),
-            helper: helper)
+        AppContext.fixture(home: home, root: base, helper: helper)
     }
 
     // MARK: - Building things
@@ -111,14 +107,6 @@ struct AppsFixture {
 
     func exists(_ path: String) -> Bool {
         FSScan.exists(home.appendingPathComponent(path))
-    }
-
-    /// A clean on fixtures moves them to the real Trash. This takes them out again, so a
-    /// test leaves nothing behind.
-    func emptyTrashed(_ context: AppContext) async {
-        for item in await context.journal.restorable() {
-            try? FileManager.default.removeItem(atPath: item.trashed)
-        }
     }
 }
 

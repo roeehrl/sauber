@@ -61,10 +61,13 @@ public struct AppPart: Sendable, Codable, Identifiable, Hashable {
     public var blocked: String?
     /// When a file in it last changed. An app that writes to its own data has been running.
     public var changed: Date?
+    /// The scan found the user's own things inside: documents an app keeps in its container,
+    /// a database, saved games.
+    public var hasDocuments: Bool
 
     public init(
         id: String, kind: Kind, title: String, evidence: String, paths: [URL], bytes: Int64,
-        selected: Bool, blocked: String? = nil, changed: Date? = nil
+        selected: Bool, blocked: String? = nil, changed: Date? = nil, hasDocuments: Bool = false
     ) {
         self.id = id
         self.kind = kind
@@ -75,12 +78,13 @@ public struct AppPart: Sendable, Codable, Identifiable, Hashable {
         self.selected = selected
         self.blocked = blocked
         self.changed = changed
+        self.hasDocuments = hasDocuments
     }
 
     /// The user's own documents: never ticked for them.
     public var isYourFiles: Bool { kind == .yourFiles }
     /// It holds something that cannot be recreated, so it starts unticked and carries a pill.
-    public var holdsData: Bool { kind == .yourFiles || kind == .profile }
+    public var holdsData: Bool { kind == .yourFiles || kind == .profile || hasDocuments }
     /// Removed by the helper tool, not moved to the Trash.
     public var needsHelper: Bool { kind == .system }
     /// What a reset removes: everything the app wrote for itself, never the app and never

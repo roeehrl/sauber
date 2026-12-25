@@ -169,7 +169,7 @@ private struct AppsListPanel: View {
                         Num(AppsFormat.columnSize(app.totalBytes, units), strong: app.id == focused)
                     },
                 ],
-                rows: rows, rowHeight: 47, selection: focused,
+                rows: rows, rowHeight: 48, selection: focused,
                 onSelect: { model.focusedApp = $0.id })
         }
     }
@@ -193,7 +193,7 @@ private struct AppsListPanel: View {
                     SBColumn("Left behind by", width: 0.42) { item in
                         HStack(spacing: 10) {
                             IconTile(.box, size: 28)
-                            TwoLine(item.name, item.id)
+                            TwoLine(item.name, item.id, spacing: 3.5)
                         }
                     },
                     SBColumn("Last changed", width: 0.19) { item in
@@ -206,7 +206,7 @@ private struct AppsListPanel: View {
                         Num(Fmt.size(item.bytes, units), strong: item.id == focused)
                     },
                 ],
-                rows: rows, rowHeight: 47, selection: focused,
+                rows: rows, rowHeight: 48, selection: focused,
                 onSelect: { model.focusedLeftover = $0.id })
         }
     }
@@ -242,7 +242,7 @@ private struct AppsListPanel: View {
                         }
                     },
                 ],
-                rows: rows, rowHeight: 47, selection: focused,
+                rows: rows, rowHeight: 48, selection: focused,
                 onSelect: { model.focusedUpdate = $0.id })
         }
     }
@@ -261,7 +261,6 @@ private struct EmptyList: View {
 
 /// An app's icon beside its name and a quieter second line.
 private struct AppCell: View {
-    @Environment(\.theme) private var t
     let image: NSImage?
     let letters: String
     let tone: Int
@@ -271,12 +270,8 @@ private struct AppCell: View {
     var body: some View {
         HStack(spacing: 10) {
             AppIconView(image: image, letters: letters, tone: tone, size: 28)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(name).font(.sb(12.5, .medium)).foregroundStyle(t.ink).lineLimit(1)
-                Text(detail).font(.sb(11.5)).foregroundStyle(t.ink3).lineLimit(1)
-            }
+            TwoLine(name, detail, monoDetail: false, spacing: 3.5, truncation: .tail)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -443,12 +438,9 @@ private struct AppInspector: View {
 
     private func pill(_ part: AppPart) -> (String, Tone, Icon?)? {
         if part.blocked != nil { return ("Kept", .neutral, .lock) }
-        switch part.kind {
-        case .yourFiles: return ("Your files", .amber, nil)
-        case .profile: return ("Holds data", .amber, nil)
-        case .system: return ("System", .neutral, nil)
-        default: return nil
-        }
+        if part.isYourFiles { return ("Your files", .amber, nil) }
+        if part.holdsData { return ("Holds data", .amber, nil) }
+        return part.needsHelper ? ("System", .neutral, nil) : nil
     }
 }
 

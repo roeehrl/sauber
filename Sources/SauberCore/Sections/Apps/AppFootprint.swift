@@ -7,14 +7,20 @@ import Foundation
 /// "com.foo.app", and "Notesnook" never belongs to "Notes". Missing a folder costs a few
 /// megabytes; taking the wrong one costs somebody's data.
 public enum AppMatch {
+    /// Whether files may be matched by this bundle ID at all. An app may call itself
+    /// anything; one whose ID is just "Google" does not get the folder every Google app shares.
+    static func isUsable(_ bundleID: String) -> Bool {
+        !bundleID.isEmpty && !sharedNames.contains(bundleID.lowercased())
+    }
+
     /// `name` is the bundle ID itself, whatever the case of the letters.
     public static func isID(_ name: String, _ bundleID: String) -> Bool {
-        !bundleID.isEmpty && name.caseInsensitiveCompare(bundleID) == .orderedSame
+        isUsable(bundleID) && name.caseInsensitiveCompare(bundleID) == .orderedSame
     }
 
     /// `name` is the bundle ID followed by exactly this ending: "com.foo.app.plist".
     public static func isID(_ name: String, _ bundleID: String, suffix: String) -> Bool {
-        !bundleID.isEmpty && name.caseInsensitiveCompare(bundleID + suffix) == .orderedSame
+        isUsable(bundleID) && name.caseInsensitiveCompare(bundleID + suffix) == .orderedSame
     }
 
     /// A per-machine preference file: "com.foo.app.<hardware UUID>.plist".
@@ -30,7 +36,8 @@ public enum AppMatch {
     public static func labelBelongs(_ label: String, to bundleID: String) -> Bool {
         guard !bundleID.isEmpty else { return false }
         let l = label.lowercased(), id = bundleID.lowercased()
-        return l == id || l.hasPrefix(id + ".")
+        // An ID of one word ("com") says too little to claim everything that starts with it.
+        return l == id || (id.contains(".") && l.hasPrefix(id + "."))
     }
 
     /// `name` is exactly the app's name. Names that macOS or a whole vendor uses for a
@@ -251,6 +258,7 @@ public struct AppFootprint: Sendable {
         var measure = FSMeasure()
         let mayRead = kind != .container || readContainers
         if mayRead { for p in paths { measure.add(FSScan.measure(p)) } }
+        let contents = mayRead && (kind == .container || kind == .support) ? Self.look(into: paths) : nil
 
         var blocked: String?
         if kind != .system {
@@ -260,6 +268,8 @@ public struct AppFootprint: Sendable {
                 blocked = "Excluded in Settings"
             } else if paths.contains(where: { !safety.isSafe($0, method: .trash) }) {
                 blocked = "Protected. Sauber never removes it"
+            } else if let inside = contents?.protected {
+                blocked = "Holds \(inside), which Sauber never removes"
             }
         }
         if blocked == nil, !mayRead || (measure.unreadable > 0 && measure.files == 0) {
@@ -301,14 +311,58 @@ public struct AppFootprint: Sendable {
             }
         }
 
-        let holdsData = kind == .yourFiles || kind == .profile
+        let hasDocuments = contents?.documents ?? false
+        let holdsData = kind == .yourFiles || kind == .profile || hasDocuments
         return AppPart(
             id: kind == .yourFiles ? "yourFiles:" + first.path : kind.rawValue,
             kind: kind, title: title, evidence: evidence, paths: paths, bytes: measure.bytes,
             // Files in /Library are deleted by root, not moved to the Trash, so the user
             // ticks them. Everything else of the app's own goes with it.
             selected: blocked == nil && !holdsData && kind != .system,
-            blocked: blocked, changed: measure.newest)
+            blocked: blocked, changed: contents.map(\.newest) ?? measure.newest, hasDocuments: hasDocuments)
+    }
+
+    /// What a folder of an app's data holds besides settings and caches.
+    struct Contents {
+        /// The name of something of a kind Sauber never removes: a virtual machine, a disk
+        /// image of Docker, a photo library.
+        var protected: String?
+        /// The user's own documents, a database or saved games.
+        var documents = false
+        /// When the app last wrote to it.
+        var newest: Date?
+    }
+
+    /// Files that only sit in a folder somebody's data is in: a PostgreSQL or MySQL database,
+    /// a Minecraft world.
+    static let dataMarkers: Set<String> = ["pg_version", "ibdata1", "level.dat"]
+    /// macOS keeps this file in every container and rewrites it itself, so its date says
+    /// nothing about the app.
+    static let containerMetadata = ".com.apple.containermanagerd.metadata.plist"
+
+    /// Looks at the names in an app's folders. No file is opened.
+    static func look(into folders: [URL]) -> Contents {
+        var found = Contents()
+        for folder in folders {
+            let documents = folder.path + "/Data/Documents/"
+            FSScan.walk(folder) { entry in
+                let name = entry.name
+                if entry.depth > 0, found.protected == nil,
+                   PathSafety.protectedExtensions.contains((name as NSString).pathExtension.lowercased()) {
+                    found.protected = name
+                }
+                guard entry.kind == .file, name != containerMetadata else { return .proceed }
+                if dataMarkers.contains(name.lowercased()) { found.documents = true }
+                if entry.path.hasPrefix(documents) {
+                    // Hidden files there are the app's own.
+                    let below = entry.path.dropFirst(documents.count).split(separator: "/")
+                    if !below.contains(where: { $0.hasPrefix(".") }) { found.documents = true }
+                }
+                found.newest = max(found.newest ?? entry.modified, entry.modified)
+                return .proceed
+            }
+        }
+        return found
     }
 
     private func unique(_ urls: [URL]) -> [URL] {

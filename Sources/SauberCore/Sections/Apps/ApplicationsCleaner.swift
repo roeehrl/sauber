@@ -124,6 +124,20 @@ public struct ApplicationsCleaner: Sendable {
     public func removeLeftovers(_ leftovers: [Leftover], dryRun: Bool = false) async -> AppActionResult {
         var result = AppActionResult()
         guard !context.isDemo, !leftovers.isEmpty else { return result }
+
+        // The app may have been installed again since the scan. Then these are its files.
+        let env = context.env
+        let installed = ApplicationsScanner.folders
+            .flatMap { AppBundleReader.bundles(in: env.expand($0)) }
+            .compactMap { AppBundleReader.info($0)?.bundleID }
+        let isRegistered = ApplicationsProbes.standard(for: env).isRegistered
+        let leftovers = leftovers.filter { leftover in
+            let back = installed.contains { LeftoverFinder.related($0, leftover.id) } || isRegistered(leftover.id)
+            if back { result.problems.append("\(leftover.id) was left alone: its app is installed again.") }
+            return !back
+        }
+        guard !leftovers.isEmpty else { return result }
+
         let requests = leftovers.map { leftover in
             CleanRequest(
                 id: "leftover:" + leftover.id, section: .applications, title: "Leftovers of \(leftover.id)",
