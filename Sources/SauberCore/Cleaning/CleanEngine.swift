@@ -112,6 +112,13 @@ public struct CleanProgress: Sendable {
     public var total: Int
     public var title: String
     public var freedBytes: Int64
+
+    public init(done: Int, total: Int, title: String, freedBytes: Int64) {
+        self.done = done
+        self.total = total
+        self.title = title
+        self.freedBytes = freedBytes
+    }
 }
 
 /// Removes things. Every path is checked by `PathSafety` first, apps that must be closed
@@ -120,6 +127,13 @@ public struct CleanEngine: Sendable {
     public let env: SystemEnvironment
     public let journal: TrashJournal
     public let log: ActivityLog
+    /// Moves one thing to the Trash and says where it ended up. Tests put a stand-in here
+    /// so nothing lands in the real Trash.
+    public let moveToTrash: @Sendable (URL) throws -> URL
+    /// Whether caches are deleted or moved to the Trash, as set in Settings.
+    public let cacheRemoval: @Sendable () -> SauberSettings.CacheRemoval
+    /// Paths the user excluded in Settings. Nothing at, below or around one is removed.
+    public let exclusions: @Sendable () -> [String]
 
     /// The only tools a clean may start. Commands come from Sauber's own rules, never from
     /// anything read off the disk.
@@ -128,10 +142,41 @@ public struct CleanEngine: Sendable {
         "gradle", "pip3", "flutter", "dart", "dotnet", "qlmanage",
     ]
 
-    public init(env: SystemEnvironment, journal: TrashJournal, log: ActivityLog) {
+    public init(
+        env: SystemEnvironment, journal: TrashJournal, log: ActivityLog,
+        moveToTrash: (@Sendable (URL) throws -> URL)? = nil,
+        cacheRemoval: @escaping @Sendable () -> SauberSettings.CacheRemoval = { .delete },
+        exclusions: @escaping @Sendable () -> [String] = { [] }
+    ) {
         self.env = env
         self.journal = journal
         self.log = log
+        self.moveToTrash = moveToTrash ?? Self.systemTrash
+        self.cacheRemoval = cacheRemoval
+        self.exclusions = exclusions
+    }
+
+    /// The real Trash, through Finder's own mechanism.
+    public static let systemTrash: @Sendable (URL) throws -> URL = { url in
+        var resulting: NSURL?
+        try FileManager.default.trashItem(at: url, resultingItemURL: &resulting)
+        return (resulting as URL?) ?? url
+    }
+
+    /// A Trash inside a stand-in home folder, for tests.
+    public static func fixtureTrash(home: URL) -> @Sendable (URL) throws -> URL {
+        { url in
+            let trash = home.appendingPathComponent(".Trash")
+            try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+            var target = trash.appendingPathComponent(url.lastPathComponent)
+            var n = 1
+            while FSScan.exists(target) {
+                n += 1
+                target = trash.appendingPathComponent("\(url.lastPathComponent) \(n)")
+            }
+            try FileManager.default.moveItem(at: url, to: target)
+            return target
+        }
     }
 
     /// Runs the requests in order. With `dryRun` nothing is changed and the summary says what
@@ -214,33 +259,56 @@ public struct CleanEngine: Sendable {
                 }
                 guard FSScan.exists(url) else { continue }
                 let targets = request.method == .deleteContents ? FSScan.children(url) : [url]
+                // Emptying the Trash is the one case that cannot itself go to the Trash.
+                let isTrash = url.standardizedFileURL.path == env.home.appendingPathComponent(".Trash").path
+                let toTrash = request.method == .trash || (!isTrash && cacheRemoval() == .trash)
                 for target in targets {
+                    if Task.isCancelled { break }
+                    if request.method == .deleteContents, !isTrash {
+                        do {
+                            try safety.check(target, method: .delete)
+                        } catch {
+                            outcome.failures.append("\(error)")
+                            continue
+                        }
+                    }
+                    if !isTrash, let excluded = excluded(by: target) {
+                        outcome.failures.append("\(env.display(target)): left alone, \(excluded) is excluded in Settings")
+                        continue
+                    }
                     let size = FSScan.measure(target)
+                    let shown = env.display(target)
                     if dryRun {
                         outcome.freedBytes += size.bytes
                         outcome.removedItems += max(size.files, 1)
                         continue
                     }
                     do {
-                        if request.method == .trash {
-                            var resulting: NSURL?
-                            try FileManager.default.trashItem(at: target, resultingItemURL: &resulting)
-                            if let trashed = resulting as URL? {
-                                await journal.record(original: target, trashed: trashed, bytes: size.bytes)
-                            }
+                        if toTrash {
+                            let trashed = try moveToTrash(target)
+                            await journal.record(original: target, trashed: trashed, bytes: size.bytes)
                         } else {
                             try FileManager.default.removeItem(at: target)
                         }
                         outcome.freedBytes += size.bytes
                         outcome.removedItems += max(size.files, 1)
-                        details.append(ActivityDetail(path: env.display(target), bytes: size.bytes))
+                        details.append(ActivityDetail(path: shown, bytes: size.bytes))
                     } catch {
-                        outcome.failures.append("\(env.display(target)): \(error.localizedDescription)")
+                        outcome.failures.append("\(shown): \(error.localizedDescription)")
                     }
                 }
             }
         }
         return outcome
+    }
+
+    /// The exclusion that covers `url` or lies inside it, as the user wrote it.
+    private func excluded(by url: URL) -> String? {
+        let path = url.standardizedFileURL.path.lowercased()
+        return exclusions().first { raw in
+            let ex = env.expand(raw).standardizedFileURL.path.lowercased()
+            return path == ex || path.hasPrefix(ex + "/") || ex.hasPrefix(path + "/")
+        }
     }
 
     private func appName(_ bundleID: String) -> String {
