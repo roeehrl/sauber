@@ -114,11 +114,12 @@ public struct DeepScanStatus: Sendable, Codable, Equatable {
         guard let last else { return text + " Not run yet." }
         let when = ProtectionFormat.dayPhrase(last.finished, now: now)
         if let failure = last.failure {
-            return text + " The last run \(when) did not finish: \(failure)"
+            text += " The last run \(when) did not finish: \(failure)" + (failure.hasSuffix(".") ? "" : ".")
+            return last.findings.isEmpty ? text : text + " \(ProtectionFormat.plural(last.findings.count, "finding")) so far."
         }
         let found = last.findings.isEmpty ? "nothing found" : ProtectionFormat.plural(last.findings.count, "finding")
         if last.stopped {
-            text += " Last run \(when): stopped after \(ProtectionFormat.duration(last.seconds)), \(found) until then."
+            text += " Last run \(when): stopped after \(ProtectionFormat.duration(last.seconds)), \(found) so far."
         } else {
             text += " Last run \(when): \(ProtectionFormat.plural(last.filesScanned, "file")) in \(ProtectionFormat.duration(last.seconds)), \(found)."
         }
@@ -156,10 +157,30 @@ public struct ClamAV: Sendable {
     /// `freshclam`, which downloads new signatures.
     public var updater: URL? { context.isDemo ? nil : context.env.tool("freshclam") }
 
-    /// The last result and the state of the signatures. Reads a state file and a folder listing.
+    /// The last result and the state of the signatures. Reads a state file and a folder
+    /// listing. A flagged file the user has removed since then is no longer listed.
     public func status() -> DeepScanStatus {
-        DeepScanStatus.describe(
+        var status = DeepScanStatus.describe(
             installed: scanner != nil, signaturesUpdated: signaturesUpdated(), last: store.read(), now: context.env.now())
+        let found = status.last?.findings ?? []
+        let present = found.filter { !Self.isGone($0.path) }
+        if present.count < found.count {
+            status.last?.findings = present
+            if status.installed {
+                let gone = found.count - present.count
+                status.summary += present.isEmpty
+                    ? " Nothing it flagged is there any more."
+                    : " \(ProtectionFormat.plural(gone, "flagged file")) \(gone == 1 ? "is" : "are") no longer there."
+            }
+        }
+        return status
+    }
+
+    /// Whether a file is certainly no longer there. One that cannot be looked at still counts
+    /// as there.
+    static func isGone(_ path: String) -> Bool {
+        var info = stat()
+        return lstat(path, &info) != 0 && (errno == ENOENT || errno == ENOTDIR)
     }
 
     /// When the newest signature file arrived, or nil if there is none.
@@ -188,9 +209,20 @@ public struct ClamAV: Sendable {
     public static func arguments(folders: [URL], exclusions: [URL] = []) -> [String] {
         var out = ["-r", "--infected", "--no-summary"]
         for excluded in exclusions {
-            out.append("--exclude-dir=^" + NSRegularExpression.escapedPattern(for: excluded.path) + "(/|$)")
+            let path = escaped(excluded.path)
+            // One for a folder and everything in it, one for a single file.
+            out.append("--exclude-dir=^\(path)(/|$)")
+            out.append("--exclude=^\(path)$")
         }
         return out + folders.map(\.path)
+    }
+
+    /// A path as a pattern that matches only itself. ClamAV reads POSIX expressions.
+    static func escaped(_ path: String) -> String {
+        path.reduce(into: "") { out, character in
+            if ".[]{}()*+?^$|\\".contains(character) { out.append("\\") }
+            out.append(character)
+        }
     }
 
     public enum Line: Sendable, Equatable {
@@ -256,17 +288,31 @@ public struct ClamAV: Sendable {
         let state = collected.snapshot()
 
         // clamscan ends with 0 (clean), 1 (something found) or 2 (errors). Errors with no
-        // file named mean it never got going: say so instead of "nothing found".
-        if failure == nil, !stopped, status != 0, status != 1, state.findings.isEmpty, state.unreadable == 0 {
+        // file named mean it never got going, and any other status that it was cut short: say
+        // so instead of "nothing found".
+        let ranToTheEnd = switch status {
+        case 0: true
+        case 1: !state.findings.isEmpty
+        case 2: !state.findings.isEmpty || state.unreadable > 0
+        default: false
+        }
+        if failure == nil, !stopped, !ranToTheEnd {
             failure = state.lastError.map { "ClamAV stopped: \($0)" } ?? "ClamAV ended with status \(status)."
+        }
+        // A run that was cut short does not clear what the one before it flagged.
+        var findings = state.findings
+        if stopped || failure != nil {
+            findings += (store.read()?.findings ?? []).filter { old in
+                !Self.isGone(old.path) && !findings.contains { $0.path == old.path }
+            }
         }
         let result = DeepScanResult(
             finished: env.now(), folders: names, filesScanned: files, seconds: Date().timeIntervalSince(started),
-            findings: state.findings, unreadable: state.unreadable, stopped: stopped, failure: failure)
+            findings: findings, unreadable: state.unreadable, stopped: stopped, failure: failure)
         store.write(result)
         await context.log.record(ActivityEntry(
             date: env.now(), kind: .protection, title: "Deep scan",
-            result: failure ?? (state.findings.isEmpty
+            result: failure ?? (stopped ? "Stopped before the end" : state.findings.isEmpty
                 ? "\(ProtectionFormat.plural(files, "file")), nothing found"
                 : "\(ProtectionFormat.plural(files, "file")), \(ProtectionFormat.plural(state.findings.count, "finding"))"),
             items: state.findings.count,
@@ -303,7 +349,7 @@ public struct ClamAV: Sendable {
         for folder in folders {
             if Task.isCancelled { break }
             FSScan.walk(folder) { entry in
-                if entry.kind == .folder, excluded.contains(entry.path) { return .skipChildren }
+                if excluded.contains(entry.path) { return .skipChildren }
                 if entry.kind == .file { count += 1 }
                 return .proceed
             }

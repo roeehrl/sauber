@@ -120,7 +120,10 @@ public struct SecurityCodeSignatureChecker: CodeSignatureChecking {
     static let noNetwork: UInt32 = 1 << 29
     /// `kSecCodeSignatureAdhoc`, in the signature's own flags.
     static let adHocFlag: UInt32 = 0x0002
-    static let appStoreRequirement = "anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.9] exists"
+    /// Apple's own App Store certificates: the first for Mac apps, the second for iPhone and
+    /// iPad apps.
+    static let appStoreRequirement = "anchor apple generic and (certificate leaf[field.1.2.840.113635.100.6.1.9] exists "
+        + "or certificate leaf[field.1.2.840.113635.100.6.1.3] exists)"
 
     public init() {}
 
@@ -129,7 +132,7 @@ public struct SecurityCodeSignatureChecker: CodeSignatureChecking {
         var result = AppSignature(path: app.path, name: name, bundleID: Bundle(url: app)?.bundleIdentifier, kind: .broken)
 
         var created: SecStaticCode?
-        let createStatus = SecStaticCodeCreateWithPath(app as CFURL, [], &created)
+        let createStatus = SecStaticCodeCreateWithPath(Self.signedBundle(of: app) as CFURL, [], &created)
         guard createStatus == errSecSuccess, let code = created else {
             result.problem = "macOS could not read this app’s signature: \(Self.message(createStatus))"
             return result
@@ -165,6 +168,15 @@ public struct SecurityCodeSignatureChecker: CodeSignatureChecking {
             result.kind = .developer
         }
         return result
+    }
+
+    /// The bundle that carries the signature. An iPhone or iPad app on a Mac sits inside a
+    /// plain wrapper folder, which points to it with a link.
+    static func signedBundle(of app: URL) -> URL {
+        let link = app.appendingPathComponent("WrappedBundle")
+        guard FSScan.isSymlink(link) else { return app }
+        let inner = link.resolvingSymlinksInPath()
+        return inner.path.hasPrefix(app.resolvingSymlinksInPath().path + "/") ? inner : app
     }
 
     private func satisfies(_ code: SecStaticCode, _ requirement: String) -> Bool {

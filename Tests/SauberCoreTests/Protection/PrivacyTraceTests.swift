@@ -237,10 +237,46 @@ import Testing
         #expect(!trace.clearable)
         #expect(trace.blocked == "Sauber cannot read this without Full Disk Access")
         #expect(trace.holds == "Not readable")
+        #expect(trace.settingsURL?.hasSuffix("Privacy_AllFiles") == true)
+        #expect(trace.detail == "Needs Full Disk Access")
         #expect(trace.requests().isEmpty)
         // Asked to clear it anyway, the cleaner does nothing.
         let summary = await PrivacyTraceCleaner(context: fx.context).clear([trace])
         #expect(summary.outcomes.isEmpty)
+    }
+
+    @Test func browsersThatAreNotInstalledHaveNoRow() async throws {
+        let fx = try ProtectionFixture()
+        defer { fx.cleanUp() }
+        // Other apps put their helpers in the folders of browsers that were never installed.
+        try fx.write("~/Library/Application Support/Vivaldi/NativeMessagingHosts/com.example.helper.json")
+        try fx.folder("~/Library/Application Support/Chromium")
+        #expect(await scan(fx).isEmpty)
+    }
+
+    @Test func aCleanThatGoesToTheTrashSaysSo() async throws {
+        let fx = try ProtectionFixture()
+        defer { fx.cleanUp() }
+        try makeChrome(fx)
+        fx.context.settings.update { $0.cacheRemoval = .trash }
+        let trace = try #require(await scan(fx).first)
+        let summary = await PrivacyTraceCleaner(context: fx.context).clear([trace])
+        #expect(!fx.exists("\(chrome)/Default/History"))
+        #expect(fx.exists("~/.Trash/History"))
+        #expect(PrivacyTraceCleaner.describe(summary, traces: [trace], toTrash: true).hasSuffix("They are in the Trash until you empty it."))
+    }
+
+    /// A path the user excluded inside a cache folder stays when the folder is emptied.
+    @Test func anExcludedPathInsideACacheStays() async throws {
+        let fx = try ProtectionFixture()
+        defer { fx.cleanUp() }
+        try makeChrome(fx)
+        let trace = try #require(await scan(fx).first)
+        fx.context.settings.update { $0.exclusions = ["\(chromeCaches)/Default/Code Cache"] }
+        let summary = await PrivacyTraceCleaner(context: fx.context).clear([trace])
+        #expect(fx.exists("\(chromeCaches)/Default/Code Cache/js/index"))
+        #expect(!fx.exists("\(chromeCaches)/Default/Cache"))
+        #expect(PrivacyTraceCleaner.describe(summary, traces: [trace]).contains("could not be cleared completely"))
     }
 
     @Test func excludedFoldersAreSkipped() async throws {

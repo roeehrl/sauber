@@ -24,7 +24,9 @@ import Testing
             exclusions: [URL(fileURLWithPath: "/Users/someone/Downloads/big.d")])
         #expect(Array(args.prefix(3)) == ["-r", "--infected", "--no-summary"])
         #expect(Array(args.suffix(2)) == ["/Users/someone/Downloads", "/Applications"])
-        #expect(args.contains { $0.hasPrefix("--exclude-dir=^/Users/someone/Downloads/big") && $0.hasSuffix("(/|$)") })
+        #expect(args.contains(#"--exclude-dir=^/Users/someone/Downloads/big\.d(/|$)"#))
+        #expect(args.contains(#"--exclude=^/Users/someone/Downloads/big\.d$"#))
+        #expect(ClamAV.escaped("/a (1)/c++") == #"/a \(1\)/c\+\+"#)
         // Nothing in the arguments removes or moves a file.
         #expect(!args.contains { $0.hasPrefix("--remove") || $0.hasPrefix("--move") || $0.hasPrefix("--copy") })
     }
@@ -65,7 +67,7 @@ import Testing
 
         let stopped = DeepScanResult(finished: now, folders: [], filesScanned: 10, seconds: 40, stopped: true)
         #expect(DeepScanStatus.describe(installed: true, signaturesUpdated: now, last: stopped, now: now).summary
-            .hasSuffix("Last run today: stopped after 40 seconds, nothing found until then."))
+            .hasSuffix("Last run today: stopped after 40 seconds, nothing found so far."))
 
         // A run that failed must not read as "nothing found".
         let failed = DeepScanResult(finished: now, folders: [], failure: "ClamAV stopped: no signatures.")
@@ -152,6 +154,46 @@ import Testing
         #expect(result.failure?.hasPrefix("ClamAV stopped:") == true)
         let status = ClamAV(context: fx.context).status()
         #expect(status.summary.contains("did not finish"))
+    }
+
+    /// A scanner that is killed half-way has not cleared anything.
+    @Test func aScanThatIsCutShortIsAFailure() async throws {
+        let plain = try ProtectionFixture()
+        defer { plain.cleanUp() }
+        // SIGHUP is signal 1, which must not be read as ClamAV's status 1.
+        let tools = try plain.tool("clamscan", script: "echo \"/x: Permission denied ERROR\"; kill -HUP $$; sleep 5")
+        let fx = try plain.with(tools: [tools])
+        try fx.write("~/Downloads/a.txt")
+        fx.context.settings.update { $0.deepScanFolders = ["~/Downloads"] }
+        let result = await ClamAV(context: fx.context).scan()
+        #expect(result.failure == "ClamAV ended with status 129.")
+    }
+
+    @Test func findingsStayUntilTheFileIsGoneOrAFullScanClearsIt() async throws {
+        let plain = try ProtectionFixture()
+        defer { plain.cleanUp() }
+        let tools = try plain.tool("clamscan", script: """
+        for last in "$@"; do :; done
+        echo "$last/bad.bin: Test.Sig-1 FOUND"
+        exit 1
+        """)
+        let fx = try plain.with(tools: [tools])
+        let bad = try fx.write("~/Downloads/bad.bin")
+        fx.context.settings.update { $0.deepScanFolders = ["~/Downloads"] }
+        let clam = ClamAV(context: fx.context)
+        #expect(await clam.scan().findings.count == 1)
+
+        // The next run fails before it reads anything. The file is still flagged.
+        _ = try fx.tool("clamscan", script: "echo 'ERROR: no memory'; exit 2")
+        let failed = await clam.scan()
+        #expect(failed.failure != nil)
+        #expect(failed.findings.map(\.path) == [bad.path])
+        #expect(clam.status().last?.findings.count == 1)
+
+        // The user removes the file: it is no longer listed.
+        try FileManager.default.removeItem(at: bad)
+        #expect(clam.status().last?.findings.isEmpty == true)
+        #expect(clam.status().summary.hasSuffix("Nothing it flagged is there any more."))
     }
 
     @Test func stopsWhenCancelled() async throws {

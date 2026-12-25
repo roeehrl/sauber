@@ -44,8 +44,9 @@ public struct PrivacyTrace: Sendable, Codable, Equatable, Identifiable {
         self.whatHappens = whatHappens
     }
 
-    /// What the clean engine is asked to do. Traces are deleted, not moved to the Trash:
-    /// a history that sits in the Trash has not been cleared.
+    /// What the clean engine is asked to do. Traces are deleted, not moved to the Trash: a
+    /// history that sits in the Trash has not been cleared. If Settings sends what is cleaned
+    /// to the Trash, the engine does that here too, and the screen says so.
     public func requests() -> [CleanRequest] {
         guard clearable else { return [] }
         var out: [CleanRequest] = []
@@ -137,6 +138,8 @@ public struct PrivacyTraceScanner: Sendable {
     private let evaluator: RuleEvaluator
 
     static let fullDiskAccess = "Sauber cannot read this without Full Disk Access"
+    /// Where the user gives an app Full Disk Access.
+    static let fullDiskAccessURL = "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles"
     static let wifiSettingsURL = "x-apple.systempreferences:com.apple.wifi-settings-extension"
 
     /// The files in a Chromium profile that hold where you have been. Bookmarks, passwords
@@ -178,8 +181,8 @@ public struct PrivacyTraceScanner: Sendable {
         let detail = "History, download list, caches"
         guard FSScan.isReadable(folder) else {
             return PrivacyTrace(
-                id: "safari", name: "Safari", detail: detail, holds: "Not readable", clearable: false,
-                blocked: Self.fullDiskAccess)
+                id: "safari", name: "Safari", detail: "Needs Full Disk Access", holds: "Not readable", clearable: false,
+                blocked: Self.fullDiskAccess, settingsURL: Self.fullDiskAccessURL)
         }
         let files = existing(Self.safariHistoryFiles.map { folder.appendingPathComponent($0) })
         let folders = [
@@ -201,8 +204,8 @@ public struct PrivacyTraceScanner: Sendable {
         let detail = "History, cookies, download list, caches"
         guard FSScan.isReadable(root) else {
             return PrivacyTrace(
-                id: browser.id, name: browser.name, detail: detail, holds: "Not readable", clearable: false,
-                blocked: Self.fullDiskAccess)
+                id: browser.id, name: browser.name, detail: "Needs Full Disk Access", holds: "Not readable", clearable: false,
+                blocked: Self.fullDiskAccess, settingsURL: Self.fullDiskAccessURL)
         }
         let cacheRoot = env.expand("~/Library/Caches/" + browser.caches)
         var files: [URL] = []
@@ -210,7 +213,11 @@ public struct PrivacyTraceScanner: Sendable {
         var hosts: Set<String>?
         var hasHistory = false
 
-        for profile in chromiumProfiles(root) {
+        // Other apps leave folders for browsers that are not installed. Without a profile
+        // there is nothing of the user's in them.
+        let profiles = chromiumProfiles(root)
+        guard !profiles.isEmpty else { return nil }
+        for profile in profiles {
             files += existing((Self.chromiumHistoryFiles + Self.chromiumCookieFiles).map { profile.appendingPathComponent($0) })
             // A profile at the root (Opera) has its caches at the root of the cache folder.
             let cache = profile == root ? cacheRoot : cacheRoot.appendingPathComponent(profile.lastPathComponent)
@@ -251,8 +258,8 @@ public struct PrivacyTraceScanner: Sendable {
         let detail = "Cookies and caches. History shares a file with bookmarks"
         guard FSScan.isReadable(root) else {
             return PrivacyTrace(
-                id: "firefox", name: "Firefox", detail: detail, holds: "Not readable", clearable: false,
-                blocked: Self.fullDiskAccess)
+                id: "firefox", name: "Firefox", detail: "Needs Full Disk Access", holds: "Not readable", clearable: false,
+                blocked: Self.fullDiskAccess, settingsURL: Self.fullDiskAccessURL)
         }
         let cacheRoot = env.expand("~/Library/Caches/Firefox/Profiles")
         var files: [URL] = []
@@ -285,8 +292,8 @@ public struct PrivacyTraceScanner: Sendable {
         let detail = "Apple menu, Finder and Open Recent menus"
         guard FSScan.isReadable(folder) else {
             return PrivacyTrace(
-                id: "recentItems", name: "Recent items", detail: detail, holds: "Not readable", clearable: false,
-                blocked: Self.fullDiskAccess)
+                id: "recentItems", name: "Recent items", detail: "Needs Full Disk Access", holds: "Not readable", clearable: false,
+                blocked: Self.fullDiskAccess, settingsURL: Self.fullDiskAccessURL)
         }
         let files = Self.recentItemLists(in: folder).filter { !evaluator.isExcluded($0) }
         let entries = files.reduce(0) { $0 + Self.entryCount(ofSharedFileList: $1) }
@@ -326,7 +333,7 @@ public struct PrivacyTraceScanner: Sendable {
     /// row sends the user to Wi-Fi settings.
     static func wifiTrace(_ saved: [String]) -> PrivacyTrace {
         PrivacyTrace(
-            id: "wifi", name: "Wi-Fi networks", detail: "Networks this Mac joins on its own. Forget them in Wi-Fi settings",
+            id: "wifi", name: "Wi-Fi networks", detail: "Networks this Mac joins on its own",
             holds: "\(ByteFormat.count(saved.count)) saved", clearable: false,
             blocked: "Forgetting a network needs an administrator. Sauber opens Wi-Fi settings, where you can remove them",
             settingsURL: wifiSettingsURL,
@@ -376,8 +383,8 @@ public struct PrivacyTraceCleaner: Sendable {
     }
 
     /// What happened, in a sentence or two: what was cleared and what was left alone, with
-    /// the reason.
-    public static func describe(_ summary: CleanSummary, traces: [PrivacyTrace], units: ByteUnits = .decimal) -> String {
+    /// the reason. `toTrash` when Settings sends what is cleaned to the Trash.
+    public static func describe(_ summary: CleanSummary, traces: [PrivacyTrace], units: ByteUnits = .decimal, toTrash: Bool = false) -> String {
         var cleared: [String] = []
         var left: [String] = []
         for trace in traces {
@@ -396,6 +403,7 @@ public struct PrivacyTraceCleaner: Sendable {
             sentences.append(summary.freedBytes > 0
                 ? "Cleared \(size) from \(ProtectionFormat.list(cleared, limit: 3))."
                 : "\(size) of \(ProtectionFormat.list(cleared, limit: 3)) were cleared.")
+            if toTrash { sentences.append("They are in the Trash until you empty it.") }
         }
         sentences += left
         return sentences.isEmpty ? "Nothing was cleared." : sentences.joined(separator: " ")

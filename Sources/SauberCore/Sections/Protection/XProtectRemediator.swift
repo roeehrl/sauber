@@ -71,8 +71,12 @@ public typealias RemediatorLogSource = @Sendable (_ since: Date) async -> Data?
 /// The command that reads the Remediator's results and the parser for what it prints.
 public enum RemediatorLog {
     public static let subsystem = "com.apple.XProtectFramework.PluginAPI"
+    /// The scanners are programs inside this app. XProtectBridgeService, which checks single
+    /// programs as they run, logs the same kind of event from elsewhere: that is not a scan.
+    static let scannerHome = "/XProtect.app/"
     /// Only the scanners' result events: a few lines a day.
     public static let predicate = "subsystem == \"\(subsystem)\" AND category BEGINSWITH \"XPEvent\""
+        + " AND processImagePath CONTAINS \"\(scannerHome)\""
 
     /// The arguments for `/usr/bin/log`.
     public static func arguments(since: Date) -> [String] {
@@ -86,11 +90,12 @@ public enum RemediatorLog {
             guard let object = try? JSONSerialization.jsonObject(with: Data(line)) as? [String: Any],
                   object["subsystem"] as? String == subsystem,
                   let category = object["category"] as? String, category.hasPrefix("XPEvent"),
+                  let process = object["processImagePath"] as? String, process.contains(scannerHome),
                   let stamp = object["timestamp"] as? String, let date = date(stamp),
                   let result = outcome(of: object["eventMessage"] as? String ?? "")
             else { continue }
             runs.append(RemediatorRun(
-                date: date, scanner: scanner(object["processImagePath"] as? String ?? ""),
+                date: date, scanner: scanner(process),
                 outcome: result.0, message: result.1))
         }
         return runs
@@ -99,7 +104,7 @@ public enum RemediatorLog {
     /// What a logged message says about a scan, or nil if it is not a result.
     static func outcome(of message: String) -> (RemediatorRun.Outcome, String)? {
         let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
-        // Newer versions of macOS hide the message. The scan ran; what it found is not said.
+        // macOS can hide the message. Then the scan ran, and what it found is not said.
         if text == "<private>" { return (.unknown, "") }
         guard text.hasPrefix("{"), let data = text.data(using: .utf8),
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -148,7 +153,7 @@ public enum RemediatorLog {
     public static func liveSource(_ env: SystemEnvironment) -> RemediatorLogSource {
         { since in
             guard !env.isDemo, env.isRealRoot, let tool = env.tool("log") else { return nil }
-            guard let out = try? await ProcessRunner.run(tool, arguments(since: since), timeout: 45), out.ok else { return nil }
+            guard let out = try? await ProcessRunner.run(tool, arguments(since: since), timeout: 90), out.ok else { return nil }
             return out.stdout
         }
     }
@@ -214,7 +219,7 @@ public struct RemediatorReader: Sendable {
             }
             return RemediatorStatus(
                 lastRun: last, detections: [], logReadable: logReadable,
-                detail: "Apple’s background scan ran \(when). This version of macOS keeps the result to itself",
+                detail: "Apple’s background scan ran \(when). macOS did not say what it found",
                 verdict: Attention("Ran", tone: .neutral))
         }
 
@@ -224,7 +229,7 @@ public struct RemediatorReader: Sendable {
         } else if let last {
             detail = "Apple’s background scan last ran \(ProtectionFormat.dayPhrase(last, now: now)). It runs when the Mac is idle and plugged in"
         } else {
-            detail = "macOS has not logged a background scan in the last day. It runs when the Mac is idle and plugged in"
+            detail = "macOS logged no scan in the last day. It runs when the Mac is idle and plugged in"
         }
         return RemediatorStatus(
             lastRun: last, detections: [], logReadable: logReadable, detail: detail,

@@ -53,7 +53,7 @@ public struct ProtectionReport: SectionReport {
             lastRun: nil, detections: [], logReadable: false, detail: "The results of Apple’s own background scan", verdict: notChecked)
         self.signatures = SignatureSummary(
             checked: 0, trusted: 0, developerSigned: 0, failing: [],
-            detail: "Whether every app is signed and unchanged since it was signed", verdict: notChecked)
+            detail: "Whether every app is signed and its program unchanged since", verdict: notChecked)
         self.protections = SystemProtection.Kind.allCases.map { SystemProtection($0, .unknown) }
         self.traces = []
         self.deepScan = DeepScanStatus(installed: false, signaturesUpdated: nil, last: nil, summary: "")
@@ -103,8 +103,8 @@ public struct ProtectionReport: SectionReport {
     /// one part changes, such as after a deep scan.
     public mutating func decide(now: Date) {
         let apps = ProtectionFormat.plural(appsChecked, "app")
-        // A deep scan that failed says nothing either way.
-        let flagged = deepScan.last?.failure == nil ? (deepScan.last?.findings ?? []) : []
+        // A file that matched is flagged even if the scan did not reach the end.
+        let flagged = deepScan.last?.findings ?? []
         let failing = signatures.failing
         notes = []
 
@@ -130,11 +130,15 @@ public struct ProtectionReport: SectionReport {
             lead = .inChecked
             if failing.isEmpty {
                 headline = appsChecked > 0 ? "No known malware in \(apps)" : "No known malware"
-                attention = Attention("Clear", tone: .accent)
+                // Rules that are old or missing are a gap in what macOS can recognise.
+                attention = rules.verdict.tone == .amber ? Attention("Rules \(rules.verdict.text.lowercased())", tone: .amber) : Attention("Clear", tone: .accent)
             } else {
                 headline = "\(ByteFormat.count(failing.count)) of \(apps) \(failing.count == 1 ? "has" : "have") no valid signature"
                 attention = signatures.verdict
             }
+        }
+        if rules.verdict.tone == .amber {
+            notes.append(rules.version == nil ? "Apple’s malware rules were not found." : "Apple’s malware rules are out of date.")
         }
         if !failing.isEmpty {
             notes.append(failing.count == 1
@@ -258,9 +262,12 @@ public struct ProtectionScanner: Sendable {
         let rules = XProtectRulesReader(env: env).read()
         let apps = await AppSignatureScanner(env: env, checker: probes.signatures).scan(progress: progress)
         progress("Looking at browser history and recent items")
+        let traces = await found
+        // A day of the system log can take half a minute to search.
+        progress("Reading the results of Apple’s background scan")
         return ProtectionReport.assemble(
             rules: rules, remediator: await remediator, apps: apps, protections: await protections,
-            traces: await found, deepScan: ClamAV(context: context).status(), now: env.now())
+            traces: traces, deepScan: ClamAV(context: context).status(), now: env.now())
     }
 
     /// The privacy traces alone, for a fresh look after some were cleared.

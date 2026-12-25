@@ -67,9 +67,9 @@ import Testing
     private let clear = #"{"caused_by":[],"execution_duration":2.9e-05,"status_message":"NoThreatDetected","status_code":20}"#
     private let threat = #"{"caused_by":[],"execution_duration":0.41,"status_message":"ThreatRemediated","status_code":21}"#
 
-    /// A real line from macOS 27, where the scanners run inside XProtectBridgeService and
-    /// the message is hidden.
-    private let privateLine = #"{"timezoneName":"","messageType":"Info","eventType":"logEvent","source":null,"formatString":"%s","userID":0,"subsystem":"com.apple.XProtectFramework.PluginAPI","category":"XPEvent","threadID":127557032,"processImagePath":"\/System\/Library\/PrivateFrameworks\/XprotectFramework.framework\/Versions\/A\/XPCServices\/XProtectBridgeService.xpc\/Contents\/MacOS\/XProtectBridgeService","senderImagePath":"\/Library\/Apple\/System\/Library\/CoreServices\/XProtect.app\/Contents\/Resources\/libXProtectPayloads.dylib","timestamp":"2026-12-25 16:36:08.520779+0200","eventMessage":"<private>","processID":22040}"#
+    /// A real line from macOS 27. XProtectBridgeService checks single programs as they run;
+    /// it is not the background scan, although the event looks the same.
+    private let bridgeLine = #"{"timezoneName":"","messageType":"Info","eventType":"logEvent","source":null,"formatString":"%s","userID":0,"subsystem":"com.apple.XProtectFramework.PluginAPI","category":"XPEvent","threadID":127557032,"processImagePath":"\/System\/Library\/PrivateFrameworks\/XprotectFramework.framework\/Versions\/A\/XPCServices\/XProtectBridgeService.xpc\/Contents\/MacOS\/XProtectBridgeService","senderImagePath":"\/Library\/Apple\/System\/Library\/CoreServices\/XProtect.app\/Contents\/Resources\/libXProtectPayloads.dylib","timestamp":"2026-12-25 16:36:08.520779+0200","eventMessage":"<private>","processID":22040}"#
 
     @Test func parsesTheScannersResults() {
         let when = Date(timeIntervalSince1970: 1_800_000_000)
@@ -92,19 +92,28 @@ import Testing
     }
 
     @Test func aHiddenMessageStillCountsAsARun() {
-        let runs = RemediatorLog.parse(Data(privateLine.utf8))
-        #expect(runs.count == 1)
-        #expect(runs.first?.outcome == .unknown)
-        #expect(runs.first?.scanner == "XProtect")
+        let when = Date(timeIntervalSince1970: 1_800_000_000)
+        let line = remediatorLogLine(date: when, process: "XProtectRemediatorPirrit", message: "<private>")
+        #expect(RemediatorLog.parse(Data(line.utf8)) == [RemediatorRun(date: when, scanner: "Pirrit", outcome: .unknown)])
+    }
+
+    @Test func checksOfSingleProgramsAreNotABackgroundScan() {
+        #expect(RemediatorLog.parse(Data(bridgeLine.utf8)).isEmpty)
+        #expect(RemediatorLog.predicate.contains(#"processImagePath CONTAINS "/XProtect.app/""#))
+    }
+
+    @Test func readsTheLogsTimestamps() {
         // 16:36:08 at +0200.
-        #expect(runs.first?.date == Date(timeIntervalSince1970: 1_798_209_368))
+        #expect(RemediatorLog.date("2026-12-25 16:36:08.520779+0200") == Date(timeIntervalSince1970: 1_798_209_368))
+        #expect(RemediatorLog.date("yesterday") == nil)
     }
 
     @Test func theCommandIsNarrow() {
         let args = RemediatorLog.arguments(since: Date(timeIntervalSince1970: 1_800_000_000))
         #expect(args.first == "show")
         #expect(args.contains("@1800000000"))
-        #expect(args.last == #"subsystem == "com.apple.XProtectFramework.PluginAPI" AND category BEGINSWITH "XPEvent""#)
+        #expect(args.last == RemediatorLog.predicate)
+        #expect(args.last?.hasPrefix(#"subsystem == "com.apple.XProtectFramework.PluginAPI" AND category BEGINSWITH "XPEvent""#) == true)
     }
 
     @Test func saysClearFoundRanOrNoRecentRun() {

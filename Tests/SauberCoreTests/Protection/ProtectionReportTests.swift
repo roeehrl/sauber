@@ -110,13 +110,31 @@ import Testing
         #expect(report.summary().hasPrefix("by the deep scan. 64 apps were checked."))
     }
 
-    @Test func aDeepScanThatFailedSaysNothing() {
+    @Test func aDeepScanThatFailedStillCountsWhatItFlagged() {
         let now = Date()
-        let failed = DeepScanStatus.describe(
-            installed: true, signaturesUpdated: now,
-            last: DeepScanResult(finished: now, folders: [], findings: [DeepScanFinding(path: "/a", signature: "S")], failure: "stopped"),
-            now: now)
-        #expect(assemble(deepScan: failed).attention?.text == "Clear")
+        func failed(_ findings: [DeepScanFinding]) -> DeepScanStatus {
+            DeepScanStatus.describe(
+                installed: true, signaturesUpdated: now,
+                last: DeepScanResult(finished: now, folders: [], findings: findings, failure: "ClamAV was cut short."), now: now)
+        }
+        #expect(assemble(deepScan: failed([])).attention?.text == "Clear")
+        #expect(failed([]).summary.contains("did not finish"))
+        let flagged = failed([DeepScanFinding(path: "/a", signature: "S")])
+        #expect(assemble(deepScan: flagged).attention == Attention("1 finding", tone: .red))
+        #expect(flagged.summary.hasSuffix("1 finding so far."))
+    }
+
+    @Test func rulesThatAreOldOrMissingAreNotClear() {
+        let now = Date()
+        func report(version: String?, daysOld: Double) -> ProtectionReport {
+            ProtectionReport.assemble(
+                rules: XProtectRulesReader.describe(version: version, updated: now.addingTimeInterval(-daysOld * 86_400), now: now),
+                remediator: clearRemediator, apps: apps(3), protections: [], traces: [], deepScan: noDeepScan, now: now)
+        }
+        #expect(report(version: "5100", daysOld: 90).attention == Attention("Rules out of date", tone: .amber))
+        #expect(report(version: "5100", daysOld: 90).summary() == "in 3 apps. Apple’s malware rules are out of date.")
+        #expect(report(version: nil, daysOld: 0).attention == Attention("Rules not found", tone: .amber))
+        #expect(report(version: "5380", daysOld: 5).attention == Attention("Clear", tone: .accent))
     }
 
     @Test func beforeTheFirstCheckNothingIsClaimed() {

@@ -43,6 +43,9 @@ public final class ProtectionModel: SectionModel {
     private var generation = 0
     private var deepTask: Task<Void, Never>?
     private var lookupTask: Task<Void, Never>?
+    /// Kept between lookups: it remembers when it last asked, which keeps every run together
+    /// under VirusTotal's limit, and what the answers were.
+    private var virusTotal: VirusTotalClient?
 
     public convenience init(context: AppContext) {
         self.init(
@@ -105,6 +108,9 @@ public final class ProtectionModel: SectionModel {
     public var chosenTraces: [PrivacyTrace] { clearableTraces.filter { selectedTraces.contains($0.id) } }
     public var chosenBytes: Int64 { chosenTraces.reduce(0) { $0 + ($1.bytes ?? 0) } }
 
+    /// Settings can send what is cleaned to the Trash instead of deleting it.
+    public var clearsToTrash: Bool { context.settings.value.cacheRemoval == .trash }
+
     public func isSelected(_ trace: PrivacyTrace) -> Bool { selectedTraces.contains(trace.id) }
 
     public func toggle(_ trace: PrivacyTrace) {
@@ -135,7 +141,7 @@ public final class ProtectionModel: SectionModel {
         let fresh = await scanner.traces()
         report?.traces = fresh
         selectedTraces = []
-        notice = PrivacyTraceCleaner.describe(summary, traces: chosen, units: context.settings.value.units)
+        notice = PrivacyTraceCleaner.describe(summary, traces: chosen, units: context.settings.value.units, toTrash: clearsToTrash)
         isClearing = false
     }
 
@@ -278,16 +284,25 @@ public final class ProtectionModel: SectionModel {
         for app in report.signatures.failing {
             if let program = FileHash.target(for: URL(fileURLWithPath: app.path)) { targets.append((app.path, program)) }
         }
-        let waiting = targets.filter { verdicts[$0.path] == nil }.prefix(40)
+        // Everything is asked about again: a file can have changed since the last look, and
+        // the client answers from memory for a hash it knows.
+        let waiting = targets.prefix(40)
         guard !waiting.isEmpty, let key = secret.read(), !key.isEmpty else { return }
         hasVirusTotalKey = true
-        let client = VirusTotalClient(apiKey: key, fetcher: fetcher)
+        let client: VirusTotalClient
+        if let virusTotal, virusTotal.apiKey == key {
+            client = virusTotal
+        } else {
+            client = VirusTotalClient(apiKey: key, fetcher: fetcher)
+            virusTotal = client
+        }
         lookupTask = Task { [weak self] in
             for target in waiting {
                 if Task.isCancelled { return }
                 let verdict = await client.lookup(file: target.file)
                 if Task.isCancelled { return }
                 self?.verdicts[target.path] = verdict
+                if verdict.keyRefused { return }
             }
         }
     }

@@ -16,6 +16,11 @@ public struct ProtectionScreen: View {
 
     public init() {}
 
+    /// Opens with one of its sheets showing, to draw it in a picture.
+    init(showing sheet: ProtectionSheet) {
+        _sheet = State(initialValue: sheet)
+    }
+
     private var model: ProtectionModel { app.protection }
     private var report: ProtectionReport { model.report ?? ProtectionReport() }
     private var hasReport: Bool { model.report != nil }
@@ -57,7 +62,7 @@ public struct ProtectionScreen: View {
     /// The sentence beside the big words, with what the Startup Items section knows added.
     private var summaryText: String {
         if app.context.isDemo {
-            return report.summary(startupItems: app.startup.totals.items, startupNote: "One unsigned startup script is worth a look.")
+            return report.summary(startupItems: 14, startupNote: "One unsigned startup script is worth a look.")
         }
         var note: String?
         if app.startup.phase == .ready, let flag = app.startup.attention, flag.tone == .amber || flag.tone == .red {
@@ -89,7 +94,9 @@ public struct ProtectionScreen: View {
     }
 
     private var clearMessage: String {
-        (model.chosenTraces.map(\.whatHappens) + ["This cannot be undone."]).joined(separator: "\n\n")
+        (model.chosenTraces.map(\.whatHappens) + [
+            model.clearsToTrash ? "Settings moves what is cleaned to the Trash, so the traces are gone once you empty it." : "This cannot be undone."
+        ]).joined(separator: "\n\n")
     }
 
     // MARK: - Security check
@@ -185,18 +192,14 @@ public struct ProtectionScreen: View {
                         .padding(.horizontal, 14)
                         .frame(height: 44)
                 } else {
-                    // Rows are 44 points with their hairline, as in the design.
-                    VStack(spacing: 0) {
-                        SBTable(columns: traceColumns, rows: traces, rowHeight: 43, scrolls: false) { trace in
-                            if trace.clearable {
-                                model.toggle(trace)
-                            } else if trace.settingsURL != nil {
-                                model.openSettings(trace.settingsURL)
-                            }
+                    SBTable(columns: traceColumns, rows: traces, rowHeight: 44, scrolls: false) { trace in
+                        if trace.clearable {
+                            model.toggle(trace)
+                        } else if trace.settingsURL != nil {
+                            model.openSettings(trace.settingsURL)
                         }
-                        .frame(height: 32 + CGFloat(traces.count) * 44)
-                        Hairline()
                     }
+                    .frame(height: 33 + CGFloat(traces.count) * 44)
                     .padding(.horizontal, 4)
                     .padding(.bottom, 4)
                 }
@@ -219,6 +222,8 @@ public struct ProtectionScreen: View {
             SBColumn("", width: 0.06) { trace in
                 if trace.clearable {
                     SBCheckbox(CheckState(model.isSelected(trace)), label: "Clear \(trace.name)") { model.toggle(trace) }
+                        // The design sets the box a little above the middle of the row.
+                        .padding(.bottom, 4)
                 } else {
                     // Not something Sauber clears: it opens elsewhere, or it cannot be read.
                     SBIcon(trace.settingsURL != nil ? .reveal : .lock, size: 16)
@@ -228,7 +233,8 @@ public struct ProtectionScreen: View {
                 }
             },
             SBColumn("Trace", width: 0.50) { trace in
-                TwoLine(trace.name, trace.detail, monoDetail: false)
+                TwoLine(trace.name, trace.detail, monoDetail: false, spacing: 4, truncation: .tail)
+                    .padding(.bottom, 2)
                     .protectionHelp(trace.blocked ?? trace.whatHappens)
             },
             SBColumn("Holds", width: 0.24) { trace in
@@ -284,7 +290,7 @@ public struct ProtectionScreen: View {
 
     private var deepScan: some View {
         let status = report.deepScan
-        let findings = status.last?.failure == nil ? (status.last?.findings ?? []) : []
+        let findings = status.last?.findings ?? []
         let lookups = app.settings.value.virusTotalLookups
         return Panel {
             VStack(spacing: 0) {

@@ -5,8 +5,9 @@ import Foundation
 /// program.
 enum StreamingProcess {
     /// Runs `executable` and calls `onLine` for every line of its output and its errors, in
-    /// the order they arrive. Returns the exit status. A `timeout` of nil lets it run until it
-    /// ends or the task is cancelled.
+    /// the order they arrive. Returns the exit status, or 128 plus the signal's number if a
+    /// signal ended it, as a shell does. A `timeout` of nil lets it run until it ends or the
+    /// task is cancelled.
     static func run(
         _ executable: URL,
         _ arguments: [String],
@@ -73,7 +74,8 @@ enum StreamingProcess {
         process.waitUntilExit()
         timer?.cancel()
         if handle.didTimeOut { throw ProcessRunnerError.timedOut(executable.lastPathComponent) }
-        return process.terminationStatus
+        // A signal's number alone could be mistaken for an exit status of the same value.
+        return process.terminationReason == .uncaughtSignal ? 128 + process.terminationStatus : process.terminationStatus
     }
 
     /// Lets the cancellation handler and the timer reach the running program from another
@@ -90,7 +92,7 @@ enum StreamingProcess {
             process = p
             let stop = stopped
             lock.unlock()
-            if stop { p.terminate() }
+            if stop { end(p) }
         }
 
         func stop() {
@@ -98,7 +100,16 @@ enum StreamingProcess {
             stopped = true
             let p = process
             lock.unlock()
-            if let p, p.isRunning { p.terminate() }
+            if let p { end(p) }
+        }
+
+        /// Asks the program to end, and ends it if it has not after a few seconds.
+        private func end(_ p: Process) {
+            guard p.isRunning else { return }
+            p.terminate()
+            DispatchQueue.global().asyncAfter(deadline: .now() + 3) {
+                if p.isRunning { kill(p.processIdentifier, SIGKILL) }
+            }
         }
 
         func timeOut() {

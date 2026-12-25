@@ -22,6 +22,10 @@ public struct VirusTotalVerdict: Sendable, Codable, Equatable {
     /// The verdict in a sentence.
     public var note: String
 
+    /// VirusTotal turned the key down, so asking again with it is pointless.
+    public var keyRefused: Bool { kind == .failed && note == Self.keyRefusedNote }
+    static let keyRefusedNote = "VirusTotal did not accept the API key"
+
     public init(kind: Kind, malicious: Int = 0, suspicious: Int = 0, engines: Int = 0, note: String) {
         self.kind = kind
         self.malicious = malicious
@@ -81,7 +85,7 @@ public actor VirusTotalClient {
     public static let requestsPerMinute = 4
 
     private let fetcher: any VirusTotalFetching
-    private let apiKey: String
+    public nonisolated let apiKey: String
     private let now: @Sendable () -> Date
     private let sleep: @Sendable (TimeInterval) async -> Void
     /// When the requests of the last minute were sent.
@@ -168,7 +172,7 @@ public actor VirusTotalClient {
         case 404:
             return VirusTotalVerdict(kind: .unknown, note: "VirusTotal has never seen this file")
         case 401, 403:
-            return VirusTotalVerdict(kind: .failed, note: "VirusTotal did not accept the API key")
+            return VirusTotalVerdict(kind: .failed, note: VirusTotalVerdict.keyRefusedNote)
         case 429:
             return VirusTotalVerdict(kind: .failed, note: "VirusTotal’s limit for this key was reached. Try again later")
         default:

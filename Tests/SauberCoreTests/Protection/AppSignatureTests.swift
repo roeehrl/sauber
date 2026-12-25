@@ -86,6 +86,21 @@ import Testing
         #expect(fx.exists("/Applications/Bare.app/Contents/MacOS/Bare"))
     }
 
+    /// An iPhone or iPad app is a wrapper folder with a link to the app that is signed.
+    @Test func findsTheSignedBundleInsideAWrapper() throws {
+        let fx = try ProtectionFixture()
+        defer { fx.cleanUp() }
+        let inner = try fx.folder("/Applications/Pad.app/Wrapper/Pad.app")
+        let app = fx.url("/Applications/Pad.app")
+        try FileManager.default.createSymbolicLink(atPath: app.path + "/WrappedBundle", withDestinationPath: "Wrapper/Pad.app")
+        #expect(SecurityCodeSignatureChecker.signedBundle(of: app).path == inner.path)
+
+        // A link that leads out of the app is not followed.
+        let odd = try fx.folder("/Applications/Odd.app")
+        try FileManager.default.createSymbolicLink(atPath: odd.path + "/WrappedBundle", withDestinationPath: "../Pad.app")
+        #expect(SecurityCodeSignatureChecker.signedBundle(of: odd) == odd)
+    }
+
     /// The real check, on an app that ships with macOS.
     @Test func anAppleAppPassesTheRealCheck() {
         let calculator = URL(fileURLWithPath: "/System/Applications/Calculator.app")
