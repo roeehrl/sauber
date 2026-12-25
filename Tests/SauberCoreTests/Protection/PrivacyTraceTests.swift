@@ -18,7 +18,7 @@ import Testing
             "https://www.example.com/c", "https://shop.example.net/",
         ])
         for profile in ["Default", "Profile 1"] {
-            for file in ["History-journal", "Visited Links", "Top Sites", "Shortcuts", "DownloadMetadata", "Network/Cookies",
+            for file in ["History-journal", "Favicons", "Visited Links", "Top Sites", "Shortcuts", "DownloadMetadata", "Network/Cookies",
                          "Bookmarks", "Login Data", "Web Data", "Preferences", "Extensions/abc/manifest.json", "Sessions/Tabs_1"] {
                 try fx.write("\(chrome)/\(profile)/\(file)")
             }
@@ -59,7 +59,7 @@ import Testing
         let trace = try #require(await scan(fx).first)
 
         let names = Set(trace.files.map(\.lastPathComponent))
-        #expect(names == ["History", "History-journal", "Visited Links", "Top Sites", "Shortcuts", "DownloadMetadata", "Cookies"])
+        #expect(names == ["History", "History-journal", "Favicons", "Visited Links", "Top Sites", "Shortcuts", "DownloadMetadata", "Cookies"])
         for kept in ["Bookmarks", "Login Data", "Web Data", "Preferences", "Local State", "manifest.json", "Tabs_1"] {
             #expect(!names.contains(kept))
         }
@@ -85,7 +85,7 @@ import Testing
         #expect(summary.outcomes.allSatisfy { $0.skipped == nil && $0.failures.isEmpty })
 
         for profile in ["Default", "Profile 1"] {
-            for gone in ["History", "History-journal", "Visited Links", "Top Sites", "Shortcuts", "DownloadMetadata", "Network/Cookies"] {
+            for gone in ["History", "History-journal", "Favicons", "Visited Links", "Top Sites", "Shortcuts", "DownloadMetadata", "Network/Cookies"] {
                 #expect(!fx.exists("\(chrome)/\(profile)/\(gone)"), "\(gone) should be gone")
             }
             for kept in ["Bookmarks", "Login Data", "Web Data", "Preferences", "Extensions/abc/manifest.json", "Sessions/Tabs_1"] {
@@ -121,6 +121,45 @@ import Testing
         #expect(fx.exists("\(chrome)/Default/History"))
         #expect(fx.exists("\(chromeCaches)/Default/Cache/Cache_Data/f_0001"))
         #expect(PrivacyTraceCleaner.describe(summary, traces: [trace]) == "Google Chrome was left alone: Google Chrome is open.")
+    }
+
+    /// A cache folder that is a link must not lead the clean into the user's own files.
+    @Test func neverFollowsALinkToTheUsersFiles() async throws {
+        let fx = try ProtectionFixture()
+        defer { fx.cleanUp() }
+        try makeChrome(fx)
+        let before = try #require(await scan(fx).first)
+        try fx.write("~/Documents/Default/thesis.txt")
+        try fx.write("~/Documents/Cookies")
+        let files = FileManager.default
+        // The whole cache folder, and a folder inside a profile, now lead to Documents.
+        try files.removeItem(at: fx.url(chromeCaches))
+        try files.createSymbolicLink(at: fx.url(chromeCaches), withDestinationURL: fx.url("~/Documents"))
+        try files.removeItem(at: fx.url("\(chrome)/Default/Network"))
+        try files.createSymbolicLink(at: fx.url("\(chrome)/Default/Network"), withDestinationURL: fx.url("~/Documents"))
+
+        let after = try #require(await scan(fx).first)
+        #expect(after.folders.isEmpty)
+        #expect(!after.files.contains { $0.path.hasSuffix("Default/Network/Cookies") })
+
+        // Even with the list made before the links were there.
+        _ = await PrivacyTraceCleaner(context: fx.context).clear([before])
+        #expect(!fx.exists("\(chrome)/Default/History"))
+        #expect(fx.exists("~/Documents/Default/thesis.txt"))
+        #expect(fx.exists("~/Documents/Cookies"))
+    }
+
+    /// The cleaner takes the name of a trace, never paths, from whoever calls it.
+    @Test func aMadeUpTraceRemovesNothing() async throws {
+        let fx = try ProtectionFixture()
+        defer { fx.cleanUp() }
+        let file = try fx.write("~/Documents/thesis.txt")
+        let fake = PrivacyTrace(
+            id: "safari", name: "Safari", detail: "", holds: "", files: [file], folders: [fx.url("~/Documents")])
+        let summary = await PrivacyTraceCleaner(context: fx.context).clear([fake])
+        #expect(summary.removedItems == 0)
+        #expect(fx.exists("~/Documents/thesis.txt"))
+        #expect(PrivacyTraceCleaner.describe(summary, traces: [fake]) == "Safari was left alone: there is nothing left that Sauber can clear.")
     }
 
     @Test func aDryRunChangesNothing() async throws {
@@ -185,6 +224,12 @@ import Testing
         #expect(trace.id == "firefox")
         #expect(trace.holds == "2 sites")
         #expect(trace.files.map(\.lastPathComponent) == ["cookies.sqlite"])
+
+        // The Developer Edition uses the same profiles, so it must be closed too.
+        let open = try fx.with(running: ["org.mozilla.firefoxdeveloperedition"])
+        let refused = await PrivacyTraceCleaner(context: open.context).clear([trace])
+        #expect(refused.outcomes.allSatisfy { $0.skipped != nil })
+        #expect(fx.exists("\(profile)/cookies.sqlite"))
 
         _ = await PrivacyTraceCleaner(context: fx.context).clear([trace])
         #expect(!fx.exists("\(profile)/cookies.sqlite"))

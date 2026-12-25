@@ -137,6 +137,18 @@ import Testing
         #expect(report(version: "5380", daysOld: 5).attention == Attention("Clear", tone: .accent))
     }
 
+    @Test func gatekeeperOrSIPOffIsNotClear() {
+        func report(_ kind: SystemProtection.Kind) -> ProtectionReport {
+            ProtectionReport.assemble(
+                rules: clearRules, remediator: clearRemediator, apps: apps(3), protections: [SystemProtection(kind, .off)],
+                traces: [], deepScan: noDeepScan, now: Date())
+        }
+        #expect(report(.gatekeeper).attention == Attention("Gatekeeper off", tone: .amber))
+        #expect(report(.systemIntegrity).attention == Attention("SIP off", tone: .amber))
+        #expect(report(.systemIntegrity).summary() == "in 3 apps. System Integrity Protection is off.")
+        #expect(report(.firewall).attention == Attention("Clear", tone: .accent))
+    }
+
     @Test func beforeTheFirstCheckNothingIsClaimed() {
         let empty = ProtectionReport()
         #expect(empty.checkedAt == nil)

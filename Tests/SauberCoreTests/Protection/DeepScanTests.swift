@@ -11,7 +11,10 @@ import Testing
             == .finding(DeepScanFinding(path: "/Users/someone/Notes: drafts/a.zip", signature: "Osx.Trojan.Generic-1")))
         #expect(ClamAV.parse(line: "/Users/someone/Library/Mail: Permission denied ERROR") == .unreadable)
         #expect(ClamAV.parse(line: "LibClamAV Error: cli_loaddbdir: No supported database files found in /opt/homebrew/var/lib/clamav")
-            == .error("cli_loaddbdir: No supported database files found in /opt/homebrew/var/lib/clamav"))
+            == .complaint("cli_loaddbdir: No supported database files found in /opt/homebrew/var/lib/clamav"))
+        #expect(ClamAV.parse(line: "ERROR: No supported database files found") == .error("No supported database files found"))
+        #expect(ClamAV.parse(line: "WARNING: Can't open file /Users/someone/a.txt: Permission denied") == .unreadable)
+        #expect(ClamAV.parse(line: "/Users/someone/private: Can't open directory.") == .unreadable)
         #expect(ClamAV.parse(line: "/Users/someone/Downloads/report.pdf: OK") == .other)
         #expect(ClamAV.parse(line: "") == .other)
         // Without a path in front it is not a finding.
@@ -154,6 +157,21 @@ import Testing
         #expect(result.failure?.hasPrefix("ClamAV stopped:") == true)
         let status = ClamAV(context: fx.context).status()
         #expect(status.summary.contains("did not finish"))
+    }
+
+    /// One file it may not open makes clamscan end with 2, and `--infected` hides which.
+    @Test func filesItMayNotOpenAreNotAFailedScan() async throws {
+        let plain = try ProtectionFixture()
+        defer { plain.cleanUp() }
+        let tools = try plain.tool("clamscan", script: "exit 2")
+        let fx = try plain.with(tools: [tools])
+        try fx.write("~/Downloads/a.txt")
+        fx.context.settings.update { $0.deepScanFolders = ["~/Downloads"] }
+
+        let result = await ClamAV(context: fx.context).scan()
+        #expect(result.failure == nil)
+        #expect(result.hadErrors)
+        #expect(ClamAV(context: fx.context).status().summary.hasSuffix("nothing found. Some files could not be read."))
     }
 
     /// A scanner that is killed half-way has not cleared anything.

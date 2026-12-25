@@ -26,6 +26,8 @@ public struct DeepScanResult: Sendable, Codable, Equatable {
     public var findings: [DeepScanFinding]
     /// Files ClamAV could not open.
     public var unreadable: Int
+    /// ClamAV met errors without naming the files. With `--infected` it hides most of them.
+    public var hadErrors: Bool
     /// The user stopped it before the end.
     public var stopped: Bool
     /// Why it did not run to the end, if it did not. Then "nothing found" means nothing.
@@ -33,7 +35,7 @@ public struct DeepScanResult: Sendable, Codable, Equatable {
 
     public init(
         finished: Date, folders: [String], filesScanned: Int = 0, seconds: Double = 0, findings: [DeepScanFinding] = [],
-        unreadable: Int = 0, stopped: Bool = false, failure: String? = nil
+        unreadable: Int = 0, hadErrors: Bool = false, stopped: Bool = false, failure: String? = nil
     ) {
         self.finished = finished
         self.folders = folders
@@ -41,6 +43,7 @@ public struct DeepScanResult: Sendable, Codable, Equatable {
         self.seconds = seconds
         self.findings = findings
         self.unreadable = unreadable
+        self.hadErrors = hadErrors
         self.stopped = stopped
         self.failure = failure
     }
@@ -125,6 +128,8 @@ public struct DeepScanStatus: Sendable, Codable, Equatable {
         }
         if last.unreadable > 0 {
             text += " \(ProtectionFormat.plural(last.unreadable, "file")) could not be read."
+        } else if last.hadErrors {
+            text += " Some files could not be read."
         }
         return text
     }
@@ -159,6 +164,8 @@ public struct ClamAV: Sendable {
 
     /// The last result and the state of the signatures. Reads a state file and a folder
     /// listing. A flagged file the user has removed since then is no longer listed.
+    ///
+    /// Reads the disk, so call `currentStatus()` from the main actor.
     public func status() -> DeepScanStatus {
         var status = DeepScanStatus.describe(
             installed: scanner != nil, signaturesUpdated: signaturesUpdated(), last: store.read(), now: context.env.now())
@@ -175,6 +182,9 @@ public struct ClamAV: Sendable {
         }
         return status
     }
+
+    /// `status()`, off the caller's actor.
+    public func currentStatus() async -> DeepScanStatus { status() }
 
     /// Whether a file is certainly no longer there. One that cannot be looked at still counts
     /// as there.
@@ -229,8 +239,11 @@ public struct ClamAV: Sendable {
         case finding(DeepScanFinding)
         /// A file ClamAV could not open.
         case unreadable
-        /// ClamAV itself complained: no signatures, a bad option.
+        /// `clamscan` itself gave up on something: no signatures, a bad option.
         case error(String)
+        /// Its library complained. That can also be about one odd file, so on its own it does
+        /// not mean the scan failed.
+        case complaint(String)
         case other
     }
 
@@ -242,10 +255,11 @@ public struct ClamAV: Sendable {
             let path = String(body[..<split.lowerBound]), signature = String(body[split.upperBound...])
             if path.hasPrefix("/"), !signature.isEmpty { return .finding(DeepScanFinding(path: path, signature: signature)) }
         }
-        if text.hasPrefix("LibClamAV Error:") || text.hasPrefix("ERROR:") {
-            return .error(text.replacingOccurrences(of: "LibClamAV Error: ", with: "").replacingOccurrences(of: "ERROR: ", with: ""))
-        }
-        if text.hasSuffix(" ERROR") { return .unreadable }
+        func after(_ prefix: String) -> String { text.dropFirst(prefix.count).trimmingCharacters(in: .whitespaces) }
+        if text.hasPrefix("ERROR:") { return .error(after("ERROR:")) }
+        if text.hasPrefix("LibClamAV Error:") { return .complaint(after("LibClamAV Error:")) }
+        if text.hasPrefix("WARNING: Can't open file ") || text.hasSuffix(": Can't access file")
+            || text.hasSuffix(": Can't open directory.") || text.hasSuffix(" ERROR") { return .unreadable }
         return .other
     }
 
@@ -272,11 +286,12 @@ public struct ClamAV: Sendable {
         var failure: String?
         var status: Int32 = 0
         do {
-            status = try await StreamingProcess.run(tool, Self.arguments(folders: folders, exclusions: exclusions)) { line in
+            status = try await StreamingProcess.run(tool, Self.arguments(folders: folders, exclusions: exclusions), leavesCloudFiles: true) { line in
                 switch Self.parse(line: line) {
                 case .finding(let finding): progress(collected.add(finding))
                 case .unreadable: collected.unreadable()
                 case .error(let message): collected.error(message)
+                case .complaint(let message): collected.complaint(message)
                 case .other: break
                 }
             }
@@ -287,17 +302,18 @@ public struct ClamAV: Sendable {
         let files = await counted
         let state = collected.snapshot()
 
-        // clamscan ends with 0 (clean), 1 (something found) or 2 (errors). Errors with no
-        // file named mean it never got going, and any other status that it was cut short: say
-        // so instead of "nothing found".
+        // clamscan ends with 0 (clean), 1 (something found) or 2 (errors). One file it may
+        // not open is enough for a 2, and `--infected` hides which. When it never got going,
+        // because it has no signatures or was given a bad option, it prints an "ERROR:" line.
+        // Any other status means it was cut short: say so instead of "nothing found".
         let ranToTheEnd = switch status {
         case 0: true
         case 1: !state.findings.isEmpty
-        case 2: !state.findings.isEmpty || state.unreadable > 0
+        case 2: state.lastError == nil
         default: false
         }
         if failure == nil, !stopped, !ranToTheEnd {
-            failure = state.lastError.map { "ClamAV stopped: \($0)" } ?? "ClamAV ended with status \(status)."
+            failure = (state.lastComplaint ?? state.lastError).map { "ClamAV stopped: \($0)" } ?? "ClamAV ended with status \(status)."
         }
         // A run that was cut short does not clear what the one before it flagged.
         var findings = state.findings
@@ -308,7 +324,7 @@ public struct ClamAV: Sendable {
         }
         let result = DeepScanResult(
             finished: env.now(), folders: names, filesScanned: files, seconds: Date().timeIntervalSince(started),
-            findings: findings, unreadable: state.unreadable, stopped: stopped, failure: failure)
+            findings: findings, unreadable: state.unreadable, hadErrors: status == 2, stopped: stopped, failure: failure)
         store.write(result)
         await context.log.record(ActivityEntry(
             date: env.now(), kind: .protection, title: "Deep scan",
@@ -372,6 +388,7 @@ public struct ClamAV: Sendable {
             var findings: [DeepScanFinding] = []
             var unreadable = 0
             var lastError: String?
+            var lastComplaint: String?
             var filesToRead: Int?
         }
 
@@ -394,6 +411,7 @@ public struct ClamAV: Sendable {
         func unreadable() { state.withLock { $0.unreadable += 1 } }
         /// Remembers the last thing the tool complained about (or, for freshclam, said).
         func error(_ message: String) { state.withLock { $0.lastError = message } }
+        func complaint(_ message: String) { state.withLock { $0.lastComplaint = message } }
         func snapshot() -> State { state.withLock { $0 } }
     }
 }

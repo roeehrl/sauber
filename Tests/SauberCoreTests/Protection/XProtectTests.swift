@@ -76,6 +76,7 @@ import Testing
         let lines = [
             remediatorLogLine(date: when, process: "XProtectRemediatorPirrit", message: clear),
             remediatorLogLine(date: when.addingTimeInterval(2), process: "XProtectRemediatorAdload", message: threat),
+            remediatorLogLine(date: when.addingTimeInterval(4), process: "XProtectRemediatorTrovi", message: #"{"status_message":"FailedToRemediate","status_code":22}"#),
             // A scanner that was interrupted says nothing about the Mac.
             remediatorLogLine(date: when, process: "XProtectRemediatorEicar", message: #"{"status_message":"PluginCancelled","status_code":30}"#),
             // Other categories and plain chatter are not results.
@@ -88,6 +89,7 @@ import Testing
         #expect(runs == [
             RemediatorRun(date: when, scanner: "Pirrit", outcome: .clear, message: "NoThreatDetected"),
             RemediatorRun(date: when.addingTimeInterval(2), scanner: "Adload", outcome: .found, message: "threat remediated"),
+            RemediatorRun(date: when.addingTimeInterval(4), scanner: "Trovi", outcome: .found, message: "failed to remediate"),
         ])
     }
 

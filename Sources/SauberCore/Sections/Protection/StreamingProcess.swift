@@ -7,11 +7,13 @@ enum StreamingProcess {
     /// Runs `executable` and calls `onLine` for every line of its output and its errors, in
     /// the order they arrive. Returns the exit status, or 128 plus the signal's number if a
     /// signal ended it, as a shell does. A `timeout` of nil lets it run until it ends or the
-    /// task is cancelled.
+    /// task is cancelled. With `leavesCloudFiles` the program cannot make iCloud download a
+    /// file that is only kept there: reading one fails instead.
     static func run(
         _ executable: URL,
         _ arguments: [String],
         timeout: TimeInterval? = nil,
+        leavesCloudFiles: Bool = false,
         onLine: @escaping @Sendable (String) -> Void
     ) async throws -> Int32 {
         let handle = Handle()
@@ -19,7 +21,8 @@ enum StreamingProcess {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Int32, Error>) in
                 DispatchQueue.global(qos: .utility).async {
                     do {
-                        continuation.resume(returning: try runBlocking(executable, arguments, timeout: timeout, handle: handle, onLine: onLine))
+                        continuation.resume(returning: try runBlocking(
+                            executable, arguments, timeout: timeout, leavesCloudFiles: leavesCloudFiles, handle: handle, onLine: onLine))
                     } catch {
                         continuation.resume(throwing: error)
                     }
@@ -31,7 +34,7 @@ enum StreamingProcess {
     }
 
     private static func runBlocking(
-        _ executable: URL, _ arguments: [String], timeout: TimeInterval?, handle: Handle,
+        _ executable: URL, _ arguments: [String], timeout: TimeInterval?, leavesCloudFiles: Bool, handle: Handle,
         onLine: @Sendable (String) -> Void
     ) throws -> Int32 {
         let process = Process()
@@ -43,7 +46,7 @@ enum StreamingProcess {
         process.standardError = pipe
         process.standardInput = FileHandle.nullDevice
         do {
-            try process.run()
+            if leavesCloudFiles { try runLeavingCloudFiles(process) } else { try process.run() }
         } catch {
             throw ProcessRunnerError.cannotStart("\(executable.lastPathComponent): \(error.localizedDescription)")
         }
@@ -77,6 +80,22 @@ enum StreamingProcess {
         // A signal's number alone could be mistaken for an exit status of the same value.
         return process.terminationReason == .uncaughtSignal ? 128 + process.terminationStatus : process.terminationStatus
     }
+
+    /// Starts the program while downloads of iCloud files are switched off for this process.
+    /// A new program inherits that setting and keeps it; ours is put back at once.
+    private static func runLeavingCloudFiles(_ process: Process) throws {
+        try policyLock.withLock {
+            let type = IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES
+            let before = getiopolicy_np(type, IOPOL_SCOPE_PROCESS)
+            guard before >= 0, setiopolicy_np(type, IOPOL_SCOPE_PROCESS, IOPOL_MATERIALIZE_DATALESS_FILES_OFF) == 0 else {
+                throw ProcessRunnerError.cannotStart("macOS did not let Sauber keep iCloud files from being downloaded")
+            }
+            defer { _ = setiopolicy_np(type, IOPOL_SCOPE_PROCESS, before) }
+            try process.run()
+        }
+    }
+
+    private static let policyLock = NSLock()
 
     /// Lets the cancellation handler and the timer reach the running program from another
     /// thread. `Process` is not Sendable, so the box guards it with a lock and is marked

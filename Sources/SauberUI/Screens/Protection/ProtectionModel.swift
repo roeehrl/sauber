@@ -41,6 +41,10 @@ public final class ProtectionModel: SectionModel {
     private let fetcher: any VirusTotalFetching
     /// Counts scans, so a late progress message from an old one is ignored.
     private var generation = 0
+    /// Changes when a clear starts and when it ends, so a check that overlaps one does not bring back what it removed.
+    private var clears = 0
+    /// Stops ClamAV when the app quits: a program Sauber started would otherwise run on.
+    private var quitObserver: (any NSObjectProtocol)?
     private var deepTask: Task<Void, Never>?
     private var lookupTask: Task<Void, Never>?
     /// Kept between lookups: it remembers when it last asked, which keeps every run together
@@ -75,8 +79,9 @@ public final class ProtectionModel: SectionModel {
         }
         generation += 1
         let mine = generation
+        let clearsBefore = clears
         phase = .scanning("Reading Apple’s malware rules and scan results")
-        let found = await scanner.scan { [weak self] text in
+        var found = await scanner.scan { [weak self] text in
             Task { @MainActor in
                 guard let self, self.generation == mine, self.phase.isScanning else { return }
                 self.phase = .scanning(text)
@@ -87,6 +92,7 @@ public final class ProtectionModel: SectionModel {
             phase = report == nil ? .idle : .ready
             return
         }
+        if clears != clearsBefore, let current = report?.traces { found.traces = current }
         report = found
         selectedTraces = []
         notice = nil
@@ -137,9 +143,11 @@ public final class ProtectionModel: SectionModel {
             return
         }
         isClearing = true
+        clears += 1
         let summary = await PrivacyTraceCleaner(context: context).clear(chosen)
         let fresh = await scanner.traces()
         report?.traces = fresh
+        clears += 1
         selectedTraces = []
         notice = PrivacyTraceCleaner.describe(summary, traces: chosen, units: context.settings.value.units, toTrash: clearsToTrash)
         isClearing = false
@@ -168,11 +176,17 @@ public final class ProtectionModel: SectionModel {
         notice = nil
         deepActivity = .scanning(started: Date(), progress: DeepScanProgress())
         let clam = ClamAV(context: context)
+        quitObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification, object: nil, queue: nil
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.stopDeepScan() }
+        }
         deepTask = Task { [weak self] in
             let result = await clam.scan { progress in
                 Task { @MainActor in self?.deepScanMoved(progress) }
             }
-            self?.deepScanEnded(result, status: clam.status())
+            let status = await clam.currentStatus()
+            self?.deepScanEnded(result, status: status)
         }
     }
 
@@ -187,6 +201,8 @@ public final class ProtectionModel: SectionModel {
 
     private func deepScanEnded(_ result: DeepScanResult, status: DeepScanStatus) {
         deepTask = nil
+        if let quitObserver { NotificationCenter.default.removeObserver(quitObserver) }
+        quitObserver = nil
         deepActivity = .idle
         report?.deepScan = status
         report?.decide(now: context.env.now())
@@ -210,7 +226,9 @@ public final class ProtectionModel: SectionModel {
         notice = nil
         let clam = ClamAV(context: context)
         let update = await clam.updateSignatures()
-        report?.deepScan = clam.status()
+        let status = await clam.currentStatus()
+        report?.deepScan = status
+        report?.decide(now: context.env.now())
         notice = update.message
         deepActivity = .idle
     }
@@ -225,9 +243,12 @@ public final class ProtectionModel: SectionModel {
     }
 
     /// Looks for ClamAV again, for after the user has installed it.
-    public func refreshDeepScanStatus() {
+    public func refreshDeepScanStatus() async {
         guard !context.isDemo, deepActivity == .idle, report != nil else { return }
-        report?.deepScan = ClamAV(context: context).status()
+        let status = await ClamAV(context: context).currentStatus()
+        guard deepActivity == .idle else { return }
+        report?.deepScan = status
+        report?.decide(now: context.env.now())
     }
 
     // MARK: - VirusTotal
@@ -287,16 +308,12 @@ public final class ProtectionModel: SectionModel {
         // Everything is asked about again: a file can have changed since the last look, and
         // the client answers from memory for a hash it knows.
         let waiting = targets.prefix(40)
-        guard !waiting.isEmpty, let key = secret.read(), !key.isEmpty else { return }
-        hasVirusTotalKey = true
-        let client: VirusTotalClient
-        if let virusTotal, virusTotal.apiKey == key {
-            client = virusTotal
-        } else {
-            client = VirusTotalClient(apiKey: key, fetcher: fetcher)
-            virusTotal = client
-        }
+        guard !waiting.isEmpty else { return }
+        let secret = self.secret
         lookupTask = Task { [weak self] in
+            // The Keychain can stop to ask the user, so it is read away from the main actor.
+            let key = await Task.detached { secret.read() ?? "" }.value
+            guard !Task.isCancelled, !key.isEmpty, let client = self?.client(for: key) else { return }
             for target in waiting {
                 if Task.isCancelled { return }
                 let verdict = await client.lookup(file: target.file)
@@ -305,6 +322,14 @@ public final class ProtectionModel: SectionModel {
                 if verdict.keyRefused { return }
             }
         }
+    }
+
+    private func client(for key: String) -> VirusTotalClient {
+        hasVirusTotalKey = true
+        if let virusTotal, virusTotal.apiKey == key { return virusTotal }
+        let client = VirusTotalClient(apiKey: key, fetcher: fetcher)
+        virusTotal = client
+        return client
     }
 
     // MARK: - Leaving the app

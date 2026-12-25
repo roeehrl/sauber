@@ -147,6 +147,8 @@ public struct PrivacyTraceScanner: Sendable {
     public static let chromiumHistoryFiles = [
         "History", "History-journal", "Visited Links", "Top Sites", "Top Sites-journal", "Shortcuts", "Shortcuts-journal",
         "Network Action Predictor", "Network Action Predictor-journal", "History Provider Cache", "DownloadMetadata",
+        // The icons of visited pages, each with the address of its page.
+        "Favicons", "Favicons-journal",
     ]
     public static let chromiumCookieFiles = ["Cookies", "Cookies-journal", "Network/Cookies", "Network/Cookies-journal"]
     /// Safari's history and download list. "Bookmarks.plist" and the reading list are not among them.
@@ -154,6 +156,8 @@ public struct PrivacyTraceScanner: Sendable {
         "History.db", "History.db-wal", "History.db-shm", "History.db-lock", "Downloads.plist",
         "RecentlyClosedTabs.plist", "TopSites.plist",
     ]
+    /// Firefox's editions keep their profiles in one folder, so all of them must be closed.
+    static let firefoxBundleIDs = ["org.mozilla.firefox", "org.mozilla.firefoxdeveloperedition", "org.mozilla.nightly"]
     public static let firefoxCookieFiles = ["cookies.sqlite", "cookies.sqlite-wal", "cookies.sqlite-shm"]
 
     public init(env: SystemEnvironment, exclusions: [String] = [], wifi: WiFiSource? = nil) {
@@ -177,7 +181,7 @@ public struct PrivacyTraceScanner: Sendable {
 
     func safari() -> PrivacyTrace? {
         let folder = env.expand("~/Library/Safari")
-        guard FSScan.exists(folder), !evaluator.isExcluded(folder) else { return nil }
+        guard FSScan.exists(folder), isInPlace(folder), !evaluator.isExcluded(folder) else { return nil }
         let detail = "History, download list, caches"
         guard FSScan.isReadable(folder) else {
             return PrivacyTrace(
@@ -188,10 +192,10 @@ public struct PrivacyTraceScanner: Sendable {
         let folders = [
             env.expand("~/Library/Containers/com.apple.Safari/Data/Library/Caches"),
             env.expand("~/Library/Caches/com.apple.Safari"),
-        ].filter { FSScan.isFolder($0) && FSScan.isReadable($0) && !evaluator.isExcluded($0) }
+        ].filter { FSScan.isReadable($0) && isClearableFolder($0) }
         let hosts = SQLiteReader.hosts(in: folder.appendingPathComponent("History.db"), query: "SELECT url FROM history_items")
         return trace(
-            id: "safari", name: "Safari", detail: detail, bundleID: "com.apple.Safari", files: files, folders: folders,
+            id: "safari", name: "Safari", detail: detail, bundleIDs: ["com.apple.Safari"], files: files, folders: folders,
             hosts: hosts, hasHistory: FSScan.exists(folder.appendingPathComponent("History.db")),
             whatHappens: "Safari forgets the pages you visited, its download list and its cached files. Bookmarks, the reading list, passwords, cookies and website data stay. History kept in iCloud can come back from your other devices.")
     }
@@ -200,7 +204,7 @@ public struct PrivacyTraceScanner: Sendable {
 
     func chromium(_ browser: ChromiumBrowser) -> PrivacyTrace? {
         let root = env.expand("~/Library/Application Support/" + browser.support)
-        guard FSScan.isFolder(root), !evaluator.isExcluded(root) else { return nil }
+        guard FSScan.isFolder(root), isInPlace(root), !evaluator.isExcluded(root) else { return nil }
         let detail = "History, cookies, download list, caches"
         guard FSScan.isReadable(root) else {
             return PrivacyTrace(
@@ -221,7 +225,7 @@ public struct PrivacyTraceScanner: Sendable {
             files += existing((Self.chromiumHistoryFiles + Self.chromiumCookieFiles).map { profile.appendingPathComponent($0) })
             // A profile at the root (Opera) has its caches at the root of the cache folder.
             let cache = profile == root ? cacheRoot : cacheRoot.appendingPathComponent(profile.lastPathComponent)
-            if FSScan.isFolder(cache), !evaluator.isExcluded(cache) { folders.append(cache) }
+            if isClearableFolder(cache) { folders.append(cache) }
             let history = profile.appendingPathComponent("History")
             if FSScan.exists(history) {
                 hasHistory = true
@@ -231,7 +235,7 @@ public struct PrivacyTraceScanner: Sendable {
             }
         }
         return trace(
-            id: browser.id, name: browser.name, detail: detail, bundleID: browser.bundleID, files: files, folders: folders,
+            id: browser.id, name: browser.name, detail: detail, bundleIDs: [browser.bundleID], files: files, folders: folders,
             hosts: hosts, hasHistory: hasHistory,
             whatHappens: "\(browser.name) forgets the pages you visited, its download list, its cookies and its cached files, in every profile. You will be signed out of websites. Bookmarks, saved passwords, autofill, extensions and settings stay.")
     }
@@ -253,7 +257,7 @@ public struct PrivacyTraceScanner: Sendable {
 
     func firefox() -> PrivacyTrace? {
         let root = env.expand("~/Library/Application Support/Firefox/Profiles")
-        guard FSScan.isFolder(root), !evaluator.isExcluded(root) else { return nil }
+        guard FSScan.isFolder(root), isInPlace(root), !evaluator.isExcluded(root) else { return nil }
         // Firefox keeps history and bookmarks in one file, so the history is left alone.
         let detail = "Cookies and caches. History shares a file with bookmarks"
         guard FSScan.isReadable(root) else {
@@ -266,10 +270,12 @@ public struct PrivacyTraceScanner: Sendable {
         var folders: [URL] = []
         var hosts: Set<String>?
         var hasHistory = false
-        for profile in FSScan.children(root).filter(FSScan.isFolder).sorted(by: { $0.path < $1.path }) {
+        let profiles = FSScan.children(root).filter(FSScan.isFolder).sorted { $0.path < $1.path }
+        guard !profiles.isEmpty else { return nil }
+        for profile in profiles {
             files += existing(Self.firefoxCookieFiles.map { profile.appendingPathComponent($0) })
             let cache = cacheRoot.appendingPathComponent(profile.lastPathComponent)
-            if FSScan.isFolder(cache), !evaluator.isExcluded(cache) { folders.append(cache) }
+            if isClearableFolder(cache) { folders.append(cache) }
             let places = profile.appendingPathComponent("places.sqlite")
             if FSScan.exists(places) {
                 hasHistory = true
@@ -279,7 +285,7 @@ public struct PrivacyTraceScanner: Sendable {
             }
         }
         return trace(
-            id: "firefox", name: "Firefox", detail: detail, bundleID: "org.mozilla.firefox", files: files, folders: folders,
+            id: "firefox", name: "Firefox", detail: detail, bundleIDs: Self.firefoxBundleIDs, files: files, folders: folders,
             hosts: hosts, hasHistory: hasHistory,
             whatHappens: "Firefox loses its cookies and cached files, so you will be signed out of websites. Its history stays, because Firefox keeps it in the same file as your bookmarks: clear it in Firefox itself.")
     }
@@ -288,8 +294,8 @@ public struct PrivacyTraceScanner: Sendable {
 
     func recentItems() -> PrivacyTrace? {
         let folder = env.expand("~/Library/Application Support/com.apple.sharedfilelist")
-        guard FSScan.exists(folder), !evaluator.isExcluded(folder) else { return nil }
-        let detail = "Apple menu, Finder and Open Recent menus"
+        guard FSScan.isFolder(folder), isInPlace(folder), !evaluator.isExcluded(folder) else { return nil }
+        let detail = "Apple menu and Open Recent menus"
         guard FSScan.isReadable(folder) else {
             return PrivacyTrace(
                 id: "recentItems", name: "Recent items", detail: "Needs Full Disk Access", holds: "Not readable", clearable: false,
@@ -343,11 +349,27 @@ public struct PrivacyTraceScanner: Sendable {
     // MARK: - Shared
 
     private func existing(_ urls: [URL]) -> [URL] {
-        urls.filter { FSScan.exists($0) && !FSScan.isFolder($0) && !evaluator.isExcluded($0) }
+        urls.filter { FSScan.exists($0) && !FSScan.isFolder($0) && isInPlace($0) && !evaluator.isExcluded($0) }
+    }
+
+    private func isClearableFolder(_ url: URL) -> Bool {
+        FSScan.isFolder(url) && isInPlace(url) && !evaluator.isExcluded(url)
+    }
+
+    /// Whether `url` is really where its path says: neither it nor a folder on the way to it
+    /// from home is a link. A cache folder that is a link to, say, Documents would otherwise
+    /// have whatever has the same name there removed.
+    func isInPlace(_ url: URL) -> Bool {
+        var current = url.standardizedFileURL
+        while current.path.hasPrefix(env.home.path + "/") {
+            if FSScan.isSymlink(current) { return false }
+            current.deleteLastPathComponent()
+        }
+        return current.path == env.home.path
     }
 
     private func trace(
-        id: String, name: String, detail: String, bundleID: String, files: [URL], folders: [URL],
+        id: String, name: String, detail: String, bundleIDs: [String], files: [URL], folders: [URL],
         hosts: Set<String>?, hasHistory: Bool, whatHappens: String
     ) -> PrivacyTrace {
         var size = FSMeasure()
@@ -361,7 +383,7 @@ public struct PrivacyTraceScanner: Sendable {
         let empty = files.isEmpty && folders.allSatisfy { FSScan.children($0).isEmpty }
         return PrivacyTrace(
             id: id, name: name, detail: detail, holds: holds, bytes: size.bytes, files: files, folders: folders,
-            requiresClosedApps: [bundleID], clearable: !empty, blocked: empty ? "There is nothing to clear" : nil,
+            requiresClosedApps: bundleIDs, clearable: !empty, blocked: empty ? "There is nothing to clear" : nil,
             whatHappens: whatHappens)
     }
 }
@@ -375,11 +397,31 @@ public struct PrivacyTraceCleaner: Sendable {
         self.context = context
     }
 
-    /// Removes what the traces list. With `dryRun` nothing is changed.
+    /// Clears the given traces. With `dryRun` nothing is changed.
+    ///
+    /// Only the name of a trace is taken from the caller. What is removed comes from a fresh
+    /// look, so a list that is out of date, or was made up, cannot point at anything else.
     public func clear(_ traces: [PrivacyTrace], dryRun: Bool = false) async -> CleanSummary {
-        let requests = traces.filter(\.clearable).flatMap { $0.requests() }
-        guard !requests.isEmpty else { return .nothing }
-        return await context.engine.run(requests, dryRun: dryRun, logTitle: "Clear privacy traces")
+        let chosen = traces.filter(\.clearable)
+        guard !chosen.isEmpty, !context.isDemo else { return .nothing }
+        let current = await PrivacyTraceScanner(
+            env: context.env, exclusions: context.settings.value.exclusions, wifi: { nil }).scan()
+        var requests: [CleanRequest] = []
+        var gone: [CleanOutcome] = []
+        for trace in chosen {
+            let found = current.first { $0.id == trace.id }?.requests() ?? []
+            requests += found
+            if found.isEmpty {
+                gone.append(CleanOutcome(
+                    id: "trace:\(trace.id):files", section: .protection, title: trace.name,
+                    skipped: "there is nothing left that Sauber can clear"))
+            }
+        }
+        var summary = requests.isEmpty
+            ? CleanSummary(dryRun: dryRun)
+            : await context.engine.run(requests, dryRun: dryRun, logTitle: "Clear privacy traces")
+        summary.outcomes += gone
+        return summary
     }
 
     /// What happened, in a sentence or two: what was cleared and what was left alone, with

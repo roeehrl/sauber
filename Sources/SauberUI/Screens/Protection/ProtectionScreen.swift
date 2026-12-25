@@ -336,7 +336,7 @@ public struct ProtectionScreen: View {
                     if model.isDeepScanning {
                         SBButton("Stop", icon: .stop, expands: true) { model.stopDeepScan() }
                     } else if hasReport, !status.installed, !app.context.isDemo {
-                        SBButton("Look for ClamAV Again", icon: .refresh, expands: true) { model.refreshDeepScanStatus() }
+                        SBButton("Look for ClamAV Again", icon: .refresh, expands: true) { Task { await model.refreshDeepScanStatus() } }
                     } else {
                         SBButton("Scan Now", icon: .play, expands: true) { model.startDeepScan() }
                             .disabled(!hasReport || model.deepActivity != .idle || app.settings.value.deepScanFolders.isEmpty)

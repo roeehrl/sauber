@@ -112,7 +112,8 @@ public enum RemediatorLog {
         else { return nil }
         let lower = status.lowercased()
         if lower.contains("nothreat") { return (.clear, status) }
-        if lower.contains("threat") { return (.found, words(status)) }
+        // "FailedToRemediate" also means there was something to remove.
+        if lower.contains("threat") || lower.contains("remediat") { return (.found, words(status)) }
         // A scanner that was interrupted says nothing about the Mac.
         if lower.contains("cancel") { return nil }
         return (.unknown, words(status))

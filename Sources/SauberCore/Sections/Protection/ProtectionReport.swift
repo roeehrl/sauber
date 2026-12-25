@@ -106,6 +106,8 @@ public struct ProtectionReport: SectionReport {
         // A file that matched is flagged even if the scan did not reach the end.
         let flagged = deepScan.last?.findings ?? []
         let failing = signatures.failing
+        // Without these two macOS no longer keeps malware out, whatever a check finds today.
+        let weakened = protections.filter { ($0.kind == .gatekeeper || $0.kind == .systemIntegrity) && $0.state == .off }
         notes = []
 
         if !remediator.detections.isEmpty {
@@ -115,7 +117,7 @@ public struct ProtectionReport: SectionReport {
             lead = .byBackgroundScan
             headline = "Apple’s background scan flagged \(ProtectionFormat.list(names))"
             attention = Attention("Threat found", tone: .red)
-            notes.append("It flagged \(ProtectionFormat.list(names)) \(ProtectionFormat.moment(remediator.detections[0].date, now: now)). macOS deals with what its own scan finds.")
+            notes.append("It flagged \(ProtectionFormat.list(names)) \(ProtectionFormat.moment(remediator.detections[0].date, now: now)). \(remediator.detections.contains { $0.message.contains("fail") } ? "macOS could not remove all of it." : "macOS deals with what its own scan finds.")")
             if !flagged.isEmpty {
                 notes.append("The deep scan flagged \(ProtectionFormat.plural(flagged.count, "file")) as well.")
             }
@@ -131,7 +133,13 @@ public struct ProtectionReport: SectionReport {
             if failing.isEmpty {
                 headline = appsChecked > 0 ? "No known malware in \(apps)" : "No known malware"
                 // Rules that are old or missing are a gap in what macOS can recognise.
-                attention = rules.verdict.tone == .amber ? Attention("Rules \(rules.verdict.text.lowercased())", tone: .amber) : Attention("Clear", tone: .accent)
+                attention = if rules.verdict.tone == .amber {
+                    Attention("Rules \(rules.verdict.text.lowercased())", tone: .amber)
+                } else if let first = weakened.first {
+                    Attention(first.kind == .gatekeeper ? "Gatekeeper off" : "SIP off", tone: .amber)
+                } else {
+                    Attention("Clear", tone: .accent)
+                }
             } else {
                 headline = "\(ByteFormat.count(failing.count)) of \(apps) \(failing.count == 1 ? "has" : "have") no valid signature"
                 attention = signatures.verdict
@@ -139,6 +147,9 @@ public struct ProtectionReport: SectionReport {
         }
         if rules.verdict.tone == .amber {
             notes.append(rules.version == nil ? "Apple’s malware rules were not found." : "Apple’s malware rules are out of date.")
+        }
+        if !weakened.isEmpty {
+            notes.append("\(ProtectionFormat.list(weakened.map(\.title))) \(weakened.count == 1 ? "is" : "are") off.")
         }
         if !failing.isEmpty {
             notes.append(failing.count == 1
