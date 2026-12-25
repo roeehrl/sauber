@@ -158,13 +158,30 @@ import Testing
     @Test func theScheduleIsReportedAsItIs() async throws {
         let fx = try MaintenanceFixture()
         defer { fx.cleanUp() }
-        try fx.tool("/Applications/Sauber.app/Contents/Resources/bin/sauber")
+        try fx.tool("/Applications/Sauber.app/Contents/MacOS/Sauber")
         var settings = SauberSettings()
         settings.weeklyScan = true
         try ScheduleInstaller(env: fx.env, appBundle: fx.url("/Applications/Sauber.app"), userID: 501, launchctl: nil).apply(settings)
 
         let report = await MaintenanceScanner(context: AppContext.fixture(home: fx.home, root: fx.root)).scan()
         #expect(report.scheduleInstalled)
+    }
+
+    /// The app puts the launch agent right when this and the setting disagree.
+    @Test func anAgentOfAnEarlierVersionIsNeverReportedAsRight() async throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        let command = try fx.tool("/Applications/Sauber.app/Contents/Resources/bin/sauber")
+        let old: [String: Any] = ["Label": AppInfo.scheduleLabel, "ProgramArguments": [command.path, "scan", "--scheduled"]]
+        let context = AppContext.fixture(home: fx.home, root: fx.root)
+        let file = MaintenanceScanner(context: context).schedule.plistURL
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try PropertyListSerialization.data(fromPropertyList: old, format: .xml, options: 0).write(to: file)
+
+        // Switched off, it is still there and must go; switched on, it must be written again.
+        #expect(await MaintenanceScanner(context: context).scan().scheduleInstalled)
+        context.settings.update { $0.weeklyScan = true }
+        #expect(await !MaintenanceScanner(context: context).scan().scheduleInstalled)
     }
 
     @Test func theSettingsReachTheReport() async throws {

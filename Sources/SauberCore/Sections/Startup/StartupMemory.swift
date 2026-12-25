@@ -31,8 +31,12 @@ public struct StartupMemory: Codable, Sendable, Equatable {
     ///
     /// `unread` names the kinds this scan could not read in full. Nothing is forgotten by
     /// such a scan, or what it could not see would come back as "new" the next time.
+    ///
+    /// `seen` is false for a scan that nobody watches. It says what is new and leaves the
+    /// memory as it is, so the next scan that the user looks at marks the same items. Only
+    /// when there is no memory yet does it start one: that marks nothing either way.
     public static func note(
-        _ items: [(id: String, kind: StartupKind)], unread: Set<StartupKind> = [], now: Date, file: URL
+        _ items: [(id: String, kind: StartupKind)], unread: Set<StartupKind> = [], seen: Bool = true, now: Date, file: URL
     ) -> Set<String> {
         let readNow = StartupKind.allCases.filter { !unread.contains($0) }.map(\.rawValue)
         guard var memory = load(file) else {
@@ -57,7 +61,7 @@ public struct StartupMemory: Codable, Sendable, Equatable {
         }
         memory.kindsRead = Array(Set(memory.kindsRead).union(readNow)).sorted()
         memory.lastScan = now
-        memory.save(file)
+        if seen { memory.save(file) }
         return Set(items.map(\.id).filter { id in memory.firstSeen[id].map { $0 > memory.baseline } ?? false })
     }
 

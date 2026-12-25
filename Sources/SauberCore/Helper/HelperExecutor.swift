@@ -61,13 +61,14 @@ public struct HelperExecutor: Sendable {
         root: URL = URL(fileURLWithPath: "/"),
         now: @escaping @Sendable () -> Date = { Date() },
         userExists: @escaping @Sendable (UInt32) -> Bool = { getpwuid($0) != nil },
+        isAdministrator: @escaping @Sendable (UInt32) -> Bool = { AdministratorGroup.contains($0) },
         volumeSpace: (@Sendable () -> (free: Int64, purgeable: Int64))? = nil,
         daemonOwner: UInt32 = 0
     ) {
         self.daemonOwner = daemonOwner
         self.root = root
         self.now = now
-        self.validator = HelperValidator(root: root, userExists: userExists)
+        self.validator = HelperValidator(root: root, userExists: userExists, isAdministrator: isAdministrator)
         self.volumeSpace = volumeSpace ?? { LocalSnapshots.volumeSpace(root) }
     }
 
@@ -86,7 +87,8 @@ public struct HelperExecutor: Sendable {
     /// so every snapshot that can go does.
     public static let thinPurgeAmount = "999999999999999"
 
-    /// Answers one request from the app. `version` is the helper's own.
+    /// Answers one request from the app. `version` is the helper's own. Every account may ask
+    /// for the version; the tasks are for administrators.
     public func answer(_ request: HelperRequest, callerUID: UInt32?, version: String) -> HelperReply {
         switch request {
         case .version: HelperReply(ok: true, output: version)
@@ -94,7 +96,7 @@ public struct HelperExecutor: Sendable {
         }
     }
 
-    /// Checks a task's arguments and does it.
+    /// Checks who asks and what for, and does it.
     public func execute(_ task: HelperTask, callerUID: UInt32?) -> HelperReply {
         do {
             try validator.check(task, callerUID: callerUID)
@@ -220,9 +222,8 @@ public struct HelperExecutor: Sendable {
         guard let folder = SecureFolder.open(place, below: root), folder.isWritable(onlyBy: daemonOwner) else { return nil }
         for name in folder.names() where name.hasSuffix(".plist") {
             guard let st = folder.status(of: name), SecureFolder.isWritable(st, onlyBy: daemonOwner),
-                  let data = folder.contents(of: name, limit: 1 << 20),
-                  let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
-                  plist["Label"] as? String == label
+                  let data = folder.contents(of: name, limit: HelperValidator.largestPropertyList),
+                  HelperValidator.label(in: data) == label
             else { continue }
             let path = place + "/" + name
             return root.path == "/" ? path : root.path + path

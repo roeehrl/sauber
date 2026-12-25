@@ -1,12 +1,37 @@
 import Foundation
 import Security
+import Synchronization
 import Testing
 @testable import SauberCore
 
 @Suite struct HelperExecutorTests {
     private func executor(_ fx: MaintenanceFixture, users: Set<UInt32> = [501], free: Int64 = 1_000, purgeable: Int64 = 5_000) -> HelperExecutor {
         HelperExecutor(
-            root: fx.root, userExists: { users.contains($0) }, volumeSpace: { (free, purgeable) }, daemonOwner: getuid())
+            root: fx.root, userExists: { users.contains($0) }, isAdministrator: { $0 == 501 },
+            volumeSpace: { (free, purgeable) }, daemonOwner: getuid())
+    }
+
+    // MARK: - Who may ask
+
+    @Test func aStandardUserGetsNothingDone() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        try launchd(fx, loaded: true)
+        try fx.tool("/usr/bin/tmutil")
+        try fx.file("/Library/Caches/com.vendor.app/blob.bin")
+        let run = executor(fx, users: [501, 502])
+        for task: HelperTask in [
+            .setSystemDaemon(label: vendor, enabled: false), .thinLocalSnapshots, .cleanSystemJunk,
+            .removeSystemLeftover(path: "/Library/Caches/com.vendor.app"),
+        ] {
+            let reply = run.answer(.task(task), callerUID: 502, version: "1.4.2")
+            #expect(reply == HelperReply(ok: false, output: "Refused: only an administrator of this Mac can use the helper tool"))
+        }
+        #expect(fx.calls("launchctl").isEmpty)
+        #expect(fx.calls("tmutil").isEmpty)
+        #expect(fx.exists("/Library/Caches/com.vendor.app/blob.bin"))
+        // The app may still ask which version the helper is.
+        #expect(run.answer(.version, callerUID: 502, version: "1.4.2").ok)
     }
 
     // MARK: - Snapshots
@@ -53,7 +78,7 @@ import Testing
         let marker = fx.url("/thinned").path
         try fx.tool("/usr/bin/tmutil", body: "touch '\(marker)'\necho 'Thinned local snapshots:'\necho '2026-12-25-061502'")
         let executor = HelperExecutor(
-            root: fx.root,
+            root: fx.root, isAdministrator: { $0 == 501 },
             volumeSpace: { FileManager.default.fileExists(atPath: marker) ? (9_000, 0) : (1_000, 0) })
         let reply = executor.execute(.thinLocalSnapshots, callerUID: 501)
         #expect(reply.ok)
@@ -110,10 +135,17 @@ import Testing
 
     // MARK: - Launch daemons
 
+    /// The daemons that came with the stand-in macOS.
+    private func systemDaemons(_ fx: MaintenanceFixture) throws {
+        let file = try fx.folder("/System/Library/LaunchDaemons").appendingPathComponent("ssh.plist")
+        try PropertyListSerialization.data(fromPropertyList: ["Label": "com.openssh.sshd"], format: .xml, options: 0).write(to: file)
+    }
+
     /// A stand-in launchd that knows one job: "/loaded" exists while it is loaded.
     /// `stuck` keeps `bootout` and `bootstrap` from working.
     private func launchd(_ fx: MaintenanceFixture, loaded: Bool, stuck: Bool = false) throws {
         let marker = fx.url("/loaded")
+        try systemDaemons(fx)
         if loaded { try fx.file("/loaded", bytes: 1) }
         let change = stuck ? "echo 'Operation not permitted' >&2; exit 1" : ""
         try fx.tool("/bin/launchctl", body: """
@@ -203,7 +235,7 @@ import Testing
         try launchd(fx, loaded: false)
         try daemonFile(fx, "a.plist", label: vendor)
         // As the helper is set up for real: only root's files count.
-        let reply = HelperExecutor(root: fx.root).execute(.setSystemDaemon(label: vendor, enabled: true), callerUID: 501)
+        let reply = HelperExecutor(root: fx.root, isAdministrator: { $0 == 501 }).execute(.setSystemDaemon(label: vendor, enabled: true), callerUID: 501)
         #expect(reply.ok)
         #expect(!fx.calls("launchctl").contains { $0.hasPrefix("bootstrap") })
     }
@@ -220,6 +252,7 @@ import Testing
     @Test func aSettingThatLaunchdRefusesIsAFailure() throws {
         let fx = try MaintenanceFixture()
         defer { fx.cleanUp() }
+        try systemDaemons(fx)
         try fx.tool("/bin/launchctl", body: "echo 'no' >&2", status: 1)
         #expect(executor(fx).execute(.setSystemDaemon(label: vendor, enabled: false), callerUID: 501)
             == HelperReply(ok: false, output: "no"))
@@ -249,12 +282,14 @@ import Testing
     @Test func refusedArgumentsNeverReachATool() throws {
         let fx = try MaintenanceFixture()
         defer { fx.cleanUp() }
+        try systemDaemons(fx)
         try fx.tool("/bin/launchctl")
         try fx.tool("/usr/sbin/diskutil")
         let run = executor(fx, users: [501, 502])
 
         let refused: [HelperTask] = [
             .setSystemDaemon(label: "com.apple.mDNSResponder", enabled: false),
+            .setSystemDaemon(label: "com.openssh.sshd", enabled: true),
             .setSystemDaemon(label: AppInfo.helperLabel, enabled: false),
             .setSystemDaemon(label: "com.vendor.daemon; rm -rf /", enabled: false),
             .setSystemDaemon(label: "", enabled: true),
@@ -479,6 +514,21 @@ import Testing
         #expect(SauberBundle.url == nil)
         #expect(!SauberBundle.showsSampleData)
         #expect(await HelperFactory.make().status() == .unavailable)
+    }
+}
+
+@Suite struct HelperClientTests {
+    @Test func anAppThatWasReplacedWhileOpenSaysSo() async throws {
+        let onDisk = Mutex("1.4.2")
+        let made = SauberHelperClient(team: "AB12CD34EF", versionOnDisk: { onDisk.withLock { $0 } })
+        let client = try #require(made)
+        // A test is not inside Sauber.app, so a task goes nowhere, for another reason.
+        await #expect { try await client.run(.flushDNSCache) } throws: { !"\($0)".contains("reopen") }
+
+        onDisk.withLock { $0 = "1.5.0" }
+        await #expect { try await client.run(.flushDNSCache) } throws: {
+            "\($0)" == "Sauber was updated while it was open. Quit and reopen it to use the helper tool"
+        }
     }
 }
 

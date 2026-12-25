@@ -57,6 +57,10 @@ sauber clean --dry-run # what a clean would remove, without removing it
 sauber update --check  # whether a newer version exists
 ```
 
+The weekly scan does not use it: its launch agent starts the app's own program with
+`--scheduled-scan`, without a window, so that it has the app's Full Disk Access and its
+notifications come from Sauber.
+
 ## Safety
 
 - Only data that an app, a build or a download recreates is ever selected for you.
@@ -66,7 +70,8 @@ sauber update --check  # whether a newer version exists
   messages, photo libraries, cloud folders, virtual machine disks, SSH keys and more),
   whole top-level folders, and anything reached through a link.
 - Nothing is removed from an app that is running.
-- The root helper does a short, fixed list of jobs and checks its arguments again itself.
+- The root helper does a short, fixed list of jobs, for administrators of the Mac only, and
+  checks its arguments again itself.
 - Every clean is written to a log with each path and its size.
 
 ## Releasing

@@ -53,8 +53,15 @@ public enum LoginItem {
 }
 
 /// The weekly scan that runs without the app being open: a launch agent in
-/// ~/Library/LaunchAgents that starts the `sauber` command inside the app.
+/// ~/Library/LaunchAgents that starts the app's own program with an option that has it scan
+/// without a window. macOS then takes the scan for what it is, Sauber: it has the Full Disk
+/// Access the user gave the app, and its notifications carry Sauber's name.
 public enum ScheduledScan {
+    /// What the app's program is started with for the weekly scan.
+    public static let option = "--scheduled-scan"
+    /// The same scan as the `sauber` command knows it.
+    public static let command = ["scan", "--scheduled"]
+
     /// Whether the launch agent is in place and launchd knows it.
     public static var isInstalled: Bool {
         ScheduleInstaller.live().isInstalled
@@ -78,13 +85,20 @@ public enum ScheduledScan {
 /// `ScheduledScan`, with the places it touches passed in so tests can point it at fixtures.
 public struct ScheduleInstaller: Sendable {
     public var env: SystemEnvironment
-    /// The Sauber.app whose command the schedule runs. Nil outside the app.
+    /// The Sauber.app whose program the schedule runs. Nil outside the app.
     public var appBundle: URL?
     public var userID: UInt32
     /// `launchctl`, or nil where launchd must not be touched (tests).
     public var launchctl: URL?
+    /// Asks the user, once, to allow Sauber's notifications: the weekly scan says what it
+    /// found with one, and when it runs nobody may be there to answer.
+    public var askForNotifications: @Sendable () -> Void
 
-    public init(env: SystemEnvironment, appBundle: URL?, userID: UInt32, launchctl: URL?) {
+    public init(
+        env: SystemEnvironment, appBundle: URL?, userID: UInt32, launchctl: URL?,
+        askForNotifications: (@Sendable () -> Void)? = nil
+    ) {
+        self.askForNotifications = askForNotifications ?? { UserNotifier.askPermission(env: env) }
         self.env = env
         self.appBundle = appBundle
         self.userID = userID
@@ -104,9 +118,9 @@ public struct ScheduleInstaller: Sendable {
         env.home.appendingPathComponent("Library/LaunchAgents/\(AppInfo.scheduleLabel).plist")
     }
 
-    /// The command the schedule runs.
+    /// The program the schedule runs: the app's own.
     public var program: URL? {
-        appBundle?.appendingPathComponent("Contents/Resources/bin/sauber")
+        appBundle?.appendingPathComponent("Contents/MacOS/Sauber")
     }
 
     /// The user's launchd domain and the job in it.
@@ -122,11 +136,11 @@ public struct ScheduleInstaller: Sendable {
         min(max(settings.scheduleHour, 0), 23)
     }
 
-    /// What the launch agent says: run `sauber scan --scheduled` once a week.
+    /// What the launch agent says: run the app's program for the weekly scan once a week.
     public func propertyList(_ settings: SauberSettings, program: URL) -> [String: Any] {
         [
             "Label": AppInfo.scheduleLabel,
-            "ProgramArguments": [program.path, "scan", "--scheduled"],
+            "ProgramArguments": [program.path, ScheduledScan.option],
             "StartCalendarInterval": [
                 "Weekday": Self.launchdWeekday(settings), "Hour": Self.hour(settings), "Minute": 0,
             ],
@@ -142,25 +156,32 @@ public struct ScheduleInstaller: Sendable {
             fromPropertyList: propertyList(settings, program: program), format: .xml, options: 0)
     }
 
-    /// True when Sauber's launch agent is in place, the command it runs is still there (the
-    /// app may have been moved since) and, where launchd can be asked, it is loaded.
+    /// True when Sauber's launch agent is in place, it starts the scan the way this version
+    /// does, the program it runs is still there (the app may have been moved since) and,
+    /// where launchd can be asked, it is loaded. An agent that an earlier version wrote does
+    /// not count, so that it is written again.
     public var isInstalled: Bool {
         guard !env.isDemo, let agent = installedAgent, agent["Label"] as? String == AppInfo.scheduleLabel,
-              let command = (agent["ProgramArguments"] as? [String])?.first,
+              let words = agent["ProgramArguments"] as? [String], let command = words.first,
+              Array(words.dropFirst()) == [ScheduledScan.option],
               FileManager.default.isExecutableFile(atPath: command)
         else { return false }
         guard launchctl != nil else { return true }
         return isLoaded
     }
 
+    /// True when there is a launch agent of Sauber's at all, whatever it says.
+    public var hasAgent: Bool { !env.isDemo && FSScan.exists(plistURL) }
+
     /// Makes the launch agent match the settings: installed when the weekly scan is on,
-    /// gone when it is off. Outside the app there is no command to schedule, so nothing is
+    /// gone when it is off. Outside the app there is no program to schedule, so nothing is
     /// changed and the error says so.
     public func apply(_ settings: SauberSettings) throws {
         guard !env.isDemo else { return }
         // One change at a time: two switches flicked quickly, or the same setting changed in
         // two windows, must not write the file and call launchd across each other.
         try Self.oneAtATime.withLock { _ in try change(settings) }
+        if settings.weeklyScan { askForNotifications() }
     }
 
     private static let oneAtATime = Mutex(())
@@ -242,6 +263,8 @@ public struct ScheduleInstaller: Sendable {
 
         // The file goes the way everything Sauber removes goes: through the clean engine
         // and its path checks. The engine is asynchronous and this is not, so wait for it.
+        // The callers that wait for their turn may take up every thread Swift runs
+        // asynchronous work on, which is why this piece brings a thread of its own.
         let env = self.env, url = plistURL
         let summary = Blocking.wait {
             await CleanEngine(env: env, journal: TrashJournal(file: nil), log: ActivityLog(directory: nil)).run([
@@ -267,18 +290,32 @@ public struct ScheduleInstaller: Sendable {
 }
 
 /// Waits, on the calling thread, for a piece of asynchronous work that runs elsewhere.
+///
+/// The work runs on a dispatch queue of its own and not on the threads Swift shares between
+/// all asynchronous work: there are only as many of those as the Mac has cores, and if each
+/// is taken by a caller that waits, work that needs one would never start.
 private final class Blocking<Value: Sendable>: Sendable {
     private let value = Mutex<Value?>(nil)
     private let done = DispatchSemaphore(value: 0)
 
     static func wait(_ work: @escaping @Sendable () async -> Value) -> Value {
         let box = Blocking()
-        Task.detached {
+        Task.detached(executorPreference: OwnThread()) {
             let result = await work()
             box.value.withLock { $0 = result }
             box.done.signal()
         }
         box.done.wait()
         return box.value.withLock { $0 }!
+    }
+}
+
+/// Runs asynchronous work on a dispatch queue made for it.
+private final class OwnThread: TaskExecutor {
+    private let queue = DispatchQueue(label: AppInfo.bundleID + ".schedule")
+
+    func enqueue(_ job: consuming ExecutorJob) {
+        let job = UnownedJob(job)
+        queue.async { job.runSynchronously(on: self.asUnownedTaskExecutor()) }
     }
 }

@@ -25,7 +25,8 @@ extension Updater {
     /// How old a work folder must be before the next start may clear it away. Younger ones
     /// may belong to an update that is running right now.
     static let leftoverAge: TimeInterval = 60 * 60
-    /// The name of the old app inside the work folder once it has been moved aside.
+    /// The name of the old app inside the work folder when it had to be moved aside. When the
+    /// two apps change places in one step, the old one has the new one's name there.
     static let asideName = "previous.app"
     /// The start of the name of a holding folder for a work folder on its way out.
     static let leftoverPrefix = "leftover-"
@@ -66,7 +67,7 @@ extension Updater {
     /// 4. Gatekeeper accepts it.
     ///
     /// The new app is copied into a hidden work folder beside the installed one, checked
-    /// there, and swapped in with two renames. If anything fails, nothing is installed and
+    /// there, and the two change places in one step. If anything fails, nothing is installed and
     /// this version keeps running. Work folders are cleared away either way.
     ///
     /// The caller opens the new version (`relaunch()`) and quits.
@@ -204,7 +205,8 @@ extension Updater {
         try Task.checkCancellation()
         events(.stage(.replacing))
         try BundleSwap.swap(
-            installed: bundle, staged: staged, aside: beside.appendingPathComponent(Self.asideName), rename: parts.rename)
+            installed: bundle, staged: staged, aside: beside.appendingPathComponent(Self.asideName),
+            exchange: parts.exchange, rename: parts.rename)
 
         let done = InstalledUpdate(from: parts.currentVersion, to: release.version, date: context.env.now())
         recordInstalled(done)

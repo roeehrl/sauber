@@ -58,11 +58,13 @@ public struct UpdateParts: Sendable {
     public var currentVersion: String
     /// The Sauber.app this code runs inside, or nil.
     public var bundle: URL?
+    public var exchange: BundleSwap.Exchange
     public var rename: BundleSwap.Rename
 
     public init(
         transport: any UpdateTransport, tokens: any TokenStoring = MemoryTokenStore(), system: UpdateSystem = .unavailable,
         publicKey: String? = nil, currentVersion: String = AppInfo.version, bundle: URL? = nil,
+        exchange: @escaping BundleSwap.Exchange = BundleSwap.posixExchange,
         rename: @escaping BundleSwap.Rename = BundleSwap.posixRename
     ) {
         self.transport = transport
@@ -71,6 +73,7 @@ public struct UpdateParts: Sendable {
         self.publicKey = publicKey
         self.currentVersion = currentVersion
         self.bundle = bundle
+        self.exchange = exchange
         self.rename = rename
     }
 

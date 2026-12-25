@@ -80,25 +80,25 @@ private final class ProgressLine: Sendable {
 /// how it ended. Everything it uses can be replaced, so it can be tested without scanning
 /// a real disk or posting a real notification.
 public struct SauberCLI: Sendable {
-    public typealias Scan = @Sendable (AppContext, [SectionID], @escaping @Sendable (String) -> Void) async -> ScanOutcome
+    /// Scans the given sections. `scheduled` is the weekly scan, which nobody watches.
+    public typealias Scan = @Sendable (
+        AppContext, [SectionID], _ scheduled: Bool, _ progress: @escaping @Sendable (String) -> Void
+    ) async -> ScanOutcome
 
     public let context: AppContext
     public var io: CLIIO
-    /// Scans the given sections.
     public var scan: Scan
     /// Shows a notice to the user after a scheduled scan.
     public var notify: @Sendable (ScheduledNotice) async -> Void
     /// `sauber update`.
     public var update: @Sendable ([String], AppContext) async -> Int32
-    /// The command lines of the running programs, or nil when they cannot be listed.
-    public var running: @Sendable (SystemEnvironment) async -> [String]?
 
+    /// `scan` nil runs the sections' own scanners. `running` lists the command lines of the
+    /// running programs for the cleans that follow them, or nil when they cannot be listed.
     public init(
         context: AppContext,
         io: CLIIO = .standard,
-        scan: @escaping Scan = { context, sections, progress in
-            await SectionScan.run(context: context, sections: sections, progress: progress)
-        },
+        scan: Scan? = nil,
         notify: (@Sendable (ScheduledNotice) async -> Void)? = nil,
         update: @escaping @Sendable ([String], AppContext) async -> Int32 = { arguments, context in
             await UpdateCLI.run(arguments: arguments, context: context)
@@ -107,11 +107,13 @@ public struct SauberCLI: Sendable {
     ) {
         self.context = context
         self.io = io
-        self.scan = scan
+        self.scan = scan ?? { context, sections, scheduled, progress in
+            await SectionScan.run(
+                context: context, sections: sections, scheduled: scheduled, running: running, progress: progress)
+        }
         let env = context.env
         self.notify = notify ?? { notice in await UserNotifier.post(notice, env: env) }
         self.update = update
-        self.running = running
     }
 
     /// Runs one command. `arguments` are the words after the program's name. Returns the
@@ -148,19 +150,14 @@ public struct SauberCLI: Sendable {
         return io.progress
     }
 
-    /// Removes what the scan selected. Everything goes through the clean engine, which
-    /// checks every path again, skips what belongs to an open app and writes the log. What
-    /// a running program is using is not even handed to it.
+    /// Removes what the scan selected, section by section. Everything goes through the clean
+    /// engine, which checks every path again, skips what belongs to an open app and writes
+    /// the log. What a running program is using is not even handed to it.
     private func clean(_ outcome: ScanOutcome, dryRun: Bool, logTitle: String) async -> CleanSummary {
         var summary = CleanSummary(dryRun: dryRun)
-        if !outcome.cleanRequests.isEmpty {
-            let (free, held) = InUse.check(outcome.cleanRequests, running: await running(context.env), env: context.env)
-            summary = await context.engine.run(free, dryRun: dryRun, logTitle: logTitle)
-            summary.outcomes += held
-        }
         for cleaner in outcome.cleaners {
             if Task.isCancelled { break }
-            summary.merge(await cleaner(dryRun))
+            summary.merge(await cleaner(dryRun, logTitle: logTitle))
         }
         return summary
     }
@@ -177,7 +174,7 @@ public struct SauberCLI: Sendable {
     private func runScan(json: Bool, scheduled: Bool) async -> CLIExit {
         // A scheduled scan has nobody watching, and JSON must be the only thing printed.
         let quiet = json || scheduled
-        let outcome = await scan(context, SectionScan.scanned, progress(unless: quiet))
+        let outcome = await scan(context, SectionScan.scanned, scheduled, progress(unless: quiet))
         io.progress("")
         if Task.isCancelled { return stopped() }
 
@@ -239,11 +236,11 @@ public struct SauberCLI: Sendable {
             CLIText.cleanExplanation.forEach(io.out)
             return .notConfirmed
         }
-        let outcome = await scan(context, SectionScan.cleaned, progress(unless: json))
+        let outcome = await scan(context, SectionScan.cleaned, false, progress(unless: json))
         io.progress("")
         if Task.isCancelled { return stopped() }
         let summary = await clean(
-            outcome, dryRun: mode == .dryRun, logTitle: "Clean from the command line")
+            outcome, dryRun: mode == .dryRun, logTitle: SectionCleaner.defaultLogTitle)
         if json {
             io.out(CLIText.json(summary))
         } else {

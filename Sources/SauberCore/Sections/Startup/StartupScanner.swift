@@ -7,15 +7,19 @@ import Foundation
 public struct StartupScanner: Sendable {
     public let context: AppContext
     let system: StartupSystem
+    /// Whether the user sees what this scan finds. The weekly scan has nobody watching, so
+    /// what it finds is still new the next time the user looks.
+    let isWatched: Bool
 
-    public init(context: AppContext) {
-        self.init(context: context, system: .live(context.env))
+    public init(context: AppContext, isWatched: Bool = true) {
+        self.init(context: context, system: .live(context.env), isWatched: isWatched)
     }
 
     /// With a stand-in for launchd and code signatures, for tests.
-    public init(context: AppContext, system: StartupSystem) {
+    public init(context: AppContext, system: StartupSystem, isWatched: Bool = true) {
         self.context = context
         self.system = system
+        self.isWatched = isWatched
     }
 
     /// The folders launchd reads property lists from, apart from Apple's own in /System.
@@ -168,7 +172,7 @@ public struct StartupScanner: Sendable {
                     // system's record could be read, so it is news only if that is not new.
                     let onlyRecorded = one.source == .appBundle && !launchd.knows(one.label, one.kind)
                     return (item.id, onlyRecorded ? .loginItem : item.kind)
-                }, unread: unread, now: now, file: StartupMemory.file(in: context.paths))
+                }, unread: unread, seen: isWatched, now: now, file: StartupMemory.file(in: context.paths))
             for i in items.indices where new.contains(items[i].id) {
                 items[i].isNew = true
                 var facts = facts(for: items[i], found: found[i])

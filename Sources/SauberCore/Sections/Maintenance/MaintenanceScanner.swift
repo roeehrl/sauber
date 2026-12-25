@@ -40,7 +40,9 @@ public struct MaintenanceScanner: Sendable {
             activity: Self.activity(from: entries),
             logRetentionDays: settings.logRetentionDays,
             helper: helper,
-            scheduleInstalled: schedule.isInstalled,
+            // With the scan switched off, any launch agent of Sauber's is one too many, also
+            // one that an earlier version wrote.
+            scheduleInstalled: settings.weeklyScan ? schedule.isInstalled : schedule.hasAgent,
             volumeName: volumeName,
             units: settings.units)
         report.summarise()

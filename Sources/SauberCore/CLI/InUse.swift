@@ -6,14 +6,12 @@ import Foundation
 /// `sauber clean --yes` and the weekly scan have nobody watching, and a scan can take a
 /// minute, so the running programs are listed again and what they use is left alone.
 public enum InUse {
-    /// The command lines of the running programs, or nil when they cannot be listed. A
-    /// stand-in system (tests, the demo) has no programs of its own.
+    /// The command lines of the running programs, with the files they run and the folders
+    /// they work in, or nil when they cannot be listed. A stand-in system (tests, the demo)
+    /// has no programs of its own.
     public static func runningCommands(_ env: SystemEnvironment) async -> [String]? {
         guard !env.isDemo, env.isRealRoot else { return [] }
-        let ps = URL(fileURLWithPath: "/bin/ps")
-        guard let output = try? await ProcessRunner.run(ps, ["-axww", "-o", "args="], timeout: 30), output.ok
-        else { return nil }
-        let lines = output.text.split(whereSeparator: \.isNewline).map(String.init)
+        guard let lines = await RunningCommands.list(env) else { return nil }
         // This program is running, so an empty list is not an answer.
         return lines.isEmpty ? nil : lines
     }
