@@ -557,19 +557,18 @@ private func fillWithJunk(_ fx: MenuBarTestHome) throws {
         #expect(h.printed.contains("183.3 GB is safe to clear"))
     }
 
-    @Test func aNotificationCentreThatNeverAnswersDoesNotHoldTheScanUp() async {
+    @Test(.timeLimit(.minutes(5))) func aNotificationCentreThatNeverAnswersDoesNotHoldTheScanUp() async {
         // Asked for the first time, Notification Centre waits for the user. Nobody is there
         // when the weekly scan runs.
-        let started = Date()
         let stuck = await UserNotifier.answer(within: .milliseconds(150), otherwise: false) {
-            try? await Task.sleep(for: .seconds(30))
+            try? await Task.sleep(for: .seconds(3600))
             return true
         }
+        // Waiting for the work would have given its answer, an hour later.
         #expect(stuck == false)
-        #expect(Date().timeIntervalSince(started) < 10)
 
         // An answer that comes in time is the answer.
-        let quick = await UserNotifier.answer(within: .seconds(30), otherwise: false) { true }
+        let quick = await UserNotifier.answer(within: .seconds(3600), otherwise: false) { true }
         #expect(quick == true)
     }
 

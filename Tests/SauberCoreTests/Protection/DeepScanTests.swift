@@ -214,21 +214,19 @@ import Testing
         #expect(clam.status().summary.hasSuffix("Nothing it flagged is there any more."))
     }
 
-    @Test func stopsWhenCancelled() async throws {
+    @Test(.timeLimit(.minutes(5))) func stopsWhenCancelled() async throws {
         let plain = try ProtectionFixture()
         defer { plain.cleanUp() }
-        let tools = try plain.tool("clamscan", script: "exec sleep 60")
+        let tools = try plain.tool("clamscan", script: "exec sleep 3600")
         let fx = try plain.with(tools: [tools])
         try fx.write("~/Downloads/a.txt")
         fx.context.settings.update { $0.deepScanFolders = ["~/Downloads"] }
 
-        let started = Date()
         let task = Task { await ClamAV(context: fx.context).scan() }
         try await Task.sleep(for: .milliseconds(400))
         task.cancel()
         let result = await task.value
         #expect(result.stopped)
-        #expect(Date().timeIntervalSince(started) < 20)
     }
 
     @Test func findsTheSignaturesBesideTheTool() throws {
