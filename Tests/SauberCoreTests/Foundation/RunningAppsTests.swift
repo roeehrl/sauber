@@ -61,6 +61,26 @@ import Testing
         #expect(!env.isRunning(id))
     }
 
+    /// Steam's own app lies in "Steam.AppBundle/Steam", and a Java app runs the Java inside it.
+    @Test func anAppInAnUnusualPlaceIsKnownByWhatMacOSCallsIt() async throws {
+        let h = try TestHome()
+        defer { h.remove() }
+        let script = try h.script("Odd.AppBundle/Odd/Contents/MacOS/odd", "read line")
+        let app = Process()
+        let input = Pipe()
+        app.executableURL = script
+        app.standardInput = input
+        try app.run()
+        let pid = app.processIdentifier
+        let known = KnownPrograms(registeredID: { $0 == pid ? "com.example.odd" : nil })
+        for _ in 0..<2 {
+            #expect(known.bundleIDs(of: try #require(RunningApps.userPrograms())).contains("com.example.odd"))
+        }
+        try input.fileHandleForWriting.close()
+        app.waitUntilExit()
+        #expect(!known.bundleIDs(of: try #require(RunningApps.userPrograms())).contains("com.example.odd"))
+    }
+
     @Test func anAppStartedByAScriptIsSeen() async throws {
         let h = try TestHome()
         defer { h.remove() }

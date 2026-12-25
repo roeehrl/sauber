@@ -6,8 +6,10 @@ import Foundation
 ///
 /// `NSWorkspace.runningApplications` only changes while the main thread runs an event loop.
 /// The `sauber` command has none, so there it would show the apps that were open at the
-/// first look for as long as the command runs. This asks the kernel instead: the answer is
-/// new every time, on any thread, and never waits for the main one.
+/// first look for as long as the command runs. This asks the kernel which programs there are:
+/// the answer is new every time, on any thread, and never waits for the main one. Where a
+/// program lies tells most apps. macOS is asked about the others one by one, which needs no
+/// event loop either.
 public enum RunningApps {
     /// The bundle IDs of the apps the user has open.
     public static func bundleIDs() -> Set<String> {
@@ -34,6 +36,12 @@ public enum RunningApps {
         return nil
     }
 
+    /// The bundle ID macOS knows a program under. It also names apps that `app(ofProgram:)`
+    /// cannot: Steam runs from a folder without ".app", and Java apps from the Java inside them.
+    fileprivate static func registeredID(of pid: pid_t) -> String? {
+        NSRunningApplication(processIdentifier: pid)?.bundleIdentifier
+    }
+
     static func bundleID(ofApp app: String) -> String? {
         for plist in ["/Contents/Info.plist", "/Info.plist"] {
             guard let data = try? Data(contentsOf: URL(fileURLWithPath: app + plist)),
@@ -49,18 +57,22 @@ public enum RunningApps {
 
     /// A running program. A process ID is used again after a while, and a process can turn
     /// into another program, so the ID alone does not say which program it is.
-    fileprivate struct Program: Hashable {
+    struct Program: Hashable {
         var pid: pid_t
         var startSeconds: Int
         var startMicroseconds: Int32
         var name: String
     }
 
-    private static let known = KnownPrograms()
+    private static let known = KnownPrograms(registeredID: registeredID)
 
-    /// Every program of this user, or nil if the kernel does not say.
-    private static func userPrograms() -> [Program]? {
-        var request: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_UID, Int32(bitPattern: geteuid())]
+    /// Every program of this user, or nil if the kernel does not say. Under `sudo` the user's
+    /// apps are not root's own, so then it is every program there is.
+    static func userPrograms() -> [Program]? {
+        let user = geteuid()
+        var request: [Int32] = user == 0
+            ? [CTL_KERN, KERN_PROC, KERN_PROC_ALL, 0]
+            : [CTL_KERN, KERN_PROC, KERN_PROC_UID, Int32(bitPattern: user)]
         let stride = MemoryLayout<kinfo_proc>.stride
         // Programs can start between the two calls, so there is room to spare and a few tries.
         for _ in 0..<5 {
@@ -86,7 +98,7 @@ public enum RunningApps {
     }
 
     /// The file a program was started from.
-    fileprivate static func path(of pid: pid_t) -> String? {
+    static func path(of pid: pid_t) -> String? {
         var buffer = [UInt8](repeating: 0, count: 4 * Int(MAXPATHLEN))
         let length = proc_pidpath(pid, &buffer, UInt32(buffer.count))
         // An app that was updated while open has no file any more. How it was started is
@@ -124,43 +136,55 @@ public enum RunningApps {
 
 /// What was found out about the programs that are running, so that asking again only looks
 /// at the new ones. A Mac runs hundreds of programs and a scan asks many times.
-private final class KnownPrograms: @unchecked Sendable {
+final class KnownPrograms: @unchecked Sendable {
+    private struct Finding {
+        /// The app it is the main program of, by its place on the disk.
+        var app: String?
+        /// What macOS calls it, for a program that is not in an app's usual place.
+        var registeredID: String?
+    }
+
+    private let registeredID: @Sendable (pid_t) -> String?
     private let lock = NSLock()
-    /// The app of each program, nil for a program that is not an app.
-    private var apps: [RunningApps.Program: String?] = [:]
+    private var findings: [RunningApps.Program: Finding] = [:]
     private var bundleIDs: [String: String] = [:]
+
+    /// `registeredID` is what macOS says about a process. Tests put a stand-in here.
+    init(registeredID: @escaping @Sendable (pid_t) -> String?) {
+        self.registeredID = registeredID
+    }
 
     func bundleIDs(of programs: [RunningApps.Program]) -> Set<String> {
         lock.lock()
         defer { lock.unlock() }
         return autoreleasepool {
-            // A program can become another one just after it starts, so what is found out
-            // about a young one is not kept.
+            // A program can become another one just after it starts, and tells macOS about
+            // itself a moment later, so what is found out about a young one is not kept.
             let settled = Int(Date().timeIntervalSince1970) - 10
-            var now: [RunningApps.Program: String?] = [:]
+            var now: [RunningApps.Program: Finding] = [:]
             var out = Set<String>()
             for program in programs {
-                let app: String?
-                if let seen = apps[program] {
-                    app = seen
-                    now[program] = .some(seen)
-                } else if let path = RunningApps.path(of: program.pid) {
-                    app = RunningApps.app(ofProgram: path)
-                    if program.startSeconds < settled { now[program] = .some(app) }
-                } else {
-                    app = nil
-                }
-                guard let app else { continue }
-                if let id = bundleIDs[app] {
-                    out.insert(id)
-                } else if let id = RunningApps.bundleID(ofApp: app) {
-                    bundleIDs[app] = id
-                    out.insert(id)
-                }
+                let finding = findings[program] ?? look(at: program)
+                if program.startSeconds < settled { now[program] = finding }
+                if let id = finding.app.flatMap(bundleID(ofApp:)) ?? finding.registeredID { out.insert(id) }
             }
             // Only what is still running is kept.
-            apps = now
+            findings = now
             return out
         }
+    }
+
+    private func look(at program: RunningApps.Program) -> Finding {
+        let app = RunningApps.path(of: program.pid).flatMap(RunningApps.app(ofProgram:))
+        // The app's own Info.plist is enough where there is one.
+        if let app, bundleID(ofApp: app) != nil { return Finding(app: app) }
+        return Finding(app: app, registeredID: registeredID(program.pid))
+    }
+
+    private func bundleID(ofApp app: String) -> String? {
+        if let id = bundleIDs[app] { return id }
+        let id = RunningApps.bundleID(ofApp: app)
+        bundleIDs[app] = id
+        return id
     }
 }
