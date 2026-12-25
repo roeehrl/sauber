@@ -87,9 +87,15 @@ public struct AppPart: Sendable, Codable, Identifiable, Hashable {
     public var holdsData: Bool { kind == .yourFiles || kind == .profile || hasDocuments }
     /// Removed by the helper tool, not moved to the Trash.
     public var needsHelper: Bool { kind == .system }
-    /// What a reset removes: everything the app wrote for itself, never the app and never
-    /// the user's documents.
-    public var isAppData: Bool { kind != .bundle && kind != .yourFiles }
+    /// What a reset removes: everything the app wrote for itself. Never the app, never the
+    /// user's documents, and never what was installed with the app: without its launch agents
+    /// and its files in /Library the app that stays would not work.
+    public var isAppData: Bool {
+        switch kind {
+        case .bundle, .yourFiles, .launchAgents, .system: false
+        default: true
+        }
+    }
 }
 
 /// What Sauber knows about a newer version of an app.
@@ -191,6 +197,9 @@ public struct InstalledApp: Sendable, Codable, Identifiable, Hashable {
     public var protection: String?
     /// Another copy with the same bundle ID is installed, so the data is shared.
     public var hasOtherCopy: Bool
+    /// The bundle belongs to the administrator, as App Store apps do: Finder can move it to
+    /// the Trash after asking for a password, and Sauber cannot.
+    public var needsAdministrator: Bool
     /// The bundle first, then its data, then the user's own files.
     public var parts: [AppPart]
     public var update: AppUpdateState
@@ -204,7 +213,7 @@ public struct InstalledApp: Sendable, Codable, Identifiable, Hashable {
         teamID: String? = nil, source: AppSource = .direct, url: URL, lastOpened: Date? = nil,
         installed: Date? = nil, isRunning: Bool = false, isUnused: Bool = false, protection: String? = nil,
         hasOtherCopy: Bool = false, parts: [AppPart] = [], update: AppUpdateState = .notChecked,
-        letters: String? = nil, tone: Int = 0
+        letters: String? = nil, tone: Int = 0, needsAdministrator: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -221,6 +230,7 @@ public struct InstalledApp: Sendable, Codable, Identifiable, Hashable {
         self.isUnused = isUnused
         self.protection = protection
         self.hasOtherCopy = hasOtherCopy
+        self.needsAdministrator = needsAdministrator
         self.parts = parts
         self.update = update
         self.letters = letters ?? Self.letters(for: name)
@@ -357,8 +367,11 @@ public struct ApplicationsReport: SectionReport {
         updates = apps.compactMap(\.update.update)
         let unused = unusedApps
         let updateCount = updates.count
+        // Two copies of an app list the same data. It is on the disk once.
+        var counted = Set<[URL]>()
+        let found = apps.flatMap(\.parts).reduce(Int64(0)) { counted.insert($1.paths).inserted ? $0 + $1.bytes : $0 }
         totals = SectionTotals(
-            foundBytes: apps.reduce(0) { $0 + $1.totalBytes },
+            foundBytes: found,
             safeBytes: 0,
             reviewBytes: unused.reduce(0) { $0 + $1.defaultRemovalBytes },
             items: apps.count)

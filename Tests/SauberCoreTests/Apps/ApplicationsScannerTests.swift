@@ -282,6 +282,77 @@ import Testing
         #expect(system.needsHelper)
     }
 
+    @Test func anAppInAFolderOfItsOwnKeepsWhatItShares() async throws {
+        let f = try AppsFixture()
+        defer { f.remove() }
+        // A suite's folder is not listed, but its copy of the app uses the same data.
+        try f.app("Foo", id: "com.foo.app")
+        try f.app("Foo", id: "com.foo.app", folder: "Applications/Suite")
+        try f.file("Library/Caches/com.foo.app/c")
+        // The vendor of a suite deeper down is in use, and so is a preference pane's ID.
+        try f.app("Draw", id: "com.suite.draw", folder: "Applications/Suite/More")
+        try f.app("Pane", id: "com.pane.settings", folder: "home/Library/PreferencePanes")
+        for id in ["com.suite.old", "com.pane.settings"] {
+            try f.file("Library/Caches/\(id)/c", bytes: 2_000_000)
+            try f.file("Library/Preferences/\(id).plist")
+            try f.age("Library/Caches/\(id)", days: 60)
+            try f.age("Library/Preferences/\(id).plist", days: 60)
+        }
+
+        let report = await scan(f.context())
+        #expect(report.apps.map(\.name) == ["Foo"])
+        let foo = try #require(report.apps.first)
+        #expect(foo.hasOtherCopy)
+        #expect(foo.parts.first { $0.kind == .caches }?.blocked == "Also used by Foo.app in Suite")
+        #expect(report.leftovers.isEmpty)
+    }
+
+    @Test func browserEditionsThatShareAProfileKeepIt() async throws {
+        let f = try AppsFixture()
+        defer { f.remove() }
+        try f.app("Firefox", id: "org.mozilla.firefox")
+        try f.app("Firefox Nightly", id: "org.mozilla.nightly")
+        try f.app("Brand New Browser", id: "com.example.browser")
+        try f.file("Library/Application Support/Firefox/Profiles/a/places.sqlite")
+        try f.file("Library/Application Support/Brand New Browser/Default/Login Data")
+        let report = await scan(f.context())
+        for name in ["Firefox", "Firefox Nightly"] {
+            let profile = report.apps.first { $0.name == name }?.parts.first { $0.kind == .profile }
+            #expect(profile?.blocked != nil)
+        }
+        // A browser Sauber does not know is told by its password file.
+        let other = report.apps.first { $0.name == "Brand New Browser" }?.parts.first { $0.kind == .support }
+        #expect(other?.holdsData == true)
+        #expect(other?.selected == false)
+    }
+
+    @Test func anExcludedAppIsNeverOffered() async throws {
+        let f = try AppsFixture()
+        defer { f.remove() }
+        try f.app("Foo", id: "com.foo.app")
+        try f.file("Library/Application Support/Foo/precious/file")
+        let context = f.context()
+        context.settings.update { $0.exclusions = ["/Applications/Foo.app"] }
+        let foo = try #require(await scan(context).apps.first)
+        #expect(foo.protection == "Excluded in Settings")
+        #expect(!foo.isRemovable)
+
+        // An exclusion inside a folder keeps the whole folder.
+        context.settings.update { $0.exclusions = ["~/Library/Application Support/Foo/precious"] }
+        let support = try #require(await scan(context).apps.first?.parts.first { $0.kind == .support })
+        #expect(support.blocked == "Excluded in Settings")
+    }
+
+    @Test func theUsersScriptsAreNotTicked() async throws {
+        let f = try AppsFixture()
+        defer { f.remove() }
+        try f.app("Foo", id: "com.foo.app")
+        try f.file("Library/Application Scripts/com.foo.app/mine.scpt")
+        let scripts = try #require(await scan(f.context()).apps.first?.parts.first { $0.kind == .scripts })
+        #expect(scripts.holdsData)
+        #expect(!scripts.selected)
+    }
+
     // MARK: - Unused, running, protected
 
     @Test func unusedMeansNotOpenedForSixMonths() async throws {
@@ -356,7 +427,7 @@ import Testing
 
         let report = await scan(f.context(), probes)
         let terminal = try #require(report.apps.first { $0.name == "Terminal" })
-        #expect(terminal.protection == "Part of macOS")
+        #expect(terminal.protection == "An Apple app from outside the App Store")
         #expect(!terminal.isRemovable)
         #expect(!terminal.isUnused)
         let own = try #require(report.apps.first { $0.name == "Sauber" })

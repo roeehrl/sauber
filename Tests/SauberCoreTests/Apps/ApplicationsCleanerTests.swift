@@ -244,6 +244,77 @@ import Testing
         #expect(log.contains { $0.title == "Reset Foo" })
     }
 
+    @Test func resetKeepsWhatWasInstalledWithTheApp() async throws {
+        let f = try fooFixture()
+        defer { f.remove() }
+        try f.plist("Library/LaunchAgents/com.foo.app.agent.plist", ["Label": "com.foo.app.agent"])
+        try f.systemFile("Library/PrivilegedHelperTools/com.foo.app.helper")
+        let helper = RecordingHelper()
+        let context = f.context(helper: helper)
+        let app = try await foo(context)
+        let result = await ApplicationsCleaner(context: context, resetPermissions: nil).reset(app, parts: Set(app.parts.map(\.id)))
+        #expect(result.problems.isEmpty)
+        #expect(!f.exists("Library/Caches/com.foo.app"))
+        #expect(f.exists("Library/LaunchAgents/com.foo.app.agent.plist"))
+        #expect(await helper.asked.values.isEmpty)
+    }
+
+    // MARK: - A report that is wrong
+
+    @Test func aPathThatIsNotTheAppsIsNeverRemoved() async throws {
+        let f = try fooFixture()
+        defer { f.remove() }
+        let context = f.context()
+        var app = try await foo(context)
+        // A part that names a neighbour's cache and a folder of the user's.
+        app.parts.append(AppPart(
+            id: "caches2", kind: .caches, title: "Caches", evidence: "",
+            paths: [f.home.appendingPathComponent("Library/Caches/com.foo.app2"), f.home.appendingPathComponent("Documents/Foo")],
+            bytes: 1, selected: true))
+        let result = await ApplicationsCleaner(context: context, resetPermissions: nil).uninstall(app, parts: ["bundle", "caches2"])
+        #expect(result.removedApps == [app.id])
+        #expect(result.problems.count == 1)
+        #expect(f.exists("Library/Caches/com.foo.app2/cache"))
+        #expect(f.exists("Documents/Foo/letter"))
+
+        // The same for a leftover that points somewhere else.
+        let forged = Leftover(id: "com.gone.app", name: "Gone", places: [
+            Leftover.Place(url: f.home.appendingPathComponent("Documents/Foo"), title: "", evidence: "", bytes: 1),
+        ])
+        let second = await ApplicationsCleaner(context: context).removeLeftovers([forged])
+        #expect(second.removedLeftovers.isEmpty)
+        #expect(second.problems.count == 1)
+        #expect(f.exists("Documents/Foo/letter"))
+    }
+
+    @Test func anAppleAppIsRefusedWhateverTheReportSays() async throws {
+        let f = try AppsFixture()
+        defer { f.remove() }
+        let url = try f.app("Terminal", id: "com.apple.Terminal")
+        let context = f.context()
+        let app = InstalledApp(
+            id: url.path, name: "Terminal", bundleID: "com.apple.Terminal", version: "1.0", vendor: "Apple", url: url)
+        let result = await ApplicationsCleaner(context: context, resetPermissions: nil).uninstall(app, parts: [])
+        #expect(result.problems.count == 1)
+        #expect(FSScan.exists(url))
+    }
+
+    @Test func dataThatChangedSinceTheScanStays() async throws {
+        let f = try fooFixture()
+        defer { f.remove() }
+        let context = f.context()
+        let app = try await foo(context)
+        // A database appeared in its support files, and another copy of the app was installed.
+        try f.file("Library/Application Support/Foo/PG_VERSION")
+        let result = await ApplicationsCleaner(context: context, resetPermissions: nil).reset(app, parts: ["support"])
+        #expect(result.problems.count == 1)
+        #expect(f.exists("Library/Application Support/Foo/database"))
+        try f.app("Foo", id: "com.foo.app", folder: "Applications/Suite")
+        let second = await ApplicationsCleaner(context: context, resetPermissions: nil).reset(app, parts: ["caches"])
+        #expect(second.problems.count == 1)
+        #expect(f.exists("Library/Caches/com.foo.app/cache"))
+    }
+
     // MARK: - Leftovers
 
     @Test func leftoversGoToTheTrash() async throws {

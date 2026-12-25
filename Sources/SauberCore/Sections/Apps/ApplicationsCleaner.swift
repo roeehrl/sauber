@@ -61,19 +61,8 @@ public struct ApplicationsCleaner: Sendable {
     public func uninstall(_ app: InstalledApp, parts selected: Set<String>, dryRun: Bool = false) async -> AppActionResult {
         var result = AppActionResult()
         guard !context.isDemo else { return result }
-        if let why = app.protection {
-            result.problems.append("\(app.name) was left alone: \(why.prefix(1).lowercased() + why.dropFirst()).")
-            return result
-        }
-        if context.env.isRunning(app.bundleID) {
-            result.problems.append("\(app.name) is open. Quit it, then try again.")
-            return result
-        }
-        // What is at the path must still be the app that was scanned.
-        guard let now = AppBundleReader.info(app.url), now.bundleID == app.bundleID else {
-            result.problems.append("\(app.name) has changed since the scan. Scan again before removing it.")
-            return result
-        }
+        guard let now = recheck(app, into: &result) else { return result }
+        let owned = owned(by: now, parts: app.parts.filter { selected.contains($0.id) })
 
         let request = CleanRequest(
             id: app.id + "#bundle", section: .applications, title: app.name, paths: [app.url], method: .trash,
@@ -90,7 +79,7 @@ public struct ApplicationsCleaner: Sendable {
         result.removedParts[app.id, default: []].formUnion(app.parts.filter { $0.kind == .bundle }.map(\.id))
 
         let data = app.parts.filter { selected.contains($0.id) && $0.kind != .bundle }
-        await remove(data, of: app, logTitle: "Uninstall \(app.name): its data", dryRun: dryRun, into: &result)
+        await remove(data, of: app, owned: owned, logTitle: "Uninstall \(app.name): its data", dryRun: dryRun, into: &result)
 
         // Best effort: if it fails, the permissions simply stay listed in System Settings.
         if !dryRun, !app.hasOtherCopy, Self.isPlainBundleID(app.bundleID) {
@@ -106,17 +95,73 @@ public struct ApplicationsCleaner: Sendable {
     public func reset(_ app: InstalledApp, parts selected: Set<String>, dryRun: Bool = false) async -> AppActionResult {
         var result = AppActionResult()
         guard !context.isDemo else { return result }
-        if let why = app.protection {
-            result.problems.append("\(app.name) was left alone: \(why.prefix(1).lowercased() + why.dropFirst()).")
-            return result
-        }
-        if context.env.isRunning(app.bundleID) {
-            result.problems.append("\(app.name) is open. Quit it, then try again.")
-            return result
-        }
+        guard let now = recheck(app, into: &result) else { return result }
         let data = app.parts.filter { selected.contains($0.id) && $0.isAppData }
-        await remove(data, of: app, logTitle: "Reset \(app.name)", dryRun: dryRun, into: &result)
+        await remove(data, of: app, owned: owned(by: now, parts: data), logTitle: "Reset \(app.name)", dryRun: dryRun, into: &result)
         return result
+    }
+
+    // MARK: - Looking again
+
+    /// The app as it is on the disk now, or nil with the reason in `result` when it must be
+    /// left alone. The scan may be hours old: nothing it said is taken on trust.
+    private func recheck(_ app: InstalledApp, into result: inout AppActionResult) -> AppBundleInfo? {
+        func refuse(_ why: String) {
+            result.problems.append("\(app.name) was left alone: \(why.prefix(1).lowercased() + why.dropFirst()).")
+        }
+        if let why = app.protection {
+            refuse(why)
+            return nil
+        }
+        if isOpen(app.bundleID) {
+            result.problems.append("\(app.name) is open. Quit it, then try again.")
+            return nil
+        }
+        // What is at the path must still be the app that was scanned.
+        guard let now = AppBundleReader.info(app.url), now.bundleID == app.bundleID else {
+            result.problems.append("\(app.name) has changed since the scan. Scan again before removing it.")
+            return nil
+        }
+        if let why = ApplicationsScanner.protection(
+            now, env: context.env, ownBundle: AppInfo.appBundleURL, exclusions: context.settings.value.exclusions) {
+            refuse(why)
+            return nil
+        }
+        return now
+    }
+
+    private func isOpen(_ bundleID: String) -> Bool {
+        context.env.runningBundleIDs().contains { $0.caseInsensitiveCompare(bundleID) == .orderedSame }
+    }
+
+    /// The paths that belong to this app and to no other installed app, worked out again from
+    /// what is on the disk. Only these may go, whatever the report lists.
+    private func owned(by info: AppBundleInfo, parts: [AppPart]) -> Set<String> {
+        let env = context.env
+        // ~/Documents is guarded by macOS: it is only read when something in it was ticked.
+        let index = LibraryIndex(env: env, readGuardedFolders: parts.contains(where: \.isYourFiles))
+        let footprint = AppFootprint(env: env, index: index, includeSystem: parts.contains(where: \.needsHelper))
+        func paths(_ app: AppBundleInfo) -> Set<String> {
+            Set(footprint.locate(app).filter { $0.kind != .bundle }.flatMap(\.paths).map(\.standardizedFileURL.path))
+        }
+        var mine = paths(info)
+        let own = info.url.standardizedFileURL.path
+        for other in AppBundleReader.allBundles(env) where other.standardizedFileURL.path != own {
+            if let other = AppBundleReader.info(other) { mine.subtract(paths(other)) }
+        }
+        return mine
+    }
+
+    /// Why a part must stay after all, or nil when it may go.
+    private func changed(_ part: AppPart, owned: Set<String>) -> String? {
+        guard part.paths.allSatisfy({ owned.contains($0.standardizedFileURL.path) || !FSScan.exists($0) }) else {
+            return "it is no longer only this app's"
+        }
+        guard part.kind == .container || part.kind == .support else { return nil }
+        let contents = AppFootprint.look(into: part.paths)
+        if let inside = contents.protected { return "it holds \(inside), which Sauber never removes" }
+        if contents.documents, !part.hasDocuments { return "it holds data that was not there at the scan" }
+        return nil
     }
 
     // MARK: - Leftovers
@@ -125,16 +170,27 @@ public struct ApplicationsCleaner: Sendable {
         var result = AppActionResult()
         guard !context.isDemo, !leftovers.isEmpty else { return result }
 
-        // The app may have been installed again since the scan. Then these are its files.
+        // The app may have been installed or opened again since the scan. Each one must pass
+        // every check of the scan again, and only files the check finds now may go.
         let env = context.env
-        let installed = ApplicationsScanner.folders
-            .flatMap { AppBundleReader.bundles(in: env.expand($0)) }
-            .compactMap { AppBundleReader.info($0)?.bundleID }
-        let isRegistered = ApplicationsProbes.standard(for: env).isRegistered
+        let installed = AppBundleReader.allBundles(env).compactMap { AppBundleReader.info($0)?.bundleID }
+            + AppBundleReader.componentIDs(env)
+        let finder = LeftoverFinder(
+            env: env, index: LibraryIndex(env: env, readGuardedFolders: false),
+            exclusions: context.settings.value.exclusions,
+            readContainers: AccessProbe.fullDiskAccess(env) != .missing, minimumBytes: 0,
+            isRegistered: ApplicationsProbes.standard(for: env).isRegistered)
+        let running = env.runningBundleIDs()
         let leftovers = leftovers.filter { leftover in
-            let back = installed.contains { LeftoverFinder.related($0, leftover.id) } || isRegistered(leftover.id)
-            if back { result.problems.append("\(leftover.id) was left alone: its app is installed again.") }
-            return !back
+            let now = finder.find(installed: installed, running: running, only: leftover.id).first
+            let found = Set((now?.places ?? []).map(\.url.standardizedFileURL.path))
+            let same = now != nil && leftover.places.allSatisfy {
+                found.contains($0.url.standardizedFileURL.path) || !FSScan.exists($0.url)
+            }
+            if !same {
+                result.problems.append("\(leftover.id) was left alone: it has changed or is in use again since the scan. Scan again.")
+            }
+            return same
         }
         guard !leftovers.isEmpty else { return result }
 
@@ -164,9 +220,15 @@ public struct ApplicationsCleaner: Sendable {
     /// Removes parts of an app: through the engine for the user's folders, through the
     /// helper for /Library. Parts Sauber marked as kept are skipped whatever was ticked.
     private func remove(
-        _ parts: [AppPart], of app: InstalledApp, logTitle: String, dryRun: Bool, into result: inout AppActionResult
+        _ parts: [AppPart], of app: InstalledApp, owned: Set<String>, logTitle: String, dryRun: Bool,
+        into result: inout AppActionResult
     ) async {
-        let allowed = parts.filter { $0.blocked == nil }
+        let allowed = parts.filter { part in
+            guard part.blocked == nil else { return false }
+            guard let why = changed(part, owned: owned) else { return true }
+            result.problems.append("\(part.title) of \(app.name) stayed: \(why).")
+            return false
+        }
         let own = allowed.filter { !$0.needsHelper }
         let system = allowed.filter(\.needsHelper)
 
@@ -241,7 +303,11 @@ public struct ApplicationsCleaner: Sendable {
             return "\(app.name) belongs to the administrator of this Mac, so Sauber could not move it. "
                 + "Drag it to the Trash in Finder, which asks for your password. Nothing of it was removed."
         }
-        if let failure = outcome?.failures.first { return "\(app.name) could not be moved to the Trash: \(failure)" }
+        if let failure = outcome?.failures.first {
+            let hint = failure.localizedCaseInsensitiveContains("permission")
+                ? " Allow Sauber in System Settings, Privacy & Security, App Management, then try again." : ""
+            return "\(app.name) could not be moved to the Trash: \(failure)\(hint)"
+        }
         return "\(app.name) could not be moved to the Trash."
     }
 

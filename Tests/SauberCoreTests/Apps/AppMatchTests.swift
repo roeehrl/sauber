@@ -60,6 +60,8 @@ import Testing
         #expect(!AppMatch.isName("Google", "Google"))
         #expect(!AppMatch.isName("Microsoft", "Microsoft"))
         #expect(!AppMatch.isName("Caches", "Caches"))
+        // An app that calls itself by another app's ID gets nothing of it.
+        #expect(!AppMatch.isName("com.other.app", "com.other.app"))
         #expect(!AppMatch.isUserLibrary("Documents", appName: "Documents"))
     }
 

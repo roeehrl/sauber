@@ -54,6 +54,9 @@ public final class ApplicationsModel: SectionModel {
     public var focusedUpdate: String?
     /// True while something is being moved to the Trash.
     public private(set) var isWorking = false
+    /// Nothing may be ticked or removed: something is being moved, or a new scan is reading
+    /// the disk and its report is about to replace this one.
+    public var isBusy: Bool { isWorking || phase.isScanning }
     /// What the last action did, shown in the footer until the selection changes.
     public private(set) var lastResult: String?
     public var pending: Pending?
@@ -75,7 +78,8 @@ public final class ApplicationsModel: SectionModel {
     public var sidebarBadge: String? { attention?.text }
 
     public func scan() async {
-        guard !phase.isScanning else { return }
+        // A scan during a removal would list what is on its way to the Trash.
+        guard !phase.isScanning, !isWorking else { return }
         if context.isDemo {
             loadDemo()
             return
@@ -231,6 +235,7 @@ public final class ApplicationsModel: SectionModel {
 
     public func footerNote(_ units: ByteUnits) -> String {
         if isWorking { return "Moving to the Trash…" }
+        if case .scanning(let what) = phase { return what.isEmpty ? "Scanning again…" : "Scanning again. \(what)" }
         if let lastResult { return lastResult }
         switch tab {
         case .all, .unused:
@@ -239,10 +244,11 @@ public final class ApplicationsModel: SectionModel {
                 return "Tick the apps to uninstall. Apps and their data go to the Trash; your own files stay."
             }
             let size = ByteFormat.string(chosen.reduce(0) { $0 + selectedBytes($1) }, units: units)
-            let takesFiles = chosen.contains { app in app.parts.contains { $0.isYourFiles && selectedParts(app).contains($0.id) } }
-            let what = takesFiles
+            let what = takes(chosen) { $0.isYourFiles }
                 ? "Apps, their data and the files of yours that you ticked go to the Trash."
-                : "Apps and their data go to the Trash; your own files stay."
+                : takes(chosen) { $0.needsHelper }
+                    ? "Apps and their data go to the Trash; system files are deleted."
+                    : "Apps and their data go to the Trash; your own files stay."
             return "\(Fmt.count(chosen.count, "app")) selected · \(size). \(what)"
         case .leftovers:
             let chosen = leftovers.filter { selectedLeftovers.contains($0.id) }
@@ -261,7 +267,7 @@ public final class ApplicationsModel: SectionModel {
     public func isSelected(_ app: InstalledApp) -> Bool { selectedApps.contains(app.id) }
 
     public func toggle(_ app: InstalledApp) {
-        guard app.isRemovable, !isWorking else { return }
+        guard app.isRemovable, !isBusy else { return }
         if !selectedApps.insert(app.id).inserted { selectedApps.remove(app.id) }
         lastResult = nil
     }
@@ -282,7 +288,7 @@ public final class ApplicationsModel: SectionModel {
     }
 
     public func toggle(_ part: AppPart, of app: InstalledApp) {
-        guard canToggle(part, of: app), !isWorking else { return }
+        guard canToggle(part, of: app), !isBusy else { return }
         var chosen = selectedParts(app)
         if !chosen.insert(part.id).inserted { chosen.remove(part.id) }
         partChoices[app.id] = chosen
@@ -303,7 +309,7 @@ public final class ApplicationsModel: SectionModel {
     public func isSelected(_ leftover: Leftover) -> Bool { selectedLeftovers.contains(leftover.id) }
 
     public func toggle(_ leftover: Leftover) {
-        guard !isWorking else { return }
+        guard !isBusy else { return }
         if !selectedLeftovers.insert(leftover.id).inserted { selectedLeftovers.remove(leftover.id) }
         lastResult = nil
     }
@@ -312,6 +318,11 @@ public final class ApplicationsModel: SectionModel {
     public func canReset(_ app: InstalledApp) -> Bool {
         let chosen = selectedParts(app)
         return app.isRemovable && app.parts.contains { $0.isAppData && $0.blocked == nil && chosen.contains($0.id) }
+    }
+
+    /// Whether an uninstall of these apps, as ticked, takes a part of this kind.
+    private func takes(_ apps: [InstalledApp], _ isKind: (AppPart) -> Bool) -> Bool {
+        apps.contains { app in app.parts.contains { isKind($0) && isSelected($0, of: app) } }
     }
 
     // MARK: - Asking first
@@ -347,7 +358,10 @@ public final class ApplicationsModel: SectionModel {
             let title = targets.count == 1
                 ? "Uninstall \(targets[0].name)?"
                 : "Uninstall \(Fmt.count(targets.count, "app"))?"
-            return (title, "\(AppsFormat.names(targets.map(\.name))) and the ticked parts, \(size) in all, go to the Trash. You can put them back until you empty it.",
+            var message = "\(AppsFormat.names(targets.map(\.name))) and the ticked parts, \(size) in all, go to the Trash. You can put them back until you empty it."
+            if takes(targets, \.isYourFiles) { message += " That includes files of your own that you ticked." }
+            if takes(targets, \.needsHelper) { message += " The ticked files in /Library are deleted at once and cannot be put back." }
+            return (title, message,
                     targets.count == 1 ? "Uninstall" : "Uninstall \(targets.count) Apps")
         case .reset(let id):
             let name = report?.app(id)?.name ?? "the app"
@@ -373,7 +387,7 @@ public final class ApplicationsModel: SectionModel {
     // MARK: - Doing it
 
     private func uninstall(_ ids: [String]) async {
-        guard let current = report, !isWorking else { return }
+        guard let current = report, !isBusy else { return }
         let targets = ids.compactMap(current.app).filter(\.isRemovable)
         guard !targets.isEmpty else { return }
         let jobs = targets.map { (app: $0, parts: selectedParts($0)) }
@@ -400,7 +414,7 @@ public final class ApplicationsModel: SectionModel {
     }
 
     private func reset(_ id: String) async {
-        guard let current = report, let app = current.app(id), canReset(app), !isWorking else { return }
+        guard let current = report, let app = current.app(id), canReset(app), !isBusy else { return }
         let chosen = selectedParts(app)
         let data = app.parts.filter { $0.isAppData && $0.blocked == nil && chosen.contains($0.id) }
 
@@ -423,7 +437,7 @@ public final class ApplicationsModel: SectionModel {
     }
 
     private func removeLeftovers(_ ids: [String]) async {
-        guard !isWorking else { return }
+        guard !isBusy else { return }
         let targets = leftovers.filter { ids.contains($0.id) }
         guard !targets.isEmpty else { return }
 

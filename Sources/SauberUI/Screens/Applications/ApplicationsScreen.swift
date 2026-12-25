@@ -57,13 +57,13 @@ public struct ApplicationsScreen: View {
             SBButton(n == 0 ? "Uninstall" : "Uninstall \(n) \(n == 1 ? "App" : "Apps")", kind: .primary, size: .large, icon: .trash) {
                 model.askToUninstallSelected()
             }
-            .disabled(n == 0 || model.isWorking)
+            .disabled(n == 0 || model.isBusy)
         case .leftovers:
             let n = model.leftovers.filter { model.isSelected($0) }.count
             SBButton(n == 0 ? "Move to Trash" : "Move \(n) to Trash", kind: .primary, size: .large, icon: .trash) {
                 model.askToRemoveSelectedLeftovers()
             }
-            .disabled(n == 0 || model.isWorking)
+            .disabled(n == 0 || model.isBusy)
         case .updates:
             EmptyView()
         }
@@ -399,10 +399,10 @@ private struct AppInspector: View {
             }
         } actions: {
             SBButton("Reset", expands: true) { model.askToReset(app) }
-                .disabled(!model.canReset(app) || model.isWorking)
+                .disabled(!model.canReset(app) || model.isBusy)
                 .help("Moves the app's data to the Trash and keeps the app")
             SBButton("Uninstall", kind: .danger, icon: .trash, expands: true) { model.askToUninstall(app) }
-                .disabled(!app.isRemovable || model.isWorking)
+                .disabled(!app.isRemovable || model.isBusy)
         }
     }
 
@@ -418,6 +418,9 @@ private struct AppInspector: View {
         if let why = app.protection { return "\(why). Sauber never removes it." }
         if app.isRunning { return "\(app.name) is open. Quit it to uninstall or reset it." }
         if app.hasOtherCopy { return "Another copy of \(app.name) is installed and uses the same data, so the data stays." }
+        if app.needsAdministrator {
+            return "\(app.name) belongs to the administrator of this Mac. To uninstall it, drag it to the Trash in Finder, which asks for your password."
+        }
         return nil
     }
 
@@ -427,7 +430,8 @@ private struct AppInspector: View {
                 PartRow(
                     state: CheckState(part.kind == .bundle ? app.protection == nil : model.isSelected(part, of: app)),
                     enabled: model.canToggle(part, of: app) || (part.kind == .bundle && app.protection == nil),
-                    title: part.title, evidence: part.evidence, size: Fmt.size(part.bytes, units),
+                    title: part.title, evidence: part.evidence,
+                    size: part.bytes == 0 && part.blocked != nil ? "Not read" : Fmt.size(part.bytes, units),
                     pill: pill(part), help: part.blocked ?? part.paths.map { model.context.env.display($0) }.joined(separator: "\n")
                 ) {
                     model.toggle(part, of: app)
@@ -505,7 +509,7 @@ private struct LeftoverInspector: View {
                 if let first = item.places.first { model.reveal(first.url) }
             }
             SBButton("Move to Trash", kind: .danger, icon: .trash, expands: true) { model.askToRemove(item) }
-                .disabled(model.isWorking)
+                .disabled(model.isBusy)
         }
     }
 

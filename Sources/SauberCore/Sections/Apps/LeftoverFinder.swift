@@ -48,23 +48,24 @@ public struct LeftoverFinder: Sendable {
     ]
 
     /// - Parameters:
-    ///   - installed: the bundle IDs of every app Sauber found.
+    ///   - installed: the bundle IDs of everything that is installed.
     ///   - running: the bundle IDs of the apps that are open.
-    public func find(installed: [String], running: Set<String>) -> [Leftover] {
+    ///   - only: look at this ID and no other, for asking again before a removal.
+    public func find(installed: [String], running: Set<String>, only: String? = nil) -> [Leftover] {
         // Anything with one of these IDs, a related ID or the same vendor is in use.
         let inUse = Set((installed + Array(running) + index.allAgentLabels).map { $0.lowercased() })
         let vendorsInUse = Set(inUse.map(Self.vendorKey))
         let safety = PathSafety(env: env)
-        let rules = RuleEvaluator(env: env, exclusions: exclusions)
 
         var grouped: [String: (id: String, places: [(URL, String)], wasApp: Bool)] = [:]
         for (folder, title) in Self.places where folder != .containers || readContainers {
             for url in index.children(folder) {
                 guard let id = Self.identifier(of: url, in: folder), Self.isReverseDNS(id), !Self.isApple(id) else { continue }
                 let key = id.lowercased()
+                guard only == nil || only?.lowercased() == key else { continue }
                 guard !vendorsInUse.contains(Self.vendorKey(key)),
                       !inUse.contains(where: { Self.related($0, key) }),
-                      !rules.isExcluded(url), safety.isSafe(url, method: .trash)
+                      !AppFootprint.touchesExclusion(url, exclusions, env), safety.isSafe(url, method: .trash)
                 else { continue }
                 grouped[key, default: (id: id, places: [], wasApp: false)].places.append((url, title))
                 if Self.appEvidence.contains(folder) { grouped[key]?.wasApp = true }

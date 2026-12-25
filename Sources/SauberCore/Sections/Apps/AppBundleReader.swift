@@ -43,6 +43,38 @@ public enum AppBundleReader {
             .sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
     }
 
+    /// Every app below the Applications folders, however deep: suites keep theirs in a folder
+    /// of their own ("Adobe Photoshop 2026", "Setapp"). Sauber lists only what is directly in
+    /// the three folders, but what the others use must be left alone.
+    public static func allBundles(_ env: SystemEnvironment) -> [URL] {
+        var out: [URL] = []
+        for root in ["/Applications", "~/Applications"] {
+            FSScan.walk(env.expand(root)) { entry in
+                guard entry.kind == .folder, entry.depth > 0 else { return .proceed }
+                if entry.name.lowercased().hasSuffix(".app") {
+                    out.append(entry.url)
+                    return .skipChildren
+                }
+                return entry.depth >= 4 ? .skipChildren : .proceed
+            }
+        }
+        return out
+    }
+
+    /// The bundle IDs of things that are installed but are not apps: preference panes, audio
+    /// plug-ins, input methods, screen savers. Their files in ~/Library are in use too.
+    public static func componentIDs(_ env: SystemEnvironment) -> [String] {
+        let folders = [
+            "PreferencePanes", "Input Methods", "Screen Savers", "QuickLook", "Services", "Internet Plug-Ins", "Extensions",
+            "Audio/Plug-Ins/Components", "Audio/Plug-Ins/VST", "Audio/Plug-Ins/VST3", "Audio/Plug-Ins/HAL",
+            "Application Support/Adobe/CEP/extensions",
+        ]
+        return ["~/Library/", "/Library/"].flatMap { library in
+            folders.flatMap { FSScan.children(env.expand(library + $0)) }
+        }
+        .compactMap { info($0)?.bundleID }
+    }
+
     /// The Info.plist of an app, or nil when it has none or names no bundle ID.
     public static func info(_ url: URL) -> AppBundleInfo? {
         guard let plist = infoDictionary(url), let id = clean(plist["CFBundleIdentifier"] as? String), !id.isEmpty else {

@@ -44,6 +44,8 @@ public enum AppMatch {
     /// shared folder never count.
     public static func isName(_ name: String, _ appName: String) -> Bool {
         guard appName.count >= 2, !sharedNames.contains(appName.lowercased()) else { return false }
+        // An app that calls itself "com.other.app" does not get the other app's folder.
+        guard !LeftoverFinder.isReverseDNS(appName.lowercased()) else { return false }
         return name.caseInsensitiveCompare(appName) == .orderedSame
     }
 
@@ -66,7 +68,10 @@ public enum AppMatch {
         "apple", "google", "microsoft", "adobe", "mozilla", "jetbrains", "homebrew", "addressbook",
         "callhistorydb", "callhistorytransactions", "clouddocs", "crashreporter", "diskimages",
         "fileprovider", "knowledge", "icloud", "dock", "mobilesync", "syncservices", "diagnosticreports",
-        "coresimulator", "animoji", "caches", "logs", "preferences", "containers", "library",
+        "coresimulator", "animoji", "bravesoftware", "openai", "anthropic", "github", "facetime", "categories",
+        "differentialprivacy", "intelligenceflow", "sesstorage", "icdd", "homeenergyd", "locationaccessstored",
+        "networkserviceproxy", "videosubscriptionsd", "accessibility", "automator", "instruments", "cef", "go",
+        "node", "npm", "python", "java", "oracle", "autodesk", "logitech", "logishrd", "sauber", "caches", "logs", "preferences", "containers", "library",
         "documents", "downloads", "desktop", "movies", "music", "pictures", "public", "applications",
     ]
 }
@@ -186,7 +191,21 @@ public struct AppFootprint: Sendable {
     /// Browsers keep their profile in a folder named after the vendor, which no exact
     /// match would find. These few are written down. A profile holds bookmarks, history
     /// and sign-ins, so it is listed unticked.
+    ///
+    /// The Firefox editions share one folder, so each of them names it: that is how Sauber
+    /// knows to leave it when only one of them goes.
     static let knownProfiles: [String: (profile: [String], caches: [String])] = [
+        "com.google.chrome.beta": (["Library/Application Support/Google/Chrome Beta"], ["Library/Caches/Google/Chrome Beta"]),
+        "com.google.chrome.dev": (["Library/Application Support/Google/Chrome Dev"], ["Library/Caches/Google/Chrome Dev"]),
+        "com.brave.browser.beta": (["Library/Application Support/BraveSoftware/Brave-Browser-Beta"], ["Library/Caches/BraveSoftware/Brave-Browser-Beta"]),
+        "com.brave.browser.nightly": (["Library/Application Support/BraveSoftware/Brave-Browser-Nightly"], ["Library/Caches/BraveSoftware/Brave-Browser-Nightly"]),
+        "com.microsoft.edgemac.beta": (["Library/Application Support/Microsoft Edge Beta"], ["Library/Caches/Microsoft Edge Beta"]),
+        "com.microsoft.edgemac.dev": (["Library/Application Support/Microsoft Edge Dev"], ["Library/Caches/Microsoft Edge Dev"]),
+        "com.microsoft.edgemac.canary": (["Library/Application Support/Microsoft Edge Canary"], ["Library/Caches/Microsoft Edge Canary"]),
+        "com.operasoftware.opera": (["Library/Application Support/com.operasoftware.Opera"], ["Library/Caches/com.operasoftware.Opera"]),
+        "org.chromium.chromium": (["Library/Application Support/Chromium"], ["Library/Caches/Chromium"]),
+        "org.mozilla.firefoxdeveloperedition": (["Library/Application Support/Firefox"], ["Library/Caches/Firefox"]),
+        "org.mozilla.nightly": (["Library/Application Support/Firefox"], ["Library/Caches/Firefox"]),
         "com.google.chrome": (["Library/Application Support/Google/Chrome"], ["Library/Caches/Google/Chrome"]),
         "com.google.chrome.canary": (["Library/Application Support/Google/Chrome Canary"], ["Library/Caches/Google/Chrome Canary"]),
         "com.brave.browser": (["Library/Application Support/BraveSoftware/Brave-Browser"], ["Library/Caches/BraveSoftware/Brave-Browser"]),
@@ -198,6 +217,13 @@ public struct AppFootprint: Sendable {
 
     /// The parts of an app, the bundle first. Every part is measured.
     public func parts(for app: AppBundleInfo) -> [AppPart] {
+        locate(app).compactMap { part($0.kind, $0.paths, app: app) }
+    }
+
+    /// What belongs to an app, by name alone: nothing is measured. The scan uses it, and the
+    /// cleaner asks again just before removing something. A link is never followed and never
+    /// counted as the app's: it may point at something that belongs to someone else.
+    public func locate(_ app: AppBundleInfo) -> [(kind: AppPart.Kind, paths: [URL])] {
         let id = app.bundleID
         var found: [(AppPart.Kind, [URL])] = [(.bundle, [app.url])]
 
@@ -213,10 +239,10 @@ public struct AppFootprint: Sendable {
         let known = Self.knownProfiles[id.lowercased()]
         let profile = (known?.profile ?? []).map { env.home.appendingPathComponent($0) }.filter(FSScan.exists)
         let knownCaches = (known?.caches ?? []).map { env.home.appendingPathComponent($0) }.filter(FSScan.exists)
-        let taken = Set((profile + knownCaches).map(\.path))
+        let taken = Set((profile + knownCaches).map { $0.path.lowercased() })
 
         found.append((.container, byID(.containers)))
-        found.append((.support, unique(byID(.support) + byName(.support)).filter { !taken.contains($0.path) }))
+        found.append((.support, unique(byID(.support) + byName(.support)).filter { !taken.contains($0.path.lowercased()) }))
         found.append((.profile, profile))
         found.append((.caches, unique(byID(.caches) + byName(.caches) + knownCaches)))
         found.append((.preferences, unique(
@@ -229,11 +255,13 @@ public struct AppFootprint: Sendable {
         found.append((.launchAgents, index.userAgents.filter { AppMatch.labelBelongs($0.label, to: id) }.map(\.url)))
         if includeSystem { found.append((.system, systemPaths(id))) }
 
-        var parts = found.compactMap { kind, paths in part(kind, paths, app: app) }
         for url in index.userFolderEntries where app.names.contains(where: { AppMatch.isUserLibrary(url.lastPathComponent, appName: $0) }) {
-            if let p = part(.yourFiles, [url], app: app) { parts.append(p) }
+            found.append((.yourFiles, [url]))
         }
-        return parts
+        return found.compactMap { kind, paths in
+            let real = paths.filter { kind == .bundle || !FSScan.isSymlink($0) }
+            return real.isEmpty ? nil : (kind: kind, paths: real)
+        }
     }
 
     /// What the app installed for every user. Exact bundle ID only: these are removed by
@@ -250,9 +278,6 @@ public struct AppFootprint: Sendable {
     }
 
     private func part(_ kind: AppPart.Kind, _ paths: [URL], app: AppBundleInfo) -> AppPart? {
-        // A link is never followed and never removed on an app's behalf: it may point at
-        // something that belongs to someone else.
-        let paths = paths.filter { kind == .bundle || !FSScan.isSymlink($0) }
         guard let first = paths.first else { return nil }
 
         var measure = FSMeasure()
@@ -263,8 +288,7 @@ public struct AppFootprint: Sendable {
         var blocked: String?
         if kind != .system {
             let safety = PathSafety(env: env)
-            let rules = RuleEvaluator(env: env, exclusions: exclusions)
-            if paths.contains(where: rules.isExcluded) {
+            if paths.contains(where: { Self.touchesExclusion($0, exclusions, env) }) {
                 blocked = "Excluded in Settings"
             } else if paths.contains(where: { !safety.isSafe($0, method: .trash) }) {
                 blocked = "Protected. Sauber never removes it"
@@ -272,7 +296,9 @@ public struct AppFootprint: Sendable {
                 blocked = "Holds \(inside), which Sauber never removes"
             }
         }
-        if blocked == nil, !mayRead || (measure.unreadable > 0 && measure.files == 0) {
+        // An app's data that could be read only in part may hold anything: it stays.
+        let wasRead = mayRead && (measure.unreadable == 0 || (measure.files > 0 && contents == nil))
+        if blocked == nil, !wasRead {
             blocked = "Needs Full Disk Access to be read"
         }
 
@@ -311,15 +337,27 @@ public struct AppFootprint: Sendable {
             }
         }
 
-        let hasDocuments = contents?.documents ?? false
+        // Scripts in this folder are ones the user put there: a sandboxed app cannot write to it.
+        let hasDocuments = contents?.documents ?? (kind == .scripts && measure.files > 0)
         let holdsData = kind == .yourFiles || kind == .profile || hasDocuments
         return AppPart(
             id: kind == .yourFiles ? "yourFiles:" + first.path : kind.rawValue,
             kind: kind, title: title, evidence: evidence, paths: paths, bytes: measure.bytes,
             // Files in /Library are deleted by root, not moved to the Trash, so the user
-            // ticks them. Everything else of the app's own goes with it.
-            selected: blocked == nil && !holdsData && kind != .system,
+            // ticks them. The same for a folder that could be read only in part. Everything
+            // else of the app's own goes with it.
+            selected: blocked == nil && !holdsData && kind != .system && (kind == .bundle || measure.unreadable == 0),
             blocked: blocked, changed: contents.map(\.newest) ?? measure.newest, hasDocuments: hasDocuments)
+    }
+
+    /// Whether something is at, below or around a path the user excluded. The engine asks the
+    /// same question; asking here means such a part is never offered.
+    static func touchesExclusion(_ url: URL, _ exclusions: [String], _ env: SystemEnvironment) -> Bool {
+        let path = url.standardizedFileURL.path.lowercased()
+        return exclusions.contains { raw in
+            let ex = env.expand(raw).standardizedFileURL.path.lowercased()
+            return path == ex || path.hasPrefix(ex + "/") || ex.hasPrefix(path + "/")
+        }
     }
 
     /// What a folder of an app's data holds besides settings and caches.
@@ -334,8 +372,10 @@ public struct AppFootprint: Sendable {
     }
 
     /// Files that only sit in a folder somebody's data is in: a PostgreSQL or MySQL database,
-    /// a Minecraft world.
-    static let dataMarkers: Set<String> = ["pg_version", "ibdata1", "level.dat"]
+    /// a Minecraft world, a browser's bookmarks and passwords, a coin wallet.
+    static let dataMarkers: Set<String> = [
+        "pg_version", "ibdata1", "level.dat", "login data", "places.sqlite", "logins.json", "key4.db", "wallet.dat",
+    ]
     /// macOS keeps this file in every container and rewrites it itself, so its date says
     /// nothing about the app.
     static let containerMetadata = ".com.apple.containermanagerd.metadata.plist"

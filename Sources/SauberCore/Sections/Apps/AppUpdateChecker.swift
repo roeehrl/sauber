@@ -82,6 +82,7 @@ public struct AppcastItem: Sendable, Equatable {
     /// The version people read.
     public var shortVersion: String?
     public var minimumSystem: String?
+    public var maximumSystem: String?
     /// "beta" and the like. Releases on a channel are not offered to everyone.
     public var channel: String?
     public var os: String?
@@ -104,8 +105,9 @@ public enum Appcast {
         items
             .filter { $0.channel == nil && ($0.os == nil || $0.os?.lowercased() == "macos") }
             .filter { item in
-                guard let need = item.minimumSystem, !need.isEmpty else { return true }
-                return VersionCompare.compare(need, system) != .orderedDescending
+                if let least = item.minimumSystem, VersionCompare.compare(least, system) == .orderedDescending { return false }
+                if let most = item.maximumSystem, VersionCompare.compare(most, system) == .orderedAscending { return false }
+                return true
             }
             .max { VersionCompare.compare($0.version, $1.version) == .orderedAscending }
     }
@@ -140,13 +142,15 @@ public enum Appcast {
         func parser(_ parser: XMLParser, didEndElement name: String, namespaceURI: String?, qualifiedName: String?) {
             let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
             switch name {
-            case "sparkle:version", "sparkle:shortVersionString", "sparkle:minimumSystemVersion", "sparkle:channel":
+            case "sparkle:version", "sparkle:shortVersionString", "sparkle:minimumSystemVersion",
+                 "sparkle:maximumSystemVersion", "sparkle:channel":
                 if !value.isEmpty { current?[name] = value }
             case "item":
                 if let c = current, let version = c["sparkle:version"], !version.isEmpty {
                     items.append(AppcastItem(
                         version: version, shortVersion: c["sparkle:shortVersionString"],
-                        minimumSystem: c["sparkle:minimumSystemVersion"], channel: c["sparkle:channel"], os: c["sparkle:os"]))
+                        minimumSystem: c["sparkle:minimumSystemVersion"], maximumSystem: c["sparkle:maximumSystemVersion"],
+                        channel: c["sparkle:channel"], os: c["sparkle:os"]))
                 }
                 current = nil
             default: break
@@ -165,6 +169,9 @@ public struct StoreListing: Sendable, Equatable {
     public var trackID: Int?
     /// Who sells it: the vendor's name for an app the store signed.
     public var seller: String?
+    /// The store answered with the Mac app. Some apps (WhatsApp) are sold as one app for every
+    /// device, and for those it describes only the iPhone one.
+    public var isMac: Bool
 
     /// The app's page, opened in the App Store app.
     public var pageURL: URL? {
@@ -185,19 +192,21 @@ public enum StoreLookup {
         return c?.url
     }
 
-    /// The Mac apps in the store's answer, or nil when the answer is not one.
+    /// The apps in the store's answer, Mac apps first, or nil when it is not an answer.
     public static func listings(_ data: Data) -> [StoreListing]? {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let results = root["results"] as? [[String: Any]]
         else { return nil }
-        return results.compactMap { r in
-            guard (r["kind"] as? String) == "mac-software",
+        let all = results.compactMap { r -> StoreListing? in
+            guard let kind = r["kind"] as? String, kind == "mac-software" || kind == "software",
                   let id = r["bundleId"] as? String, let version = r["version"] as? String, !version.isEmpty
             else { return nil }
             return StoreListing(
                 bundleID: id, version: version, trackID: (r["trackId"] as? NSNumber)?.intValue,
-                seller: (r["artistName"] as? String) ?? (r["sellerName"] as? String))
+                seller: (r["artistName"] as? String) ?? (r["sellerName"] as? String),
+                isMac: kind == "mac-software")
         }
+        return all.filter(\.isMac) + all.filter { !$0.isMac }
     }
 }
 
@@ -209,10 +218,14 @@ public struct BrewCask: Sendable, Equatable {
     public var token: String
     /// The file names of the apps it installed: "Google Chrome.app".
     public var apps: [String]
+    /// For a cask that runs an installer and so names no app: the bundle and package IDs its
+    /// receipt lists.
+    public var ids: [String]
 
-    public init(token: String, apps: [String]) {
+    public init(token: String, apps: [String], ids: [String] = []) {
         self.token = token
         self.apps = apps
+        self.ids = ids
     }
 }
 
@@ -224,7 +237,8 @@ public enum BrewCasks {
             for folder in FSScan.children(env.expand(root)) where FSScan.isFolder(folder) {
                 let token = folder.lastPathComponent
                 guard isToken(token) else { continue }
-                var apps = receiptApps(folder.appendingPathComponent(".metadata/INSTALL_RECEIPT.json"))
+                let artifacts = receiptArtifacts(folder.appendingPathComponent(".metadata/INSTALL_RECEIPT.json"))
+                var apps = receiptApps(artifacts)
                 if apps.isEmpty {
                     // Homebrew before receipts: the app, or a link to it, sits in the version folder.
                     apps = FSScan.children(folder)
@@ -233,17 +247,30 @@ public enum BrewCasks {
                         .map(\.lastPathComponent)
                         .filter { $0.lowercased().hasSuffix(".app") }
                 }
-                if !apps.isEmpty { out.append(BrewCask(token: token, apps: apps)) }
+                let ids = apps.isEmpty ? receiptIDs(artifacts) : []
+                if !apps.isEmpty || !ids.isEmpty { out.append(BrewCask(token: token, apps: apps, ids: ids)) }
             }
         }
         return out
     }
 
-    private static func receiptApps(_ file: URL) -> [String] {
+    private static func receiptArtifacts(_ file: URL) -> [[String: Any]] {
         guard let data = try? Data(contentsOf: file),
-              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let artifacts = root["uninstall_artifacts"] as? [[String: Any]]
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
         else { return [] }
+        return root["uninstall_artifacts"] as? [[String: Any]] ?? []
+    }
+
+    /// `uninstall quit: "com.foo.app", pkgutil: "com.foo.app"`: each is one ID or a list.
+    private static func receiptIDs(_ artifacts: [[String: Any]]) -> [String] {
+        artifacts
+            .flatMap { $0["uninstall"] as? [[String: Any]] ?? [] }
+            .flatMap { step in
+                ["quit", "pkgutil"].flatMap { key in (step[key] as? [String]) ?? (step[key] as? String).map { [$0] } ?? [] }
+            }
+    }
+
+    private static func receiptApps(_ artifacts: [[String: Any]]) -> [String] {
         var out: [String] = []
         for artifact in artifacts {
             guard let app = artifact["app"] as? [Any] else { continue }
@@ -357,16 +384,18 @@ public struct AppUpdateChecker: Sendable {
         return "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
     }
 
-    /// The cask that installed an app, by the app's file name.
-    public func cask(for appURL: URL) -> BrewCask? {
+    /// The cask that installed an app, by the app's file name, or for a cask that names no app
+    /// by its bundle ID.
+    public func cask(for appURL: URL, bundleID: String) -> BrewCask? {
         let name = appURL.lastPathComponent
         return casks.first { $0.apps.contains { $0.caseInsensitiveCompare(name) == .orderedSame } }
+            ?? casks.first { $0.ids.contains { $0.caseInsensitiveCompare(bundleID) == .orderedSame } }
     }
 
     public func check(_ subjects: [Subject]) async -> Result {
         let store = subjects.filter(\.hasStoreReceipt)
         let others = subjects.filter { !$0.hasStoreReceipt }
-        let withCask = others.filter { cask(for: $0.url) != nil }
+        let withCask = others.filter { cask(for: $0.url, bundleID: $0.bundleID) != nil }
 
         async let storeAnswer = checkStore(store)
         async let feedAnswer = checkFeeds(others.filter { $0.feedURL != nil })
@@ -453,6 +482,13 @@ public struct AppUpdateChecker: Sendable {
                     continue
                 }
                 if let seller = listing.seller, !seller.isEmpty { result.sellers[app.appID] = seller }
+                // The same number on every device is the newest one. A different one says
+                // nothing about the Mac app, which may come out later or not at all.
+                if !listing.isMac {
+                    result.states[app.appID] = VersionCompare.compare(listing.version, app.version) == .orderedSame
+                        ? .upToDate : .unknown("The App Store gives only the version of its iPhone app")
+                    continue
+                }
                 if VersionCompare.isNewer(listing.version, than: app.version), let page = listing.pageURL {
                     result.states[app.appID] = .available(AppUpdate(
                         id: app.appID, name: app.name, bundleID: app.bundleID, installedVersion: app.version,
@@ -480,7 +516,7 @@ public struct AppUpdateChecker: Sendable {
         let outdated = (answer ?? nil).flatMap(BrewCasks.outdated)
         var out: [String: AppUpdateState] = [:]
         for app in apps {
-            guard let cask = cask(for: app.url) else { continue }
+            guard let cask = cask(for: app.url, bundleID: app.bundleID) else { continue }
             guard let outdated else {
                 out[app.appID] = .unknown("Homebrew did not answer")
                 continue

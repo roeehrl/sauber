@@ -138,6 +138,9 @@ import Testing
         let missing = subject("Missing", id: "com.store.missing", version: "1.0", store: true)
         let phone = subject("Phone", id: "com.store.phone", version: "1.0", store: true)
         let result = await checker.check([newer, same, missing, phone])
+        // One app for every device, at the same version here: that is the newest there is.
+        let level = subject("Level", id: "com.store.phone", version: "9.0", store: true)
+        #expect(await AppUpdateChecker(fetch: Self.fetch).check([level]).states[level.appID] == .upToDate)
 
         let update = try #require(result.states[newer.appID]?.update)
         #expect(update.availableVersion == "1.2")
@@ -189,6 +192,10 @@ import Testing
             .write(to: f.base.appendingPathComponent("\(room)/renamed/.metadata/INSTALL_RECEIPT.json"))
         // A cask from before receipts: the app sits in the version folder.
         try f.systemFile("\(room)/bar-app/1.0/Bar.app/Contents/Info.plist")
+        // A cask that ran an installer: its receipt names IDs instead of an app.
+        try f.systemFile("\(room)/windows-app/.metadata/INSTALL_RECEIPT.json")
+        try Data(#"{"uninstall_artifacts": [{"uninstall": [{"pkgutil": "com.vendor.remote", "quit": ["com.vendor.helper"]}]}]}"#.utf8)
+            .write(to: f.base.appendingPathComponent("\(room)/windows-app/.metadata/INSTALL_RECEIPT.json"))
         // A cask that installed no app is of no interest.
         try f.systemFile("\(room)/some-tools/2.0/bin/tool")
 
@@ -197,7 +204,12 @@ import Testing
             BrewCask(token: "bar-app", apps: ["Bar.app"]),
             BrewCask(token: "foo-app", apps: ["Foo.app"]),
             BrewCask(token: "renamed", apps: ["Renamed.app"]),
+            BrewCask(token: "windows-app", apps: [], ids: ["com.vendor.helper", "com.vendor.remote"]),
         ])
+        let checker = AppUpdateChecker(fetch: nil, casks: casks)
+        let remote = URL(fileURLWithPath: "/Applications/Remote.app")
+        #expect(checker.cask(for: remote, bundleID: "com.vendor.remote")?.token == "windows-app")
+        #expect(checker.cask(for: remote, bundleID: "com.vendor.remote2") == nil)
     }
 
     @Test func onlyRealCaskNamesReachACommand() {

@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 /// The questions the scanner asks of the running system, as closures, so tests can answer
@@ -135,13 +136,20 @@ public struct ApplicationsScanner: Sendable {
             }
         }
         var found = apps.compactMap { $0 }
-        Self.markShared(&found)
+        // Apps deeper down are not listed, but what they use is not up for removal either.
+        let deeper = AppBundleReader.allBundles(env)
+            .filter { !seen.contains($0.standardizedFileURL.path) }
+            .compactMap(AppBundleReader.info)
+        Self.markShared(&found, others: deeper.map { info in
+            OtherApp(url: info.url, bundleID: info.bundleID,
+                     paths: footprint.locate(info).filter { $0.kind != .bundle }.flatMap(\.paths))
+        })
 
         progress("Looking for leftovers of removed apps")
         let leftovers = Task.isCancelled ? [] : LeftoverFinder(
             env: env, index: index, exclusions: exclusions, readContainers: access != .missing,
             isRegistered: probes.isRegistered
-        ).find(installed: infos.map(\.bundleID), running: running)
+        ).find(installed: (infos + deeper).map(\.bundleID) + AppBundleReader.componentIDs(env), running: running)
 
         if !Task.isCancelled, probes.fetch != nil || probes.brewOutdated != nil {
             progress("\(ByteFormat.count(found.count)) apps read · checking for updates")
@@ -177,7 +185,8 @@ public struct ApplicationsScanner: Sendable {
         let signature = probes.signature(info.url)
         let installed = probes.dateAdded(info.url)
         let isRunning = running.contains(info.bundleID.lowercased())
-        let protection = Self.protection(info, env: context.env, ownBundle: probes.ownBundle)
+        let protection = Self.protection(
+            info, env: context.env, ownBundle: probes.ownBundle, exclusions: footprint.exclusions)
         let parts = footprint.parts(for: info)
 
         // Spotlight only notes an app the user opened by hand. One that starts at login, or
@@ -188,7 +197,7 @@ public struct ApplicationsScanner: Sendable {
         // An app that was never opened counts from the day it arrived. With no date at all
         // there is nothing to go on, and it is not called unused.
         let lastSign = [lastOpened, installed].compactMap { $0 }.max()
-        let source: AppSource = info.hasStoreReceipt ? .appStore : (checker.cask(for: info.url) != nil ? .homebrew : .direct)
+        let source: AppSource = info.hasStoreReceipt ? .appStore : (checker.cask(for: info.url, bundleID: info.bundleID) != nil ? .homebrew : .direct)
 
         return InstalledApp(
             id: info.url.path, name: info.name, bundleID: info.bundleID, version: info.version, build: info.build,
@@ -196,24 +205,38 @@ public struct ApplicationsScanner: Sendable {
             teamID: signature?.teamID, source: source, url: info.url, lastOpened: lastOpened, installed: installed,
             isRunning: isRunning,
             isUnused: protection == nil && !isRunning && (lastSign.map { $0 < cutoff } ?? false),
-            protection: protection, parts: parts)
+            protection: protection, parts: parts, needsAdministrator: access(info.url.path, W_OK) != 0)
     }
 
     /// Why an app is never offered for removal, or nil when it may be.
     ///
     /// Apple's own apps are left alone unless the App Store installed them: iMovie and
-    /// GarageBand come and go like any other app, Safari and Xcode's system pieces do not.
-    public static func protection(_ info: AppBundleInfo, env: SystemEnvironment, ownBundle: URL? = nil) -> String? {
+    /// GarageBand come and go like any other app, Safari does not.
+    public static func protection(
+        _ info: AppBundleInfo, env: SystemEnvironment, ownBundle: URL? = nil, exclusions: [String] = []
+    ) -> String? {
         if info.bundleID.caseInsensitiveCompare(AppInfo.bundleID) == .orderedSame { return "This is Sauber" }
         if let ownBundle, ownBundle.standardizedFileURL.path == info.url.standardizedFileURL.path { return "This is Sauber" }
         if env.isRealRoot, info.url.resolvingSymlinksInPath().path.hasPrefix("/System/") { return "Part of macOS" }
-        if AppBundleReader.isAppleID(info.bundleID), !info.hasStoreReceipt { return "Part of macOS" }
+        if AppBundleReader.isAppleID(info.bundleID), !info.hasStoreReceipt { return "An Apple app from outside the App Store" }
+        if AppFootprint.touchesExclusion(info.url, exclusions, env) { return "Excluded in Settings" }
         return nil
+    }
+
+    /// An installed app that is not in the list, and what it keeps in the user's folders.
+    struct OtherApp {
+        var url: URL
+        var bundleID: String
+        var paths: [URL]
     }
 
     /// Two copies of an app share one set of data. Removing the data with one copy would
     /// take it from the other, so anything claimed twice is kept.
-    static func markShared(_ apps: inout [InstalledApp]) {
+    static func markShared(_ apps: inout [InstalledApp], others: [OtherApp] = []) {
+        var elsewhere: [String: URL] = [:]
+        for other in others {
+            for path in other.paths { elsewhere[path.standardizedFileURL.path] = other.url }
+        }
         var owners: [String: [Int]] = [:]
         for (i, app) in apps.enumerated() {
             for part in app.parts where part.kind != .bundle {
@@ -221,15 +244,14 @@ public struct ApplicationsScanner: Sendable {
             }
         }
         var ids: [String: Int] = [:]
-        for app in apps { ids[app.bundleID.lowercased(), default: 0] += 1 }
+        for id in apps.map(\.bundleID) + others.map(\.bundleID) { ids[id.lowercased(), default: 0] += 1 }
         for i in apps.indices {
             apps[i].hasOtherCopy = (ids[apps[i].bundleID.lowercased()] ?? 0) > 1
             for p in apps[i].parts.indices where apps[i].parts[p].kind != .bundle {
-                let others = apps[i].parts[p].paths
-                    .flatMap { owners[$0.standardizedFileURL.path] ?? [] }
-                    .filter { $0 != i }
-                guard let other = others.first else { continue }
-                apps[i].parts[p].blocked = "Also used by \(apps[other].url.lastPathComponent) in \(apps[other].url.deletingLastPathComponent().lastPathComponent)"
+                let paths = apps[i].parts[p].paths.map(\.standardizedFileURL.path)
+                let listed = paths.flatMap { owners[$0] ?? [] }.first { $0 != i }.map { apps[$0].url }
+                guard let other = listed ?? paths.lazy.compactMap({ elsewhere[$0] }).first else { continue }
+                apps[i].parts[p].blocked = "Also used by \(other.lastPathComponent) in \(other.deletingLastPathComponent().lastPathComponent)"
                 apps[i].parts[p].selected = false
             }
         }
