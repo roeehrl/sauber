@@ -130,8 +130,13 @@ import Testing
         let bin = folder.url.appendingPathComponent("bin")
         try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
         let gh = bin.appendingPathComponent("gh")
-        // A stand-in for the GitHub tool: it answers `gh auth token` and nothing else.
-        try Data("#!/bin/sh\n[ \"$1 $2\" = \"auth token\" ] || exit 2\necho ghp_from_the_tool\n".utf8).write(to: gh)
+        // A stand-in for the GitHub tool, signed in to a company's own server too. Like the
+        // real one it answers with that server's token unless a host is named.
+        try Data("""
+            #!/bin/sh
+            [ "$1 $2" = "auth token" ] || exit 2
+            [ "$3 $4" = "--hostname github.com" ] && echo ghp_from_the_tool || echo ghp_of_the_company
+            """.utf8).write(to: gh)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: gh.path)
 
         let context = AppContext.fixture(home: folder.home, tools: [bin])

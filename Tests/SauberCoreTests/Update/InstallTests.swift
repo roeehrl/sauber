@@ -65,11 +65,12 @@ import Testing
 
     private func updater(
         system: UpdateSystem? = nil, key: String?? = nil, bundle: URL?? = nil, current: String = "1.4.2",
+        exchange: @escaping BundleSwap.Exchange = BundleSwap.posixExchange,
         rename: @escaping BundleSwap.Rename = BundleSwap.posixRename
     ) -> Updater {
         Updater(context: context, parts: UpdateParts(
             transport: github, tokens: MemoryTokenStore("ghp_token"), system: system ?? self.system(),
-            publicKey: key ?? release.publicKey, currentVersion: current, bundle: bundle ?? installed, rename: rename))
+            publicKey: key ?? release.publicKey, currentVersion: current, bundle: bundle ?? installed, exchange: exchange, rename: rename))
     }
 
     private func latest() async throws -> Release {
@@ -255,7 +256,7 @@ import Testing
         let events = EventLog()
         let release = try await latest()
         await #expect(throws: UpdateError.self) {
-            try await updater(rename: failingSecond).install(release) { events.add($0) }
+            try await updater(exchange: { _, _ in throw POSIXError(.ENOTSUP) }, rename: failingSecond).install(release) { events.add($0) }
         }
         #expect(UpdateCheckStep.allCases.allSatisfy { events.state(of: $0) == .passed })
         #expect(appVersion(at: installed) == "1.4.2", "the old app is back in its place")
@@ -272,7 +273,7 @@ import Testing
             if calls.next() > 1 { throw POSIXError(.EIO) }
             try BundleSwap.posixRename(from, to)
         }
-        let updater = updater(rename: onlyFirst)
+        let updater = updater(exchange: { _, _ in throw POSIXError(.ENOTSUP) }, rename: onlyFirst)
         let release = try await latest()
         await #expect(throws: UpdateError.self) { try await updater.install(release) }
         #expect(!FSScan.exists(installed))

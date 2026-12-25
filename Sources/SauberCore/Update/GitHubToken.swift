@@ -106,8 +106,10 @@ public struct GitHubToken: Sendable {
     public func find() async -> (token: String, origin: Origin)? {
         guard !env.isDemo else { return nil }
         if let stored = store.read() { return (stored, .keychain) }
+        // The host is named: without it the tool may answer with the token of a company's own
+        // GitHub server, which is nobody else's business.
         guard let gh = env.tool("gh"),
-              let out = try? await ProcessRunner.run(gh, ["auth", "token"], timeout: 10), out.ok,
+              let out = try? await ProcessRunner.run(gh, ["auth", "token", "--hostname", "github.com"], timeout: 10), out.ok,
               let token = Self.clean(out.trimmed)
         else { return nil }
         return (token, .githubCLI)

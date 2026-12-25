@@ -52,7 +52,7 @@ version_of() { plutil -extract CFBundleShortVersionString raw "$1/Contents/Info.
 # The old app runs with a home folder of its own, so its state and log stay out of the real
 # ones. Its Keychain is then not the real one either, so the token it needs for the private
 # repository is handed over the way the GitHub tool reads it: in GH_TOKEN.
-token="$(gh auth token)" || fail "gh is not signed in; run: gh auth login"
+token="$(gh auth token --hostname github.com)" || fail "gh is not signed in; run: gh auth login"
 old_sauber() {
   env HOME="$work/home" CFFIXED_USER_HOME="$work/home" GH_TOKEN="$token" "$cli" "$@"
 }

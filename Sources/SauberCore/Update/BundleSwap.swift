@@ -1,20 +1,35 @@
 import Darwin
 import Foundation
 
-/// Puts a new app where the installed one is, with two renames, and puts the old one back
-/// if the second rename fails. Renames within one folder tree on one volume are atomic, so
-/// at no moment is there half an app.
+/// Puts a new app where the installed one is. The two change places in one step, so at no
+/// moment is there half an app, or none. A volume that cannot do that gets two renames, and
+/// the old app is put back if the second one fails.
 public enum BundleSwap {
     /// Moves something to a new name on the same volume.
     public typealias Rename = @Sendable (_ from: URL, _ to: URL) throws -> Void
+    /// Makes two things on the same volume change places.
+    public typealias Exchange = @Sendable (_ one: URL, _ other: URL) throws -> Void
 
     /// - `installed`: the app in its place, for example /Applications/Sauber.app.
     /// - `staged`: the verified new app, in the work folder beside it.
-    /// - `aside`: where the old app goes, also in the work folder. Nothing may be there.
+    /// - `aside`: where the old app goes if it takes two renames, also in the work folder.
+    ///   Nothing may be there.
     ///
-    /// On return the new app is at `installed` and the old one at `aside`. On a throw, the
-    /// old app is at `installed` again (unless the error says otherwise).
-    public static func swap(installed: URL, staged: URL, aside: URL, rename: Rename = posixRename) throws {
+    /// On return the new app is at `installed` and the old one in the work folder, at
+    /// `staged` or at `aside`. On a throw, the old app is at `installed` (unless the error
+    /// says otherwise).
+    public static func swap(
+        installed: URL, staged: URL, aside: URL, exchange: Exchange = posixExchange, rename: Rename = posixRename
+    ) throws {
+        do {
+            try exchange(staged, installed)
+            return
+        } catch let error as POSIXError where error.code == .ENOTSUP || error.code == .EINVAL {
+            // Not on this volume. Nothing has changed: go the long way.
+        } catch {
+            throw UpdateError.cannotReplace(
+                "\(installed.path) could not be exchanged for the new version (\(UpdateError.text(error)))")
+        }
         do {
             try rename(installed, aside)
         } catch {
@@ -32,6 +47,14 @@ public enum BundleSwap {
                         + "(\(UpdateError.text(error))); it is at \(aside.path)")
             }
             throw UpdateError.swapFailed(why)
+        }
+    }
+
+    /// renamex_np(2) with RENAME_SWAP: both change places or neither does, also when the Mac
+    /// loses power in the middle.
+    public static let posixExchange: Exchange = { one, other in
+        guard renamex_np(one.path, other.path, UInt32(RENAME_SWAP)) == 0 else {
+            throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
         }
     }
 
