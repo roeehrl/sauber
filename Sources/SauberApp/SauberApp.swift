@@ -49,14 +49,22 @@ enum Main {
     /// Access and its notification is Sauber's, but nothing of it shows: no window, no Dock
     /// icon. Ends with the scan's exit status.
     private static func scheduledScan() -> Never {
-        NSApplication.shared.setActivationPolicy(.prohibited)
-        let cli = SauberCLI(context: .live(helper: HelperFactory.make()))
+        // As long as there is no NSApplication, macOS does not count this program as an open
+        // Sauber. That matters: opening Sauber during the scan would otherwise go to this
+        // program, which has nothing to show, and fail.
+        let context = AppContext.commandLine(helper: HelperFactory.make())
+        let env = context.env
+        let cli = SauberCLI(context: context, notify: { notice in
+            // The scan is done. Notification Centre deals with an app, so be one now, without
+            // a Dock icon, for the moment it takes.
+            await MainActor.run { _ = NSApplication.shared.setActivationPolicy(.prohibited) }
+            await UserNotifier.post(notice, env: env)
+        })
         let work = Task.detached { await cli.run(ScheduledScan.command) }
         let signals = StopSignals(stopping: work)
         Task.detached { exit(await work.value) }
-        // The list of open apps, which decides what a clean leaves alone, and Notification
-        // Centre both need the main run loop to turn. The port keeps it from ending for want
-        // of something to wait for.
+        // Notification Centre and AppKit need the main run loop to turn. The port keeps it
+        // from ending for want of something to wait for.
         RunLoop.main.add(Port(), forMode: .default)
         while true {
             withExtendedLifetime(signals) { _ = RunLoop.main.run(mode: .default, before: .distantFuture) }

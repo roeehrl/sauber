@@ -232,7 +232,8 @@ public enum SectionScan {
         let summary = await DeveloperCleaner(context: own, runningCommands: { await running(env) })
             .clean(report, selection: selection, dryRun: dryRun)
         for var entry in await entries.entries() {
-            entry.title = logTitle
+            // Stopping the Gradle daemons has an entry of its own, which says so.
+            if entry.title == "Clean Developer" { entry.title = logTitle }
             await context.log.record(entry)
         }
         return summary

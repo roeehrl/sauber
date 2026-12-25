@@ -27,14 +27,15 @@ private struct CLIHarness {
         let (out, err, scans, notices, updates) = (self.out, self.err, self.scans, self.notices, self.updates)
         let (outcome, updateStatus) = (self.outcome, self.updateStatus)
         let running = self.running
+        // The command as it is shipped, for the scan it does when it is given no other.
+        let shipped = SauberCLI(context: context, running: { _ in running })
         let cli = SauberCLI(
             context: context,
             io: CLIIO(out: { out.add($0) }, err: { err.add($0) }),
             scan: { context, sections, scheduled, progress in
                 scans.add(sections)
                 if let outcome { return outcome }
-                return await SectionScan.run(
-                    context: context, sections: sections, scheduled: scheduled, running: { _ in running }, progress: progress)
+                return await shipped.scan(context, sections, scheduled, progress)
             },
             notify: { notices.add($0) },
             update: { arguments, _ in

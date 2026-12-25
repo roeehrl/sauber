@@ -170,6 +170,9 @@ public struct ScheduleInstaller: Sendable {
         return isLoaded
     }
 
+    /// True when there is a launch agent of Sauber's at all, whatever it says.
+    public var hasAgent: Bool { !env.isDemo && FSScan.exists(plistURL) }
+
     /// Makes the launch agent match the settings: installed when the weekly scan is on,
     /// gone when it is off. Outside the app there is no program to schedule, so nothing is
     /// changed and the error says so.

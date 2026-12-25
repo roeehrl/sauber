@@ -11,7 +11,7 @@ import SauberCore
 //   sauber help [command]
 
 let arguments = Array(CommandLine.arguments.dropFirst())
-let cli = SauberCLI(context: .live(helper: HelperFactory.make()))
+let cli = SauberCLI(context: .commandLine(helper: HelperFactory.make()))
 let work = Task { await cli.run(arguments) }
 
 // `sauber update` asks a question and is left to end as usual.
