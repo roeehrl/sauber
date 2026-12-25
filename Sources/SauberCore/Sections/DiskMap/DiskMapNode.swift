@@ -208,17 +208,16 @@ public struct DiskMapNode: Sendable, Codable, Equatable, Identifiable {
         return sorted
     }
 
-    /// Puts every byte below into one state. Used once a build folder's project has been
-    /// dated and the folder is known to be stale or fresh.
+    /// Gives every byte below that has no state yet the state of a verdict. Used once a build
+    /// folder's project has been dated and the folder is known to be stale or fresh. What
+    /// already has a state is something the user excluded, and stays as it is.
     mutating func settle(_ verdict: DiskMapVerdict) {
-        keepBytes = 0
-        reviewBytes = 0
-        safeBytes = 0
-        let all = bytes
-        bytes = 0
-        add(all, verdict.state)
+        let waiting = bytes - keepBytes - reviewBytes - safeBytes
+        guard waiting > 0 else { return }
+        bytes -= waiting
+        add(waiting, verdict.state)
         section = verdict.state == .keep ? nil : verdict.section
-        reason = verdict.reason
+        reason = isMixed ? nil : verdict.reason
         for i in children.indices { children[i].settle(verdict) }
     }
 }

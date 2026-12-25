@@ -257,6 +257,46 @@ import Testing
         #expect(disk.safeBytes == home.safeBytes)
     }
 
+    @Test func anotherDiskMountedInsideIsNotCounted() throws {
+        let fixture = try DiskMapFixture()
+        try fixture.file("Disk/big.bin", bytes: 65_536)
+        let context = fixture.context()
+        func measure(devices: Set<Int32>) -> DiskMapMeasured {
+            let classifier = DiskMapClassifier(env: context.env, settings: context.settings.value)
+            let plan = DiskMapPlan(
+                classifier: classifier, levels: 4, childLimit: 13, skipped: [], devices: devices, links: DiskMapLinks())
+            let disk = context.env.home.appendingPathComponent("Disk")
+            return DiskMapWalker(plan: plan).walk(disk, level: 1, origin: .root(classifier.start(at: disk)))
+        }
+        var st = stat()
+        #expect(lstat(fixture.home.path, &st) == 0)
+        #expect(measure(devices: [Int32(st.st_dev)]).sums.total >= 65_536)
+        // The same folder, had it been on a disk of its own.
+        let elsewhere = measure(devices: [Int32(st.st_dev) &+ 1])
+        #expect(elsewhere.sums.total < 65_536)
+        #expect(elsewhere.node?.files == 0)
+    }
+
+    @Test func whatIsExcludedInsideABuildFolderIsKept() async throws {
+        let fixture = try DiskMapFixture()
+        try fixture.text("Projects/old/Cargo.toml", "[package]")
+        try fixture.file("Projects/old/target/debug/app", bytes: 65_536)
+        try fixture.file("Projects/old/target/keep/model.bin", bytes: 32_768)
+        fixture.age("Projects/old", days: 90)
+        let context = fixture.context { $0.exclusions = ["~/Projects/old/target/keep"] }
+        let home = context.env.home
+        let root = await DiskMapScanner(context: context).tree(of: home)
+        let excluded = home.appendingPathComponent("Projects/old/target/keep")
+        let target = try #require(root.node(atPath: home.appendingPathComponent("Projects/old/target").path))
+        #expect(root.node(atPath: excluded.path)?.uniformState == .keep)
+        #expect(root.node(atPath: excluded.path)?.section == nil)
+        #expect(target.keepBytes == bytes(excluded))
+        #expect(target.safeBytes == target.bytes - target.keepBytes)
+        #expect(target.safeBytes >= 65_536)
+        #expect(target.reason == nil)
+        #expect(root.safeBytes == target.safeBytes)
+    }
+
     // MARK: - Failing closed
 
     @Test func aFolderThatCannotBeReadIsShownAsSuch() async throws {

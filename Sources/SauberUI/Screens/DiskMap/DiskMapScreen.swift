@@ -71,7 +71,7 @@ private struct DiskMapPane: View {
             .frame(height: 46)
             content
                 .padding(.horizontal, 12)
-                .padding(.bottom, 12)
+                .padding(.bottom, 14)
         }
         // The panel's hairline is drawn over its edge; the design counts it as part of the box.
         .padding(1)
@@ -284,6 +284,6 @@ private struct DiskMapFooter: View {
                 }
             }
         }
-        .frame(height: 72)
+        .frame(height: 76)
     }
 }

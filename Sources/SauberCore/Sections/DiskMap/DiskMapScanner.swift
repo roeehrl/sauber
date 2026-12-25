@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import Synchronization
 
@@ -52,9 +53,10 @@ public struct DiskMapScanner: Sendable {
         let classifier = DiskMapClassifier(env: env, settings: context.settings.value)
         let plan = DiskMapPlan(
             classifier: classifier, levels: max(levels, 1), childLimit: Self.childLimit,
-            // On the startup disk the same files are also reachable below /System/Volumes.
-            // Going in there would count the disk twice.
-            skipped: env.isRealRoot ? ["/System/Volumes"] : [], links: DiskMapLinks())
+            // On the startup disk the same files are also reachable below these. Going in
+            // there would count the disk twice.
+            skipped: env.isRealRoot ? ["/System/Volumes", "/.nofollow", "/.resolve", "/.vol"] : [],
+            devices: Self.devices(for: url, env: env), links: DiskMapLinks())
         let gate = DiskMapGate(width: min(8, max(2, ProcessInfo.processInfo.activeProcessorCount / 2)))
         let measured = await measure(
             url, level: 0, origin: .root(classifier.start(at: url)), fanOut: 2, plan: plan, gate: gate,
@@ -64,6 +66,17 @@ public struct DiskMapScanner: Sendable {
                 progress(p)
             })
         return measured.node ?? empty
+    }
+
+    /// The device numbers that belong to the disk a folder is on. The startup disk is two
+    /// volumes shown as one: the sealed system, and the data that is mounted into it.
+    private static func devices(for folder: URL, env: SystemEnvironment) -> Set<Int32> {
+        var out = Set<Int32>()
+        for path in env.isRealRoot && folder.path == "/" ? ["/", "/System/Volumes/Data"] : [folder.path] {
+            var st = stat()
+            if lstat(path, &st) == 0 { out.insert(Int32(st.st_dev)) }
+        }
+        return out
     }
 
     /// Measures one folder. While `fanOut` is above zero the folders in it are measured as
@@ -88,7 +101,7 @@ public struct DiskMapScanner: Sendable {
             inside.append(DiskMapEntry(e))
             return .skipChildren
         }
-        guard let folderEntry, folderEntry.kind == .folder, !plan.skipped.contains(folderEntry.path) else {
+        guard let folderEntry, folderEntry.kind == .folder, plan.enters(folderEntry.path, device: folderEntry.device) else {
             // A file, a folder that is not there, or one that is not entered: the plain pass
             // deals with all of those.
             return await gate.run { DiskMapWalker(plan: plan).walk(url, level: level, origin: origin) }
@@ -142,8 +155,17 @@ struct DiskMapPlan: Sendable {
     let childLimit: Int
     /// Folders that are counted but not entered.
     let skipped: Set<String>
+    /// The volumes the scan stays on. Every folder measured as a task of its own starts a
+    /// walk of its own, so the walk cannot tell by itself that a folder is another disk.
+    let devices: Set<Int32>
     /// The files with several names that the scan has met so far.
     let links: DiskMapLinks
+
+    /// Whether to go into a folder: not into another disk that is mounted there, and not
+    /// into a place that shows the same files a second time.
+    func enters(_ path: String, device: Int32) -> Bool {
+        devices.contains(device) && !skipped.contains(path)
+    }
 }
 
 /// Remembers the files with more than one name that a scan has met, so each is counted
@@ -222,11 +244,12 @@ struct DiskMapSums: Sendable, Equatable {
         undecided += node.bytes - node.keepBytes - node.reviewBytes - node.safeBytes
     }
 
-    /// Puts everything into one state.
+    /// Puts what was undecided into a state. What is already decided stays: inside a build
+    /// folder that is what the user excluded.
     mutating func settle(_ state: SafetyState) {
-        let all = total
-        self = DiskMapSums()
-        add(all, state)
+        let waiting = undecided
+        undecided = 0
+        add(waiting, state)
     }
 }
 
@@ -290,6 +313,7 @@ struct DiskMapEntry: Sendable {
     let accessed: Date
     let created: Date
     let inode: UInt64
+    let device: Int32
     let links: Int
     let depth: Int
 
@@ -301,6 +325,7 @@ struct DiskMapEntry: Sendable {
         accessed = e.accessed
         created = e.created
         inode = e.inode
+        device = e.device
         links = e.links
         depth = e.depth
     }
@@ -519,9 +544,9 @@ struct DiskMapFrame {
             let latest = [own, m.newest].compactMap { $0 }.max()
             let stale = latest.map { $0 < plan.classifier.staleCutoff } ?? false
             let verdict = stale ? waiting.stale : waiting.fresh
-            m.sums.settle(verdict.state)
             m.mix = .none
-            if m.sums.total > 0 { m.mix.add(verdict.section) }
+            if m.sums.undecided > 0 { m.mix.add(verdict.section) }
+            m.sums.settle(verdict.state)
             m.node?.settle(verdict)
             m.waiting = nil
             // What is in a build folder says nothing about when the project above was last
@@ -594,7 +619,7 @@ struct DiskMapWalker {
                 } else {
                     stack.append(DiskMapFrame(entry, name: url.lastPathComponent, level: level, origin: origin, plan: plan))
                 }
-                return !plan.skipped.isEmpty && plan.skipped.contains(e.path) ? .skipChildren : .proceed
+                return plan.enters(e.path, device: e.device) ? .proceed : .skipChildren
             case .file, .symlink, .other:
                 if stack.isEmpty {
                     // The scan was asked for a file, not a folder.
