@@ -29,7 +29,7 @@ struct OverviewHero<Headline: View, Sub: View, Trailing: View>: View {
     @ViewBuilder let trailing: Trailing
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 32) {
+        HStack(alignment: .bottom, spacing: 18) {
             VStack(alignment: .leading, spacing: 11) {
                 Eyebrow(eyebrow)
                 HStack(alignment: .firstTextBaseline, spacing: 14) { headline }
@@ -78,7 +78,13 @@ struct HeroSentence: View {
     let text: String
 
     var body: some View {
-        Text(text).font(.sb(13)).foregroundStyle(t.ink2).lineLimit(2)
+        ViewThatFits(in: .horizontal) {
+            Text(text).lineLimit(1)
+            // A narrow window: slightly smaller before it takes a second line from the map.
+            Text(text).font(.sb(12)).lineLimit(1)
+            Text(text).lineLimit(2)
+        }
+        .font(.sb(13)).foregroundStyle(t.ink2)
     }
 }
 
