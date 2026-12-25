@@ -158,7 +158,7 @@ import Testing
     @Test func theScheduleIsReportedAsItIs() async throws {
         let fx = try MaintenanceFixture()
         defer { fx.cleanUp() }
-        try fx.tool("/Applications/Sauber.app/Contents/Resources/bin/sauber")
+        try fx.tool("/Applications/Sauber.app/Contents/MacOS/Sauber")
         var settings = SauberSettings()
         settings.weeklyScan = true
         try ScheduleInstaller(env: fx.env, appBundle: fx.url("/Applications/Sauber.app"), userID: 501, launchctl: nil).apply(settings)

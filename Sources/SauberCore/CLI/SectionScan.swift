@@ -84,23 +84,36 @@ public struct ScanResult: Sendable, Codable, Equatable {
 /// A scan result together with what a clean would remove.
 public struct ScanOutcome: Sendable {
     public var result: ScanResult
-    /// One request for everything the scanned sections select without being asked.
-    public var cleanRequests: [CleanRequest]
-    /// Cleans a section does itself, because it checks more right before it removes things
-    /// than the engine can (a build that has started, an app opened since the scan).
+    /// One for each section that selected something without being asked. A section cleans
+    /// itself, because it checks more right before it removes things than the engine can
+    /// (a build that has started, an app opened since the scan).
     public var cleaners: [SectionCleaner]
 
-    public init(result: ScanResult, cleanRequests: [CleanRequest] = [], cleaners: [SectionCleaner] = []) {
+    public init(result: ScanResult, cleaners: [SectionCleaner] = []) {
         self.result = result
-        self.cleanRequests = cleanRequests
         self.cleaners = cleaners
     }
 
-    public var hasSomethingToClean: Bool { !cleanRequests.isEmpty || !cleaners.isEmpty }
+    public var hasSomethingToClean: Bool { !cleaners.isEmpty }
 }
 
-/// Cleans what a section selected, or with `true` only says what that would free.
-public typealias SectionCleaner = @Sendable (_ dryRun: Bool) async -> CleanSummary
+/// Cleans what a section selected, or only says what that would free.
+public struct SectionCleaner: Sendable {
+    /// The title a clean has in the activity log unless it is given another.
+    public static let defaultLogTitle = "Clean from the command line"
+
+    private let clean: @Sendable (_ dryRun: Bool, _ logTitle: String) async -> CleanSummary
+
+    public init(_ clean: @escaping @Sendable (_ dryRun: Bool, _ logTitle: String) async -> CleanSummary) {
+        self.clean = clean
+    }
+
+    /// `logTitle` is what the activity log calls it, so a clean that the schedule did can be
+    /// told from one the user asked for.
+    public func callAsFunction(_ dryRun: Bool, logTitle: String = defaultLogTitle) async -> CleanSummary {
+        await clean(dryRun, logTitle)
+    }
+}
 
 /// Runs the sections' scanners side by side. Reads only.
 public enum SectionScan {
@@ -112,15 +125,20 @@ public enum SectionScan {
     public static let findsSpace: Set<SectionID> = [.systemJunk, .developer, .largeFiles]
 
     /// Scans the given sections at the same time. Sections that have no scanner are left out.
+    ///
+    /// - `scheduled`: the weekly scan, which nobody watches.
+    /// - `running`: lists the running programs right before a clean, or nil when it cannot.
     public static func run(
-        context: AppContext, sections: [SectionID] = scanned,
+        context: AppContext, sections: [SectionID] = scanned, scheduled: Bool = false,
+        running: @escaping @Sendable (SystemEnvironment) async -> [String]? = { await InUse.runningCommands($0) },
         progress: @escaping @Sendable (String) -> Void = { _ in }
     ) async -> ScanOutcome {
         let started = Date()
         let found = await withTaskGroup(of: (SectionID, SectionSummary, SectionCleaner?)?.self) { group in
             for section in sections {
                 group.addTask {
-                    guard let (summary, cleaner) = await scan(section, context: context, progress: progress) else { return nil }
+                    guard let (summary, cleaner) = await scan(
+                        section, context: context, scheduled: scheduled, running: running, progress: progress) else { return nil }
                     return (section, summary, cleaner)
                 }
             }
@@ -141,7 +159,9 @@ public enum SectionScan {
     }
 
     private static func scan(
-        _ section: SectionID, context: AppContext, progress: @escaping @Sendable (String) -> Void
+        _ section: SectionID, context: AppContext, scheduled: Bool,
+        running: @escaping @Sendable (SystemEnvironment) async -> [String]?,
+        progress: @escaping @Sendable (String) -> Void
     ) async -> (SectionSummary, SectionCleaner?)? {
         switch section {
         case .systemJunk:
@@ -149,16 +169,18 @@ public enum SectionScan {
             let report = await scanner.scan(progress: progress)
             let rows = report.items.filter(\.selected)
             guard !rows.isEmpty else { return (SectionSummary(report), nil) }
-            let cleaner: SectionCleaner = { dryRun in
-                await cleanSystemJunk(rows, scanner: scanner, context: context, dryRun: dryRun)
+            let cleaner = SectionCleaner { dryRun, logTitle in
+                await cleanSystemJunk(
+                    rows, scanner: scanner, context: context, running: running, dryRun: dryRun, logTitle: logTitle)
             }
             return (SectionSummary(report), cleaner)
         case .developer:
             let report = await DeveloperScanner(context: context).scan(progress: progress)
             let selection = report.defaultSelection()
             guard !report.selectedParts(selection).isEmpty else { return (SectionSummary(report), nil) }
-            let cleaner: SectionCleaner = { dryRun in
-                await DeveloperCleaner(context: context).clean(report, selection: selection, dryRun: dryRun)
+            let cleaner = SectionCleaner { dryRun, logTitle in
+                await cleanDeveloper(
+                    report, selection: selection, context: context, running: running, dryRun: dryRun, logTitle: logTitle)
             }
             return (SectionSummary(report), cleaner)
         case .largeFiles:
@@ -166,7 +188,7 @@ public enum SectionScan {
         case .applications:
             return (SectionSummary(await ApplicationsScanner(context: context).scan(progress: progress)), nil)
         case .startup:
-            return (SectionSummary(await StartupScanner(context: context).scan(progress: progress)), nil)
+            return (SectionSummary(await StartupScanner(context: context, isWatched: !scheduled).scan(progress: progress)), nil)
         case .protection:
             return (SectionSummary(await ProtectionScanner(context: context).scan(progress: progress)), nil)
         case .overview, .duplicates, .maintenance, .diskMap:
@@ -177,12 +199,13 @@ public enum SectionScan {
     /// The same steps as the app's Clean button: ask again which apps are open, leave out
     /// what a running program uses, and let the helper clear the system's own folders.
     private static func cleanSystemJunk(
-        _ rows: [SystemJunkItem], scanner: SystemJunkScanner, context: AppContext, dryRun: Bool
+        _ rows: [SystemJunkItem], scanner: SystemJunkScanner, context: AppContext,
+        running: @Sendable (SystemEnvironment) async -> [String]?, dryRun: Bool, logTitle: String
     ) async -> CleanSummary {
         let plan = await scanner.cleanRequests(for: rows)
         let (free, held) = InUse.check(
-            plan.requests, running: await InUse.runningCommands(context.env), env: context.env)
-        var summary = await context.engine.run(free, dryRun: dryRun, logTitle: "Clean System Junk")
+            plan.requests, running: await running(context.env), env: context.env)
+        var summary = await context.engine.run(free, dryRun: dryRun, logTitle: logTitle)
         summary.outcomes += plan.held + held
         for row in rows where row.source == .helper {
             if Task.isCancelled { break }
@@ -190,6 +213,27 @@ public enum SectionScan {
             summary.freedBytes += outcome.freedBytes
             summary.removedItems += outcome.removedItems
             summary.outcomes.append(outcome)
+        }
+        return summary
+    }
+
+    /// The section's own cleaner, which looks at more than paths before it removes anything.
+    /// It writes its entry in the log under the title the app uses, so it is handed a log in
+    /// memory and the entry is passed on under `logTitle`.
+    private static func cleanDeveloper(
+        _ report: DeveloperReport, selection: [String: DeveloperSelection], context: AppContext,
+        running: @escaping @Sendable (SystemEnvironment) async -> [String]?, dryRun: Bool, logTitle: String
+    ) async -> CleanSummary {
+        let env = context.env
+        let entries = ActivityLog(directory: nil)
+        let own = AppContext(
+            env: env, paths: context.paths, settings: context.settings, log: entries, journal: context.journal,
+            helper: context.helper, moveToTrash: context.engine.moveToTrash)
+        let summary = await DeveloperCleaner(context: own, runningCommands: { await running(env) })
+            .clean(report, selection: selection, dryRun: dryRun)
+        for var entry in await entries.entries() {
+            entry.title = logTitle
+            await context.log.record(entry)
         }
         return summary
     }

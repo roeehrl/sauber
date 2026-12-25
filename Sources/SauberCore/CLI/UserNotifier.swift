@@ -2,7 +2,7 @@ import Foundation
 import Synchronization
 import UserNotifications
 
-/// Posts a notification from the command line.
+/// Posts the weekly scan's notification.
 public enum UserNotifier {
     /// How a notice reached the user, or why it did not.
     public enum Delivery: Sendable, Equatable {
@@ -13,26 +13,52 @@ public enum UserNotifier {
         case notPosted(String)
     }
 
-    /// Shows `notice` to the user. Tries Notification Centre first, which only works when
-    /// this program runs inside the app's bundle and the user allows Sauber's notifications,
-    /// and falls back to `osascript display notification`.
+    /// What Notification Centre did with a notice.
+    enum CentreAnswer: Sendable, Equatable {
+        case posted
+        /// The user has turned Sauber's notifications off.
+        case refused
+        /// It did not answer in time, or would not take the notice.
+        case unavailable
+    }
+
+    /// Shows `notice` to the user. Notification Centre takes it when this program is the
+    /// app's own, which is how the weekly scan runs. Where it cannot, `osascript display
+    /// notification` stands in. A user who turned Sauber's notifications off gets none, also
+    /// not in another program's name.
     ///
     /// Never posts in the demo or from a stand-in system (tests).
     @discardableResult
     public static func post(_ notice: ScheduledNotice, env: SystemEnvironment) async -> Delivery {
         guard !env.isDemo else { return .notPosted("the demo posts nothing") }
         guard env.isRealRoot else { return .notPosted("not the real system") }
-        if canUseNotificationCenter, await postThroughNotificationCenter(notice) {
-            return .notificationCenter
+        return await deliver(
+            centre: { canUseNotificationCenter ? await postThroughNotificationCenter(notice) : .unavailable },
+            script: { await postThroughScript(notice, env: env) })
+    }
+
+    /// Notification Centre first; the script only when there was no answer from it.
+    static func deliver(
+        centre: @Sendable () async -> CentreAnswer, script: @Sendable () async -> Delivery
+    ) async -> Delivery {
+        switch await centre() {
+        case .posted: .notificationCenter
+        case .refused: .notPosted("Sauber's notifications are turned off in System Settings")
+        case .unavailable: await script()
         }
-        return await postThroughScript(notice, env: env)
+    }
+
+    /// Has macOS ask the user whether Sauber may send notifications, if it has not asked yet.
+    /// Returns at once. Does nothing outside the app, in the demo or on a stand-in system.
+    public static func askPermission(env: SystemEnvironment) {
+        guard !env.isDemo, env.isRealRoot, canUseNotificationCenter else { return }
+        Task { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) }
     }
 
     /// Notification Centre identifies the sender by its bundle. A bare command-line program
     /// has none, and asking for the centre without one stops the program, so check first.
     static var canUseNotificationCenter: Bool {
-        guard let id = Bundle.main.bundleIdentifier else { return false }
-        return !id.isEmpty && Bundle.main.bundleURL.pathExtension == "app"
+        Bundle.main.bundleIdentifier == AppInfo.bundleID && Bundle.main.bundleURL.pathExtension == "app"
     }
 
     /// How long Notification Centre gets to answer. The first time it is asked it puts a
@@ -40,19 +66,20 @@ public enum UserNotifier {
     /// scan must still end.
     static let notificationCenterPatience: Duration = .seconds(20)
 
-    private static func postThroughNotificationCenter(_ notice: ScheduledNotice) async -> Bool {
-        await answer(within: notificationCenterPatience, otherwise: false) {
+    private static func postThroughNotificationCenter(_ notice: ScheduledNotice) async -> CentreAnswer {
+        await answer(within: notificationCenterPatience, otherwise: .unavailable) {
             let center = UNUserNotificationCenter.current()
+            if await center.notificationSettings().authorizationStatus == .denied { return .refused }
             do {
-                guard try await center.requestAuthorization(options: [.alert]) else { return false }
+                guard try await center.requestAuthorization(options: [.alert]) else { return .refused }
                 let content = UNMutableNotificationContent()
                 content.title = notice.title
                 content.body = notice.body
                 // One identifier: a new weekly notice replaces the one from the week before.
                 try await center.add(UNNotificationRequest(identifier: "scheduled-scan", content: content, trigger: nil))
-                return true
+                return .posted
             } catch {
-                return false
+                return .unavailable
             }
         }
     }

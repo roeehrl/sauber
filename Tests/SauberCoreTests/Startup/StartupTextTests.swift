@@ -224,6 +224,25 @@ import Testing
         #expect(StartupMemory.note(agents("a", "c"), now: nextDay.addingTimeInterval(86_400), file: file).isEmpty)
     }
 
+    @Test func whatOnlyTheWeeklyScanSawIsStillNew() {
+        let file = file()
+        defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent().deletingLastPathComponent()) }
+        _ = StartupMemory.note(agents("a"), now: start, file: file)
+        let before = StartupMemory.load(file)
+        let sunday = start.addingTimeInterval(3 * 86_400)
+        #expect(StartupMemory.note(agents("a", "c"), seen: false, now: sunday, file: file) == ["launchAgent:c"])
+        #expect(StartupMemory.load(file) == before)
+        // The user opens the app the day after, because the notification said "1 new".
+        #expect(StartupMemory.note(agents("a", "c"), now: sunday.addingTimeInterval(86_400), file: file) == ["launchAgent:c"])
+    }
+
+    @Test func aWeeklyScanThatIsTheFirstScanGivesTheNextOneSomethingToCompareWith() {
+        let file = file()
+        defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent().deletingLastPathComponent()) }
+        #expect(StartupMemory.note(agents("a"), seen: false, now: start, file: file).isEmpty)
+        #expect(StartupMemory.note(agents("a", "b"), now: start.addingTimeInterval(7 * 86_400), file: file) == ["launchAgent:b"])
+    }
+
     @Test func somethingThatWentAwayAndCameBackIsNewAgain() {
         let file = file()
         defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent().deletingLastPathComponent()) }

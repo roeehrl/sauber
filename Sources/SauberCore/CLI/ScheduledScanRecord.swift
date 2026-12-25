@@ -59,8 +59,8 @@ public struct ScheduledNotice: Sendable, Codable, Equatable {
     }
 }
 
-/// What the last weekly scan found and did. Saved so the app can show it the next time it
-/// opens.
+/// What the last weekly scan found and did, with what the user was told. Kept until the next
+/// weekly scan replaces it.
 public struct ScheduledScanRecord: Sendable, Codable {
     public var result: ScanResult
     /// What was removed after the scan, when Settings asks for that.
