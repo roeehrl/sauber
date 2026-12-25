@@ -9,11 +9,15 @@ import Testing
     @Test func scanningAgainRightAfterStopLooksAtEverySection() async throws {
         let h = try AppHome()
         defer { h.remove() }
-        let app = makeApp(h.context())
+        // A tool that does not end the moment it is told to keeps Developer busy after Stop.
+        let started = h.root.appendingPathComponent("started")
+        let tools = try h.tool("docker", "trap '' TERM; touch '\(started.path)'; /bin/sleep 1; exit 1")
+        let app = makeApp(h.context(tools: [tools]))
         app.startScan()
-        #expect(await becomes { app.developer.phase.isScanning })
+        #expect(await becomes { FSScan.exists(started) })
         app.stopScan()
         #expect(app.phase == .ready)
+        #expect(app.developer.phase.isScanning)
         app.startScan()
         #expect(await becomes { app.phase == .results })
         for m in app.scannedSections { #expect(m.phase == .ready, "\(m.section)") }
