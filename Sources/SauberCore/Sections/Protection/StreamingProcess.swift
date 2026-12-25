@@ -1,0 +1,117 @@
+import Foundation
+
+/// Runs a program and hands over what it prints line by line while it is still running, for
+/// tools that work for minutes. There is no shell in between. Cancelling the task stops the
+/// program.
+enum StreamingProcess {
+    /// Runs `executable` and calls `onLine` for every line of its output and its errors, in
+    /// the order they arrive. Returns the exit status. A `timeout` of nil lets it run until it
+    /// ends or the task is cancelled.
+    static func run(
+        _ executable: URL,
+        _ arguments: [String],
+        timeout: TimeInterval? = nil,
+        onLine: @escaping @Sendable (String) -> Void
+    ) async throws -> Int32 {
+        let handle = Handle()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Int32, Error>) in
+                DispatchQueue.global(qos: .utility).async {
+                    do {
+                        continuation.resume(returning: try runBlocking(executable, arguments, timeout: timeout, handle: handle, onLine: onLine))
+                    } catch {
+                        continuation.resume(throwing: error)
+                    }
+                }
+            }
+        } onCancel: {
+            handle.stop()
+        }
+    }
+
+    private static func runBlocking(
+        _ executable: URL, _ arguments: [String], timeout: TimeInterval?, handle: Handle,
+        onLine: @Sendable (String) -> Void
+    ) throws -> Int32 {
+        let process = Process()
+        process.executableURL = executable
+        process.arguments = arguments
+        // One pipe for both streams keeps the lines in the order the program wrote them.
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = pipe
+        process.standardInput = FileHandle.nullDevice
+        do {
+            try process.run()
+        } catch {
+            throw ProcessRunnerError.cannotStart("\(executable.lastPathComponent): \(error.localizedDescription)")
+        }
+        handle.set(process)
+
+        var timer: DispatchWorkItem?
+        if let timeout {
+            let item = DispatchWorkItem { handle.timeOut() }
+            DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: item)
+            timer = item
+        }
+
+        // Read on this thread until the program closes its end of the pipe.
+        var pending = Data()
+        let reader = pipe.fileHandleForReading
+        while true {
+            let chunk = reader.availableData
+            if chunk.isEmpty { break }
+            pending.append(chunk)
+            while let newline = pending.firstIndex(of: UInt8(ascii: "\n")) {
+                let line = String(decoding: pending[pending.startIndex..<newline], as: UTF8.self)
+                pending.removeSubrange(pending.startIndex...newline)
+                onLine(line.trimmingCharacters(in: CharacterSet(charactersIn: "\r")))
+            }
+        }
+        if !pending.isEmpty { onLine(String(decoding: pending, as: UTF8.self)) }
+
+        process.waitUntilExit()
+        timer?.cancel()
+        if handle.didTimeOut { throw ProcessRunnerError.timedOut(executable.lastPathComponent) }
+        return process.terminationStatus
+    }
+
+    /// Lets the cancellation handler and the timer reach the running program from another
+    /// thread. `Process` is not Sendable, so the box guards it with a lock and is marked
+    /// unchecked: every access to the process goes through that lock.
+    private final class Handle: @unchecked Sendable {
+        private let lock = NSLock()
+        private var process: Process?
+        private var stopped = false
+        private var timedOut = false
+
+        func set(_ p: Process) {
+            lock.lock()
+            process = p
+            let stop = stopped
+            lock.unlock()
+            if stop { p.terminate() }
+        }
+
+        func stop() {
+            lock.lock()
+            stopped = true
+            let p = process
+            lock.unlock()
+            if let p, p.isRunning { p.terminate() }
+        }
+
+        func timeOut() {
+            lock.lock()
+            timedOut = true
+            lock.unlock()
+            stop()
+        }
+
+        var didTimeOut: Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            return timedOut
+        }
+    }
+}

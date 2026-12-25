@@ -1,19 +1,61 @@
+import AppKit
 import Observation
 import SauberCore
 import SwiftUI
 
-// PLACEHOLDER: replaced by the real Protection model. `ProtectionModel(context:)`, `scan()`,
-// `loadDemo()` and the `SectionModel` members are the contract the Overview relies on.
-
+/// The model behind the Protection screen: the last security check, which privacy traces
+/// are ticked, and the deep scan while it runs.
+///
+/// In the demo every action changes the model only: nothing on the disk is touched, no
+/// program is started and the network is not used.
 @Observable
 public final class ProtectionModel: SectionModel {
+    /// What the Deep scan panel is doing.
+    public enum DeepActivity: Equatable {
+        case idle
+        case scanning(started: Date, progress: DeepScanProgress)
+        /// Downloading new signatures with `freshclam`.
+        case updating
+    }
+
     public let section = SectionID.protection
     public let context: AppContext
     public private(set) var phase: SectionPhase = .idle
     public private(set) var report: ProtectionReport?
 
-    public init(context: AppContext) {
+    /// The privacy traces the user ticked. Empty after every check: nothing is ever
+    /// selected for the user.
+    public private(set) var selectedTraces: Set<String> = []
+    public private(set) var isClearing = false
+    public private(set) var deepActivity: DeepActivity = .idle
+    /// What the last action did, for the foot of the screen.
+    public private(set) var notice: String?
+    /// VirusTotal's verdicts, by the path of the file or app that was looked up.
+    public private(set) var verdicts: [String: VirusTotalVerdict] = [:]
+    public private(set) var hasVirusTotalKey = false
+    public private(set) var keyError: String?
+    public private(set) var copiedInstallCommand = false
+
+    private let scanner: ProtectionScanner
+    private let secret: any SecretStoring
+    private let fetcher: any VirusTotalFetching
+    /// Counts scans, so a late progress message from an old one is ignored.
+    private var generation = 0
+    private var deepTask: Task<Void, Never>?
+    private var lookupTask: Task<Void, Never>?
+
+    public convenience init(context: AppContext) {
+        self.init(
+            context: context, scanner: ProtectionScanner(context: context),
+            secret: VirusTotalKey.store(for: context), fetcher: URLSessionVirusTotalFetcher())
+    }
+
+    /// With the parts that reach outside replaced, for tests.
+    public init(context: AppContext, scanner: ProtectionScanner, secret: any SecretStoring, fetcher: any VirusTotalFetching) {
         self.context = context
+        self.scanner = scanner
+        self.secret = secret
+        self.fetcher = fetcher
     }
 
     public var totals: SectionTotals { report?.totals ?? .zero }
@@ -21,14 +63,246 @@ public final class ProtectionModel: SectionModel {
     public var attention: Attention? { report?.attention }
     public var sidebarBadge: String? { nil }
 
+    // MARK: - The security check
+
     public func scan() async {
-        phase = .scanning("")
-        report = await ProtectionScanner(context: context).scan()
+        if context.isDemo {
+            loadDemo()
+            return
+        }
+        generation += 1
+        let mine = generation
+        phase = .scanning("Reading Apple’s malware rules and scan results")
+        let found = await scanner.scan { [weak self] text in
+            Task { @MainActor in
+                guard let self, self.generation == mine, self.phase.isScanning else { return }
+                self.phase = .scanning(text)
+            }
+        }
+        guard mine == generation else { return }
+        if Task.isCancelled {
+            phase = report == nil ? .idle : .ready
+            return
+        }
+        report = found
+        selectedTraces = []
+        notice = nil
         phase = .ready
+        startLookups()
     }
 
     public func loadDemo() {
         report = .demo()
+        selectedTraces = []
+        notice = nil
+        deepActivity = .idle
         phase = .ready
+    }
+
+    // MARK: - Privacy traces
+
+    public var clearableTraces: [PrivacyTrace] { report?.traces.filter(\.clearable) ?? [] }
+    public var chosenTraces: [PrivacyTrace] { clearableTraces.filter { selectedTraces.contains($0.id) } }
+    public var chosenBytes: Int64 { chosenTraces.reduce(0) { $0 + ($1.bytes ?? 0) } }
+
+    public func isSelected(_ trace: PrivacyTrace) -> Bool { selectedTraces.contains(trace.id) }
+
+    public func toggle(_ trace: PrivacyTrace) {
+        guard trace.clearable, !isClearing else { return }
+        if !selectedTraces.insert(trace.id).inserted { selectedTraces.remove(trace.id) }
+        notice = nil
+    }
+
+    /// Clears the ticked traces through the clean engine, then looks at them again.
+    public func clearSelectedTraces() async {
+        let chosen = chosenTraces
+        guard !chosen.isEmpty, !isClearing, var current = report else { return }
+        if context.isDemo {
+            let bytes = chosenBytes
+            for i in current.traces.indices where selectedTraces.contains(current.traces[i].id) {
+                current.traces[i].holds = "Cleared"
+                current.traces[i].bytes = current.traces[i].bytes == nil ? nil : 0
+            }
+            report = current
+            selectedTraces = []
+            notice = bytes > 0
+                ? "Cleared \(ByteFormat.string(bytes, units: context.settings.value.units)) of traces from \(ProtectionFormat.list(chosen.map(\.name), limit: 3))."
+                : "The traces of \(ProtectionFormat.list(chosen.map(\.name), limit: 3)) were cleared."
+            return
+        }
+        isClearing = true
+        let summary = await PrivacyTraceCleaner(context: context).clear(chosen)
+        let fresh = await scanner.traces()
+        report?.traces = fresh
+        selectedTraces = []
+        notice = PrivacyTraceCleaner.describe(summary, traces: chosen, units: context.settings.value.units)
+        isClearing = false
+    }
+
+    // MARK: - Deep scan
+
+    public var isDeepScanning: Bool {
+        if case .scanning = deepActivity { return true }
+        return false
+    }
+
+    /// Starts ClamAV on the places in the settings. Does nothing if it is not installed.
+    public func startDeepScan() {
+        guard deepActivity == .idle, var current = report else { return }
+        if context.isDemo {
+            let now = Date()
+            let last = DeepScanResult(
+                finished: now, folders: context.settings.value.deepScanFolders, filesScanned: 412_880, seconds: 660)
+            current.deepScan = DeepScanStatus.describe(installed: true, signaturesUpdated: now, last: last, now: now)
+            report = current
+            notice = "The deep scan read 412,880 files and found nothing."
+            return
+        }
+        guard current.deepScan.installed else { return }
+        notice = nil
+        deepActivity = .scanning(started: Date(), progress: DeepScanProgress())
+        let clam = ClamAV(context: context)
+        deepTask = Task { [weak self] in
+            let result = await clam.scan { progress in
+                Task { @MainActor in self?.deepScanMoved(progress) }
+            }
+            self?.deepScanEnded(result, status: clam.status())
+        }
+    }
+
+    public func stopDeepScan() {
+        deepTask?.cancel()
+    }
+
+    private func deepScanMoved(_ progress: DeepScanProgress) {
+        guard case .scanning(let started, _) = deepActivity else { return }
+        deepActivity = .scanning(started: started, progress: progress)
+    }
+
+    private func deepScanEnded(_ result: DeepScanResult, status: DeepScanStatus) {
+        deepTask = nil
+        deepActivity = .idle
+        report?.deepScan = status
+        report?.decide(now: context.env.now())
+        if let failure = result.failure {
+            notice = "The deep scan did not finish: \(failure)"
+        } else if result.stopped {
+            notice = "The deep scan was stopped."
+        } else if result.findings.isEmpty {
+            notice = "The deep scan read \(ProtectionFormat.plural(result.filesScanned, "file")) and found nothing."
+        } else {
+            notice = "The deep scan flagged \(ProtectionFormat.plural(result.findings.count, "file")). Sauber leaves them where they are."
+        }
+        startLookups()
+    }
+
+    /// Runs `freshclam`. It downloads ClamAV's signatures, so it is only ever started here,
+    /// by the user.
+    public func updateSignatures() async {
+        guard deepActivity == .idle, !context.isDemo, report != nil else { return }
+        deepActivity = .updating
+        notice = nil
+        let clam = ClamAV(context: context)
+        let update = await clam.updateSignatures()
+        report?.deepScan = clam.status()
+        notice = update.message
+        deepActivity = .idle
+    }
+
+    /// Puts the command that installs ClamAV on the pasteboard. Sauber never runs it.
+    public func copyInstallCommand() {
+        if !context.isDemo {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(DeepScanStatus.installCommand, forType: .string)
+        }
+        copiedInstallCommand = true
+    }
+
+    /// Looks for ClamAV again, for after the user has installed it.
+    public func refreshDeepScanStatus() {
+        guard !context.isDemo, deepActivity == .idle, report != nil else { return }
+        report?.deepScan = ClamAV(context: context).status()
+    }
+
+    // MARK: - VirusTotal
+
+    /// Whether a key is saved. Asked only when the user opens the VirusTotal sheet, so the
+    /// Keychain is not touched otherwise.
+    public func refreshKeyState() {
+        hasVirusTotalKey = !(secret.read() ?? "").isEmpty
+        keyError = nil
+    }
+
+    public func saveVirusTotalKey(_ key: String) {
+        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        do {
+            try secret.save(trimmed)
+            hasVirusTotalKey = true
+            keyError = nil
+            startLookups()
+        } catch {
+            keyError = "\(error)"
+        }
+    }
+
+    public func removeVirusTotalKey() {
+        do {
+            try secret.remove()
+            hasVirusTotalKey = false
+            keyError = nil
+            lookupTask?.cancel()
+        } catch {
+            keyError = "\(error)"
+        }
+    }
+
+    /// Call after the setting was switched: starts or stops the lookups.
+    public func virusTotalSettingChanged() {
+        if context.settings.value.virusTotalLookups {
+            startLookups()
+        } else {
+            lookupTask?.cancel()
+        }
+    }
+
+    /// Asks VirusTotal about what was flagged: files from the deep scan and apps whose
+    /// signature fails. Off unless the user turned it on and saved a key. Only hashes are sent.
+    private func startLookups() {
+        lookupTask?.cancel()
+        guard !context.isDemo, context.settings.value.virusTotalLookups, let report else { return }
+        var targets: [(path: String, file: URL)] = []
+        for finding in report.deepScan.last?.findings ?? [] {
+            targets.append((finding.path, URL(fileURLWithPath: finding.path)))
+        }
+        for app in report.signatures.failing {
+            if let program = FileHash.target(for: URL(fileURLWithPath: app.path)) { targets.append((app.path, program)) }
+        }
+        let waiting = targets.filter { verdicts[$0.path] == nil }.prefix(40)
+        guard !waiting.isEmpty, let key = secret.read(), !key.isEmpty else { return }
+        hasVirusTotalKey = true
+        let client = VirusTotalClient(apiKey: key, fetcher: fetcher)
+        lookupTask = Task { [weak self] in
+            for target in waiting {
+                if Task.isCancelled { return }
+                let verdict = await client.lookup(file: target.file)
+                if Task.isCancelled { return }
+                self?.verdicts[target.path] = verdict
+            }
+        }
+    }
+
+    // MARK: - Leaving the app
+
+    /// Opens a pane of System Settings.
+    public func openSettings(_ address: String?) {
+        guard !context.isDemo, let address, let url = URL(string: address) else { return }
+        NSWorkspace.shared.open(url)
+    }
+
+    /// Shows a file in the Finder.
+    public func reveal(_ path: String) {
+        guard !context.isDemo else { return }
+        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
     }
 }
