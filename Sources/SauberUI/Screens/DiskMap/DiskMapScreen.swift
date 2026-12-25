@@ -31,10 +31,8 @@ public struct DiskMapScreen: View {
             .frame(maxHeight: .infinity)
             DiskMapFooter(model: model)
         }
-        .task {
-            model.refreshVolumes()
-            await model.scanIfNeeded()
-        }
+        .task { await model.scanIfNeeded() }
+        .task { await model.refreshVolumes() }
     }
 }
 

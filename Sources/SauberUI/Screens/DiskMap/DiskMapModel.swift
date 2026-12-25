@@ -62,9 +62,10 @@ public final class DiskMapModel: SectionModel {
 
     public init(context: AppContext) {
         self.context = context
-        let volumes = DiskMapVolume.mounted(context.env)
-        self.volumes = volumes
-        self.volume = volumes.first { $0.isStartup } ?? volumes[0]
+        // The other disks are looked up when the section is opened, not while the app starts.
+        let startup = DiskMapVolume.startup(context.env)
+        self.volumes = [startup]
+        self.volume = startup
     }
 
     // MARK: - What the Overview and the sidebar need
@@ -206,7 +207,7 @@ public final class DiskMapModel: SectionModel {
             sentences.append("Sauber leaves all of it alone.")
         }
         // A folder that is all in one state can say why.
-        if let reason = node.reason, !reason.isEmpty, safe == node.bytes || review == node.bytes {
+        if let reason = node.reason, !reason.isEmpty, node.bytes > 0, !node.isMixed {
             sentences.append(reason)
         }
         if node.unreadableInside > 0 {
@@ -417,8 +418,8 @@ public final class DiskMapModel: SectionModel {
     }
 
     /// Looks again at which disks are there.
-    public func refreshVolumes() {
-        let found = DiskMapVolume.mounted(context.env)
+    public func refreshVolumes() async {
+        let found = await DiskMapVolume.listMounted(context.env)
         guard found != volumes else { return }
         volumes = found
         if !found.contains(volume), let startup = found.first(where: { $0.isStartup }) {

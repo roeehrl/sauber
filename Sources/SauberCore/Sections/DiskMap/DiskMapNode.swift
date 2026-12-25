@@ -208,16 +208,20 @@ public struct DiskMapNode: Sendable, Codable, Equatable, Identifiable {
         return sorted
     }
 
-    /// Gives every byte below that has no state yet the state of a verdict. Used once a build
-    /// folder's project has been dated and the folder is known to be stale or fresh. What
-    /// already has a state is something the user excluded, and stays as it is.
-    mutating func settle(_ verdict: DiskMapVerdict) {
-        let waiting = bytes - keepBytes - reviewBytes - safeBytes
+    /// Bytes that have no state yet: only while a scan runs, for build folders whose project
+    /// has not been dated.
+    var undecidedBytes: Int64 { bytes - keepBytes - reviewBytes - safeBytes }
+
+    /// Gives every byte below that has no state yet a state. Used once the project around a
+    /// build folder has been dated. What already has a state stays as it is. While a scan
+    /// runs, an undecided node carries the id of its pattern where its reason belongs;
+    /// `reason` turns the id into the words.
+    mutating func settle(_ state: SafetyState, reason words: (String) -> String?) {
+        let waiting = undecidedBytes
         guard waiting > 0 else { return }
         bytes -= waiting
-        add(waiting, verdict.state)
-        section = verdict.state == .keep ? nil : verdict.section
-        reason = isMixed ? nil : verdict.reason
-        for i in children.indices { children[i].settle(verdict) }
+        add(waiting, state)
+        reason = isMixed ? nil : reason.flatMap(words)
+        for i in children.indices { children[i].settle(state, reason: words) }
     }
 }

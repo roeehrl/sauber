@@ -23,6 +23,7 @@ public struct DiskMapVerdict: Sendable, Codable, Equatable {
 ///
 /// The table says the same as the cleaning sections do: what they select for the user is
 /// "safe" here, what they list unselected is "worth a look", and everything else is kept.
+/// The lines in state "keep" are exceptions inside a place that is otherwise clearable.
 /// Nothing is ever removed on the strength of this table: the map only shows.
 public struct DiskMapPattern: Sendable, Identifiable, Equatable {
     /// Where the pattern looks.
@@ -30,14 +31,27 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
         /// A folder at a fixed place below home: "Library/Caches". A "*" stands for any run
         /// of characters within one name.
         case home(String)
-        /// A folder with one of these names inside a project, when one of the `beside` files
-        /// is next to it, or one of the `holding` files is in it. That is what tells a build
-        /// folder from a folder that happens to be called "build".
-        case projectFolder(names: [String], beside: [String], holding: [String])
+        /// A folder with one of these names inside a project: one of the `beside` files is
+        /// next to it ("*.xcodeproj" stands for any Xcode project), and there is proof that
+        /// a tool made it.
+        case projectFolder(names: [String], beside: [String], proof: Proof)
         /// A file with one of these extensions anywhere in Downloads.
         case downloadedFile(extensions: [String])
         /// A file at least as large as the "large file" setting, in the user's own folders.
         case largeFile
+    }
+
+    /// What tells a build folder from a folder that happens to be called "build". The
+    /// Developer section asks for the same proof before it offers a folder.
+    public enum Proof: Sendable, Equatable {
+        /// Only a tool uses this name.
+        case name
+        /// One of these is in the folder.
+        case holds([String])
+        /// A .gitignore of the project lists the folder.
+        case ignored
+        /// Either of the two.
+        case ignoredOrHolds([String])
     }
 
     /// What has to be true as well.
@@ -84,12 +98,10 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
         self.freshReason = freshReason
     }
 
-    private static let buildFreshReason =
-        "A build folder in a project you worked on in the last {buildDays} days. It can be rebuilt, but the next build takes longer."
-
     /// The table. In the reasons, {buildDays}, {simulatorDays}, {installerDays} and {fileAge}
     /// are filled in from Settings. Where two patterns match the same folder, the one for the
-    /// deeper path wins, and of two for the same path the earlier one.
+    /// deeper path wins, and of two for the same path the one that names it in full, then the
+    /// earlier one.
     public static let all: [DiskMapPattern] = [
         // System Junk: what apps write and rebuild on their own.
         DiskMapPattern(
@@ -99,11 +111,11 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
             "caches", .home("Library/Caches"), .always, .safe, .systemJunk,
             "Caches hold copies of things apps can fetch or work out again. Apps rebuild what they need."),
         DiskMapPattern(
-            "container-caches", .home("Library/Containers/*/Data/Library/Caches"), .always, .safe, .systemJunk,
-            "The cache of a sandboxed app. The app rebuilds what it needs."),
+            "safari-cache", .home("Library/Containers/com.apple.Safari/Data/Library/Caches/com.apple.Safari"), .always, .safe,
+            .systemJunk, "Copies of pages Safari kept to load sites faster. Sites load from the network once, then are cached again."),
         DiskMapPattern(
-            "group-container-caches", .home("Library/Group Containers/*/Library/Caches"), .always, .safe, .systemJunk,
-            "A cache shared by one maker's apps. The apps rebuild what they need."),
+            "zoom-updates", .home("Library/Application Support/zoom.us/AutoUpdater"), .always, .safe, .systemJunk,
+            "Files Zoom downloaded to update itself. It downloads them again if it needs them."),
 
         // Developer: package caches. Each tool downloads its packages again.
         DiskMapPattern(
@@ -119,14 +131,20 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
             "cocoapods-cache", .home("Library/Caches/CocoaPods"), .always, .safe, .developer,
             "Pods CocoaPods downloaded. The next install downloads them again."),
         DiskMapPattern(
-            "pnpm-store", .home("Library/pnpm/store"), .always, .safe, .developer,
-            "Packages pnpm downloaded. The next install downloads them again."),
+            DiskMapClassifier.pnpmStore, .home("Library/pnpm/store"), .always, .safe, .developer,
+            "Packages pnpm downloaded that no project links to. pnpm downloads them again if one does."),
         DiskMapPattern(
             "playwright-browsers", .home("Library/Caches/ms-playwright"), .always, .safe, .developer,
             "Browsers Playwright downloaded for tests. It downloads them again when a test needs them."),
         DiskMapPattern(
             "npm-cache", .home(".npm/_cacache"), .always, .safe, .developer,
             "Packages npm downloaded. The next install downloads them again."),
+        DiskMapPattern(
+            "yarn-cache", .home("Library/Caches/Yarn"), .always, .safe, .developer,
+            "Packages Yarn downloaded. The next install downloads them again."),
+        DiskMapPattern(
+            "bun-cache", .home(".bun/install/cache"), .always, .safe, .developer,
+            "Packages Bun downloaded. The next install downloads them again."),
         DiskMapPattern(
             "cargo-registry", .home(".cargo/registry/cache"), .always, .safe, .developer,
             "Crates Cargo downloaded. The next build downloads them again."),
@@ -136,9 +154,6 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
             "derived-data", .home("Library/Developer/Xcode/DerivedData"), .always, .safe, .developer,
             "Build products and indexes. Xcode makes them again when you open a project."),
         DiskMapPattern(
-            "simulator-caches", .home("Library/Developer/CoreSimulator/Caches"), .always, .safe, .developer,
-            "Caches the simulators share. They are rebuilt when a simulator starts."),
-        DiskMapPattern(
             "old-simulators", .home("Library/Developer/CoreSimulator/Devices/*"), .simulatorUnused, .safe, .developer,
             "A simulator that has not been started for {simulatorDays} days. Xcode can create it again."),
         DiskMapPattern(
@@ -146,30 +161,29 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
             "Symbols for an older system version. Xcode copies them again when a device with that version is connected."),
 
         // Developer: build folders, by how long the project has been left alone.
+        buildFolder("build-target", ["target"], beside: ["Cargo.toml"],
+                    .holds(["CACHEDIR.TAG", ".rustc_info.json", "debug", "release"])),
+        buildFolder("build-maven", ["target"], beside: ["pom.xml"],
+                    .ignoredOrHolds(["classes", "maven-status", "generated-sources", "test-classes", "maven-archiver"])),
         DiskMapPattern(
-            "build-target", .projectFolder(names: ["target"], beside: ["Cargo.toml", "pom.xml"], holding: []),
-            .projectUntouched, .safe, .developer,
-            "A build folder in a project that has not changed for {buildDays} days. The next build makes it again.",
-            freshReason: buildFreshReason),
-        DiskMapPattern(
-            "build-node-modules", .projectFolder(names: ["node_modules"], beside: ["package.json"], holding: []),
+            "build-node-modules", .projectFolder(names: ["node_modules"], beside: ["package.json"], proof: .name),
             .projectUntouched, .safe, .developer,
             "Packages of a project that has not changed for {buildDays} days. The next install downloads them again.",
             freshReason: "Packages of a project you worked on in the last {buildDays} days. They can be installed again, but that takes a while."),
+        buildFolder("build-web", [".next", ".nuxt"], beside: ["package.json"], .name),
+        // Beside a package.json, "build" and "dist" are as often source as output.
+        buildFolder("build-output", ["build", "dist"], beside: ["package.json"], .ignored),
+        buildFolder("build-gradle", ["build"], beside: ["build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts"],
+                    .ignoredOrHolds(["intermediates", "outputs", "tmp", "generated", "classes", "libs", "kotlin", "reports", "test-results"])),
+        buildFolder("build-gradle-state", [".gradle"],
+                    beside: ["build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts"], .name),
+        buildFolder("build-swift", [".build"], beside: ["Package.swift"], .name),
+        buildFolder("build-xcode", ["build"], beside: ["*.xcodeproj"], .ignoredOrHolds(["XCBuildData", "Intermediates.noindex"])),
+        buildFolder("build-cmake", ["build"], beside: ["CMakeLists.txt"], .holds(["CMakeCache.txt"])),
+        // Without a list of what was in it, an environment cannot be made again.
         DiskMapPattern(
-            "build-output",
-            .projectFolder(
-                names: ["build", "dist"],
-                beside: [
-                    "package.json", "build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts",
-                    "CMakeLists.txt", "pyproject.toml", "setup.py", "pubspec.yaml",
-                ],
-                holding: []),
-            .projectUntouched, .safe, .developer,
-            "A build folder in a project that has not changed for {buildDays} days. The next build makes it again.",
-            freshReason: buildFreshReason),
-        DiskMapPattern(
-            "build-venv", .projectFolder(names: [".venv", "venv"], beside: [], holding: ["pyvenv.cfg"]),
+            "build-venv",
+            .projectFolder(names: [".venv", "venv"], beside: ["pyproject.toml", "requirements.txt"], proof: .holds(["pyvenv.cfg"])),
             .projectUntouched, .safe, .developer,
             "The Python environment of a project that has not changed for {buildDays} days. It can be created again from the project's requirements.",
             freshReason: "The Python environment of a project you worked on in the last {buildDays} days. It can be created again, but that takes a while."),
@@ -181,38 +195,41 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
         DiskMapPattern(
             "colima-disk", .home(".colima/_lima/_disks/*"), .colimaDiskDetached, .review, .developer,
             "The data disk of a Colima profile that is not running. It holds that profile's images, containers and volumes."),
+        // Where newer setups keep the same folders.
+        DiskMapPattern(
+            "colima-stopped-config", .home(".config/colima/_lima/colima*"), .colimaStopped, .review, .developer,
+            "A Colima profile that is not running. Its disk holds that profile's images, containers and volumes."),
+        DiskMapPattern(
+            "colima-disk-config", .home(".config/colima/_lima/_disks/*"), .colimaDiskDetached, .review, .developer,
+            "The data disk of a Colima profile that is not running. It holds that profile's images, containers and volumes."),
 
-        // Developer: AI tools. Session history holds data; caches and logs do not.
-        DiskMapPattern(
-            "model-downloads", .home(".cache/huggingface"), .always, .review, .developer,
-            "Models you downloaded. They can be downloaded again, but that takes a while."),
-        DiskMapPattern(
-            "claude-sessions", .home(".claude/projects"), .always, .review, .developer,
-            "The history of your sessions with an AI coding tool. Only you can tell whether you still need it."),
+        // Developer: AI tools. Only folders without conversations, settings or sign-ins are
+        // safe; the tokens beside the models are kept.
+        models("model-hub", ".cache/huggingface/hub"),
+        models("model-chunks", ".cache/huggingface/xet"),
+        models("model-ollama", ".ollama/models"),
+        models("model-lmstudio", ".lmstudio/models"),
+        sessions("claude-sessions", ".claude/projects"),
         DiskMapPattern(
             "claude-file-history", .home(".claude/file-history"), .always, .review, .developer,
             "Earlier versions of files an AI coding tool changed. Only you can tell whether you still need them."),
-        DiskMapPattern(
-            "codex-sessions", .home(".codex/sessions"), .always, .review, .developer,
-            "The history of your sessions with an AI coding tool. Only you can tell whether you still need it."),
-        DiskMapPattern(
-            "codex-archived-sessions", .home(".codex/archived_sessions"), .always, .review, .developer,
-            "Archived sessions of an AI coding tool. Only you can tell whether you still need them."),
-        DiskMapPattern(
-            "gemini-sessions", .home(".gemini/tmp"), .always, .review, .developer,
-            "The history of your sessions with an AI coding tool. Only you can tell whether you still need it."),
-        DiskMapPattern(
-            "claude-cache", .home(".claude/cache"), .always, .safe, .developer,
-            "The cache of an AI coding tool. The tool rebuilds what it needs."),
-        DiskMapPattern(
-            "claude-debug", .home(".claude/debug"), .always, .safe, .developer,
-            "Debug logs of an AI coding tool. It starts new ones the next time it runs."),
-        DiskMapPattern(
-            "claude-shell-snapshots", .home(".claude/shell-snapshots"), .always, .safe, .developer,
-            "Copies of your shell setup an AI coding tool takes at the start of each session. It takes new ones."),
-        DiskMapPattern(
-            "codex-runtimes", .home(".cache/codex-runtimes"), .always, .safe, .developer,
-            "Runtimes an AI coding tool downloaded. It downloads them again when it needs them."),
+        sessions("claude-todos", ".claude/todos"),
+        sessions("codex-sessions", ".codex/sessions"),
+        sessions("codex-archived-sessions", ".codex/archived_sessions"),
+        sessions("gemini-sessions", ".gemini/tmp"),
+        sessions("gemini-history", ".gemini/history"),
+        sessions("antigravity-conversations", ".gemini/antigravity/conversations"),
+        sessions("antigravity-brain", ".gemini/antigravity/brain"),
+        sessions("antigravity-cli-conversations", ".gemini/antigravity-cli/conversations"),
+        sessions("antigravity-cli-brain", ".gemini/antigravity-cli/brain"),
+        agentLogs("claude-debug", ".claude/debug"),
+        agentLogs("codex-log", ".codex/log"),
+        agentLogs("copilot-logs", ".copilot/logs"),
+        agentLogs("opencode-log", ".local/share/opencode/log"),
+        agentDownloads("codex-runtimes", ".cache/codex-runtimes"),
+        agentDownloads("claude-downloads", ".cache/claude"),
+        agentDownloads("antigravity-downloads", ".cache/antigravity"),
+        agentDownloads("opencode-downloads", ".cache/opencode"),
 
         // Large & Old Files: the user's own files. Only they can tell.
         DiskMapPattern(
@@ -222,7 +239,74 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
         DiskMapPattern(
             "large-old-files", .largeFile, .fileUnused, .review, .largeFiles,
             "A large file you have not opened or changed for {fileAge}."),
-    ]
+    ] + kept
+
+    // MARK: Kept inside places that are otherwise safe
+
+    /// Folders in ~/Library/Caches that System Junk leaves alone, because they hold more than
+    /// a cache or belong to a system service that may be using them, and folders below home
+    /// that a tool fills and Sauber leaves to that tool.
+    private static let kept: [DiskMapPattern] = {
+        let system = "A system service keeps working files here, so Sauber leaves it to macOS."
+        let more = "This holds more than a cache, such as local history or installed programs, so Sauber leaves it alone."
+        let tool = "Packages a tool installed for your projects. Sauber leaves them to that tool."
+        func keep(_ path: String, _ reason: String) -> DiskMapPattern {
+            DiskMapPattern("keep:" + path, .home(path), .always, .keep, nil, reason)
+        }
+        // Plain caches of apps the user opens and closes, among the many of the system.
+        let appleApps = [
+            "com.apple.Safari", "com.apple.helpd", "com.apple.python", "com.apple.Music", "com.apple.TV", "com.apple.podcasts",
+            "com.apple.Maps", "com.apple.iBooksX", "com.apple.news",
+        ].map {
+            DiskMapPattern(
+                "caches:" + $0, .home("Library/Caches/" + $0), .always, .safe, .systemJunk,
+                "The cache of an app that came with your Mac. The app rebuilds what it needs.")
+        }
+        let services = [
+            "com.apple.*", "CloudKit", "FamilyCircle", "familycircled", "GameKit", "GeoServices", "PassKit", "TemporaryItems",
+            "Metadata", "askpermissiond", "ckkeyrolld", "storeassetd", "storedownloadd", "SiriTTS", ".*",
+        ].map { keep("Library/Caches/" + $0, system) }
+        let holdingMore = [
+            "JetBrains", "com.jetbrains.*", "com.google.android.studio", "AndroidStudio*", "Google/AndroidStudio*", "pypoetry",
+            "deno", "Cypress", "ms-playwright-go", "bazel",
+        ].map { keep("Library/Caches/" + $0, more) }
+        let own = [keep("Library/Caches/" + AppInfo.bundleID, "Sauber's own files."), keep("Library/Caches/" + AppInfo.name, "Sauber's own files.")]
+        let tools = ["go/pkg", "miniconda3", "anaconda3", "miniforge3", "mambaforge"].map { keep($0, tool) }
+        return appleApps + services + holdingMore + own + tools
+    }()
+
+    // MARK: Lines that differ in one word
+
+    private static func buildFolder(_ id: String, _ names: [String], beside: [String], _ proof: Proof) -> DiskMapPattern {
+        DiskMapPattern(
+            id, .projectFolder(names: names, beside: beside, proof: proof), .projectUntouched, .safe, .developer,
+            "A build folder in a project that has not changed for {buildDays} days. The next build makes it again.",
+            freshReason: "A build folder in a project you worked on in the last {buildDays} days. It can be rebuilt, but the next build takes longer.")
+    }
+
+    private static func models(_ id: String, _ path: String) -> DiskMapPattern {
+        DiskMapPattern(
+            id, .home(path), .always, .review, .developer,
+            "Models you downloaded. They can be downloaded again, but that takes a while.")
+    }
+
+    private static func sessions(_ id: String, _ path: String) -> DiskMapPattern {
+        DiskMapPattern(
+            id, .home(path), .always, .review, .developer,
+            "The history of your sessions with an AI coding tool. Only you can tell whether you still need it.")
+    }
+
+    private static func agentLogs(_ id: String, _ path: String) -> DiskMapPattern {
+        DiskMapPattern(
+            id, .home(path), .always, .safe, .developer,
+            "Logs of an AI coding tool. It starts new ones the next time it runs.")
+    }
+
+    private static func agentDownloads(_ id: String, _ path: String) -> DiskMapPattern {
+        DiskMapPattern(
+            id, .home(path), .always, .safe, .developer,
+            "Files an AI coding tool downloaded for itself. It downloads them again when it needs them.")
+    }
 }
 
 /// What the classifier says about a folder while a scan walks past it.
@@ -231,7 +315,16 @@ enum DiskMapRuling: Sendable, Equatable {
     case fixed(DiskMapVerdict)
     /// A build folder. Whether it is stale is known only once the project around it has been
     /// read to the end, so the scan decides when it leaves the project.
-    case byProjectAge(stale: DiskMapVerdict, fresh: DiskMapVerdict)
+    case byProjectAge(DiskMapWaiting)
+}
+
+/// A build folder whose state depends on when its project was last worked on.
+struct DiskMapWaiting: Sendable, Equatable {
+    /// The outermost project folder it is in.
+    var project: String
+    /// The pattern that recognised it.
+    var pattern: String
+    var section: SectionID?
 }
 
 /// Decides which state a folder or a file is in, from the table of patterns.
@@ -239,6 +332,10 @@ enum DiskMapRuling: Sendable, Equatable {
 /// It only reads, and it is unsure in one direction only: anything it cannot check stays
 /// "keep". A folder that the cleaning engine would refuse to touch is never called safe.
 public struct DiskMapClassifier: Sendable {
+    /// The pattern for pnpm's store. A file a project uses has a second name there, and
+    /// `pnpm store prune` keeps it, so only files with one name are clearable.
+    static let pnpmStore = "pnpm-store"
+
     /// How long an installer in Downloads sits untouched before it is worth a look.
     public static let installerAgeDays = 30
 
@@ -255,8 +352,12 @@ public struct DiskMapClassifier: Sendable {
         var inProjects = false
         /// Inside a path the user excluded in Settings: nothing here is classified.
         var excluded = false
-        /// Inside an app, a library or another folder that Finder shows as one file.
+        /// Inside an app, a library or another folder that Finder shows as one file, or a
+        /// folder a tool keeps for itself. Neither build folders nor files are judged there.
         var inPackage = false
+        /// Inside a hidden folder of the user's own folders, such as ".git" or ".worktrees".
+        /// Its files are a tool's, however large and old they are.
+        var inHidden = false
         /// Outside home: how many of the names that lead to the home folder the path so far
         /// has matched, or -1 when it leads somewhere else. A scan of the whole disk starts
         /// above home and has to notice when it gets there.
@@ -293,6 +394,8 @@ public struct DiskMapClassifier: Sendable {
     private let homePath: String
     /// The names that lead from the top of the disk to the home folder.
     private let homeParts: [String]
+    /// The folders Settings names to search for projects, as full paths.
+    private let projectFolders: [String]
     private let wholeHomeIsProjects: Bool
     /// A project that changed after this is still being worked on.
     let staleCutoff: Date
@@ -302,9 +405,29 @@ public struct DiskMapClassifier: Sendable {
 
     /// Folders that Finder shows as one file. Nothing inside them is judged on its own.
     private static let packageExtensions: Set<String> = [
-        "app", "appex", "bundle", "framework", "plugin", "kext", "xpc", "xcarchive", "photoslibrary",
-        "musiclibrary", "tvlibrary", "imovielibrary", "fcpbundle", "theater", "logicx", "band",
-        "sparsebundle", "vmwarevm", "pvm", "utm",
+        "app", "appex", "bundle", "framework", "plugin", "kext", "xpc", "component", "saver", "prefpane", "qlgenerator",
+        "mdimporter", "xcarchive", "xcodeproj", "xcworkspace", "xcassets", "playground", "dsym", "lproj", "docset",
+        "photoslibrary", "photolibrary", "migratedphotolibrary", "aplibrary", "lrlibrary", "lrdata", "musiclibrary",
+        "tvlibrary", "imovielibrary", "fcpbundle", "theater", "logicx", "band", "garageband", "dvdmedia", "screenflow",
+        "rtfd", "pages", "numbers", "key", "scriv", "download", "sparsebundle", "vmwarevm", "pvm", "parallels", "utm",
+    ]
+
+    /// Folders that version control, editors and package managers fill in a project. What is
+    /// in them is not judged, and a change in one does not mean the project was worked on.
+    private static let toolFolders: Set<String> = [
+        ".git", ".hg", ".svn", ".jj", "Pods", "Carthage", "bower_components", "__pycache__", "site-packages", ".cache", ".idea",
+        ".vscode", ".vs", ".tox", ".nox", ".mypy_cache", ".pytest_cache", ".ruff_cache", ".dart_tool", ".swiftpm", ".bundle",
+        ".terraform", ".yarn", ".pnpm-store", ".npm", ".cargo", ".rustup", ".m2", ".turbo", ".parcel-cache", ".svelte-kit",
+        ".angular", ".expo", ".direnv", ".devenv", ".stack-work", ".ipynb_checkpoints",
+    ]
+
+    /// Folders of home that hold media, where build folders are not looked for.
+    private static let withoutProjects: Set<String> = ["movies", "music", "pictures", "public"]
+
+    /// The files that mark a folder as a project.
+    private static let projectMarkers = [
+        ".git", "Cargo.toml", "pom.xml", "package.json", "pyproject.toml", "requirements.txt", "build.gradle", "build.gradle.kts",
+        "settings.gradle", "settings.gradle.kts", "Package.swift", "CMakeLists.txt", "*.xcodeproj",
     ]
 
     public init(env: SystemEnvironment, settings: SauberSettings) {
@@ -339,11 +462,13 @@ public struct DiskMapClassifier: Sendable {
         }
         self.patterns = patterns
 
+        // Mac disks ignore case by default, so names are compared in lower case: a folder
+        // excluded as "~/projects" is the one Finder shows as "Projects".
         var trie = [TrieNode()]
         /// The trie node for a path below home, made on the way if it is not there yet.
         func insert(_ components: [String]) -> Int {
             var at = 0
-            for name in components {
+            for name in components.map({ $0.lowercased() }) {
                 if let star = name.firstIndex(of: "*") {
                     let prefix = String(name[..<star]), suffix = String(name[name.index(after: star)...])
                     if let found = trie[at].globs.first(where: { $0.prefix == prefix && $0.suffix == suffix }) {
@@ -367,8 +492,8 @@ public struct DiskMapClassifier: Sendable {
         func partsBelowHome(_ path: String) -> [String]? {
             let full = env.expand(path).standardizedFileURL.path
             let home = env.home.standardizedFileURL.path
-            if full == home { return [] }
-            guard full.hasPrefix(home + "/") else { return nil }
+            if full.lowercased() == home.lowercased() { return [] }
+            guard full.lowercased().hasPrefix(home.lowercased() + "/") else { return nil }
             return full.dropFirst(home.count + 1).split(separator: "/").map(String.init)
         }
 
@@ -402,6 +527,7 @@ public struct DiskMapClassifier: Sendable {
         self.installers = installers
         self.largeFile = largeFile
         self.wholeHomeIsProjects = wholeHome
+        self.projectFolders = wholeHome ? [] : settings.projectFolders.map { env.expand($0).standardizedFileURL.path }
     }
 
     // MARK: - One path
@@ -413,10 +539,12 @@ public struct DiskMapClassifier: Sendable {
         if FSScan.isFolder(url) { return start(at: url).verdict }
         // A file takes the verdict of the folder it is in, or is judged on its own.
         let above = start(at: url.standardizedFileURL.deletingLastPathComponent())
-        if above.verdict != nil || above.cursor.excluded { return above.verdict }
+        if above.cursor.excluded { return nil }
         let path = url.standardizedFileURL.path
         var st = stat()
-        guard lstat(path, &st) == 0, (st.st_mode & S_IFMT) == S_IFREG else { return nil }
+        let found = lstat(path, &st) == 0
+        if let verdict = above.verdict { return applies(verdict, links: found ? Int(st.st_nlink) : 1) ? verdict : nil }
+        guard found, (st.st_mode & S_IFMT) == S_IFREG else { return nil }
         return fileVerdict(
             above.cursor, path: path, bytes: Int64(st.st_blocks) * 512, modified: Self.date(st.st_mtimespec),
             accessed: Self.date(st.st_atimespec), created: Self.date(st.st_birthtimespec))
@@ -435,7 +563,6 @@ public struct DiskMapClassifier: Sendable {
         var verdict: DiskMapVerdict?
         var path = homePath
         for name in parts {
-            let parent = path
             path += "/" + name
             cursor = step(cursor, into: name)
             if cursor.excluded {
@@ -445,7 +572,7 @@ public struct DiskMapClassifier: Sendable {
             }
             switch ruling(cursor, path: path, name: name, inherited: verdict != nil) {
             case .fixed(let v): verdict = v
-            case .byProjectAge(let stale, let fresh): verdict = projectIsStale(project: parent, buildFolder: path) ? stale : fresh
+            case .byProjectAge(let waiting): verdict = self.verdict(waiting, stale: projectIsStale(waiting.project))
             case nil: break
             }
         }
@@ -466,22 +593,25 @@ public struct DiskMapClassifier: Sendable {
             return cursor.toHome + 1 == homeParts.count ? homeCursor : Cursor(toHome: cursor.toHome + 1)
         }
         var next = cursor
+        let lower = cursor.nodes.isEmpty ? "" : name.lowercased()
         if cursor.zone == .home {
             // Library, hidden folders and ~/Applications belong to programs. The rest is the
             // user's own: only there do folder names and file ages mean anything.
-            let own = !(name == "Library" || name == "Applications" || name.hasPrefix("."))
+            let own = !(lower == "library" || lower == "applications" || name.hasPrefix("."))
             next.zone = own ? .user : .apps
-            next.inDownloads = name == "Downloads"
-            next.inProjects = own && wholeHomeIsProjects
+            next.inDownloads = lower == "downloads"
+            next.inProjects = own && wholeHomeIsProjects && !Self.withoutProjects.contains(lower)
+        } else if cursor.zone == .user, name.hasPrefix(".") {
+            next.inHidden = true
         }
         // Past every pattern there is nothing more to look up.
         if !cursor.nodes.isEmpty {
             var nodes: [Int] = []
             for at in cursor.nodes {
                 let node = trie[at]
-                if let exact = node.exact[name] { nodes.append(exact) }
+                if let exact = node.exact[lower] { nodes.append(exact) }
                 for glob in node.globs
-                where name.count >= glob.prefix.count + glob.suffix.count && name.hasPrefix(glob.prefix) && name.hasSuffix(glob.suffix) {
+                where lower.count >= glob.prefix.count + glob.suffix.count && lower.hasPrefix(glob.prefix) && lower.hasSuffix(glob.suffix) {
                     nodes.append(glob.node)
                 }
             }
@@ -491,6 +621,7 @@ public struct DiskMapClassifier: Sendable {
                 if trie[at].projectRoot { next.inProjects = true }
             }
         }
+        if next.zone == .user, Self.toolFolders.contains(name) { next.inPackage = true }
         if !next.inPackage, let dot = name.lastIndex(of: "."), dot != name.startIndex {
             let ext = name[name.index(after: dot)...].lowercased()
             if Self.packageExtensions.contains(ext) { next.inPackage = true }
@@ -504,27 +635,45 @@ public struct DiskMapClassifier: Sendable {
         guard cursor.zone != .outside, !cursor.excluded else { return nil }
         for at in cursor.nodes {
             for i in trie[at].patterns where passes(patterns[i], path: path) {
-                guard safety.isSafe(URL(fileURLWithPath: path), method: .deleteContents) else { return nil }
+                // "Keep" needs no permission; anything else is only said of a place the engine
+                // would agree to clear.
+                guard patterns[i].state == .keep || safety.isSafe(URL(fileURLWithPath: path), method: .deleteContents)
+                else { return nil }
                 return .fixed(verdict(patterns[i]))
             }
         }
         guard !inherited, cursor.inProjects, !cursor.inPackage, let candidates = named[name] else { return nil }
-        for i in candidates {
+        let parent = (path as NSString).deletingLastPathComponent
+        // A stray package.json in the home folder does not make home a project.
+        guard parent != homePath else { return nil }
+        for i in candidates where isMade(patterns[i], folder: path, parent: parent) {
             let p = patterns[i]
-            guard case .projectFolder(_, let beside, let holding) = p.place else { continue }
-            let parent = (path as NSString).deletingLastPathComponent
-            let marked = beside.contains { Self.exists(parent + "/" + $0) } || holding.contains { Self.exists(path + "/" + $0) }
-            guard marked, safety.isSafe(URL(fileURLWithPath: path), method: .deleteContents) else { continue }
-            let stale = verdict(p)
+            guard safety.isSafe(URL(fileURLWithPath: path), method: .deleteContents) else { return nil }
             // "Everything" in the Developer settings selects build folders whatever their age.
             if settings.developerScope == .everything {
                 return .fixed(DiskMapVerdict(
                     state: p.state, section: p.section, reason: "A build folder. The next build makes it again.", pattern: p.id))
             }
-            let fresh = DiskMapVerdict(state: .review, section: p.section, reason: p.freshReason ?? p.reason, pattern: p.id)
-            return .byProjectAge(stale: stale, fresh: fresh)
+            return .byProjectAge(DiskMapWaiting(project: project(around: parent), pattern: p.id, section: p.section))
         }
         return nil
+    }
+
+    /// The verdict on a build folder once its project has been dated.
+    func verdict(_ waiting: DiskMapWaiting, stale: Bool) -> DiskMapVerdict {
+        DiskMapVerdict(
+            state: stale ? .safe : .review, section: waiting.section, reason: reason(waiting.pattern, stale: stale) ?? "",
+            pattern: waiting.pattern)
+    }
+
+    /// What a build-folder pattern says about a stale folder, or about one in use.
+    func reason(_ pattern: String, stale: Bool) -> String? {
+        patterns.first { $0.id == pattern }.map { stale ? $0.reason : $0.freshReason ?? $0.reason }
+    }
+
+    /// Whether what holds for a folder holds for a file in it that has `links` names.
+    func applies(_ verdict: DiskMapVerdict, links: Int) -> Bool {
+        verdict.pattern != Self.pnpmStore || links < 2
     }
 
     /// The verdict for a file in a folder whose cursor is `cursor`, when the folders above
@@ -532,45 +681,85 @@ public struct DiskMapClassifier: Sendable {
     func fileVerdict(
         _ cursor: Cursor, path: String, bytes: Int64, modified: Date, accessed: Date, created: Date
     ) -> DiskMapVerdict? {
-        guard cursor.zone == .user, !cursor.excluded, !cursor.inPackage else { return nil }
+        guard cursor.zone == .user, !cursor.excluded, !cursor.inPackage, !cursor.inHidden else { return nil }
         let large = bytes >= settings.largeFileMinimumBytes
         guard large || cursor.inDownloads else { return nil }
         let lastUsed = max(modified, accessed, created)
         if cursor.inDownloads, lastUsed < installerCutoff {
             let ext = (path as NSString).pathExtension.lowercased()
-            if let i = installers[ext], safety.isSafe(URL(fileURLWithPath: path), method: .trash) {
+            if !DiskMapEntry.lastName(path).hasPrefix("."), let i = installers[ext], safety.isSafe(URL(fileURLWithPath: path), method: .trash) {
                 return verdict(patterns[i])
             }
         }
-        if large, let i = largeFile, lastUsed < oldFileCutoff, safety.isSafe(URL(fileURLWithPath: path), method: .trash) {
+        if large, let i = largeFile, lastUsed < oldFileCutoff, !DiskMapEntry.lastName(path).hasPrefix("."), safety.isSafe(URL(fileURLWithPath: path), method: .trash) {
             return verdict(patterns[i])
         }
         return nil
     }
 
-    /// Whether nothing in a project has changed since the cut-off: neither its own files nor
-    /// what is in the build folder being judged. Other build folders in it do not count.
-    func projectIsStale(project: String, buildFolder: String) -> Bool {
-        var newest = Date.distantPast
-        var sawSomething = false
+    // MARK: - How old a project is
+
+    /// What a folder inside a project says about when the project was last worked on.
+    enum Activity: Sendable { case everything, ownDateOnly, nothing }
+
+    /// A repository's own folder counts by its own date, other tools' folders not at all.
+    func activity(ofFolder name: String) -> Activity {
+        if name == ".git" { return .ownDateOnly }
+        return Self.toolFolders.contains(name) ? .nothing : .everything
+    }
+
+    /// The same for a file: Finder writes .DS_Store when a folder is only looked at.
+    static func isActivity(fileAt path: String) -> Bool {
+        !path.hasSuffix("/.DS_Store")
+    }
+
+    /// The outermost project folder that `folder` is in, or `folder` itself. A package in a
+    /// larger repository counts as in use while any part of the repository is.
+    func project(around folder: String) -> String {
+        var outermost = folder
+        var at = folder
+        let limit = projectFolders.filter { folder == $0 || folder.hasPrefix($0 + "/") }.min { $0.count < $1.count }
+        while at.hasPrefix(homePath + "/") {
+            if Self.projectMarkers.contains(where: { Self.has($0, in: at) }) { outermost = at }
+            if at == limit { break }
+            at = (at as NSString).deletingLastPathComponent
+        }
+        return outermost
+    }
+
+    /// Whether nothing in a project has changed since the cut-off. A build or an install is
+    /// work too: build folders count by their own date and the dates of what is directly in
+    /// them. A project without any date counts as in use.
+    func projectIsStale(_ project: String) -> Bool {
+        var newest: Date?
+        var buildFolder: (path: String, depth: Int)?
         FSScan.walk(URL(fileURLWithPath: project)) { e in
+            // The project folder's own date also changes when something is only tidied away.
+            guard e.depth > 0 else { return .proceed }
+            var step = FSWalkStep.proceed
             switch e.kind {
             case .folder:
-                if e.depth > 0, e.path != buildFolder, !e.path.hasPrefix(buildFolder + "/"), isBuildFolder(e.path) {
-                    return .skipChildren
+                if let b = buildFolder, e.depth > b.depth, e.path.hasPrefix(b.path + "/") {
+                    step = .skipChildren
+                } else if isBuildFolder(e.path) {
+                    buildFolder = (e.path, e.depth)
+                } else {
+                    switch activity(ofFolder: e.name) {
+                    case .everything: break
+                    case .ownDateOnly: step = .skipChildren
+                    case .nothing: return .skipChildren
+                    }
                 }
-                newest = max(newest, e.modified)
-                sawSomething = true
             case .file:
-                newest = max(newest, e.modified)
-                sawSomething = true
+                guard Self.isActivity(fileAt: e.path) else { return .proceed }
             case .symlink, .other, .unreadable:
-                break
+                return .proceed
             }
+            newest = max(newest ?? e.modified, e.modified)
             // One recent change settles it.
-            return newest >= staleCutoff ? .stop : .proceed
+            return e.modified >= staleCutoff ? .stop : step
         }
-        return sawSomething && newest < staleCutoff
+        return newest.map { $0 < staleCutoff } ?? false
     }
 
     // MARK: - Tests
@@ -579,15 +768,32 @@ public struct DiskMapClassifier: Sendable {
         DiskMapVerdict(state: p.state, section: p.section, reason: p.reason, pattern: p.id)
     }
 
-    /// Whether a folder has a build folder's name and the file that proves it is one.
+    /// Whether a folder has a build folder's name and the proof that it is one.
     private func isBuildFolder(_ path: String) -> Bool {
-        let name = (path as NSString).lastPathComponent
-        guard let candidates = named[name] else { return false }
+        guard let candidates = named[DiskMapEntry.lastName(path)] else { return false }
         let parent = (path as NSString).deletingLastPathComponent
-        return candidates.contains { i in
-            guard case .projectFolder(_, let beside, let holding) = patterns[i].place else { return false }
-            return beside.contains { Self.exists(parent + "/" + $0) } || holding.contains { Self.exists(path + "/" + $0) }
+        return candidates.contains { isMade(patterns[$0], folder: path, parent: parent) }
+    }
+
+    /// Whether a build-folder pattern fits the folder at `folder`: its project file is there,
+    /// and so is the proof that a tool made the folder.
+    private func isMade(_ p: DiskMapPattern, folder: String, parent: String) -> Bool {
+        guard case .projectFolder(_, let beside, let proof) = p.place, beside.contains(where: { Self.has($0, in: parent) })
+        else { return false }
+        func holds(_ names: [String]) -> Bool { names.contains { Self.exists(folder + "/" + $0) } }
+        switch proof {
+        case .name: return true
+        case .holds(let names): return holds(names)
+        case .ignored: return DiskMapIgnoreFile.ignores(folder: folder, below: homePath)
+        case .ignoredOrHolds(let names): return holds(names) || DiskMapIgnoreFile.ignores(folder: folder, below: homePath)
         }
+    }
+
+    /// Whether a folder holds a file with this name. "*.xcodeproj" is any name that ends so.
+    private static func has(_ name: String, in folder: String) -> Bool {
+        guard name.hasPrefix("*") else { return exists(folder + "/" + name) }
+        let ending = String(name.dropFirst())
+        return ((try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []).contains { $0.hasSuffix(ending) }
     }
 
     private func passes(_ p: DiskMapPattern, path: String) -> Bool {
@@ -602,17 +808,17 @@ public struct DiskMapClassifier: Sendable {
         }
     }
 
-    /// A simulator's `device.plist` says when it was last started. One that is running, or
-    /// that says nothing, is left alone.
+    /// A simulator's `device.plist` says when it was last started. Only one that is shut
+    /// down is judged; one that was never started counts from the day it was made.
     private func simulatorIsUnused(_ path: String) -> Bool {
         guard let data = FileManager.default.contents(atPath: path + "/device.plist"),
               let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
         else { return false }
-        // 3 is "booted".
-        if let state = plist["state"] as? Int, state == 3 { return false }
-        let dates = ["lastBootedAt", "lastUsedAt"].compactMap { plist[$0] as? Date }
-        guard let last = dates.max() else { return false }
-        return last < simulatorCutoff
+        // 1 is "shut down", 3 is "booted"; the others are on the way from one to the other.
+        guard plist["state"] as? Int == 1 else { return false }
+        if let last = ["lastBootedAt", "lastUsedAt"].compactMap({ plist[$0] as? Date }).max() { return last < simulatorCutoff }
+        var st = stat()
+        return lstat(path, &st) == 0 && Self.date(st.st_birthtimespec) < simulatorCutoff
     }
 
     /// Device support folders are named "iPhone18,2 26.1 (23B85)". The ones for the newest

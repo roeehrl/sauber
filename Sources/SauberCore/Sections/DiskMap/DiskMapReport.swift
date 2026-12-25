@@ -64,10 +64,21 @@ public struct DiskMapVolume: Sendable, Codable, Equatable, Hashable, Identifiabl
         self.isStartup = isStartup
     }
 
+    /// The disk the home folder is on.
+    public static func startup(_ env: SystemEnvironment) -> DiskMapVolume {
+        DiskMapVolume(name: VolumeInfo.startup(env).name, root: env.root.path, isStartup: true)
+    }
+
+    /// The same as `mounted`, off the main actor: a network disk that does not answer can
+    /// take its time.
+    public static func listMounted(_ env: SystemEnvironment) async -> [DiskMapVolume] {
+        mounted(env)
+    }
+
     /// The disks Finder shows, the startup disk first. In the demo and in tests there is
     /// only the one the home folder is on.
     public static func mounted(_ env: SystemEnvironment) -> [DiskMapVolume] {
-        let startup = DiskMapVolume(name: VolumeInfo.startup(env).name, root: env.root.path, isStartup: true)
+        let startup = startup(env)
         guard !env.isDemo, env.isRealRoot else { return [startup] }
         let keys: [URLResourceKey] = [.volumeNameKey, .volumeIsBrowsableKey]
         let urls = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: keys, options: [.skipHiddenVolumes]) ?? []

@@ -277,6 +277,61 @@ import Testing
         #expect(elsewhere.node?.files == 0)
     }
 
+    @Test func aBuildFolderFollowsTheWholeRepositoryAroundIt() async throws {
+        let fixture = try DiskMapFixture()
+        for repository in ["quiet", "busy"] {
+            try fixture.folder("Projects/\(repository)/.git")
+            try fixture.text("Projects/\(repository)/packages/a/package.json", "{}")
+            try fixture.file("Projects/\(repository)/packages/a/node_modules/dep/index.js", bytes: 32_768)
+            try fixture.file("Projects/\(repository)/packages/b/index.js")
+            fixture.age("Projects/\(repository)", days: 90)
+        }
+        try fixture.file("Projects/busy/packages/b/index.js", bytes: 100)
+        // Only looking at a project in Finder is not work on it.
+        try fixture.file("Projects/quiet/.DS_Store")
+        let context = fixture.context()
+        let home = context.env.home
+        let scanner = DiskMapScanner(context: context)
+        let root = await scanner.tree(of: home, levels: 7)
+        func modules(_ repository: String) -> URL {
+            home.appendingPathComponent("Projects/\(repository)/packages/a/node_modules")
+        }
+        let quiet = try #require(root.node(atPath: modules("quiet").path))
+        #expect(quiet.uniformState == .safe)
+        #expect(quiet.section == .developer)
+        #expect(quiet.reason?.contains("has not changed for 30 days") == true)
+        #expect(quiet.everyNode.allSatisfy { $0.uniformState == .safe && $0.reason == quiet.reason })
+        let busy = try #require(root.node(atPath: modules("busy").path))
+        #expect(busy.uniformState == .review)
+        #expect(busy.reason?.contains("worked on in the last 30 days") == true)
+        #expect(root.safeBytes == bytes(modules("quiet")))
+        #expect(root.reviewBytes == bytes(modules("busy")))
+        #expect(root.everyNode.allSatisfy { $0.undecidedBytes == 0 })
+
+        // Going into one package gives the same answer as seeing it from home.
+        let quietPackage = await scanner.tree(of: modules("quiet").deletingLastPathComponent())
+        #expect(quietPackage.safeBytes == quiet.bytes)
+        let busyPackage = await scanner.tree(of: modules("busy").deletingLastPathComponent())
+        #expect(busyPackage.safeBytes == 0)
+        #expect(busyPackage.reviewBytes == busy.bytes)
+    }
+
+    @Test func aCacheSaysHowMuchOfItIsLeftAlone() async throws {
+        let fixture = try DiskMapFixture()
+        try fixture.file("Library/Caches/com.example.app/data", bytes: 32_768)
+        try fixture.file("Library/Caches/JetBrains/LocalHistory/changes", bytes: 16_384)
+        let context = fixture.context()
+        let caches = context.env.home.appendingPathComponent("Library/Caches")
+        let node = await DiskMapScanner(context: context).tree(of: caches)
+        #expect(node.safeBytes == bytes(caches.appendingPathComponent("com.example.app")))
+        #expect(node.keepBytes == bytes(caches.appendingPathComponent("JetBrains")))
+        #expect(node.section == .systemJunk)
+        #expect(node.reason == nil)
+        let kept = try #require(node.node(atPath: caches.appendingPathComponent("JetBrains").path))
+        #expect(kept.section == nil)
+        #expect(kept.reason?.contains("more than a cache") == true)
+    }
+
     @Test func whatIsExcludedInsideABuildFolderIsKept() async throws {
         let fixture = try DiskMapFixture()
         try fixture.text("Projects/old/Cargo.toml", "[package]")

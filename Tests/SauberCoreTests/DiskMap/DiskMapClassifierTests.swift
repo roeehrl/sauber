@@ -16,9 +16,8 @@ import Testing
         #expect(Set(ids).count == ids.count)
         for pattern in DiskMapPattern.all {
             #expect(!pattern.reason.isEmpty)
-            // The table only ever marks things as clearable; "keep" is what is left over.
-            #expect(pattern.state != .keep)
-            #expect(pattern.section != nil)
+            // What is clearable names the section that clears it; an exception has none.
+            #expect((pattern.state == .keep) == (pattern.section == nil), "\(pattern.id)")
         }
     }
 
@@ -44,15 +43,59 @@ import Testing
         let fixture = try DiskMapFixture()
         try fixture.file("Library/Caches/com.example.app/data.bin")
         try fixture.file("Library/Logs/Example/run.log")
-        try fixture.file("Library/Containers/com.example.app/Data/Library/Caches/blob")
+        let safari = "Library/Containers/com.apple.Safari/Data/Library/Caches/com.apple.Safari"
+        try fixture.file(safari + "/blob")
         let c = classifier(fixture)
-        for path in ["Library/Caches", "Library/Logs", "Library/Containers/com.example.app/Data/Library/Caches"] {
+        for path in ["Library/Caches", "Library/Logs", safari] {
             let verdict = c.verdict(for: fixture.url(path))
             #expect(verdict?.state == .safe)
             #expect(verdict?.section == .systemJunk)
         }
         // What is inside inherits it.
         #expect(c.verdict(for: fixture.url("Library/Caches/com.example.app/data.bin"))?.state == .safe)
+    }
+
+    /// System Junk leaves these alone, so the map may not call them safe.
+    @Test func cachesSystemJunkLeavesAloneAreKept() throws {
+        let fixture = try DiskMapFixture()
+        let kept = [
+            "JetBrains/IntelliJIdea2026.1/LocalHistory", "com.apple.bird", "CloudKit", "pypoetry/virtualenvs",
+            "Google/AndroidStudio2026.1/LocalHistory", ".hidden", "io.github.roeehrl.sauber",
+        ]
+        for path in kept + ["com.apple.Safari", "Google/Chrome"] { try fixture.file("Library/Caches/\(path)/file") }
+        try fixture.file("Library/Containers/com.example.app/Data/Library/Caches/blob")
+        let c = classifier(fixture)
+        for path in kept {
+            #expect(c.verdict(for: fixture.url("Library/Caches/\(path)"))?.state == .keep, "\(path)")
+            #expect(c.verdict(for: fixture.url("Library/Caches/\(path)/file"))?.state == .keep, "\(path)")
+        }
+        #expect(c.verdict(for: fixture.url("Library/Caches/com.apple.Safari"))?.state == .safe)
+        #expect(c.verdict(for: fixture.url("Library/Caches/Google/Chrome"))?.state == .safe)
+        #expect(c.verdict(for: fixture.url("Library/Containers/com.example.app/Data/Library/Caches")) == nil)
+    }
+
+    @Test func pnpmKeepsWhatProjectsLinkTo() throws {
+        let fixture = try DiskMapFixture()
+        let used = try fixture.file("Library/pnpm/store/v10/files/aa/used")
+        try fixture.file("Library/pnpm/store/v10/files/aa/unused")
+        try fixture.folder("Projects/web")
+        try FileManager.default.linkItem(at: used, to: fixture.url("Projects/web/used"))
+        let c = classifier(fixture)
+        #expect(c.verdict(for: used) == nil)
+        #expect(c.verdict(for: fixture.url("Library/pnpm/store/v10/files/aa/unused"))?.state == .safe)
+    }
+
+    @Test func signInsBesideModelsAreKept() throws {
+        let fixture = try DiskMapFixture()
+        try fixture.file(".cache/huggingface/hub/model/blob")
+        try fixture.file(".cache/huggingface/token")
+        try fixture.file(".ollama/id_ed25519")
+        try fixture.file(".ollama/models/blobs/a")
+        let c = classifier(fixture)
+        #expect(c.verdict(for: fixture.url(".cache/huggingface/hub"))?.state == .review)
+        #expect(c.verdict(for: fixture.url(".ollama/models"))?.state == .review)
+        #expect(c.verdict(for: fixture.url(".cache/huggingface/token")) == nil)
+        #expect(c.verdict(for: fixture.url(".ollama/id_ed25519")) == nil)
     }
 
     @Test func packageCachesAreSafeAndBelongToDeveloper() throws {
@@ -144,23 +187,79 @@ import Testing
         #expect(c.verdict(for: fixture.url("Projects/notes/venv")) == nil)
     }
 
+    /// A project file beside a folder is not proof: "build" and "dist" can be source.
+    @Test func aBuildFolderNeedsProofThatAToolMadeIt() throws {
+        let fixture = try DiskMapFixture()
+        try fixture.text("Projects/web/package.json", "{}")
+        try fixture.file("Projects/web/build/webpack.config.js")
+        try fixture.file("Projects/web/dist/bundle.js")
+        try fixture.text("Projects/web/.gitignore", "dist/\n")
+        try fixture.text("Projects/rust/Cargo.toml", "")
+        try fixture.file("Projects/rust/target/notes.txt")
+        try fixture.text("Projects/cmake/CMakeLists.txt", "")
+        try fixture.file("Projects/cmake/build/scripts/release.sh")
+        // An environment nobody wrote the requirements of cannot be made again.
+        try fixture.text("Projects/py/.venv/pyvenv.cfg", "home = /usr/bin")
+        fixture.age("Projects", days: 200)
+        let c = classifier(fixture)
+        for path in ["web/build", "rust/target", "cmake/build", "py/.venv"] {
+            #expect(c.verdict(for: fixture.url("Projects/" + path)) == nil, "\(path)")
+        }
+        #expect(c.verdict(for: fixture.url("Projects/web/dist"))?.state == .safe)
+    }
+
+    @Test func ignoreFilesAreReadCautiously() {
+        func lists(_ text: String, _ folder: String) -> Bool? {
+            DiskMapIgnoreFile(base: "/p", text: text).lists(folder: "/p/" + folder)
+        }
+        #expect(lists("dist/", "dist") == true)
+        #expect(lists("/dist", "dist") == true)
+        #expect(lists("/dist", "web/dist") == nil)
+        #expect(lists("**/dist/**", "web/dist") == true)
+        #expect(lists("# dist\n", "dist") == nil)
+        #expect(lists("dist\n!dist", "dist") == false)
+        // Something in it is under version control.
+        #expect(lists("dist/*\n!dist/keep.js", "dist") == false)
+        #expect(DiskMapIgnoreFile(base: "/p", text: "dist").lists(folder: "/elsewhere/dist") == nil)
+    }
+
+    /// A package nobody touched, in a repository somebody works on.
+    @Test func aPackageIsInUseWhileItsRepositoryIs() throws {
+        let fixture = try DiskMapFixture()
+        try fixture.folder("Projects/mono/.git")
+        try fixture.text("Projects/mono/packages/a/package.json", "{}")
+        try fixture.file("Projects/mono/packages/a/node_modules/dep/index.js")
+        try fixture.file("Projects/mono/packages/b/index.js")
+        fixture.age("Projects/mono", days: 200)
+        let modules = fixture.url("Projects/mono/packages/a/node_modules")
+        #expect(classifier(fixture).verdict(for: modules)?.state == .safe)
+        try fixture.file("Projects/mono/packages/b/index.js", bytes: 100)
+        #expect(classifier(fixture).verdict(for: modules)?.state == .review)
+    }
+
     @Test func everyKindOfBuildFolderIsRecognised() throws {
         let fixture = try DiskMapFixture()
         try fixture.text("Projects/web/package.json", "{}")
         try fixture.file("Projects/web/node_modules/a/index.js")
         try fixture.file("Projects/web/dist/bundle.js")
+        try fixture.file("Projects/web/.next/cache/page.js")
+        try fixture.text("Projects/web/.gitignore", "dist\n")
+        try fixture.text("Projects/swift/Package.swift", "")
+        try fixture.file("Projects/swift/.build/debug/app")
         try fixture.text("Projects/android/build.gradle.kts", "")
         try fixture.file("Projects/android/build/outputs/app.apk")
         try fixture.file("Projects/py/.venv/lib/site.py")
         try fixture.text("Projects/py/.venv/pyvenv.cfg", "home = /usr/bin")
+        try fixture.text("Projects/py/requirements.txt", "requests")
         try fixture.text("Projects/java/pom.xml", "<project/>")
         try fixture.file("Projects/java/target/classes/A.class")
         fixture.age("Projects", days: 120)
         let c = classifier(fixture)
         let expected = [
             "Projects/web/node_modules": "build-node-modules", "Projects/web/dist": "build-output",
-            "Projects/android/build": "build-output", "Projects/py/.venv": "build-venv",
-            "Projects/java/target": "build-target",
+            "Projects/web/.next": "build-web", "Projects/swift/.build": "build-swift",
+            "Projects/android/build": "build-gradle", "Projects/py/.venv": "build-venv",
+            "Projects/java/target": "build-maven",
         ]
         for (path, pattern) in expected {
             let verdict = c.verdict(for: fixture.url(path))
@@ -216,6 +315,9 @@ import Testing
         #expect(c.verdict(for: fixture.url("Library/Caches/com.example.app/data.bin")) == nil)
         // The rest of Caches is still what it is.
         #expect(c.verdict(for: fixture.url("Library/Caches"))?.state == .safe)
+        // The disk ignores case, and so does the engine that honours the exclusions.
+        let typed = classifier(fixture) { $0.exclusions = ["~/projects/OLD"] }
+        #expect(typed.verdict(for: fixture.url("Projects/old/target")) == nil)
     }
 
     // MARK: - Xcode
@@ -239,12 +341,16 @@ import Testing
         try simulator(fixture, "RUNNING", ["lastUsedAt": longAgo, "state": 3])
         try simulator(fixture, "NEVER", ["state": 1])
         try simulator(fixture, "NO-PLIST", nil)
+        // Made long ago and never started: it counts from the day it was made.
+        try simulator(fixture, "NEVER-OLD", ["state": 1])
+        fixture.age("Library/Developer/CoreSimulator/Devices/NEVER-OLD", days: 100)
         let c = classifier(fixture)
         func state(_ id: String) -> SafetyState? {
             c.verdict(for: fixture.url("Library/Developer/CoreSimulator/Devices/\(id)"))?.state
         }
         #expect(state("OLD-BOOTED") == .safe)
         #expect(state("OLD-USED") == .safe)
+        #expect(state("NEVER-OLD") == .safe)
         // Anything Sauber cannot be sure about stays.
         #expect(state("RECENT") == nil)
         #expect(state("RUNNING") == nil)
@@ -320,7 +426,12 @@ import Testing
         fixture.age("Library/Application Support/App/big.db", days: 400)
         try fixture.file("Pictures/Photos Library.photoslibrary/originals/big.heic", bytes: 65_536)
         fixture.age("Pictures/Photos Library.photoslibrary/originals/big.heic", days: 400)
+        // Nor is a repository's history, however big its packs are.
+        let pack = "Projects/app/.git/objects/pack/pack-1.pack"
+        try fixture.file(pack, bytes: 65_536)
+        fixture.age(pack, days: 400)
         let c = classifier(fixture)
+        #expect(c.verdict(for: fixture.url(pack)) == nil)
         let old = c.verdict(for: fixture.url("Movies/old-recording.mov"))
         #expect(old?.state == .review)
         #expect(old?.section == .largeFiles)
