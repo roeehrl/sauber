@@ -78,9 +78,13 @@ public struct OnboardingSheet: View {
         }
         .padding(.init(top: 31, leading: 31, bottom: 25, trailing: 31))
         .frame(width: 540)
-        .background(t.panel, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        // The shadow belongs to the sheet's shape alone. On the whole sheet, every text and
+        // tile in it would cast one too and darken what lies below it.
+        .background {
+            RoundedRectangle(cornerRadius: 22, style: .continuous).fill(t.panel)
+                .shadow(color: .black.opacity(0.6), radius: 45, y: 40)
+        }
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(t.line2, lineWidth: 1))
-        .shadow(color: .black.opacity(0.6), radius: 45, y: 40)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Full Disk Access")
         .accessibilityAddTraits(.isModal)

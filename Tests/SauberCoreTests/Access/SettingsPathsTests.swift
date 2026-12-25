@@ -150,6 +150,18 @@ import Testing
         #expect(SettingsPaths.real(gone, env: fx.env).path == gone.path)
     }
 
+    /// "/System/Volumes/Data/Users" is "/Users" by its long name. Only looks at the real disk.
+    @Test func theDataVolumeIsNotAWayAroundTheList() {
+        let env = SystemEnvironment(home: URL(fileURLWithPath: "/Users/tester"))
+        #expect(SettingsPaths.real(URL(fileURLWithPath: "/System/Volumes/Data/Users"), env: env).path == "/Users")
+        #expect(SettingsPaths.real(URL(fileURLWithPath: "/System/Volumes/Data"), env: env).path == "/")
+        let change = SettingsPaths.adding(
+            [URL(fileURLWithPath: "/System/Volumes/Data"), URL(fileURLWithPath: "/System/Volumes/Data/Users")],
+            to: [], purpose: .exclusions, env: env)
+        #expect(change.paths.isEmpty)
+        #expect(change.notes.count == 2)
+    }
+
     /// What the code that removes things asks: would this reach something excluded?
     @Test func removingAFolderThatHoldsAnExclusionTouchesIt() throws {
         let fx = try AccessFixture()

@@ -20,6 +20,8 @@ public final class AccessModel {
     public private(set) var helperIsBusy = false
     /// Why the last install or removal failed, in a sentence.
     public private(set) var helperError: String?
+    /// Counts installs and removals, so a look that began before one cannot undo its result.
+    @ObservationIgnored private var helperChanges = 0
 
     public init(context: AppContext) {
         self.context = context
@@ -59,7 +61,10 @@ public final class AccessModel {
     /// Asks the helper where it stands.
     public func refreshHelper() async {
         guard !context.isDemo, !helperIsBusy else { return }
-        helper = await context.helper.status()
+        let changes = helperChanges
+        let status = await context.helper.status()
+        guard changes == helperChanges else { return }
+        helper = status
     }
 
     /// Registers the helper with macOS. macOS may then ask the user to allow it.
@@ -70,13 +75,18 @@ public final class AccessModel {
             return
         }
         helperIsBusy = true
+        helperChanges += 1
         helperError = nil
         do {
             try await context.helper.install()
         } catch {
             helperError = "The helper tool was not installed. \(Self.words(error))"
         }
-        helper = await context.helper.status()
+        let status = await context.helper.status()
+        helper = status
+        // macOS reports a helper that waits for the user's approval as a failed install. It
+        // is not one, and the row already says what to do.
+        if status == .installed || status == .needsApproval { helperError = nil }
         helperIsBusy = false
     }
 
@@ -88,6 +98,7 @@ public final class AccessModel {
             return
         }
         helperIsBusy = true
+        helperChanges += 1
         helperError = nil
         do {
             try await context.helper.uninstall()

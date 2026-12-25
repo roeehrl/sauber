@@ -170,7 +170,22 @@ public enum SettingsPaths {
     private static func realPath(_ path: String) -> String? {
         guard let resolved = realpath(path, nil) else { return nil }
         defer { free(resolved) }
-        return String(cString: resolved)
+        return withoutDataVolume(String(cString: resolved))
+    }
+
+    /// The startup disk is two volumes shown as one, so "/System/Volumes/Data/Users/you" is
+    /// the same folder as "/Users/you". Not a link, so `realpath` keeps the long form, which
+    /// no scan ever meets. Returns the short one where both are the same thing on the disk.
+    private static func withoutDataVolume(_ path: String) -> String {
+        let data = "/System/Volumes/Data"
+        if path == data { return "/" }
+        guard path.hasPrefix(data + "/") else { return path }
+        let short = String(path.dropFirst(data.count))
+        var long = stat(), other = stat()
+        guard lstat(path, &long) == 0, lstat(short, &other) == 0,
+              long.st_dev == other.st_dev, long.st_ino == other.st_ino
+        else { return path }
+        return short
     }
 
     /// A path as given and as it really is, in lower case.

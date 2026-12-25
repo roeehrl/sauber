@@ -8,6 +8,8 @@ struct SettingsGeneralPane: View {
     @Environment(\.theme) private var t
     /// Why "Open Sauber at login" could not be changed.
     @State private var loginProblem = ""
+    /// What the switch shows while macOS is asked to change the login item.
+    @State private var pendingLogin: Bool?
 
     var body: some View {
         @Bindable var settings = app.settings
@@ -50,7 +52,7 @@ struct SettingsGeneralPane: View {
         .task {
             guard !app.context.isDemo else { return }
             app.access.refresh()
-            syncLoginItem()
+            await syncLoginItem()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             // The user may be coming back from System Settings, where Full Disk Access, the
@@ -58,7 +60,7 @@ struct SettingsGeneralPane: View {
             // well, but it may be closed while Settings is open.
             guard !app.context.isDemo else { return }
             app.access.refresh()
-            syncLoginItem()
+            Task { await syncLoginItem() }
         }
     }
 
@@ -133,27 +135,53 @@ struct SettingsGeneralPane: View {
     /// The switch changes the login item first and the setting only if macOS agreed.
     private var openAtLogin: Binding<Bool> {
         Binding(
-            get: { app.settings.value.openAtLogin },
+            get: { pendingLogin ?? app.settings.value.openAtLogin },
             set: { on in
                 if app.context.isDemo {
                     app.settings.value.openAtLogin = on
                     return
                 }
-                do {
-                    try LoginItem.setEnabled(on)
-                    app.settings.value.openAtLogin = on
-                    loginProblem = ""
-                } catch {
-                    loginProblem = "Sauber could not \(on ? "be added to" : "be taken off") the login items. \(AccessModel.words(error))"
+                guard pendingLogin == nil else { return }
+                pendingLogin = on
+                Task {
+                    let (registered, failure) = await Self.setLoginItem(on)
+                    app.settings.value.openAtLogin = registered
+                    pendingLogin = nil
+                    if let failure {
+                        loginProblem = "Sauber could not \(on ? "be added to" : "be taken off") the login items. \(AccessModel.words(failure))"
+                    } else if on, !registered {
+                        loginProblem = "macOS has not turned this on yet. Allow Sauber in System Settings, General, Login Items & Extensions."
+                    } else {
+                        loginProblem = ""
+                    }
                 }
             })
     }
 
     /// macOS has the last word on login items: the switch shows what is registered.
-    private func syncLoginItem() {
-        let registered = LoginItem.isEnabled
+    private func syncLoginItem() async {
+        let registered = await Self.isLoginItem()
+        guard pendingLogin == nil else { return }
         if app.settings.value.openAtLogin != registered {
             app.settings.value.openAtLogin = registered
         }
+        if registered { loginProblem = "" }
+    }
+
+    /// Changes the login item, off the main actor since macOS answers from another process.
+    /// Returns what is registered afterwards and what went wrong, if anything did.
+    private nonisolated static func setLoginItem(_ on: Bool) async -> (registered: Bool, failure: (any Error)?) {
+        await Task.detached(priority: .userInitiated) { () -> (Bool, (any Error)?) in
+            do {
+                try LoginItem.setEnabled(on)
+                return (LoginItem.isEnabled, nil)
+            } catch {
+                return (LoginItem.isEnabled, error)
+            }
+        }.value
+    }
+
+    private nonisolated static func isLoginItem() async -> Bool {
+        await Task.detached(priority: .userInitiated) { LoginItem.isEnabled }.value
     }
 }
