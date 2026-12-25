@@ -57,6 +57,7 @@ public struct SummaryLine: View {
             Text(text).foregroundStyle(t.ink2).lineLimit(2)
             Spacer(minLength: 0)
         }
+        .frame(height: 40.5)
         .padding(.top, 4)
         .padding(.bottom, 18)
         .accessibilityElement(children: .combine)
@@ -67,10 +68,12 @@ public struct SummaryLine: View {
 public struct FooterBar<Buttons: View>: View {
     @Environment(\.theme) private var t
     let note: String
+    let height: CGFloat
     let buttons: Buttons
 
-    public init(_ note: String, @ViewBuilder buttons: () -> Buttons) {
+    public init(_ note: String, height: CGFloat = 76, @ViewBuilder buttons: () -> Buttons) {
         self.note = note
+        self.height = height
         self.buttons = buttons()
     }
 
@@ -80,13 +83,13 @@ public struct FooterBar<Buttons: View>: View {
             Spacer(minLength: 0)
             buttons
         }
-        .frame(height: 72)
+        .frame(height: height)
     }
 }
 
 public extension FooterBar where Buttons == EmptyView {
-    init(_ note: String) {
-        self.init(note, buttons: { EmptyView() })
+    init(_ note: String, height: CGFloat = 76) {
+        self.init(note, height: height, buttons: { EmptyView() })
     }
 }
 
@@ -151,20 +154,27 @@ public struct TwoLine: View {
     let detail: String
     let strong: Bool
     let monoDetail: Bool
+    let spacing: CGFloat
+    let truncation: Text.TruncationMode
 
-    public init(_ name: String, _ detail: String, strong: Bool = false, monoDetail: Bool = true) {
+    public init(
+        _ name: String, _ detail: String, strong: Bool = false, monoDetail: Bool = true, spacing: CGFloat = 1,
+        truncation: Text.TruncationMode = .middle
+    ) {
         self.name = name
         self.detail = detail
         self.strong = strong
         self.monoDetail = monoDetail
+        self.spacing = spacing
+        self.truncation = truncation
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: spacing) {
             Text(name).font(.sb(12.5, strong ? .semibold : .medium)).foregroundStyle(t.ink)
-                .lineLimit(1).truncationMode(.middle)
+                .lineLimit(1).truncationMode(truncation)
             Text(detail).font(monoDetail ? .sbMono(11) : .sb(11.5)).foregroundStyle(t.ink3)
-                .lineLimit(1).truncationMode(.middle)
+                .lineLimit(1).truncationMode(truncation)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -276,6 +286,7 @@ public struct SBTable<Row: Identifiable>: View {
     @Environment(\.theme) private var t
     let columns: [SBColumn<Row>]
     let rows: [Row]
+    /// The height of a row, its hairline included.
     let rowHeight: CGFloat
     let showsHeader: Bool
     let selection: Row.ID?
@@ -321,12 +332,12 @@ public struct SBTable<Row: Identifiable>: View {
 
     private func body(_ widths: [CGFloat]) -> some View {
         LazyVStack(spacing: 0) {
-            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+            ForEach(rows) { row in
                 HStack(spacing: 0) {
                     ForEach(Array(columns.enumerated()), id: \.offset) { i, col in
                         col.cell(row)
                             .padding(.horizontal, 10)
-                            .frame(width: widths[i], height: rowHeight, alignment: col.alignment)
+                            .frame(width: widths[i], height: rowHeight - 1, alignment: col.alignment)
                     }
                 }
                 .font(.sb(12.5))
@@ -336,7 +347,7 @@ public struct SBTable<Row: Identifiable>: View {
                 .onTapGesture { onSelect?(row) }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(selection == row.id ? .isSelected : [])
-                if index < rows.count - 1 { Hairline() }
+                Hairline()
             }
         }
     }
