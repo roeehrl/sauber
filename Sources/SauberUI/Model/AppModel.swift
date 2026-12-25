@@ -176,10 +176,13 @@ public final class AppModel {
         phase = .cleaning
         let start = Date()
         var summary = CleanSummary()
-        for m in cleaningSections where m.selectedBytes > 0 {
+        let work = cleaningSections.filter { $0.selectedBytes > 0 }
+        for (i, m) in work.enumerated() {
+            cleanProgress = CleanProgress(done: i, total: work.count, title: m.section.title, freedBytes: summary.freedBytes)
             summary.merge(await m.cleanSelected(dryRun: false))
         }
         summary.seconds = Date().timeIntervalSince(start)
+        cleanProgress = nil
         cleanSummary = summary
         volume = VolumeInfo.startup(context.env)
         phase = .done
