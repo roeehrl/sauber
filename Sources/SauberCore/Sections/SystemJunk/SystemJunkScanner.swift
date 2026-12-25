@@ -84,14 +84,17 @@ public struct SystemJunkScanner: Sendable {
     /// The per-user cache folder (`getconf DARWIN_USER_CACHE_DIR`). Leave nil to ask the
     /// system; tests point it at a folder of fixtures.
     public var userCacheDirectory: URL?
+    /// Lists the command lines of running programs, or nil when it cannot. Tests replace it.
+    var runningCommands: @Sendable () async -> [String]?
 
     public init(context: AppContext) {
-        self.context = context
+        self.init(context: context, userCacheDirectory: nil)
     }
 
     public init(context: AppContext, userCacheDirectory: URL?) {
         self.context = context
         self.userCacheDirectory = userCacheDirectory
+        self.runningCommands = { await InUse.runningCommands(context.env) }
     }
 
     private var env: SystemEnvironment { context.env }
@@ -266,17 +269,12 @@ public struct SystemJunkScanner: Sendable {
         return true
     }
 
-    /// Whether a checkout of a repository is in the folder, at its top or a few levels down.
-    static func holdsRepository(_ url: URL) -> Bool {
-        var found = false
-        FSScan.walk(url) { entry in
-            if entry.depth > 0, [".git", ".hg", ".svn", ".jj"].contains(entry.name) {
-                found = true
-                return .stop
-            }
-            return entry.kind == .folder && entry.depth >= 4 ? .skipChildren : .proceed
-        }
-        return found
+    /// Why a place is never junk, whatever its name says: someone's repository is checked out
+    /// in it, or a browser profile is kept there. The browsers' own cache folders are only
+    /// searched for profiles.
+    static func reasonToKeep(_ url: URL, kind: SystemJunkKindID) -> String? {
+        if kind != .browserCaches, FolderContents.holdsRepository(url) { return SystemJunkItem.holdsRepository }
+        return FolderContents.holdsBrowserProfile(url) ? SystemJunkItem.holdsProfile : nil
     }
 
     /// Measures the candidates, all at once, and makes a row of each that has something in
@@ -292,8 +290,9 @@ public struct SystemJunkScanner: Sendable {
             if let open = row.requiresClosedApps.first(where: { survey.running.contains($0) }) {
                 row.blocked = "\(appName(open, rowTitle: row.title, survey.apps)) is open"
             }
-            if row.source == .files, kind != .browserCaches, row.paths.contains(where: Self.holdsRepository) {
-                row.blocked = SystemJunkItem.holdsRepository
+            // The whole place is looked at, not only the parts of it that are free to remove.
+            if row.source == .files, let reason = c.places.lazy.compactMap({ Self.reasonToKeep($0, kind: kind) }).first {
+                row.blocked = reason
             }
             if row.blocked != nil { row.selected = false }
             return row
@@ -607,8 +606,8 @@ public struct SystemJunkScanner: Sendable {
 
     /// The requests that clean `rows`, checked against the Mac as it is now rather than as
     /// it was when scanned: an app that was opened since holds its folders back, and what
-    /// changed a moment ago, became a link or got a repository in it is left alone. `held`
-    /// says what was left and why.
+    /// changed a moment ago, became a link, got a repository in it or is used by a running
+    /// program is left alone. `held` says what was left and why.
     ///
     /// Rows the root helper cleans are not in here; see `cleanSystemFolders`.
     public func cleanRequests(for rows: [SystemJunkItem]) async -> (requests: [CleanRequest], held: [CleanOutcome]) {
@@ -626,6 +625,12 @@ public struct SystemJunkScanner: Sendable {
                 held.append(CleanOutcome(id: row.id, section: .systemJunk, title: title ?? row.title, skipped: reason))
             }
             if let reason = row.blocked ?? missingTool(row) {
+                hold(reason)
+                continue
+            }
+            // A folded row's places are the folder its things are in; those are looked at below.
+            if row.source == .files, !row.isFolded,
+               let reason = row.places.lazy.compactMap({ Self.reasonToKeep($0, kind: row.kind) }).first {
                 hold(reason)
                 continue
             }
@@ -668,14 +673,17 @@ public struct SystemJunkScanner: Sendable {
                 }
             }
         }
-        return (requests, held)
+        guard !requests.isEmpty else { return ([], held) }
+        // A server or a tool in Terminal is not an app. Its command line says what it uses.
+        let checked = InUse.check(requests, running: await runningCommands(), env: env)
+        return (checked.free, held + checked.held)
     }
 
     /// Why one place is left alone after all, looking at it just before it is cleaned. `tied`:
     /// it belongs to an installed app, so the engine can see whether that is open.
     private func reasonToHold(_ path: URL, kind: SystemJunkKindID, tied: Bool, now: Date) -> String? {
         if !isWhereItSays(path) { return "It leads through a link to somewhere else" }
-        if kind != .browserCaches, Self.holdsRepository(path) { return SystemJunkItem.holdsRepository }
+        if let reason = Self.reasonToKeep(path, kind: kind) { return reason }
         if kind == .updaterLeftovers, Self.isFresh(Self.lastChange(in: path), now: now) { return Self.updatingReason }
         if kind == .appCaches, !tied, Self.isFresh(FSScan.measure(path).newest, now: now) { return Self.inUseReason }
         return nil

@@ -466,6 +466,36 @@ import Testing
         #expect(report.defaultCleanRequests().flatMap(\.paths).map(\.lastPathComponent) == ["plain"])
     }
 
+    @Test func aBrowserProfileInACacheFolderIsNeverOffered() async throws {
+        let fx = try SystemJunkFixture()
+        defer { fx.remove() }
+        // Tools that drive a browser keep the profile they are signed in with here.
+        try fx.file("~/Library/Caches/ms-playwright-mcp/mcp-chrome-7ab21c/Default/Cookies")
+        try fx.file("~/Library/Caches/robot/profiles/work/Local State")
+        try fx.file("~/Library/Caches/robot/data.bin", bytes: big)
+        try fx.file("~/Library/Caches/fox-driver/x1.default/key4.db")
+        // An updater's folder inside splits the cache into parts; the profile's files are some.
+        try fx.file("~/Library/Caches/com.example.kiosk/org.sparkle-project.Sparkle/update.zip")
+        try fx.file("~/Library/Caches/com.example.kiosk/Cookies")
+        try fx.file("~/Library/Caches/com.example.kiosk/data.bin")
+        try fx.file("~/Library/Caches/Vendor/Tool/run/profile/Default/Network/Cookies")
+        try fx.file("~/Library/Caches/Firefox/Profiles/x1.default/cookies.sqlite")
+        // A folder that is only called so, and an ordinary browser cache.
+        try fx.file("~/Library/Caches/plain/node_modules/cookies/index.js")
+        try fx.file("~/Library/Caches/Google/Chrome/Default/Cache/Cache_Data/data_0")
+
+        let scanner = SystemJunkScanner(context: fx.context())
+        let report = await scanner.scan()
+        #expect(report[.appCaches].row("ms-playwright-mcp") == nil)
+        for row in ["robot", "fox-driver", "Vendor", "com.example.kiosk"].map({ report[.appCaches].row($0) }) + [report[.browserCaches].row("Firefox")] {
+            let row = try #require(row)
+            #expect(row.blocked == SystemJunkItem.holdsProfile, "\(row.title)")
+            #expect(row.isNotJunk && !row.selected && !row.isCleanable, "\(row.title)")
+        }
+        let paths = report.defaultCleanRequests().flatMap(\.paths).map(\.lastPathComponent)
+        #expect(Set(paths) == ["plain", "Chrome", "org.sparkle-project.Sparkle"])
+    }
+
     @Test func linksAreNeitherListedNorFollowed() async throws {
         let fx = try SystemJunkFixture()
         defer { fx.remove() }

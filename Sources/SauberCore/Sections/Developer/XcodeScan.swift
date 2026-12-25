@@ -8,6 +8,9 @@ struct SimulatorDevice: Sendable, Equatable {
     var runtime: String
     /// "Shutdown", "Booted", …
     var state: String
+    /// False while the Xcode in use has no runtime for the device. Selecting another Xcode or
+    /// waiting for the runtime to be mounted brings it back, so this alone says nothing about
+    /// whether the device is still wanted.
     var isAvailable: Bool
     var lastUsed: Date?
     var dataPath: String?
@@ -50,12 +53,11 @@ struct SimulatorDevice: Sendable, Equatable {
         return numbers.isEmpty ? platform : platform + " " + numbers.joined(separator: ".")
     }
 
-    /// Whether "Stale only" offers the device: it is shut down, and it either cannot be used
-    /// any more or was not booted for `days`. A device that was never booted counts from
-    /// the day it was created. With no date at all it is left alone.
+    /// Whether "Stale only" offers the device: it is shut down and was not booted for `days`.
+    /// A device that was never booted counts from the day it was created. With no date at all
+    /// it is left alone.
     func isStale(created: Date?, now: Date, days: Int) -> Bool {
         guard state == "Shutdown" else { return false }
-        if !isAvailable { return true }
         guard let last = lastUsed ?? created else { return false }
         return last < now.addingTimeInterval(-Double(days) * 86_400)
     }
@@ -225,7 +227,6 @@ struct XcodeScanner: Sendable {
 
         let now = env.now()
         var parts: [DeveloperPart] = []
-        var unavailable = 0
         for device in devices where device.state == "Shutdown" {
             // The UDID becomes an argument of `simctl delete`; anything that is not one is skipped.
             guard UUID(uuidString: device.udid) != nil else { continue }
@@ -238,7 +239,6 @@ struct XcodeScanner: Sendable {
             }
             let created = (try? folder.resourceValues(forKeys: [.creationDateKey]))?.creationDate
             let stale = device.isStale(created: created, now: now, days: days)
-            if stale, !device.isAvailable { unavailable += 1 }
             let measure = FSScan.measure(folder)
             parts.append(DeveloperPart(
                 id: "xcode.simulators." + device.udid, title: "Simulator \(device.name) (\(device.runtime))",
@@ -250,13 +250,11 @@ struct XcodeScanner: Sendable {
         parts.sort { $0.bytes > $1.bytes }
 
         let stale = parts.filter(\.stale).count
-        let detail = unavailable > 0
-            ? "\(stale) of \(parts.count) devices unavailable or not booted in \(days) days"
-            : "\(stale) of \(parts.count) devices not booted in \(days) days"
+        let detail = "\(stale) of \(parts.count) devices not booted in \(days) days"
         let row = DeveloperRow(
             id: "xcode.simulators", title: "Simulators", detail: detail, evidence: "xcrun simctl delete <device>",
             layout: .twoLine, parts: parts, showsTotal: true,
-            why: "Simulator devices that can no longer be used or that nobody booted for \(days) days. Xcode creates a new one in seconds.",
+            why: "Simulator devices that nobody booted for \(days) days. Xcode creates a new one in seconds.",
             whatHappens: "Each device is removed with `xcrun simctl delete`, never by deleting its folder. Devices that are running are left out.")
         return (row, nil)
     }

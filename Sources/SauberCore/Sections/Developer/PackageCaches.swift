@@ -16,6 +16,9 @@ struct PackageCacheRule: Sendable {
     /// Arguments that make the tool clean its cache.
     var clean: [String]?
     var requiresClosedApps: [String] = []
+    /// For a folder that holds more than the cache: which things in it, by name, are cache.
+    /// Only those are removed.
+    var removesOnly: (@Sendable (String) -> Bool)?
     var why: String
     var whatHappens: String
 
@@ -49,8 +52,9 @@ struct PackageCacheRule: Sendable {
             whatHappens: "pnpm removes the packages nothing uses. Packages your projects use stay."),
         PackageCacheRule(
             id: "playwright", title: "Playwright browsers", defaultFolder: "~/Library/Caches/ms-playwright",
+            removesOnly: PlaywrightBuilds.isBuild,
             why: "Browser builds Playwright downloaded for tests. `playwright install` downloads them again.",
-            whatHappens: "The folder is emptied."),
+            whatHappens: "The browser builds are removed. Saved sessions and browser profiles beside them stay."),
         PackageCacheRule(
             id: "npm", title: "npm", tool: "npm", locate: ["config", "get", "cache"], subfolder: "_cacache",
             defaultFolder: "~/.npm/_cacache",
@@ -72,6 +76,20 @@ struct PackageCacheRule: Sendable {
             why: "Package downloads Bun keeps to save time. It downloads them again when needed.",
             whatHappens: "Bun empties its own cache."),
     ]
+}
+
+/// The browser builds in `~/Library/Caches/ms-playwright`. Playwright keeps the sessions and
+/// signed-in profiles of its command line there as well, so a build is told by its name:
+/// "chromium-1260", "chromium_headless_shell-1260", "webkit_mac14_arm64_special-2251".
+enum PlaywrightBuilds {
+    private static let programs = ["chromium", "firefox", "webkit", "ffmpeg"]
+
+    static func isBuild(_ name: String) -> Bool {
+        guard let dash = name.lastIndex(of: "-") else { return false }
+        let revision = name[name.index(after: dash)...], program = name[..<dash]
+        guard !revision.isEmpty, revision.allSatisfy({ ("0"..."9").contains($0) }) else { return false }
+        return programs.contains { program == $0 || program.hasPrefix($0 + "_") } && !program.contains("-")
+    }
 }
 
 /// Finds the package managers' caches. A tool that is installed cleans its own cache; one
@@ -118,11 +136,19 @@ struct PackageCacheScanner: Sendable {
         }
         guard FSScan.isFolder(folder), !exclusions.covers(folder), isPlausibleCache(folder) else { return nil }
         progress(env.display(folder))
+        // What of the folder is cache, when not all of it is.
+        let removed = rule.removesOnly.map { isCache in
+            FSScan.children(folder).filter {
+                isCache($0.lastPathComponent) && FSScan.isFolder($0) && !exclusions.touches($0)
+                    && PathSafety(env: env).isSafe($0, method: .delete) && !FolderContents.holdsBrowserProfile($0)
+            }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+        }
 
         let blocked = rule.requiresClosedApps.first { env.isRunning($0) }.map { "\(DeveloperApps.name($0)) is open" }
 
         // What the clean frees. Most caches go whole; pnpm keeps what is in use.
-        let measure = rule.id == "pnpm" ? Self.unreferenced(in: folder) : FSScan.measure(folder)
+        let measure = rule.id == "pnpm" ? Self.unreferenced(in: folder)
+            : (removed ?? [folder]).reduce(FSMeasure.zero) { var m = $0; m.add(FSScan.measure($1)); return m }
         guard measure.bytes > 0 else { return nil }
 
         let part: DeveloperPart
@@ -135,6 +161,11 @@ struct PackageCacheScanner: Sendable {
                 id: "packages." + rule.id, title: rule.title, paths: [folder], method: method, bytes: measure.bytes,
                 items: max(measure.files, 1), modified: measure.newest, requiresClosedApps: rule.requiresClosedApps)
             evidence = method.commandLine ?? env.display(folder)
+        } else if let removed {
+            part = DeveloperPart(
+                id: "packages." + rule.id, title: rule.title, paths: removed, method: .delete, bytes: measure.bytes,
+                items: max(measure.files, 1), modified: measure.newest, requiresClosedApps: rule.requiresClosedApps)
+            evidence = env.display(folder)
         } else {
             // Without the tool the folder itself is emptied, so it has to be a place Sauber
             // may clean.
@@ -149,7 +180,8 @@ struct PackageCacheScanner: Sendable {
             evidence = env.display(folder)
         }
         return DeveloperRow(
-            id: "packages." + rule.id, title: rule.title, detail: evidence, parts: [part], safe: true,
+            id: "packages." + rule.id, title: rule.title, detail: evidence,
+            evidence: removed?.map(env.display).joined(separator: "\n"), parts: [part], safe: true,
             blocked: blocked, why: rule.why,
             whatHappens: usesTool || rule.tool == nil ? rule.whatHappens : "The folder is emptied.")
     }

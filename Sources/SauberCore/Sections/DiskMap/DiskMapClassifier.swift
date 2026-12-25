@@ -71,6 +71,10 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
         case installerUnused
         /// Not opened or changed for the "old file" number of days.
         case fileUnused
+        /// One of the browser builds Playwright downloaded, by its name.
+        case playwrightBuild
+        /// A repository is checked out in it, or a browser profile is kept there.
+        case holdsOwnThings
     }
 
     public var id: String
@@ -134,7 +138,7 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
             DiskMapClassifier.pnpmStore, .home("Library/pnpm/store"), .always, .safe, .developer,
             "Packages pnpm downloaded that no project links to. pnpm downloads them again if one does."),
         DiskMapPattern(
-            "playwright-browsers", .home("Library/Caches/ms-playwright"), .always, .safe, .developer,
+            "playwright-browsers", .home("Library/Caches/ms-playwright/*"), .playwrightBuild, .safe, .developer,
             "Browsers Playwright downloaded for tests. It downloads them again when a test needs them."),
         DiskMapPattern(
             "npm-cache", .home(".npm/_cacache"), .always, .safe, .developer,
@@ -270,9 +274,17 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
             "JetBrains", "com.jetbrains.*", "com.google.android.studio", "AndroidStudio*", "Google/AndroidStudio*", "pypoetry",
             "deno", "Cypress", "ms-playwright-go", "bazel",
         ].map { keep("Library/Caches/" + $0, more) }
+        // Playwright keeps the profiles of its command and of its MCP server here. Only the
+        // browser builds in "ms-playwright", which have a pattern of their own, can go.
+        let profiles = "Playwright keeps browser profiles with sign-ins here. Nothing brings those back, so Sauber leaves them alone."
+        let playwright = ["ms-playwright", "ms-playwright-mcp"].map { keep("Library/Caches/" + $0, profiles) }
+        // Last, so that it only speaks of folders nothing else names.
+        let ownThings = DiskMapPattern(
+            "keep:own-things", .home("Library/Caches/*"), .holdsOwnThings, .keep, nil,
+            "This holds a source code repository or a browser profile with sign-ins, so Sauber leaves it alone.")
         let own = [keep("Library/Caches/" + AppInfo.bundleID, "Sauber's own files."), keep("Library/Caches/" + AppInfo.name, "Sauber's own files.")]
         let tools = ["go/pkg", "miniconda3", "anaconda3", "miniforge3", "mambaforge"].map { keep($0, tool) }
-        return appleApps + services + holdingMore + own + tools
+        return appleApps + services + holdingMore + playwright + own + tools + [ownThings]
     }()
 
     // MARK: Lines that differ in one word
@@ -287,7 +299,7 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
     private static func models(_ id: String, _ path: String) -> DiskMapPattern {
         DiskMapPattern(
             id, .home(path), .always, .review, .developer,
-            "Models you downloaded. They can be downloaded again, but that takes a while.")
+            "Models you downloaded, made or imported. Only the downloaded ones can be fetched again, and that takes a while.")
     }
 
     private static func sessions(_ id: String, _ path: String) -> DiskMapPattern {
@@ -649,6 +661,11 @@ public struct DiskMapClassifier: Sendable {
         for i in candidates where isMade(patterns[i], folder: path, parent: parent) {
             let p = patterns[i]
             guard safety.isSafe(URL(fileURLWithPath: path), method: .deleteContents) else { return nil }
+            if BuildFolderFinder.holdsRepository(URL(fileURLWithPath: path)) {
+                return .fixed(DiskMapVerdict(
+                    state: .keep, section: nil, reason: "A source code repository is checked out in this build folder, so Sauber leaves it alone.",
+                    pattern: p.id))
+            }
             // "Everything" in the Developer settings selects build folders whatever their age.
             if settings.developerScope == .everything {
                 return .fixed(DiskMapVerdict(
@@ -803,6 +820,9 @@ public struct DiskMapClassifier: Sendable {
         case .olderVersion: hasNewerSibling(path)
         case .colimaStopped: colimaIsStopped(path)
         case .colimaDiskDetached: Self.exists(path + "/datadisk") && !Self.exists(path + "/in_use_by")
+        case .playwrightBuild: PlaywrightBuilds.isBuild((path as NSString).lastPathComponent)
+        case .holdsOwnThings:
+            SystemJunkScanner.reasonToKeep(URL(fileURLWithPath: path), kind: .appCaches) != nil
         // These belong to build folders and files, which are judged elsewhere.
         case .projectUntouched, .installerUnused, .fileUnused: false
         }

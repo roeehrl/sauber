@@ -21,6 +21,7 @@ public struct DeveloperCleaner: Sendable {
     }
 
     static let gradlePartID = "packages.gradle"
+    static let uvPartID = "packages.uv"
     static let derivedDataPartID = "xcode.derivedData"
 
     /// Removes the parts of `report` that `selection` covers. With `dryRun` nothing is
@@ -67,8 +68,8 @@ public struct DeveloperCleaner: Sendable {
                 if let why = Self.buildFolderInUse(part, folders) { skip(part, why) } else { requests.append(part.request()) }
             } else if let why = state.problem(with: part) {
                 skip(part, why)
-            } else if part.id.hasPrefix("ai.sessions:") {
-                if let why = sessionsInUse(part, running: running) { skip(part, why) } else { requests.append(part.request()) }
+            } else if part.id.hasPrefix("ai.sessions:") || part.id.hasPrefix("ai.models:") {
+                if let why = ownerInUse(part, running: running) { skip(part, why) } else { requests.append(part.request()) }
             } else if part.id.hasPrefix("ai.caches:") {
                 switch agentRequest(part, running: running) {
                 case .success(let request): requests.append(request)
@@ -105,20 +106,27 @@ public struct DeveloperCleaner: Sendable {
             // An idle daemon is stopped right before the clean.
             if RunningCommands.hasGradleDaemon(running) { return nil }
         }
+        // `uv run` holds a lock on the cache for as long as the program it started runs, and
+        // `uv cache clean` waits for that lock.
+        if part.id == uvPartID, let uv = ["uv", "uvx"].first(where: { RunningCommands.hasProgram($0, in: running) }) {
+            return "\(uv) is running"
+        }
         // pnpm keeps what is in use itself.
         guard part.id != "packages.pnpm" else { return nil }
         let text = CommandText(running)
-        // For a command the first path is the cache; for DerivedData all of them are.
-        let paths = part.id == derivedDataPartID ? part.paths : Array(part.paths.prefix(1))
+        // For a command the first path is the cache. What Sauber removes itself is all of them.
+        let paths = part.method.isCommand ? Array(part.paths.prefix(1)) : part.paths
         return paths.contains(where: text.names) ? "a running program uses it" : nil
     }
 
     /// Why a build folder must stay: something runs from it, a background job starts from it,
-    /// or, if it was offered as stale, its project was worked on since the scan.
+    /// a repository was checked out in it, or, if it was offered as stale, its project was
+    /// worked on since the scan.
     static func buildFolderInUse(_ part: DeveloperPart, _ commands: CommandText?) -> String? {
         guard let commands else { return "Sauber could not check which programs are running" }
         for path in part.paths {
             if commands.names(path) { return "a program runs from it" }
+            if BuildFolderFinder.holdsRepository(path) { return "it has a source code repository in it" }
             guard part.stale else { continue }
             if commands.names(path.deletingLastPathComponent()) { return "its project is in use" }
             if let modified = part.modified, BuildFolderFinder.changed(path, since: modified) {
@@ -128,11 +136,13 @@ public struct DeveloperCleaner: Sendable {
         return nil
     }
 
-    /// Conversations are not moved away from under the agent that is writing them.
-    private func sessionsInUse(_ part: DeveloperPart, running: [String]?) -> String? {
-        guard let running else { return "Sauber could not check which agents are running" }
-        let path = String(part.id.dropFirst("ai.sessions:".count))
-        let programs = AIToolScanner.sessionFolders.first { $0.path == path }?.programs ?? []
+    /// Conversations are not moved away from under the agent that is writing them, nor models
+    /// from under the program that runs them.
+    private func ownerInUse(_ part: DeveloperPart, running: [String]?) -> String? {
+        guard let running else { return "Sauber could not check which programs are running" }
+        let path = String(part.id.drop { $0 != ":" }.dropFirst())
+        let programs = AIToolScanner.sessionFolders.first { $0.path == path }?.programs
+            ?? AIToolScanner.modelFolders.first { $0.path == path }?.programs ?? []
         return programs.first { RunningCommands.hasProgram($0, in: running) }.map { "\($0) is running" }
     }
 
@@ -150,7 +160,7 @@ public struct DeveloperCleaner: Sendable {
                 let udid = part.id.dropFirst("xcode.simulators.".count)
                 guard let device = devices.first(where: { $0.udid == udid }) else { return "it is no longer there" }
                 if device.state != "Shutdown" { return "it is running" }
-                if part.stale, device.isAvailable, let used = device.lastUsed, let known = part.modified,
+                if part.stale, let used = device.lastUsed, let known = part.modified,
                    used > known.addingTimeInterval(1) {
                     return "it was used since the scan"
                 }
@@ -302,16 +312,19 @@ public struct DeveloperCleaner: Sendable {
 
     /// What is still there of a Docker row after its prune.
     static func remaining(_ partID: String, in usage: DockerUsage) -> (bytes: Int64, items: Int) {
-        switch partID {
+        if partID.hasPrefix(ContainerScanner.volumePartPrefix) {
+            let name = partID.dropFirst(ContainerScanner.volumePartPrefix.count)
+            return usage.unusedVolumes?.first { $0.name == name }.map { ($0.bytes, 1) } ?? (0, 0)
+        }
+        return switch partID {
         case "containers.images":
-            (usage.images.reclaimableBytes, usage.unusedImages ?? usage.images.unused)
+            (usage.untaggedImages?.bytes ?? 0, usage.untaggedImages?.count ?? 0)
+        case "containers.taggedImages":
+            usage.unusedTagged
         case "containers.stopped":
             (usage.containers.reclaimableBytes, usage.stoppedContainers ?? usage.containers.unused)
         case "containers.buildCache":
             (usage.buildCache.reclaimableBytes, usage.buildCache.unused)
-        case "containers.volumes":
-            (usage.anonymousVolumes?.bytes ?? usage.volumes.reclaimableBytes,
-             usage.anonymousVolumes?.count ?? usage.volumes.unused)
         default:
             (0, 0)
         }

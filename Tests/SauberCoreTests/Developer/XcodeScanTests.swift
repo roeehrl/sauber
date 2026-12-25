@@ -11,7 +11,7 @@ import Testing
 
     /// A stand-in Xcode with five simulator devices, and an `xcrun` that lists them the
     /// way simctl does.
-    static func simulatorFixture() throws -> DeveloperFixture {
+    static func simulatorFixture(unavailableUsedDaysAgo days: Int = 7) throws -> DeveloperFixture {
         let fx = try DeveloperFixture()
         try fx.systemFolder("/Applications/Xcode.app")
         let devices = "Library/Developer/CoreSimulator/Devices"
@@ -37,7 +37,7 @@ import Testing
             \(device(neverBooted, "iPad mini"))
           ],
           "com.apple.CoreSimulator.SimRuntime.iOS-26-1": [
-            \(device(unavailable, "iPhone 16", available: false, used: lastWeek))
+            \(device(unavailable, "iPhone 16", available: false, used: iso.string(from: Date().addingTimeInterval(-Double(days) * 86_400))))
           ]
         }}
         """
@@ -59,7 +59,7 @@ import Testing
         #expect(SimulatorDevice.runtimeName("com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4") == "iOS 27.2")
     }
 
-    @Test func staleMeansShutDownAndUnusableOrLongUnused() {
+    @Test func staleMeansShutDownAndLongUnused() {
         let now = Date()
         let days90 = now.addingTimeInterval(-90 * 86_400), days7 = now.addingTimeInterval(-7 * 86_400)
         func device(state: String = "Shutdown", available: Bool = true, used: Date?) -> SimulatorDevice {
@@ -70,8 +70,10 @@ import Testing
         // Running devices are never offered, however old.
         #expect(!device(state: "Booted", used: days90).isStale(created: days90, now: now, days: 60))
         #expect(!device(state: "Booting", available: false, used: days90).isStale(created: days90, now: now, days: 60))
-        // One that cannot be used any more goes, even if it ran last week.
-        #expect(device(available: false, used: days7).isStale(created: days7, now: now, days: 60))
+        // Another Xcode or a runtime that is not mounted yet makes a device unavailable for a
+        // while. One that ran last week stays all the same.
+        #expect(!device(available: false, used: days7).isStale(created: days90, now: now, days: 60))
+        #expect(device(available: false, used: days90).isStale(created: days90, now: now, days: 60))
         // Never booted: counted from the day it was made.
         #expect(device(used: nil).isStale(created: days90, now: now, days: 60))
         #expect(!device(used: nil).isStale(created: days7, now: now, days: 60))
@@ -89,8 +91,8 @@ import Testing
         #expect(row.parts.count == 4)
         #expect(!row.parts.contains { $0.id.hasSuffix(Self.booted) })
         let stale = Set(row.parts.filter(\.stale).map { String($0.id.split(separator: ".").last ?? "") })
-        #expect(stale == [Self.old, Self.unavailable, Self.neverBooted])
-        #expect(row.detail == "3 of 4 devices unavailable or not booted in 60 days")
+        #expect(stale == [Self.old, Self.neverBooted])
+        #expect(row.detail == "2 of 4 devices not booted in 60 days")
         #expect(row.showsTotal && row.isPartial)
         #expect(row.defaultSelection(scope: .staleOnly) == .stale)
         // "Everything" does not reach for a simulator that is in use.
@@ -110,7 +112,7 @@ import Testing
         let found = await XcodeScanner(context: fx.context { $0.staleSimulatorDays = 5 }).simulators()
         let row = try #require(found.row)
         #expect(row.parts.filter(\.stale).count == 4)
-        #expect(row.detail == "4 of 4 devices unavailable or not booted in 5 days")
+        #expect(row.detail == "4 of 4 devices not booted in 5 days")
     }
 
     @Test func withoutXcodeSimctlIsNeverStarted() async throws {

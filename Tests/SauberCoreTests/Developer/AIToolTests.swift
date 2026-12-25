@@ -43,7 +43,10 @@ import Testing
         let caches = rows[0], models = rows[1], sessions = rows[2]
         #expect(caches.defaultSelection(scope: .staleOnly) == .all)
         #expect(models.defaultSelection(scope: .everything) == DeveloperSelection.nothing)
-        #expect(!models.holdsData)
+        // Models somebody made or imported are in the same folders as the downloaded ones.
+        #expect(models.holdsData)
+        #expect(models.why.contains("made or imported"))
+        #expect(models.whatHappens.contains("made or imported"))
         #expect(sessions.holdsData)
         #expect(sessions.defaultSelection(scope: .everything) == DeveloperSelection.nothing)
 

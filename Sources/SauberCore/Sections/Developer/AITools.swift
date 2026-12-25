@@ -1,8 +1,8 @@
 import Foundation
 
 /// Finds what coding agents and model tools leave in the home folder, in three rows:
-/// caches and logs (rebuilt on demand, selected), model downloads (your call) and session
-/// history (holds data, never selected).
+/// caches and logs (rebuilt on demand, selected), model downloads and session history (both
+/// can hold what exists nowhere else, never selected).
 ///
 /// The lists below name exact folders. Anything that holds conversations, settings or
 /// sign-ins is either in the session history row or not listed at all: `auth.json`,
@@ -52,13 +52,15 @@ struct AIToolScanner: Sendable {
     /// How many of the newest versions stay besides the one in use.
     static let versionsKept = 2
 
-    /// Downloaded models. The folders beside them (`~/.cache/huggingface/token`, Ollama's
-    /// keys) hold sign-ins and are not listed.
-    static let modelFolders: [(path: String, shown: String)] = [
-        ("~/.cache/huggingface/hub", "~/.cache/huggingface"),
-        ("~/.cache/huggingface/xet", "~/.cache/huggingface"),
-        ("~/.ollama/models", "~/.ollama/models"),
-        ("~/.lmstudio/models", "~/.lmstudio/models"),
+    /// Downloaded models. Ollama and LM Studio keep models the user made or imported in the
+    /// same folders. The folders beside them (`~/.cache/huggingface/token`, Ollama's keys)
+    /// hold sign-ins and are not listed. The programs must not be running when a folder is
+    /// emptied.
+    static let modelFolders: [(path: String, shown: String, programs: [String])] = [
+        ("~/.cache/huggingface/hub", "~/.cache/huggingface", []),
+        ("~/.cache/huggingface/xet", "~/.cache/huggingface", []),
+        ("~/.ollama/models", "~/.ollama/models", ["ollama"]),
+        ("~/.lmstudio/models", "~/.lmstudio/models", ["LM Studio"]),
     ]
 
     /// Where agents keep transcripts of past sessions and what they changed in them.
@@ -192,6 +194,11 @@ struct AIToolScanner: Sendable {
 
     // MARK: - Model downloads
 
+    static let modelsWhy =
+        "Models you downloaded can be downloaded again, which takes a while. Models you made or imported yourself are in the same folders, and nothing brings those back."
+    static let modelsWhatHappens =
+        "Every model in these folders is removed, the ones you made or imported too. Access tokens and keys are not touched."
+
     func modelsRow() async -> DeveloperRow? {
         let env = context.env
         let safety = PathSafety(env: env)
@@ -208,9 +215,8 @@ struct AIToolScanner: Sendable {
         }
         guard !parts.isEmpty else { return nil }
         return DeveloperRow(
-            id: "ai.models", title: "Model downloads", detail: shown.joined(separator: " "), parts: parts, safe: false,
-            why: "Models can be downloaded again, but that takes a while, so this is your call.",
-            whatHappens: "The downloaded models are removed. Access tokens and keys are not touched.")
+            id: "ai.models", title: "Model downloads", detail: shown.joined(separator: " "), parts: parts,
+            holdsData: true, why: Self.modelsWhy, whatHappens: Self.modelsWhatHappens)
     }
 
     // MARK: - Session history

@@ -305,6 +305,41 @@ import Testing
         #expect(Set(find(fx).keys) == ["git/ios/build"])
     }
 
+    @Test func aBuildFolderWithARepositoryInItIsNotOffered() async throws {
+        let fx = try DeveloperFixture()
+        // `pip install -e git+…` clones into the environment, where people then edit it.
+        try fx.file("git/py/pyproject.toml")
+        try fx.file("git/py/.venv/pyvenv.cfg")
+        try fx.file("git/py/.venv/src/foo/.git/HEAD")
+        try fx.file("git/py/.venv/src/foo/foo.py")
+        // A worktree in an ignored folder has a file called ".git".
+        try fx.file("git/web/package.json")
+        try fx.file("git/web/.gitignore", text: "dist\n")
+        try fx.file("git/web/dist/.git", text: "gitdir: ../.git/worktrees/pages\n")
+        try fx.file("git/web/node_modules/x/index.js", bytes: 20_000)
+        // Sources the tools downloaded themselves do not count.
+        try fx.file("git/swifty/Package.swift")
+        try fx.file("git/swifty/.build/checkouts/dep/.git/HEAD")
+        try fx.file("git/swifty/.build/debug/app", bytes: 20_000)
+        try fx.file("git/cpp/CMakeLists.txt")
+        try fx.file("git/cpp/build/CMakeCache.txt")
+        try fx.file("git/cpp/build/_deps/dep-src/.git/HEAD")
+        for name in ["py", "web", "swifty", "cpp"] { try fx.age("git/\(name)", days: 90) }
+
+        let context = fx.context { $0.developerScope = .everything }
+        let found = await BuildFolderScanner(context: context).scan(progress: { _ in })
+        let paths = found.rows.flatMap(\.parts).flatMap(\.paths).map { context.env.display($0) }
+        #expect(Set(paths) == ["~/git/web/node_modules", "~/git/swifty/.build", "~/git/cpp/build"])
+        #expect(found.notes.count == 1)
+        #expect(found.notes.first?.hasPrefix("2 build folders have a source code repository in them") == true)
+
+        // The same name in the wrong place proves nothing.
+        #expect(!BuildFolderFinder.holdsRepository(fx.url("git/swifty/.build")))
+        try fx.file("git/swifty/.build/mine/.git/HEAD")
+        #expect(BuildFolderFinder.holdsRepository(fx.url("git/swifty/.build")))
+        #expect(BuildFolderScanner.repositoryNote(["~/a/.venv"]) == "~/a/.venv has a source code repository in it, so it is not listed.")
+    }
+
     @Test func aProjectSomethingRunsFromIsNotStale() async throws {
         let fx = try DeveloperFixture()
         for name in ["idle", "served", "scheduled"] {

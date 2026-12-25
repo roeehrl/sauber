@@ -425,7 +425,9 @@ private struct JunkInspector: View {
                 InspectorHeader(icon(item.kind), name: item.title, kind: item.what, path: path(item))
                 KeyValueList(facts(item))
                 Hairline()
-                if item.isNotJunk {
+                if item.blocked == SystemJunkItem.holdsProfile {
+                    NoteBlock("Left alone", "A tool keeps a browser profile in this folder, with the cookies and sign-ins of the sites it was used on. Nothing brings those back, so Sauber does not remove it.")
+                } else if item.isNotJunk {
                     NoteBlock("Left alone", "Someone checked out a source code repository in this folder. It may hold work that exists nowhere else, so Sauber does not remove it.")
                 } else {
                     if let reason = item.blocked {

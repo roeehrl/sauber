@@ -12,6 +12,12 @@ public final class DeveloperModel: CleaningSectionModel {
     public private(set) var report: DeveloperReport?
     /// How much of each row is selected, by the row's ID.
     public private(set) var selection: [String: DeveloperSelection] = [:]
+    /// Rows the user turned off or down, by ID, with what they left selected. A rescan never
+    /// selects more of them than that.
+    private var limits: [String: DeveloperSelection] = [:]
+    /// The user turned the whole section off, so what a rescan finds for the first time stays
+    /// off too.
+    private var isTurnedOff = false
     /// "Stale only" or "Everything": what Sauber selects on its own.
     public private(set) var scope: SauberSettings.DeveloperScope
     /// True while a clean started here or from the Overview is running.
@@ -66,22 +72,48 @@ public final class DeveloperModel: CleaningSectionModel {
     }
 
     public func loadDemo() {
-        var demo = DeveloperReport.demo()
-        demo.scope = scope
-        demo.retotal()
-        show(demo)
+        limits = [:]
+        isTurnedOff = false
+        show(.demo())
     }
 
     private func noteProgress(_ what: String) {
         if phase.isScanning { phase = .scanning(what) }
     }
 
+    /// Takes a new report and selects what Sauber selects, minus what the user turned off. The
+    /// scope is read from Settings now: it may have changed while the scan ran.
     private func show(_ found: DeveloperReport) {
-        report = found
-        scope = found.scope
-        selection = found.defaultSelection()
+        scope = context.settings.value.developerScope
+        report = Self.scoped(found, scope)
+        selection = ownSelection()
         isOutdated = false
         phase = .ready
+    }
+
+    private static func scoped(_ report: DeveloperReport, _ scope: SauberSettings.DeveloperScope) -> DeveloperReport {
+        var report = report
+        report.scope = scope
+        report.retotal()
+        return report
+    }
+
+    /// What Sauber selects on its own in the current report, within the user's limits.
+    private func ownSelection() -> [String: DeveloperSelection] {
+        guard let report, !isTurnedOff else { return [:] }
+        var selection = report.defaultSelection()
+        for (id, limit) in limits {
+            if let own = selection[id], Self.rank(limit) < Self.rank(own) { selection[id] = limit }
+        }
+        return selection
+    }
+
+    private static func rank(_ selection: DeveloperSelection) -> Int {
+        switch selection {
+        case .nothing: 0
+        case .stale: 1
+        case .all: 2
+        }
     }
 
     // MARK: - Selection
@@ -98,7 +130,9 @@ public final class DeveloperModel: CleaningSectionModel {
     /// On: back to what Sauber selects for you. Off: nothing selected.
     public func setAllSelected(_ on: Bool) {
         guard let report, !isCleaning else { return }
-        selection = on ? report.defaultSelection() : [:]
+        isTurnedOff = !on
+        limits = on ? [:] : Dictionary(uniqueKeysWithValues: report.rows.map { ($0.id, .nothing) })
+        selection = ownSelection()
     }
 
     public func selection(of row: DeveloperRow) -> DeveloperSelection {
@@ -116,7 +150,12 @@ public final class DeveloperModel: CleaningSectionModel {
     /// A click on a row's checkbox: nothing, the stale part, all of it, and round again.
     public func toggle(_ row: DeveloperRow) {
         guard !isCleaning, row.blocked == nil else { return }
-        selection[row.id] = row.nextSelection(after: selection[row.id] ?? .nothing)
+        let chosen = row.nextSelection(after: selection[row.id] ?? .nothing)
+        selection[row.id] = chosen
+        // Less than Sauber selects on its own is remembered. More is for this time only.
+        let own = row.defaultSelection(scope: report?.scope ?? scope)
+        limits[row.id] = chosen == .nothing || Self.rank(chosen) < Self.rank(own) ? chosen : nil
+        if chosen != .nothing { isTurnedOff = false }
         lastClean = nil
     }
 
@@ -133,13 +172,27 @@ public final class DeveloperModel: CleaningSectionModel {
     /// Follows the scope set in the title bar or in Settings: the totals are worked out
     /// again and the selection goes back to what that scope selects.
     public func applyScope(_ new: SauberSettings.DeveloperScope) {
-        guard new != scope || report?.scope != new else { return }
         scope = new
-        guard var updated = report, !isCleaning else { return }
-        updated.scope = new
-        updated.retotal()
-        report = updated
-        selection = updated.defaultSelection()
+        guard let report, report.scope != new, !isCleaning else { return }
+        self.report = Self.scoped(report, new)
+        limits = [:]
+        isTurnedOff = false
+        selection = ownSelection()
+    }
+
+    /// Catches up with a scope that was changed in Settings while this section was not on
+    /// screen, right before a clean. The user pressed Clean on the figures of the old scope,
+    /// so "Stale only" takes out what it leaves alone, and "Everything" adds nothing yet.
+    private func followSettings() {
+        let new = context.settings.value.developerScope
+        guard let report, report.scope != new else { return }
+        scope = new
+        self.report = Self.scoped(report, new)
+        guard new == .staleOnly else { return }
+        for row in report.rows where row.freshIsSafe {
+            let chosen = selection[row.id] ?? .nothing, own = row.defaultSelection(scope: new)
+            if Self.rank(own) < Self.rank(chosen) { selection[row.id] = own }
+        }
     }
 
     // MARK: - Clean
@@ -147,7 +200,9 @@ public final class DeveloperModel: CleaningSectionModel {
     /// Removes what is selected. With `dryRun` nothing is changed. In the demo only the
     /// model changes.
     public func cleanSelected(dryRun: Bool) async -> CleanSummary {
-        guard let report, !isCleaning else { return .nothing }
+        guard !isCleaning else { return .nothing }
+        followSettings()
+        guard let report else { return .nothing }
         let chosen = selection
         if context.isDemo {
             return cleanDemo(report, chosen, dryRun: dryRun)
@@ -160,12 +215,24 @@ public final class DeveloperModel: CleaningSectionModel {
                 cleanProgress = nil
             }
         }
-        return await DeveloperCleaner(context: context).clean(report, selection: chosen, dryRun: dryRun) { [weak self] p in
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: chosen, dryRun: dryRun) { [weak self] p in
             guard !dryRun else { return }
             Task { @MainActor in
                 if self?.isCleaning == true { self?.cleanProgress = p }
             }
         }
+        if !dryRun { forget(summary) }
+        return summary
+    }
+
+    /// Takes the parts that were removed without a hitch out of the report, so nothing that is
+    /// gone is counted or offered until the next scan. What was skipped or failed stays, and
+    /// stays selected.
+    private func forget(_ summary: CleanSummary) {
+        // A clean that was stopped does not say what it did not get to.
+        guard !Task.isCancelled, let report else { return }
+        let gone = summary.outcomes.filter { $0.skipped == nil && $0.failures.isEmpty }.map(\.id)
+        self.report = report.removing(partIDs: Set(gone))
     }
 
     /// The Clean button of the Developer screen: removes what is selected, then looks at

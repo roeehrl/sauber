@@ -44,9 +44,11 @@ public enum SystemJunkRules {
     /// Folders below `~/Library/Caches` that hold more than a cache, so they are not offered:
     /// JetBrains and Android Studio keep their local history of your edits there, Poetry the
     /// environments themselves, Deno what programs stored with it, Cypress and the Go driver of
-    /// Playwright the programs they run, Bazel its build outputs and server.
+    /// Playwright the programs they run, Playwright's MCP server the browser profiles it is
+    /// signed in with, Bazel its build outputs and server.
     public static let cachesHoldingMore: Set<String> = [
-        "JetBrains", "com.google.android.studio", "pypoetry", "deno", "Cypress", "ms-playwright-go", "bazel",
+        "JetBrains", "com.google.android.studio", "pypoetry", "deno", "Cypress", "ms-playwright-go",
+        "ms-playwright-mcp", "bazel",
     ]
 
     /// The same, for names that carry a version: "Google/AndroidStudio2025.1".
