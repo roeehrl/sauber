@@ -99,6 +99,8 @@ import Testing
         #expect(app.protection.isDeepScanning)
         #expect(app.isBusy)
         #expect(app.busyWork == .scan)
+        // It only reads, so it does not stand in the way of the Trash.
+        #expect(app.canEmptyTrash)
         app.protection.stopDeepScan()
         #expect(await becomes { !app.isBusy })
     }

@@ -55,7 +55,11 @@ extension AppModel {
         case .deleted: return "Nothing went to the Trash, because everything cleared can be rebuilt or downloaded again."
         case .deletedWithData: return "Nothing went to the Trash."
         case .ownFilesInTrash: return "Your own files went to the Trash, so you can put them back."
-        case .allInTrash: return "What was cleared is in the Trash. The space is free once you empty it."
+        case .allInTrash:
+            // What a tool or the helper clears is deleted, whatever the setting says.
+            return trashedBytes < cleanSummary.freedBytes
+                ? "\(size(trashedBytes)) of it is in the Trash and takes up space until you empty it. The rest was deleted."
+                : "What was cleared is in the Trash. The space is free once you empty it."
         }
     }
 

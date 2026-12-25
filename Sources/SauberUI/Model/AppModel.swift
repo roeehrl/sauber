@@ -62,6 +62,8 @@ public final class AppModel {
     public let access: AccessModel
 
     private var scanTask: Task<Void, Never>?
+    /// Brings the helper tool to this version at start-up.
+    @ObservationIgnored private var helperCheck: Task<HelperRefresh.Outcome, Never>?
     @ObservationIgnored private var hasStarted = false
     /// What Developer had found when the last clean began, for "more in Developer".
     public private(set) var developerFoundBeforeClean: Int64 = 0
@@ -162,19 +164,39 @@ public final class AppModel {
         // After an update the helper that is running is still the old one. That is put right
         // below, once, so the Maintenance screen need not look.
         maintenance.checksHelperVersion = false
+        let was = ReopenState.take(context)
+        // Set before anything can start a scan: a scan asks the helper too, and waits for this.
+        let helperCheck = Task { [helper = context.helper] in await Self.renew(helper, afterUpdate: was != nil) }
+        self.helperCheck = helperCheck
         beginFirstRun()
-        reopenWhereItWas()
+        if let was { reopen(where: was) }
         noteScheduledScan()
         watchForChanges()
         watchVolume()
         await context.log.prune(olderThanDays: settings.value.logRetentionDays)
-        let helper = await HelperRefresh.refreshIfOutdated(context.helper)
+        let helper = await helperCheck.value
         if case .failed(let why) = helper { maintenance.noteHelperProblem(why) }
         if helper != .current {
             await access.refreshHelper()
             if maintenance.report != nil { await maintenance.refresh() }
         }
         await updates.start(helper: helper)
+    }
+
+    /// Registers the helper again if it is not from this version. Right after an update that
+    /// goes for one that does not answer as well: what macOS has on file for it may be the
+    /// app that was replaced.
+    private static func renew(_ helper: any PrivilegedHelper, afterUpdate: Bool) async -> HelperRefresh.Outcome {
+        let outcome = await HelperRefresh.refreshIfOutdated(helper)
+        guard afterUpdate, outcome == .current, await helper.status() == .installed, await helper.version() == nil
+        else { return outcome }
+        do {
+            try await helper.uninstall()
+            try await helper.install()
+            return .refreshed(from: "")
+        } catch {
+            return .failed("\(error)")
+        }
     }
 
     /// The user came back to the app: from System Settings, from Finder, or by way of a
@@ -194,8 +216,7 @@ public final class AppModel {
 
     /// The first launch after an update: back to the section that was open, and if there was
     /// a scan, a new one.
-    private func reopenWhereItWas() {
-        guard let was = ReopenState.take(context) else { return }
+    private func reopen(where was: ReopenState) {
         if selection == .overview { selection = was.section }
         if was.hadScan, !showsOnboarding { startScan() }
     }
@@ -257,7 +278,8 @@ public final class AppModel {
     private var bytesForTrash: Int64 {
         let cachesToo = settings.value.cacheRemoval == .trash
         let parts = developer.report?.selectedParts(developer.selection) ?? []
-        return largeFiles.selectedBytes + (cachesToo ? systemJunk.selectedBytes : 0)
+        let junk = (systemJunk.report?.items ?? []).filter { $0.source == .files && systemJunk.isSelected($0) }
+        return largeFiles.selectedBytes + (cachesToo ? junk.reduce(0) { $0 + $1.bytes } : 0)
             + parts.filter { $0.method == .trash || (cachesToo && !$0.method.isCommand) }.reduce(0) { $0 + $1.bytes }
     }
 
@@ -275,6 +297,14 @@ public final class AppModel {
     /// Trash is being emptied nothing new is put in it.
     public var canClean: Bool {
         phase == .results && safeBytes > 0 && sectionAtWork == nil && !stats.isEmptyingTrash
+    }
+
+    /// Whether the Trash may be emptied. Not while something is being cleaned: that can move
+    /// the user's own files there, and they would be deleted without having been asked about.
+    public var canEmptyTrash: Bool {
+        phase != .cleaning && !protection.isClearing
+            // Protection also works through its deep scan, which only reads.
+            && !sections.contains { $0.section != .protection && $0.isWorking }
     }
 
     public var units: ByteUnits { settings.value.units }
@@ -315,6 +345,8 @@ public final class AppModel {
             // The sections of a scan that was stopped take a moment to end. Until they have,
             // they would not start another one.
             await previous?.value
+            // At start-up the helper may be on its way out to make room for its new version.
+            _ = await self?.helperCheck?.value
             guard !Task.isCancelled else { return }
             let started = Date()
             let ticker = Task { [weak self] in
@@ -401,6 +433,13 @@ public final class AppModel {
         }
         for (i, m) in work.enumerated() {
             cleanProgress = CleanProgress(done: i, total: work.count, title: m.section.title, freedBytes: summary.freedBytes)
+            guard !m.phase.isScanning, !m.isWorking else {
+                // Started on the section's own screen while the sections before it were cleaned.
+                summary.outcomes.append(CleanOutcome(
+                    id: "\(m.section.rawValue).busy", section: m.section, title: m.section.title,
+                    skipped: "it was being scanned or cleaned on its own screen"))
+                continue
+            }
             summary.merge(await m.cleanSelected(dryRun: false))
         }
         tickAgain(ticks)
@@ -447,7 +486,7 @@ public final class AppModel {
         let own = Set(parts.filter { $0.method == .trash }.map(\.id))
         // A tool that cleans its own cache and the helper delete, whatever the setting says.
         let deleted = Set(parts.filter(\.method.isCommand).map(\.id))
-            .union((systemJunk.report?.items ?? []).filter { $0.source == .helper }.map(\.id))
+            .union((systemJunk.report?.items ?? []).filter { $0.source != .files }.map(\.id))
         return { outcome in
             outcome.section == .largeFiles || own.contains(outcome.id) || (cachesToo && !deleted.contains(outcome.id))
         }

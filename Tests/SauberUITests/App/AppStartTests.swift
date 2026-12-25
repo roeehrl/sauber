@@ -103,6 +103,22 @@ private final class StuckHelper: PrivilegedHelper {
         #expect(await becomes { app.phase == .results })
     }
 
+    @Test func comingBackToTheAppReadsTheWeeklyScan() async throws {
+        let h = try AppHome()
+        defer { h.remove() }
+        let context = h.context()
+        let app = makeApp(context)
+        await app.start()
+        app.becameActive()
+        #expect(app.phase == .ready)
+        // The scan runs while the app sits in the menu bar.
+        _ = try record(context)
+        app.becameActive()
+        #expect(app.scheduledScanNote != nil)
+        #expect(app.phase == .scanning)
+        #expect(await becomes { app.phase == .results })
+    }
+
     @Test func aListOnScreenIsNotReplaced() async throws {
         let h = try AppHome()
         defer { h.remove() }
@@ -130,6 +146,39 @@ private final class StuckHelper: PrivilegedHelper {
         #expect(app.scheduledScanNote?.hasSuffix(": 12.0 GB was cleared. npm could not be cleared: ~/.npm: not permitted.") == true)
     }
 
+    @Test func theScanAfterAnUpdateWaitsForTheNewHelper() async throws {
+        let h = try AppHome()
+        defer { h.remove() }
+        let helper = FakeHelper(version: "0.0.1")
+        let context = h.context(helper: helper)
+        ReopenState(section: .developer, hadScan: true).write(context)
+        let app = makeApp(context)
+        await app.start()
+        #expect(await becomes { app.phase == .results })
+        #expect(helper.now.installs == 1)
+        #expect(helper.now.tasks > 0)
+        #expect(!helper.now.wasDisturbed)
+        #expect(app.systemJunk.report?.items.contains { $0.source == .helper } == true)
+    }
+
+    @Test func aHelperThatIsSilentAfterAnUpdateIsRegisteredAgain() async throws {
+        let h = try AppHome()
+        defer { h.remove() }
+        // On an ordinary start nothing is done about it.
+        let silent = FakeHelper(version: nil)
+        await makeApp(h.context(helper: silent)).start()
+        #expect(silent.now.installs == 0)
+
+        let context = h.context(helper: silent)
+        let updater = Updater(context: context)
+        updater.recordInstalled(InstalledUpdate(from: "0.0.1", to: updater.parts.currentVersion, date: Date()))
+        ReopenState(section: .overview, hadScan: false).write(context)
+        let app = makeApp(context)
+        await app.start()
+        #expect(silent.now.installs == 1)
+        #expect(app.updates.helperCarriedOver == true)
+    }
+
     @Test func aHelperThatWasLostInAnUpdateIsReported() async throws {
         let h = try AppHome()
         defer { h.remove() }
@@ -154,8 +203,11 @@ private final class StuckHelper: PrivilegedHelper {
         let disk = FakeDisk(free: 90_000_000_000)
         let app = makeApp(context, disk: disk, watchInterval: .milliseconds(20))
         await app.start()
-        disk.free = 10_000_000_000
-        #expect(await becomes { app.volume.freeBytes == 10_000_000_000 })
+        // More than once: start-up itself looks too, and that is not what this is about.
+        for free: Int64 in [10_000_000_000, 30_000_000_000, 20_000_000_000] {
+            disk.free = free
+            #expect(await becomes { app.volume.freeBytes == free })
+        }
     }
 
     @Test func nothingIsReadWhenNobodyShowsIt() async throws {

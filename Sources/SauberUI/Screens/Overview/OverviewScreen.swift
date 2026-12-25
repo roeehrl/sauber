@@ -575,6 +575,8 @@ struct OverviewDone: View {
                 } sub: {
                     // What was left alone matters more than where the rest went: that is at the foot then.
                     HeroSentence(text: "\(Fmt.count(s.removedItems, "item")) removed. " + (remarks ?? app.cleanedWhereTo))
+                        // A tool's own words can be longer than the two lines there are.
+                        .help(remarks ?? "")
                 } trailing: {
                     BeforeAfter(beforeLabel: "Free before", before: app.size(app.freeBeforeClean),
                                 afterLabel: "Free now", after: app.size(v.freeBytes))

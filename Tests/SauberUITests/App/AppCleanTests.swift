@@ -7,8 +7,11 @@ import Testing
 /// app says about it afterwards.
 @MainActor @Suite struct AppCleanTests {
     /// An app that has scanned the stand-in home folder, with the row that holds data ticked.
-    private func scanned(_ h: AppHome, tickData: Bool = true, _ change: (inout SauberSettings) -> Void = { _ in }) async -> AppModel {
-        let context = h.context()
+    private func scanned(
+        _ h: AppHome, tickData: Bool = true, helper: any PrivilegedHelper = UnavailableHelper(),
+        _ change: (inout SauberSettings) -> Void = { _ in }
+    ) async -> AppModel {
+        let context = h.context(helper: helper)
         context.settings.update(change)
         let app = makeApp(context)
         app.startScan()
@@ -68,6 +71,49 @@ import Testing
         await app.cleanSelected()
         #expect(app.cleanedWhereTo == "What was cleared is in the Trash. The space is free once you empty it.")
         #expect(app.trashedBytes == app.cleanSummary?.freedBytes)
+    }
+
+    @Test func whatTheHelperClearsIsDeletedWhateverTheSettingSays() async throws {
+        let h = try AppHome()
+        defer { h.remove() }
+        let app = await scanned(h, tickData: false, helper: FakeHelper()) { $0.cacheRemoval = .trash }
+        let row = try #require(app.systemJunk.report?.items.first { $0.source == .helper })
+        if !app.systemJunk.isSelected(row) { app.systemJunk.toggle(row) }
+        #expect(app.freeAfterCleaning == app.volume.freeBytes + FakeHelper.junk)
+        await app.cleanSelected()
+        let freed = try #require(app.cleanSummary?.freedBytes)
+        #expect(app.trashedBytes > 0)
+        #expect(app.trashedBytes == freed - FakeHelper.junk)
+        #expect(app.cleanedWhereTo.hasSuffix("is in the Trash and takes up space until you empty it. The rest was deleted."))
+    }
+
+    @Test func aSectionThatStartsScanningDuringTheCleanIsNamed() async throws {
+        let h = try AppHome()
+        defer { h.remove() }
+        let helper = FakeHelper()
+        let app = await scanned(h, tickData: false, helper: helper)
+        #expect(app.developer.selectedBytes > 0 && app.systemJunk.selectedBytes > 0)
+        // The user presses Rescan in System Junk while Developer is still being cleaned.
+        helper.hold(true)
+        withObservationTracking { _ = app.phase } onChange: {
+            Task { @MainActor in await app.systemJunk.scan() }
+        }
+        await app.cleanSelected()
+        #expect(app.phase == .done)
+        #expect(!h.exists(AppHome.cache))
+        #expect(h.exists(AppHome.junk))
+        #expect(app.cleanSummary?.remarks?.hasPrefix("System Junk was left alone") == true)
+        helper.hold(false)
+        #expect(await becomes { app.systemJunk.phase == .ready })
+    }
+
+    @Test func theTrashIsNotEmptiedUnderAClean() async throws {
+        let h = try AppHome()
+        defer { h.remove() }
+        let app = await scanned(h, tickData: false)
+        #expect(app.canEmptyTrash)
+        #expect(await happens({ app.developer.isCleaning && !app.canEmptyTrash }) { await app.developer.clean() })
+        #expect(app.canEmptyTrash)
     }
 
     @Test func deletedCachesCountAsFree() async throws {

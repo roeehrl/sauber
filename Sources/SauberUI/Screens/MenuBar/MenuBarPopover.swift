@@ -265,8 +265,9 @@ private struct PopoverContent: View {
         }
     }
 
-    /// Asked before anything is removed. It names the size and the rows that hold data, and the button that removes is
-    /// not where the first button was, so a double click cannot confirm by accident.
+    /// Asked before anything is removed. It names the size and the rows that hold data, and
+    /// the button that removes is not where the first button was, so a double click cannot
+    /// confirm by accident.
     private var cleanQuestion: some View {
         let amount = size(app.safeBytes)
         let holdsData = !app.selectedRowsHoldingData.isEmpty
@@ -378,6 +379,7 @@ private struct PopoverContent: View {
                     // something else by now, nothing is deleted and the row says so.
                     Task { await app.stats.emptyTrash(confirmed: trash) }
                 }
+                .disabled(!app.canEmptyTrash)
                 SBButton("Cancel", size: .small) { asking = nil }
                     .keyboardShortcut(.cancelAction)
             }
@@ -390,7 +392,7 @@ private struct PopoverContent: View {
                     // A clean moves the user's own files to the Trash. It is not emptied
                     // under a clean that is still running.
                     SBButton("Empty", size: .small) { asking = .emptyTrash }
-                        .disabled(app.phase == .cleaning)
+                        .disabled(!app.canEmptyTrash)
                 }
             }
         }

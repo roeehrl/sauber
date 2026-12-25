@@ -21,6 +21,7 @@ struct AppHome {
     }
 
     static let cache = "Library/Caches/go-build/data.bin"
+    static let junk = "Library/Caches/com.example.app/data.bin"
     static let sessions = ".claude/projects/one/session.jsonl"
 
     /// A context whose settings already say that the first run is over.
@@ -93,6 +94,52 @@ final class NoticeLog: Sendable {
                 self.state.withLock { $0.posted.append(notice) }
                 return allowed
             })
+    }
+}
+
+/// An installed helper that finds something in the system folders. A test can have it take
+/// its time, change its version, or fall silent.
+final class FakeHelper: PrivilegedHelper {
+    struct State {
+        var version: String?
+        var isInstalled = true
+        /// While this is on, a task does not come back.
+        var isHeld = false
+        /// It is being taken out and put back.
+        var isChanging = false
+        var installs = 0
+        var tasks = 0
+        /// A task came in while it was being taken out and put back.
+        var wasDisturbed = false
+    }
+
+    static let junk: Int64 = 5_000_000
+    private let state: Mutex<State>
+
+    init(version: String? = AppInfo.version) { state = Mutex(State(version: version)) }
+
+    var now: State { state.withLock { $0 } }
+    func hold(_ on: Bool) { state.withLock { $0.isHeld = on } }
+
+    func status() async -> HelperStatus { now.isInstalled ? .installed : .notInstalled }
+    func version() async -> String? { now.version }
+
+    func uninstall() async throws {
+        state.withLock { $0.isChanging = true }
+        try? await Task.sleep(for: .milliseconds(300))
+    }
+
+    func install() async throws {
+        state.withLock { $0.isChanging = false; $0.version = AppInfo.version; $0.installs += 1 }
+    }
+
+    func run(_ task: HelperTask) async throws -> HelperReply {
+        state.withLock {
+            $0.tasks += 1
+            if $0.isChanging { $0.wasDisturbed = true }
+        }
+        while now.isHeld { try await Task.sleep(for: .milliseconds(5)) }
+        return HelperReply(ok: true, bytes: Self.junk)
     }
 }
 
