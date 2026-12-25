@@ -180,13 +180,20 @@ public final class DuplicatesModel: SectionModel {
     public func toggle(_ set: DuplicateSet) {
         let on = plan.coverage(of: set) == .none
         edit { $0.setRemoving(on, in: set) }
+        // Sauber proposes nothing here, so show what the tick just took in, and why.
+        if on, !isCleaning, let keptID = plan.keptID(in: set), set.defaultRemovals(keeping: keptID).isEmpty { focus(set) }
     }
 
+    /// Ticks or clears the sets inside the fold. The user cannot see them, so ticking takes
+    /// only what Sauber proposes. Where it proposes nothing, the fold opens instead.
     public func toggle(_ sets: [DuplicateSet]) {
         let on = state(of: sets) == .off
         edit { plan in
-            for set in sets { plan.setRemoving(on, in: set) }
+            for set in sets {
+                if on { plan.markProposed(in: set) } else { plan.setRemoving(false, in: set) }
+            }
         }
+        if on, state(of: sets) == .off { showAll() }
     }
 
     public func toggle(_ copy: DuplicateCopy, in set: DuplicateSet) {
@@ -245,13 +252,16 @@ public final class DuplicatesModel: SectionModel {
     }
 
     public var summaryFigure: String {
-        CopySize.string(tab == .exact ? totals.foundBytes : potentialBytes, units: units)
+        CopySize.string(tab == .exact && totals.items > 0 ? totals.foundBytes : potentialBytes, units: units)
     }
 
     public var summaryText: String {
         switch tab {
         case .exact:
             if exactSets.isEmpty { return "No file is here more than once." }
+            if totals.items == 0 {
+                return "in copies that share their storage or may be needed where they are. None is selected for you."
+            }
             return "in copies you do not need. One copy of every file always stays."
         case .similar:
             if similarSets.isEmpty { return "No photos that look alike were found." }
@@ -307,32 +317,39 @@ public final class DuplicatesModel: SectionModel {
         if context.isDemo {
             let bytes = plan.selection(in: sets).bytes
             let summary = CleanSummary(freedBytes: bytes, removedItems: marked.count)
-            finish(gone: Set(marked.map(\.id)), marked: marked.count, summary: summary, skipped: [])
+            let ids = Set(marked.map(\.id))
+            finish(sets, noun, gone: ids, moved: ids, marked: marked.count, summary: summary, skipped: [])
             return summary
         }
 
         isCleaning = true
+        let noun = noun
         // The disk is looked at again first: a set whose kept copy changed is left alone.
-        let removal = plan.removal(for: sets, checkingDisk: true)
+        let removal = await Task.detached { plan.removal(for: sets, checkingDisk: true) }.value
         let summary = await context.engine.run(removal.requests, logTitle: "Duplicates")
+        // Only what really left its place comes off the list, and only what Sauber was asked
+        // to move counts as moved: a copy may have vanished on its own since the scan.
+        let gone = await Task.detached { Set(marked.filter { !FSScan.exists($0.url) }.map(\.id)) }.value
         isCleaning = false
-
-        // Only what really left its place comes off the list.
-        let gone = Set(marked.filter { !FSScan.exists($0.url) }.map(\.id))
-        finish(gone: gone, marked: marked.count, summary: summary, skipped: removal.skipped)
+        let moved = gone.intersection(removal.requests.flatMap(\.paths).map(\.path))
+        finish(sets, noun, gone: gone, moved: moved, marked: marked.count, summary: summary, skipped: removal.skipped)
         return summary
     }
 
-    private func finish(gone: Set<String>, marked: Int, summary: CleanSummary, skipped: [String]) {
+    /// `sets` are the ones the move was about, whichever list is showing by now.
+    private func finish(
+        _ sets: [DuplicateSet], _ noun: (one: String, many: String), gone: Set<String>, moved: Set<String>, marked: Int,
+        summary: CleanSummary, skipped: [String]
+    ) {
         // What the move gave back, counted the way the table counts it: copies that share
         // their storage are not counted twice.
-        let freed = sets.reduce(Int64(0)) { $0 + $1.frees(removing: gone.intersection($1.copies.map(\.id))) }
+        let freed = sets.reduce(Int64(0)) { $0 + $1.frees(removing: moved.intersection($1.copies.map(\.id))) }
         report?.remove(copies: gone, keep: keepRule)
         exactPlan.prune(to: exactSets)
         similarPlan.prune(to: similarSets)
 
-        var text = gone.isEmpty ? "Nothing was moved."
-            : "\(Fmt.count(gone.count, noun.one, noun.many)) moved to the Trash · \(CopySize.string(freed, units: units))."
+        var text = moved.isEmpty ? "Nothing was moved."
+            : "\(Fmt.count(moved.count, noun.one, noun.many)) moved to the Trash · \(CopySize.string(freed, units: units))."
         let left = marked - gone.count
         if left > 0 {
             let why = skipped.first ?? summary.outcomes.compactMap { $0.skipped ?? $0.failures.first }.first

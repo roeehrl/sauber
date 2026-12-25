@@ -7,7 +7,8 @@ import Foundation
 /// 1. the same length;
 /// 2. the same first and last 64 KB;
 /// 3. the same SHA-256 over the whole file;
-/// 4. what the copies share on disk, so "frees" is what removing them really returns.
+/// 4. what the copies share on disk, so "frees" is what removing them really returns, and
+///    whether they are part of a code project or an app's library.
 ///
 /// Several names for one file (hard links) count as one file. The scan stops as soon as its
 /// task is cancelled and then reports nothing.
@@ -137,9 +138,10 @@ public struct DuplicatesScanner: Sendable {
 
         // Step 4: describe the sets, with what the copies share on disk.
         let keep = context.settings.value.keepDuplicate
+        var places = ManagedPlaces(env: context.env)
         var sets: [DuplicateSet] = []
         for (print, group) in byContent where group.count > 1 {
-            let copies = group.map(copy)
+            let copies = group.map { copy($0, partOf: places.owner(ofFile: $0.path)) }
             let oldest = copies.min { ($0.created, $0.path) < ($1.created, $1.path) }
             sets.append(DuplicateSet(
                 id: print.digest.map { String(format: "%02x", $0) }.joined(), match: .exact,
@@ -153,7 +155,7 @@ public struct DuplicatesScanner: Sendable {
     }
 
     /// One file as a copy in a set, with how it shares its storage.
-    func copy(_ candidate: Candidate) -> DuplicateCopy {
+    func copy(_ candidate: Candidate, partOf: String?) -> DuplicateCopy {
         let sharing = FileFacts.sharing(candidate.path)
         // Only a file that may share blocks belongs to a clone family. For every other file
         // removing it returns all of its space.
@@ -164,7 +166,8 @@ public struct DuplicatesScanner: Sendable {
             bytes: candidate.bytes,
             privateBytes: shares ? min(sharing?.privateBytes ?? candidate.bytes, candidate.bytes) : candidate.bytes,
             cloneID: shares ? sharing?.cloneID : nil,
-            cloneFamilySize: shares ? sharing?.familySize : nil, hardLinks: candidate.links)
+            cloneFamilySize: shares ? sharing?.familySize : nil, hardLinks: candidate.links,
+            inode: candidate.inode, partOf: partOf)
     }
 
     // MARK: - Similar photos
@@ -203,12 +206,13 @@ public struct DuplicatesScanner: Sendable {
             for copy in set.copies { exactSetOf[copy.path] = set.id }
         }
 
+        var places = ManagedPlaces(env: context.env)
         var sets: [DuplicateSet] = []
         for group in SimilarPhotos.groups(prints.map { $0 ?? nil }) {
             let members = group.map { compared[$0] }
             let exactIDs = members.map { exactSetOf[$0.path] }
             if let first = exactIDs[0], exactIDs.allSatisfy({ $0 == first }) { continue }
-            let copies = members.map(copy)
+            let copies = members.map { copy($0, partOf: places.owner(ofFile: $0.path)) }
             let oldest = copies.min { ($0.created, $0.path) < ($1.created, $1.path) }
             let name = oldest?.name ?? members[0].name
             sets.append(DuplicateSet(id: "similar:" + members[0].path, match: .similar, name: name, kind: .of(name), copies: copies))

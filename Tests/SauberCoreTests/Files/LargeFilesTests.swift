@@ -71,6 +71,7 @@ import Testing
             ".Trash/trashed.iso",                                         // the Trash
             "Applications/Thing.app/Contents/big.bin",                    // inside an app
             "Pictures/Photos Library.photoslibrary/originals/big.heic",   // inside a photo library
+            "Music/Synth.vstx/Contents/Resources/big.bin",                // inside a bundle of an unknown type
             "Projects/app/node_modules/dep/big.node",                     // a package manager's folder
             "Projects/app/build/out.o",                                   // build output beside a project file
             "Documents/VMs/disk.qcow2",                                   // a type PathSafety protects
@@ -79,6 +80,7 @@ import Testing
         ]
         for path in skipped { try old(f, path) }
         try f.write("Projects/app/package.json", bytes: 10)
+        try f.write("Music/Synth.vstx/Contents/Info.plist", bytes: 10)
         // These look similar but are the user's own.
         try old(f, "Projects/build/keep.iso")                 // "build" with no project beside it
         try old(f, "Documents/Notes v2.5/inside.zip")         // a dot in a folder's name is not a package

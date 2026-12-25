@@ -110,8 +110,9 @@ struct FilePreviewWell: View {
             .task(id: url) {
                 thumbnail = nil
                 loadedDetail = nil
-                guard let url, PreviewFacts.isOnThisMac(url) else { return }
-                async let picture = PreviewFacts.thumbnail(of: url, size: CGSize(width: 320, height: 200), scale: displayScale)
+                guard let url else { return }
+                async let picture = PreviewFacts.thumbnail(
+                    of: url, kind: kind, size: CGSize(width: 320, height: 200), scale: displayScale)
                 async let fact = PreviewFacts.detail(of: url, kind: kind)
                 let (image, text) = await (picture, fact)
                 guard !Task.isCancelled else { return }
@@ -121,21 +122,31 @@ struct FilePreviewWell: View {
     }
 }
 
-/// What can be read from a file to describe it in the preview area. Reads only, and only
-/// when a row is selected.
+/// What can be read from a file to describe it in the preview area. Reads only, and only when
+/// a row is selected.
+///
+/// A preview must not change what it describes: reading a file can move its access time, and
+/// then the next scan would no longer call the file old. So photos and PDFs are read here
+/// without a trace, and everything else is handed to macOS only when `FileFacts.canPreview`
+/// says the read leaves none. iCloud placeholders are left alone, since looking inside one
+/// would download it.
 nonisolated enum PreviewFacts {
-    /// False for an iCloud placeholder. Looking inside one would download it, so the
-    /// preview area leaves those alone.
-    static func isOnThisMac(_ url: URL) -> Bool {
-        var st = stat()
-        guard lstat(url.path, &st) == 0 else { return false }
-        return st.st_flags & UInt32(SF_DATALESS) == 0
-    }
+    /// Files larger than this are not read into memory for a preview.
+    private static let maximumBytes: Int64 = 200_000_000
 
     /// A picture of the file's contents, if macOS has a way to draw one. No app icons: a
     /// generic icon says less than the glyph and the kind.
-    static func thumbnail(of url: URL, size: CGSize, scale: CGFloat) async -> CGImage? {
-        await withCheckedContinuation { continuation in
+    static func thumbnail(of url: URL, kind: FileKind, size: CGSize, scale: CGFloat) async -> CGImage? {
+        if kind == .photo {
+            guard let source = imageSource(url) else { return nil }
+            let options: [CFString: Any] = [
+                kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceThumbnailMaxPixelSize: Int(max(size.width, size.height) * scale),
+            ]
+            return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+        }
+        guard FileFacts.canPreview(url.path) else { return nil }
+        return await withCheckedContinuation { continuation in
             let request = QLThumbnailGenerator.Request(
                 fileAt: url, size: size, scale: scale, representationTypes: .thumbnail)
             QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { representation, _ in
@@ -148,21 +159,30 @@ nonisolated enum PreviewFacts {
     static func detail(of url: URL, kind: FileKind) async -> String? {
         switch kind {
         case .video, .audio:
-            guard let duration = try? await AVURLAsset(url: url).load(.duration), duration.isNumeric else { return nil }
+            guard FileFacts.canPreview(url.path),
+                  let duration = try? await AVURLAsset(url: url).load(.duration), duration.isNumeric
+            else { return nil }
             return length(seconds: duration.seconds)
         case .photo:
-            guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+            guard let source = imageSource(url),
                   let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
                   let width = properties[kCGImagePropertyPixelWidth] as? Int,
                   let height = properties[kCGImagePropertyPixelHeight] as? Int
             else { return nil }
             return "\(width) × \(height)"
         case .pdf:
-            guard let pages = CGPDFDocument(url as CFURL)?.numberOfPages, pages > 0 else { return nil }
+            guard let data = FileFacts.contents(url.path, limit: maximumBytes),
+                  let provider = CGDataProvider(data: data as CFData),
+                  let pages = CGPDFDocument(provider)?.numberOfPages, pages > 0
+            else { return nil }
             return "\(pages) \(pages == 1 ? "page" : "pages")"
         default:
             return nil
         }
+    }
+
+    private static func imageSource(_ url: URL) -> CGImageSource? {
+        FileFacts.contents(url.path, limit: maximumBytes).flatMap { CGImageSourceCreateWithData($0 as CFData, nil) }
     }
 
     /// "48 s", "1 min 52 s", "2 h 4 min"

@@ -200,6 +200,24 @@ import Testing
         #expect(plan.frees(audio) == 0)
     }
 
+    @Test func aCopyThatIsPartOfAProjectIsOnlyTickedByTheUser() {
+        var inProject = copy("code/logo.png", day: 2)
+        inProject.partOf = "a code project"
+        let logos = makeSet([copy("logo.png", day: 1), inProject])
+        var plan = DuplicatePlan(sets: [logos], keep: .oldest)
+        #expect(plan.removing.isEmpty)
+        #expect(plan.potentialFrees(logos) == 1_000_000)
+        #expect(DuplicatesReport.found(exact: [logos], similar: [], keep: .oldest).headline
+            == "1 set of identical files, nothing selected")
+
+        // What stands for many sets at once takes only what is proposed.
+        plan.markProposed(in: logos)
+        #expect(plan.removing.isEmpty)
+        // Ticking the set itself is the user's own decision.
+        plan.setRemoving(true, in: logos)
+        #expect(plan.removals(in: logos).map(\.path) == ["/h/code/logo.png"])
+    }
+
     // MARK: - Requests
 
     @Test func requestsSendMarkedCopiesToTheTrash() {

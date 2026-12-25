@@ -24,6 +24,11 @@ public struct DuplicateCopy: Sendable, Codable, Identifiable, Hashable {
     /// How many names point at this file's data. With more than one, the data stays on
     /// disk when this name is removed.
     public var hardLinks: Int
+    /// The file system's number for the file. Nil in the sample data.
+    public var inode: UInt64?
+    /// What the file belongs to and may be needed by where it is: "a code project", "the
+    /// Music library". Nil for a file that stands on its own.
+    public var partOf: String?
 
     public var id: String { path }
     public var name: String { (path as NSString).lastPathComponent }
@@ -31,7 +36,8 @@ public struct DuplicateCopy: Sendable, Codable, Identifiable, Hashable {
 
     public init(
         path: String, displayPath: String, created: Date, modified: Date, logicalBytes: Int64, bytes: Int64,
-        privateBytes: Int64? = nil, cloneID: UInt64? = nil, cloneFamilySize: Int? = nil, hardLinks: Int = 1
+        privateBytes: Int64? = nil, cloneID: UInt64? = nil, cloneFamilySize: Int? = nil, hardLinks: Int = 1,
+        inode: UInt64? = nil, partOf: String? = nil
     ) {
         self.path = path
         self.displayPath = displayPath
@@ -43,12 +49,14 @@ public struct DuplicateCopy: Sendable, Codable, Identifiable, Hashable {
         self.cloneID = cloneID
         self.cloneFamilySize = cloneFamilySize
         self.hardLinks = hardLinks
+        self.inode = inode
+        self.partOf = partOf
     }
 
-    /// Whether the file on disk is still the one the scan saw: a plain file of the same
-    /// length, last changed at the same moment.
+    /// Whether the file on disk is still the one the scan saw: the same plain file, of the
+    /// same length, last changed at the same moment.
     public func isUnchangedOnDisk() -> Bool {
-        FileIdentity.isUnchanged(path: path, modified: modified, logicalBytes: logicalBytes)
+        FileIdentity.isUnchanged(path: path, modified: modified, logicalBytes: logicalBytes, inode: inode)
     }
 }
 
@@ -106,12 +114,13 @@ public struct DuplicateSet: Sendable, Codable, Identifiable, Hashable {
     /// The copies selected for the user when `keptID` stays. For identical files: every
     /// other copy whose removal gives space back. A clone of the kept copy, a clone of a file
     /// that is not in the set and a file with a hard link elsewhere give nothing back, so they
-    /// are left unticked. For similar
-    /// photos nothing is selected: only the user can tell which picture is the good one.
+    /// are left unticked. So is a copy that is part of a code project or an app's library,
+    /// because removing it could break what it is part of. For similar photos nothing is
+    /// selected: only the user can tell which picture is the good one.
     public func defaultRemovals(keeping keptID: String) -> Set<String> {
         guard match == .exact, let kept = copies.first(where: { $0.id == keptID }) else { return [] }
         let spare = copies.filter { copy in
-            copy.id != keptID && copy.hardLinks <= 1 && !(copy.cloneID != nil && copy.cloneID == kept.cloneID)
+            copy.id != keptID && copy.partOf == nil && copy.hardLinks <= 1 && !(copy.cloneID != nil && copy.cloneID == kept.cloneID)
         }
         // Clones are judged as a family, because their shared blocks come back only together.
         let families = Dictionary(grouping: spare.filter { $0.cloneID != nil }, by: \.cloneID)
@@ -250,13 +259,22 @@ public struct DuplicatePlan: Sendable, Equatable {
     }
 
     /// Marks a whole set, or clears it. On: what Sauber proposes for it; where that is
-    /// nothing (similar photos, copies that share storage), every copy but the kept one.
+    /// nothing (similar photos, copies that share storage or are part of a project), every
+    /// copy but the kept one.
     public mutating func setRemoving(_ on: Bool, in set: DuplicateSet) {
         removing.subtract(set.copies.map(\.id))
         guard on, let keptID = keptID(in: set) else { return }
         kept[set.id] = keptID
         let proposed = set.defaultRemovals(keeping: keptID)
         removing.formUnion(proposed.isEmpty ? set.allRemovals(keeping: keptID) : proposed)
+    }
+
+    /// Marks what Sauber proposes for a set and nothing more.
+    public mutating func markProposed(in set: DuplicateSet) {
+        removing.subtract(set.copies.map(\.id))
+        guard let keptID = keptID(in: set) else { return }
+        kept[set.id] = keptID
+        removing.formUnion(set.defaultRemovals(keeping: keptID))
     }
 
     /// Forgets copies that are gone and sets that no longer exist.
@@ -293,7 +311,8 @@ public struct DuplicatePlan: Sendable, Equatable {
     /// With `checkingDisk`, every set is looked at again first. If the copy that stays is
     /// gone or has changed since the scan, nothing of that set is removed: the remaining
     /// copies may be the only ones left. A marked copy that has changed is left alone too,
-    /// since it is no longer known to be a duplicate.
+    /// since it is no longer known to be a duplicate, and so is one that has become the kept
+    /// copy itself under another path (a folder replaced by a link to the other one).
     public func removal(for sets: [DuplicateSet], checkingDisk: Bool) -> Removal {
         var out = Removal(requests: [], skipped: [])
         for set in sets {
@@ -305,7 +324,13 @@ public struct DuplicatePlan: Sendable, Equatable {
                 out.skipped.append("\(set.name): the copy that stays has changed since the scan, so nothing was removed")
                 continue
             }
+            let keptFile = checkingDisk ? FileIdentity.number(path: kept.path) : nil
+            if checkingDisk, keptFile == nil { continue }
             for copy in going {
+                if checkingDisk, FileIdentity.number(path: copy.path) == keptFile {
+                    out.skipped.append("\(copy.displayPath) is now the same file as the copy that stays and was left alone")
+                    continue
+                }
                 if checkingDisk, !copy.isUnchangedOnDisk() {
                     out.skipped.append("\(copy.displayPath) has changed since the scan and was left alone")
                     continue
@@ -371,9 +396,9 @@ public struct DuplicatesReport: SectionReport {
     /// "125 copies in 87 sets"
     public static func headline(copies: Int, sets: Int) -> String {
         guard sets > 0 else { return "No identical files found" }
-        // Sets whose copies all share their storage: there is nothing to gain by removing them.
+        // Sets whose copies share their storage or are part of something: nothing is proposed.
         guard copies > 0 else {
-            return "\(ByteFormat.count(sets)) \(sets == 1 ? "set" : "sets") of identical files that share their storage"
+            return "\(ByteFormat.count(sets)) \(sets == 1 ? "set" : "sets") of identical files, nothing selected"
         }
         return "\(ByteFormat.count(copies)) \(copies == 1 ? "copy" : "copies") in \(ByteFormat.count(sets)) \(sets == 1 ? "set" : "sets")"
     }

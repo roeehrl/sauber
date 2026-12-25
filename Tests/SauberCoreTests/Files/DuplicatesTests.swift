@@ -233,6 +233,35 @@ import Testing
         #expect(plan.removals(in: again).map(\.displayPath) == ["~/Documents/Reports/report.pdf", "~/Downloads/report.pdf"])
     }
 
+    // MARK: - Copies that are part of something
+
+    @Test func copiesInsideProjectsAndLibrariesAreNotTicked() async throws {
+        let f = try fixture()
+        defer { f.remove() }
+        try f.write("Downloads/logo.png", bytes: 200_000, seed: 30)
+        try f.write("Desktop/logo.png", bytes: 200_000, seed: 30)
+        try f.write("Code/site/public/img/logo.png", bytes: 200_000, seed: 30)
+        try f.write("Code/app/logo.png", bytes: 200_000, seed: 30)
+        try f.write("Music/Music/Media.localized/logo.png", bytes: 200_000, seed: 30)
+        try f.write("Code/site/.git/HEAD", bytes: 10)
+        try f.write("Code/app/App.xcodeproj/project.pbxproj", bytes: 10)
+        // Dot files kept in git do not turn the whole home folder into a project.
+        try f.write(".git/HEAD", bytes: 10)
+        try f.setCreated("Downloads/logo.png", daysAgo: 90)
+
+        let report = await scan(f)
+
+        let set = try #require(report.exact.first)
+        #expect(set.copies.count == 5)
+        func owner(_ path: String) -> String? { set.copies.first { $0.displayPath == path }?.partOf }
+        #expect(owner("~/Code/site/public/img/logo.png") == "a code project")
+        #expect(owner("~/Code/app/logo.png") == "a code project")
+        #expect(owner("~/Music/Music/Media.localized/logo.png") == "the Music library")
+        #expect(owner("~/Desktop/logo.png") == nil)
+        #expect(set.defaultRemovals(keeping: f.url("Downloads/logo.png").path) == [f.url("Desktop/logo.png").path])
+        #expect(report.totals.items == 1)
+    }
+
     // MARK: - Moving to the Trash
 
     @Test func aSetWhoseKeptCopyChangedIsLeftAlone() async throws {
@@ -268,6 +297,25 @@ import Testing
 
         let removal = plan.removal(for: report.exact, checkingDisk: true)
         #expect(removal.requests.map(\.title) == ["report copy.pdf"])
+        #expect(removal.skipped.count == 1)
+    }
+
+    @Test func aFolderThatBecameALinkToTheKeptCopyIsLeftAlone() async throws {
+        let f = try fixture()
+        defer { f.remove() }
+        try f.write("Documents/a/film.mov", bytes: 200_000, seed: 31)
+        try f.write("Documents/b/film.mov", bytes: 200_000, seed: 31)
+        try f.setCreated("Documents/a/film.mov", daysAgo: 9)
+        let report = await scan(f)
+        let plan = DuplicatePlan(sets: report.exact, keep: .oldest)
+        #expect(plan.removal(for: report.exact, checkingDisk: true).requests.count == 1)
+
+        // Now both paths lead to one file, and moving "the copy" would take the only one.
+        try FileManager.default.removeItem(at: f.url("Documents/b"))
+        try FileManager.default.createSymbolicLink(at: f.url("Documents/b"), withDestinationURL: f.url("Documents/a"))
+
+        let removal = plan.removal(for: report.exact, checkingDisk: true)
+        #expect(removal.requests.isEmpty)
         #expect(removal.skipped.count == 1)
     }
 
@@ -402,6 +450,27 @@ import Testing
         #expect(FileHasher.edgeDigest(path: file.path, size: 300_000) != nil)
         #expect(FileHasher.fullDigest(path: file.path, size: 300_000) != nil)
         #expect(accessed() == before)
+    }
+
+    @Test func lookingAtAFileForAPreviewLeavesNoTrace() throws {
+        let f = try fixture()
+        defer { f.remove() }
+        let file = try f.write("a.bin", bytes: 5_000)
+        f.age("a.bin", openedDaysAgo: 900, changedDaysAgo: 800)
+        // Another program's read would move this file's access time, so it may not look.
+        #expect(!FileFacts.canPreview(file.path))
+        #expect(FileFacts.contents(file.path, limit: 5_000)?.count == 5_000)
+        var st = stat()
+        #expect(lstat(file.path, &st) == 0)
+        #expect(st.st_atimespec.tv_sec < st.st_mtimespec.tv_sec)
+        #expect(FileFacts.contents(file.path, limit: 4_999) == nil)
+
+        // Read since it was last changed, or changed lately: a read makes no difference.
+        f.age("a.bin", openedDaysAgo: 700, changedDaysAgo: 800)
+        #expect(FileFacts.canPreview(file.path))
+        f.age("a.bin", openedDaysAgo: 5, changedDaysAgo: 4)
+        #expect(FileFacts.canPreview(file.path))
+        #expect(!FileFacts.canPreview(f.url("missing.bin").path))
     }
 
     @Test func aStoppedScanReportsNothing() async throws {

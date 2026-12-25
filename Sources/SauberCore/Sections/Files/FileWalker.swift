@@ -78,6 +78,8 @@ struct FileWalker: Sendable {
                 packageByExtension[ext] = isPackage
                 if isPackage { return true }
             }
+            // A package whose app is not installed, or a plug-in of a type macOS does not know.
+            if BuildFolders.exists(entry.path + "/Contents/Info.plist") { return true }
         }
         return BuildFolders.isBuildFolder(name: name, path: entry.path)
     }
@@ -161,7 +163,7 @@ enum BuildFolders {
         homeRelative.contains(relative)
     }
 
-    private static func exists(_ path: String) -> Bool {
+    static func exists(_ path: String) -> Bool {
         var st = stat()
         return lstat(path, &st) == 0
     }

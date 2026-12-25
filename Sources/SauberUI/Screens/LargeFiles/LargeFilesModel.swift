@@ -250,20 +250,28 @@ public final class LargeFilesModel: CleaningSectionModel {
             let summary = CleanSummary(
                 freedBytes: chosen.reduce(Int64(0)) { $0 + $1.bytes }, removedItems: chosen.count, outcomes: outcomes,
                 dryRun: dryRun)
-            if !dryRun { finish(removing: Set(chosen.map(\.id)), summary: summary, failures: 0, changed: []) }
+            if !dryRun {
+                finish(
+                    removing: Set(chosen.map(\.id)), moved: chosen.count, summary: summary, failures: 0, changed: [])
+            }
             return summary
         }
 
-        // A file that changed since the scan is not the one the user ticked: it stays.
-        let removal = report?.removal(of: selected) ?? (requests: [], changed: [])
         isCleaning = !dryRun
+        // A file that changed since the scan is not the one the user ticked: it stays.
+        let (report, selected) = (report, selected)
+        let removal = await Task.detached { report?.removal(of: selected) }.value ?? (requests: [], changed: [])
         let summary = await context.engine.run(removal.requests, dryRun: dryRun, logTitle: "Large & Old Files")
-        isCleaning = false
         guard !dryRun else { return summary }
 
-        // Only what really left its place comes off the list.
-        let gone = Set(chosen.filter { !FSScan.exists($0.url) }.map(\.id))
-        finish(removing: gone, summary: summary, failures: chosen.count - gone.count, changed: removal.changed)
+        // Only what really left its place comes off the list, and only what Sauber was asked
+        // to move counts as moved: a file may have vanished on its own since the scan.
+        let gone = await Task.detached { Set(chosen.filter { !FSScan.exists($0.url) }.map(\.id)) }.value
+        isCleaning = false
+        let moved = gone.intersection(removal.requests.map(\.id))
+        finish(
+            removing: gone, moved: moved.count, summary: summary, failures: chosen.count - gone.count,
+            changed: removal.changed)
         return summary
     }
 
@@ -272,13 +280,15 @@ public final class LargeFilesModel: CleaningSectionModel {
         _ = await cleanSelected(dryRun: false)
     }
 
-    private func finish(removing gone: Set<String>, summary: CleanSummary, failures: Int, changed: [String]) {
+    private func finish(
+        removing gone: Set<String>, moved: Int, summary: CleanSummary, failures: Int, changed: [String]
+    ) {
         let size = ByteFormat.string(summary.freedBytes, units: context.settings.value.units)
         report?.remove(gone)
         selected.subtract(gone)
         if let focusedID, gone.contains(focusedID) { self.focusedID = nil }
-        var text = gone.isEmpty ? "Nothing was moved."
-            : "\(Fmt.count(gone.count, "file")) moved to the Trash · \(size). Put \(gone.count == 1 ? "it" : "them") back from there if you change your mind."
+        var text = moved == 0 ? "Nothing was moved."
+            : "\(Fmt.count(moved, "file")) moved to the Trash · \(size). Put \(moved == 1 ? "it" : "them") back from there if you change your mind."
         if failures > 0 {
             let why = summary.outcomes.compactMap { $0.skipped ?? $0.failures.first }.first
                 ?? changed.first.map { "\($0) has changed since the scan" }

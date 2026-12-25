@@ -90,7 +90,7 @@ public struct LargeFile: Sendable, Codable, Identifiable, Hashable {
             return "An audio file. It may be the only copy, so listen to it before it goes."
         case .photo, .designFile, .pdf, .presentation, .document, .spreadsheet:
             return downloaded
-                ? "Something you downloaded and have not opened since. If you can get it again, it does not need to stay here."
+                ? "Something you downloaded and have not opened in a long time. If you can get it again, it does not need to stay here."
                 : "Your own work, by the look of it. Sauber leaves this call to you."
         case .other:
             return "Sauber cannot tell what this file is for. Look at it before it goes."

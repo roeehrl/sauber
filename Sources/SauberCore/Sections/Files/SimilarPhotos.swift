@@ -1,5 +1,4 @@
 import Accelerate
-import Darwin
 import Foundation
 import Vision
 
@@ -40,7 +39,7 @@ enum SimilarPhotos {
     static func featurePrint(path: String, size: Int64) -> [Float]? {
         // Decoding leaves large temporary buffers behind: let go of them after every image.
         autoreleasepool {
-            guard size <= maximumBytes, let data = contents(path: path, size: size) else { return nil }
+            guard let data = FileFacts.contents(path, limit: maximumBytes), Int64(data.count) == size else { return nil }
             return featurePrint(of: data)
         }
     }
@@ -90,34 +89,5 @@ enum SimilarPhotos {
             out.append(group)
         }
         return out
-    }
-
-    /// The file's contents, read without ever downloading an iCloud placeholder.
-    private static func contents(path: String, size: Int64) -> Data? {
-        QuietRead.reading {
-            let fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
-            guard fd >= 0 else { return nil }
-            defer { close(fd) }
-            var st = stat()
-            guard fstat(fd, &st) == 0, (st.st_mode & S_IFMT) == S_IFREG, Int64(st.st_size) == size,
-                  !QuietRead.isDataless(st)
-            else { return nil }
-            var data = Data(count: Int(size))
-            let ok = data.withUnsafeMutableBytes { raw -> Bool in
-                guard let base = raw.baseAddress else { return size == 0 }
-                var done = 0
-                while done < raw.count {
-                    let n = read(fd, base + done, raw.count - done)
-                    if n < 0 {
-                        if errno == EINTR { continue }
-                        return false
-                    }
-                    if n == 0 { return false }
-                    done += n
-                }
-                return true
-            }
-            return ok ? data : nil
-        }
     }
 }

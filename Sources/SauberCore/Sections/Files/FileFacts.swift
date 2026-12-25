@@ -66,6 +66,50 @@ public enum FileFacts {
         return nil
     }
 
+    // MARK: - Looking inside
+
+    /// The contents of a file, read without downloading it from iCloud and without changing
+    /// its access time. Nil if it is not a plain file on this Mac of at most `limit` bytes.
+    public static func contents(_ path: String, limit: Int64) -> Data? {
+        QuietRead.reading {
+            let fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
+            guard fd >= 0 else { return nil }
+            defer { close(fd) }
+            var st = stat()
+            guard fstat(fd, &st) == 0, (st.st_mode & S_IFMT) == S_IFREG, st.st_size > 0, Int64(st.st_size) <= limit,
+                  !QuietRead.isDataless(st)
+            else { return nil }
+            var data = Data(count: Int(st.st_size))
+            let ok = data.withUnsafeMutableBytes { raw -> Bool in
+                guard let base = raw.baseAddress else { return false }
+                var done = 0
+                while done < raw.count {
+                    let n = read(fd, base + done, raw.count - done)
+                    if n < 0 {
+                        if errno == EINTR { continue }
+                        return false
+                    }
+                    if n == 0 { return false }
+                    done += n
+                }
+                return true
+            }
+            return ok ? data : nil
+        }
+    }
+
+    /// Whether another program may read the file for a preview: it is on this Mac, and the
+    /// read would not make an old file look freshly opened. macOS moves a file's access time
+    /// on a read only when that time is before the last change, so those files are the ones to
+    /// leave alone. A file changed in the last month is not going to be called old for a while.
+    public static func canPreview(_ path: String, now: Date = Date()) -> Bool {
+        var st = stat()
+        guard lstat(path, &st) == 0, (st.st_mode & S_IFMT) == S_IFREG, !QuietRead.isDataless(st) else { return false }
+        let (read, changed) = (st.st_atimespec, st.st_mtimespec)
+        if (read.tv_sec, read.tv_nsec) >= (changed.tv_sec, changed.tv_nsec) { return true }
+        return now.timeIntervalSince1970 - Double(changed.tv_sec) < 30 * 86_400
+    }
+
     // MARK: - Shared storage
 
     /// How a file's storage is shared on APFS.
@@ -157,12 +201,26 @@ enum QuietRead {
 /// Tells whether a file is still the one a scan saw. Checked right before a file is moved to
 /// the Trash: what the user ticked is the file that was listed, not whatever is there now.
 enum FileIdentity {
-    /// A plain file, last changed at the moment the scan noted and, if given, just as long.
-    static func isUnchanged(path: String, modified: Date, logicalBytes: Int64? = nil) -> Bool {
+    /// A plain file on this Mac, last changed at the moment the scan noted and, if given, just
+    /// as long and with the same number.
+    static func isUnchanged(path: String, modified: Date, logicalBytes: Int64? = nil, inode: UInt64? = nil) -> Bool {
         var st = stat()
-        guard lstat(path, &st) == 0, (st.st_mode & S_IFMT) == S_IFREG else { return false }
+        guard lstat(path, &st) == 0, (st.st_mode & S_IFMT) == S_IFREG, !QuietRead.isDataless(st) else { return false }
+        if let inode, UInt64(st.st_ino) != inode { return false }
         if let logicalBytes, Int64(st.st_size) != logicalBytes { return false }
         let changed = Double(st.st_mtimespec.tv_sec) + Double(st.st_mtimespec.tv_nsec) / 1_000_000_000
         return abs(changed - modified.timeIntervalSince1970) < 0.001
+    }
+
+    /// What tells one file from another whatever path leads to it. Nil if nothing is there.
+    static func number(path: String) -> Number? {
+        var st = stat()
+        guard lstat(path, &st) == 0 else { return nil }
+        return Number(device: st.st_dev, inode: st.st_ino)
+    }
+
+    struct Number: Hashable {
+        var device: dev_t
+        var inode: ino_t
     }
 }

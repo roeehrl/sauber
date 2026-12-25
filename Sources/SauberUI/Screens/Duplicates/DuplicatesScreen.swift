@@ -22,6 +22,7 @@ public struct DuplicatesScreen: View {
                     SBSegment(DuplicatesModel.Tab.exact, "Exact copies", count: ByteFormat.count(model.exactSets.count)),
                     SBSegment(DuplicatesModel.Tab.similar, "Similar photos", count: ByteFormat.count(model.similarSets.count)),
                 ], selection: $tabs.tab, label: "Kind of match")
+                    .disabled(model.isCleaning)
             }
             if model.phase.isScanning {
                 SBButton("Stop", icon: .stop) { model.stopScan() }
@@ -211,7 +212,7 @@ public struct DuplicatesScreen: View {
                                 toggle: { model.toggle(copy, in: set) },
                                 reveal: live ? { NSWorkspace.shared.activateFileViewerSelecting([copy.url]) } : nil)
                         }
-                        if let note = sharingNote(set) {
+                        ForEach(notes(set), id: \.self) { note in
                             Text(note).font(.sb(11.5)).foregroundStyle(t.ink3)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -256,6 +257,18 @@ public struct DuplicatesScreen: View {
         guard set.keeper(rule)?.id == kept.id else { return created }
         // These spaces do not break, so the date stays whole and no line starts with the dot.
         return "\(created) ·".replacingOccurrences(of: " ", with: "\u{00A0}") + " \(rule == .oldest ? "oldest" : "newest")"
+    }
+
+    /// What to know before ticking a copy that Sauber left unticked.
+    private func notes(_ set: DuplicateSet) -> [String] {
+        [placeNote(set), sharingNote(set)].compactMap { $0 }
+    }
+
+    /// Names what copies of this set are part of, when they are part of something.
+    private func placeNote(_ set: DuplicateSet) -> String? {
+        let owners = Array(Set(set.copies.compactMap(\.partOf))).sorted()
+        guard !owners.isEmpty else { return nil }
+        return "A copy here is part of \(owners.joined(separator: " or ")) and may be needed where it is. Sauber never ticks such a copy for you."
     }
 
     /// Why removing copies of this set frees less than their size, when it does.
