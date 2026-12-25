@@ -74,14 +74,16 @@ public final class AppContext: Sendable {
 
     public init(
         env: SystemEnvironment, paths: AppPaths, settings: SettingsStore, log: ActivityLog,
-        journal: TrashJournal, helper: any PrivilegedHelper
+        journal: TrashJournal, helper: any PrivilegedHelper, moveToTrash: (@Sendable (URL) throws -> URL)? = nil
     ) {
         self.env = env
         self.paths = paths
         self.settings = settings
         self.log = log
         self.journal = journal
-        self.engine = CleanEngine(env: env, journal: journal, log: log)
+        self.engine = CleanEngine(
+            env: env, journal: journal, log: log, moveToTrash: moveToTrash,
+            cacheRemoval: { settings.value.cacheRemoval }, exclusions: { settings.value.exclusions })
         self.helper = helper
     }
 
@@ -101,15 +103,23 @@ public final class AppContext: Sendable {
         memory(env: .demo())
     }
 
-    /// For tests: a stand-in system, with settings, log and journal kept in memory.
-    public static func fixture(home: URL, root: URL? = nil, running: Set<String> = [], tools: [URL] = []) -> AppContext {
-        memory(env: .fixture(home: home, root: root, running: running, tools: tools))
+    /// For tests: a stand-in system, with settings, log and journal kept in memory. What a
+    /// clean moves to the Trash goes to ".Trash" inside the stand-in home, never the real one.
+    public static func fixture(
+        home: URL, root: URL? = nil, running: Set<String> = [], tools: [URL] = [],
+        helper: any PrivilegedHelper = UnavailableHelper()
+    ) -> AppContext {
+        memory(env: .fixture(home: home, root: root, running: running, tools: tools), helper: helper,
+               moveToTrash: CleanEngine.fixtureTrash(home: home))
     }
 
-    private static func memory(env: SystemEnvironment) -> AppContext {
+    private static func memory(
+        env: SystemEnvironment, helper: any PrivilegedHelper = UnavailableHelper(),
+        moveToTrash: (@Sendable (URL) throws -> URL)? = nil
+    ) -> AppContext {
         AppContext(
             env: env, paths: AppPaths(support: env.home.appendingPathComponent("Library/Application Support/Sauber")),
             settings: SettingsStore(file: nil), log: ActivityLog(directory: nil), journal: TrashJournal(file: nil),
-            helper: UnavailableHelper())
+            helper: helper, moveToTrash: moveToTrash)
     }
 }
