@@ -80,7 +80,10 @@ public extension HelperTask {
         case .verifyStartupDisk: ["diskutil verifyVolume /"]
         case .resetHomePermissions(let uid): ["diskutil resetUserPermissions / \(uid)"]
         case .dumpBackgroundItems: ["sfltool dumpbtm"]
-        case .setSystemDaemon(let label, let enabled): ["launchctl \(enabled ? "enable" : "disable") system/\(label)"]
+        case .setSystemDaemon(let label, true):
+            ["launchctl enable system/\(label)", "launchctl bootstrap system /Library/LaunchDaemons/\(label).plist"]
+        case .setSystemDaemon(let label, false):
+            ["launchctl disable system/\(label)", "launchctl bootout system/\(label)"]
         case .measureSystemJunk, .cleanSystemJunk, .removeSystemLeftover: []
         }
     }

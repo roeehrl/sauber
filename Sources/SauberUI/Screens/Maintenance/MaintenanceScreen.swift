@@ -125,8 +125,10 @@ private struct TaskRow: View {
                             .accessibilityLabel("Runs through the helper tool")
                     }
                 }
-                Text(task.text).font(.sb(12.5)).foregroundStyle(t.ink2)
+                Text(task.text).font(.sb(12.5)).lineSpacing(2).foregroundStyle(t.ink2)
                     .fixedSize(horizontal: false, vertical: true)
+                    // Breaks the longest line where the design does.
+                    .padding(.trailing, 8)
                 if let problem {
                     Text(problem).font(.sb(12)).foregroundStyle(t.amber).lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -216,13 +218,10 @@ private struct ActivityPanel: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(14)
                 } else {
-                    VStack(spacing: 0) {
-                        SBTable(columns: columns, rows: rows, rowHeight: rowHeight, showsHeader: false, scrolls: false)
-                            .frame(height: CGFloat(rows.count) * rowHeight + CGFloat(rows.count - 1))
-                        Hairline()
-                    }
-                    .padding(.horizontal, 4)
-                    .padding(.bottom, 4)
+                    SBTable(columns: columns, rows: rows, rowHeight: rowHeight, showsHeader: false, scrolls: false)
+                        .frame(height: CGFloat(rows.count) * rowHeight)
+                        .padding(.horizontal, 4)
+                        .padding(.bottom, 4)
                 }
             }
         }

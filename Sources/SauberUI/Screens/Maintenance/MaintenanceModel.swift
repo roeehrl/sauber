@@ -23,6 +23,8 @@ public final class MaintenanceModel: SectionModel {
     public private(set) var scheduleProblem: String?
 
     private var checkedHelperVersion = false
+    /// The change to the schedule that is being made, so the next one waits its turn.
+    private var scheduling: Task<Void, Never>?
 
     public init(context: AppContext) {
         self.context = context
@@ -165,6 +167,17 @@ public final class MaintenanceModel: SectionModel {
     public func applySchedule(_ settings: SauberSettings) async {
         scheduleProblem = nil
         guard !context.isDemo else { return }
+        // In the order the switches were moved, so the last one decides.
+        let earlier = scheduling
+        let work = Task {
+            await earlier?.value
+            await setSchedule(settings)
+        }
+        scheduling = work
+        await work.value
+    }
+
+    private func setSchedule(_ settings: SauberSettings) async {
         // The same work as `ScheduledScan.apply`, in this context's home folder: a model on
         // stand-in data never reaches the real LaunchAgents folder or launchd.
         let installer = MaintenanceScanner(context: context).schedule

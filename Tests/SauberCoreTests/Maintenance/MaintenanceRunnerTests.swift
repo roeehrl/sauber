@@ -115,9 +115,12 @@ import Testing
         #expect(words(.reindexSpotlight, "/:\n\tIndexing enabled.") == "Rebuilding started")
         #expect(words(.resetPermissions) == "Reset")
         #expect(words(.verifyDisk, "Started file system verification\nThe volume appears to be OK") == "No errors")
-        // diskutil's verdict is its last line.
+        // diskutil's verdict is its "Error: " line, wherever it stands.
         #expect(words(.verifyDisk, ok: false, "Started file system verification on disk3s1\nError: -69845: File system verify or repair failed")
-            == "Failed: Error: -69845: File system verify or repair failed")
+            == "Failed: -69845: File system verify or repair failed")
+        #expect(words(.verifyDisk, ok: false, "Started file system verification on disk3s1\nError: -69845: File system verify or repair failed\nUnderlying error: 8: POSIX reports: Exec format error")
+            == "Failed: -69845: File system verify or repair failed")
+        #expect(words(.verifyDisk, ok: false, "Started\ndiskutil took too long and was stopped") == "Failed: diskutil took too long and was stopped")
         #expect(words(.flushDNS, ok: false, "") == "Failed")
         #expect(words(.resetPermissions, ok: false, "Refused: User 0 is a system account") == "Failed: Refused: User 0 is a system account")
         #expect(words(.reindexSpotlight, ok: false, String(repeating: "x", count: 500)).count < 160)

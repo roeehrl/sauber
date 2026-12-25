@@ -53,13 +53,18 @@ public struct HelperExecutor: Sendable {
     public var validator: HelperValidator
     /// Free space on the startup disk and the part macOS can clear on demand.
     public var volumeSpace: @Sendable () -> (free: Int64, purgeable: Int64)
+    /// Who must own a launch daemon's property list before it is handed to launchd: root.
+    /// Tests, which cannot make files of root's, name themselves.
+    public var daemonOwner: UInt32
 
     public init(
         root: URL = URL(fileURLWithPath: "/"),
         now: @escaping @Sendable () -> Date = { Date() },
         userExists: @escaping @Sendable (UInt32) -> Bool = { getpwuid($0) != nil },
-        volumeSpace: (@Sendable () -> (free: Int64, purgeable: Int64))? = nil
+        volumeSpace: (@Sendable () -> (free: Int64, purgeable: Int64))? = nil,
+        daemonOwner: UInt32 = 0
     ) {
+        self.daemonOwner = daemonOwner
         self.root = root
         self.now = now
         self.validator = HelperValidator(root: root, userExists: userExists)
@@ -112,8 +117,9 @@ public struct HelperExecutor: Sendable {
                 ok: true, output: names.joined(separator: "\n"), bytes: names.isEmpty ? 0 : volumeSpace().purgeable)
 
         case .flushDNSCache:
-            let cache = run(.dscacheutil, ["-flushcache"], timeout: task.timeout)
-            let responder = run(.killall, ["-HUP", "mDNSResponder"], timeout: task.timeout)
+            // Half the time each, so the answer comes before the app stops waiting.
+            let cache = run(.dscacheutil, ["-flushcache"], timeout: task.timeout / 2)
+            let responder = run(.killall, ["-HUP", "mDNSResponder"], timeout: task.timeout / 2)
             var lines: [String] = []
             if !cache.ok { lines.append("dscacheutil -flushcache: \(cache.text)") }
             if !responder.ok { lines.append("killall -HUP mDNSResponder: \(responder.text)") }
@@ -129,10 +135,13 @@ public struct HelperExecutor: Sendable {
             return reply(run(.diskutil, ["resetUserPermissions", "/", String(uid)], timeout: task.timeout))
 
         case .dumpBackgroundItems:
-            return reply(run(.sfltool, ["dumpbtm"], timeout: task.timeout))
+            // Whoever asked reads this as a file: what the tool printed, to the letter, and
+            // nothing it said on the side.
+            let result = run(.sfltool, ["dumpbtm"], timeout: task.timeout)
+            return HelperReply(ok: result.ok, output: result.ok ? result.printed : result.text)
 
         case .setSystemDaemon(let label, let enabled):
-            return reply(run(.launchctl, [enabled ? "enable" : "disable", "system/\(label)"], timeout: task.timeout))
+            return setDaemon(label, enabled: enabled)
 
         case .measureSystemJunk:
             let found = HelperJunkPlan(root: root, now: now()).measure()
@@ -141,7 +150,9 @@ public struct HelperExecutor: Sendable {
         case .cleanSystemJunk:
             let done = HelperJunkPlan(root: root, now: now()).clean()
             let output = done.failures.isEmpty ? done.lines : (done.lines + "\nLeft in place:\n" + done.failures.joined(separator: "\n"))
-            return HelperReply(ok: done.failures.isEmpty, output: output, bytes: done.bytes)
+            // macOS keeps a few cache folders to itself, even from root, so something nearly
+            // always stays behind. That is no failure when the rest went; the reply names it.
+            return HelperReply(ok: done.failures.isEmpty || done.bytes > 0, output: output, bytes: done.bytes)
 
         case .removeSystemLeftover(let path):
             do {
@@ -158,11 +169,75 @@ public struct HelperExecutor: Sendable {
         }
     }
 
+    // MARK: - Launch daemons
+
+    /// `launchctl` answers at once; anything slower is stuck.
+    private static let launchctlTimeout: TimeInterval = 15
+
+    /// Turns a daemon on or off for good and right now. `enable` and `disable` only change
+    /// what launchd does at the next start of the Mac, so the job is also unloaded or loaded.
+    /// The setting is what was asked for: if only the second half does not work, the reply is
+    /// still ok and its text says that a restart finishes it.
+    private func setDaemon(_ label: String, enabled: Bool) -> HelperReply {
+        let target = "system/\(label)"
+        let setting = launchctl([enabled ? "enable" : "disable", target])
+        guard setting.ok else { return reply(setting) }
+
+        if enabled {
+            if isLoaded(target) { return HelperReply(ok: true) }
+            guard let file = daemonFile(for: label) else {
+                return HelperReply(ok: true, output: "\(label) is on and starts when the Mac restarts")
+            }
+            let start = launchctl(["bootstrap", "system", file])
+            if start.ok || isLoaded(target) { return HelperReply(ok: true) }
+            return HelperReply(ok: true, output: "\(label) is on and starts when the Mac restarts: \(start.text)")
+        }
+
+        if !isLoaded(target) { return HelperReply(ok: true) }
+        let stop = launchctl(["bootout", target])
+        if stop.ok { return HelperReply(ok: true) }
+        // A daemon that takes its time to quit is reported as "in progress".
+        for _ in 0..<10 {
+            if !isLoaded(target) { return HelperReply(ok: true) }
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        return HelperReply(ok: true, output: "\(label) is off and stops when the Mac restarts: \(stop.text)")
+    }
+
+    private func launchctl(_ arguments: [String]) -> ToolResult {
+        run(.launchctl, arguments, timeout: Self.launchctlTimeout)
+    }
+
+    private func isLoaded(_ target: String) -> Bool {
+        launchctl(["print", target]).ok
+    }
+
+    /// The property list in /Library/LaunchDaemons that is `label`'s, by what it says inside
+    /// and not by its name. Only the owner may be able to write the folder and the file, or
+    /// someone else would decide what root starts, and could swap it after this look.
+    private func daemonFile(for label: String) -> String? {
+        let place = "/Library/LaunchDaemons"
+        guard let folder = SecureFolder.open(place, below: root), folder.isWritable(onlyBy: daemonOwner) else { return nil }
+        for name in folder.names() where name.hasSuffix(".plist") {
+            guard let st = folder.status(of: name), SecureFolder.isWritable(st, onlyBy: daemonOwner),
+                  let data = folder.contents(of: name, limit: 1 << 20),
+                  let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+                  plist["Label"] as? String == label
+            else { continue }
+            let path = place + "/" + name
+            return root.path == "/" ? path : root.path + path
+        }
+        return nil
+    }
+
     // MARK: - Running a tool
 
     private struct ToolResult {
         var ok: Bool
+        /// What it printed and what it complained about, trimmed: for a person to read.
         var text: String
+        /// Exactly what it printed.
+        var printed = ""
     }
 
     private func reply(_ result: ToolResult) -> HelperReply {
@@ -181,7 +256,7 @@ public struct HelperExecutor: Sendable {
                 currentDirectory: URL(fileURLWithPath: "/"), timeout: timeout)
             let said = [output.trimmed, output.errorText.trimmingCharacters(in: .whitespacesAndNewlines)]
                 .filter { !$0.isEmpty }.joined(separator: "\n")
-            if output.ok { return ToolResult(ok: true, text: said) }
+            if output.ok { return ToolResult(ok: true, text: said, printed: output.text) }
             return ToolResult(ok: false, text: said.isEmpty ? "ended with status \(output.status)" : said)
         } catch {
             return ToolResult(ok: false, text: "\(error)")

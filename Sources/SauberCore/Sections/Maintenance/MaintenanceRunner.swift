@@ -110,8 +110,12 @@ public struct MaintenanceRunner: Sendable {
         guard reply.ok else {
             let why = firstLine(reply.output)
             if id == .verifyDisk {
-                // The last line is diskutil's verdict; the first is only its heading.
-                let verdict = lastLine(reply.output)
+                // diskutil's first line is only a heading. Its verdict is the "Error: " line
+                // ("Error: -69845: File system verify or repair failed"), and an "Underlying
+                // error" with no news in it may follow that.
+                let lines = reply.output.split(whereSeparator: \.isNewline).map(String.init)
+                let error = lines.last { $0.hasPrefix("Error: ") }.map { String($0.dropFirst("Error: ".count)) }
+                let verdict = clip(error ?? lines.last ?? "")
                 return MaintenanceOutcome(ok: false, result: verdict.isEmpty ? "Failed" : "Failed: \(verdict)")
             }
             return MaintenanceOutcome(ok: false, result: why.isEmpty ? "Failed" : "Failed: \(why)")
@@ -143,10 +147,6 @@ public struct MaintenanceRunner: Sendable {
 
     static func firstLine(_ text: String) -> String {
         clip(text.split(whereSeparator: \.isNewline).first.map(String.init) ?? "")
-    }
-
-    static func lastLine(_ text: String) -> String {
-        clip(text.split(whereSeparator: \.isNewline).last.map(String.init) ?? "")
     }
 
     private static func clip(_ line: String) -> String {

@@ -45,9 +45,10 @@ public enum LoginItem {
         }
     }
 
-    /// Only the app can be a login item: not the command inside it, not a build folder.
+    /// Only the app can be a login item: not the command inside it, not a build folder, not
+    /// some other app that runs this code.
     private static var isTheApp: Bool {
-        Bundle.main.bundleURL.pathExtension == "app"
+        Bundle.main.bundleURL.pathExtension == "app" && SauberBundle.url != nil
     }
 }
 
@@ -141,9 +142,13 @@ public struct ScheduleInstaller: Sendable {
             fromPropertyList: propertyList(settings, program: program), format: .xml, options: 0)
     }
 
-    /// True when Sauber's launch agent is in place and, where launchd can be asked, loaded.
+    /// True when Sauber's launch agent is in place, the command it runs is still there (the
+    /// app may have been moved since) and, where launchd can be asked, it is loaded.
     public var isInstalled: Bool {
-        guard !env.isDemo, installedLabel == AppInfo.scheduleLabel else { return false }
+        guard !env.isDemo, let agent = installedAgent, agent["Label"] as? String == AppInfo.scheduleLabel,
+              let command = (agent["ProgramArguments"] as? [String])?.first,
+              FileManager.default.isExecutableFile(atPath: command)
+        else { return false }
         guard launchctl != nil else { return true }
         return isLoaded
     }
@@ -153,6 +158,14 @@ public struct ScheduleInstaller: Sendable {
     /// changed and the error says so.
     public func apply(_ settings: SauberSettings) throws {
         guard !env.isDemo else { return }
+        // One change at a time: two switches flicked quickly, or the same setting changed in
+        // two windows, must not write the file and call launchd across each other.
+        try Self.oneAtATime.withLock { _ in try change(settings) }
+    }
+
+    private static let oneAtATime = Mutex(())
+
+    private func change(_ settings: SauberSettings) throws {
         guard let program else {
             if settings.weeklyScan || FSScan.exists(plistURL) { throw ScheduleError.notInAppBundle }
             return
@@ -166,11 +179,11 @@ public struct ScheduleInstaller: Sendable {
 
     // MARK: - Steps
 
-    private var installedLabel: String? {
+    private var installedAgent: [String: Any]? {
         guard let data = try? Data(contentsOf: plistURL),
               let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
         else { return nil }
-        return plist["Label"] as? String
+        return plist
     }
 
     private var isLoaded: Bool {

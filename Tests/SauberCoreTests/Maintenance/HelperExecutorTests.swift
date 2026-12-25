@@ -5,7 +5,8 @@ import Testing
 
 @Suite struct HelperExecutorTests {
     private func executor(_ fx: MaintenanceFixture, users: Set<UInt32> = [501], free: Int64 = 1_000, purgeable: Int64 = 5_000) -> HelperExecutor {
-        HelperExecutor(root: fx.root, userExists: { users.contains($0) }, volumeSpace: { (free, purgeable) })
+        HelperExecutor(
+            root: fx.root, userExists: { users.contains($0) }, volumeSpace: { (free, purgeable) }, daemonOwner: getuid())
     }
 
     // MARK: - Snapshots
@@ -76,7 +77,7 @@ import Testing
     @Test func eachTaskRunsItsFixedCommand() throws {
         let fx = try MaintenanceFixture()
         defer { fx.cleanUp() }
-        for tool in ["/usr/bin/dscacheutil", "/usr/bin/killall", "/usr/bin/mdutil", "/usr/sbin/diskutil", "/usr/bin/sfltool", "/bin/launchctl"] {
+        for tool in ["/usr/bin/dscacheutil", "/usr/bin/killall", "/usr/bin/mdutil", "/usr/sbin/diskutil", "/usr/bin/sfltool"] {
             try fx.tool(tool, body: "echo done")
         }
         let run = executor(fx)
@@ -92,12 +93,137 @@ import Testing
         #expect(run.execute(.resetHomePermissions(uid: 501), callerUID: 501).ok)
         #expect(fx.calls("diskutil") == ["verifyVolume /", "resetUserPermissions / 501"])
 
-        #expect(run.execute(.dumpBackgroundItems, callerUID: 501).output == "done")
+        #expect(run.execute(.dumpBackgroundItems, callerUID: 501).ok)
         #expect(fx.calls("sfltool") == ["dumpbtm"])
+    }
 
-        #expect(run.execute(.setSystemDaemon(label: "com.vendor.daemon", enabled: false), callerUID: 501).ok)
-        #expect(run.execute(.setSystemDaemon(label: "com.vendor.daemon", enabled: true), callerUID: 501).ok)
-        #expect(fx.calls("launchctl") == ["disable system/com.vendor.daemon", "enable system/com.vendor.daemon"])
+    @Test func theRecordOfBackgroundItemsIsPassedOnUnchanged() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        try fx.tool("/usr/bin/sfltool", body: "printf '\\n Records for UID 501\\n\\n  #1:\\n\\n'\necho 'a warning' >&2")
+        let reply = executor(fx).execute(.dumpBackgroundItems, callerUID: 501)
+        #expect(reply == HelperReply(ok: true, output: "\n Records for UID 501\n\n  #1:\n\n"))
+
+        try fx.tool("/usr/bin/sfltool", body: "echo 'half'\necho 'not permitted' >&2", status: 1)
+        #expect(executor(fx).execute(.dumpBackgroundItems, callerUID: 501) == HelperReply(ok: false, output: "half\nnot permitted"))
+    }
+
+    // MARK: - Launch daemons
+
+    /// A stand-in launchd that knows one job: "/loaded" exists while it is loaded.
+    /// `stuck` keeps `bootout` and `bootstrap` from working.
+    private func launchd(_ fx: MaintenanceFixture, loaded: Bool, stuck: Bool = false) throws {
+        let marker = fx.url("/loaded")
+        if loaded { try fx.file("/loaded", bytes: 1) }
+        let change = stuck ? "echo 'Operation not permitted' >&2; exit 1" : ""
+        try fx.tool("/bin/launchctl", body: """
+            case "$1" in
+              print) [ -e '\(marker.path)' ] || exit 113 ;;
+              bootout) \(stuck ? change : "rm -f '\(marker.path)'") ;;
+              bootstrap) \(stuck ? change : "touch '\(marker.path)'") ;;
+            esac
+            """)
+    }
+
+    @discardableResult
+    private func daemonFile(_ fx: MaintenanceFixture, _ name: String, label: String, mode: Int = 0o644) throws -> URL {
+        let folder = try fx.folder("/Library/LaunchDaemons")
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path)
+        let file = folder.appendingPathComponent(name)
+        try PropertyListSerialization.data(fromPropertyList: ["Label": label], format: .xml, options: 0).write(to: file)
+        try FileManager.default.setAttributes([.posixPermissions: mode], ofItemAtPath: file.path)
+        return file
+    }
+
+    private let vendor = "com.vendor.daemon"
+    private var target: String { "system/" + vendor }
+
+    @Test func turningADaemonOffAlsoStopsIt() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        try launchd(fx, loaded: true)
+        #expect(executor(fx).execute(.setSystemDaemon(label: vendor, enabled: false), callerUID: 501) == HelperReply(ok: true))
+        #expect(fx.calls("launchctl") == ["disable \(target)", "print \(target)", "bootout \(target)"])
+        #expect(!fx.exists("/loaded"))
+    }
+
+    @Test func aDaemonThatIsNotRunningIsOnlyTurnedOff() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        try launchd(fx, loaded: false)
+        #expect(executor(fx).execute(.setSystemDaemon(label: vendor, enabled: false), callerUID: 501) == HelperReply(ok: true))
+        #expect(fx.calls("launchctl") == ["disable \(target)", "print \(target)"])
+    }
+
+    @Test func turningADaemonOnAlsoStartsItFromItsOwnFile() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        try launchd(fx, loaded: false)
+        // The file is found by the label inside it, not by its name.
+        try daemonFile(fx, "\(vendor).plist", label: "com.other.daemon")
+        let file = try daemonFile(fx, "vendor-helper.plist", label: vendor)
+        #expect(executor(fx).execute(.setSystemDaemon(label: vendor, enabled: true), callerUID: 501) == HelperReply(ok: true))
+        #expect(fx.calls("launchctl") == ["enable \(target)", "print \(target)", "bootstrap system \(file.path)"])
+        #expect(fx.exists("/loaded"))
+    }
+
+    @Test func aDaemonFileThatOthersCanChangeIsNotStarted() throws {
+        let label = vendor
+        let setUps: [(String, (MaintenanceFixture) throws -> Void)] = [
+            ("no file", { _ in }),
+            ("a file others can write", { try daemonFile($0, "a.plist", label: label, mode: 0o666) }),
+            ("a file its group can write", { try daemonFile($0, "a.plist", label: label, mode: 0o664) }),
+            ("a folder others can write", {
+                try daemonFile($0, "a.plist", label: label)
+                try FileManager.default.setAttributes(
+                    [.posixPermissions: 0o777], ofItemAtPath: $0.url("/Library/LaunchDaemons").path)
+            }),
+            ("a link", {
+                let real = try daemonFile($0, "a.txt", label: label)
+                try FileManager.default.createSymbolicLink(
+                    at: real.deletingLastPathComponent().appendingPathComponent("a.plist"), withDestinationURL: real)
+            }),
+            ("not a property list", { try $0.file("/Library/LaunchDaemons/a.plist") }),
+        ]
+        for (what, setUp) in setUps {
+            let fx = try MaintenanceFixture()
+            defer { fx.cleanUp() }
+            try launchd(fx, loaded: false)
+            try setUp(fx)
+            let reply = executor(fx).execute(.setSystemDaemon(label: vendor, enabled: true), callerUID: 501)
+            #expect(reply.ok)
+            #expect(reply.output == "\(vendor) is on and starts when the Mac restarts", "\(what)")
+            #expect(!fx.calls("launchctl").contains { $0.hasPrefix("bootstrap") }, "\(what)")
+        }
+    }
+
+    @Test func aFileOfAnotherOwnerIsNotStarted() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        try launchd(fx, loaded: false)
+        try daemonFile(fx, "a.plist", label: vendor)
+        // As the helper is set up for real: only root's files count.
+        let reply = HelperExecutor(root: fx.root).execute(.setSystemDaemon(label: vendor, enabled: true), callerUID: 501)
+        #expect(reply.ok)
+        #expect(!fx.calls("launchctl").contains { $0.hasPrefix("bootstrap") })
+    }
+
+    @Test func aDaemonThatWillNotStopIsOffAndTheReplySaysWhen() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        try launchd(fx, loaded: true, stuck: true)
+        let reply = executor(fx).execute(.setSystemDaemon(label: vendor, enabled: false), callerUID: 501)
+        #expect(reply.ok)
+        #expect(reply.output == "\(vendor) is off and stops when the Mac restarts: Operation not permitted")
+    }
+
+    @Test func aSettingThatLaunchdRefusesIsAFailure() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        try fx.tool("/bin/launchctl", body: "echo 'no' >&2", status: 1)
+        #expect(executor(fx).execute(.setSystemDaemon(label: vendor, enabled: false), callerUID: 501)
+            == HelperReply(ok: false, output: "no"))
+        #expect(fx.calls("launchctl") == ["disable \(target)"])
     }
 
     @Test func aFlushThatHalfWorksIsAFailureThatSaysWhich() throws {
@@ -207,6 +333,23 @@ import Testing
         #expect(fx.exists("/Library/Logs/new.log"))
     }
 
+    @Test func aCacheThatCannotBeClearedIsNamedAndTheRestStillCounts() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        try fx.file("/Library/Caches/com.vendor.app/blob.bin", bytes: 30_000)
+        let locked = try fx.folder("/Library/Caches/com.vendor.locked")
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: locked.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: locked.path) }
+
+        let reply = executor(fx).execute(.cleanSystemJunk, callerUID: 501)
+        #expect(reply.ok)
+        #expect(reply.bytes >= 30_000)
+        #expect(reply.output.hasSuffix("Left in place:\n/Library/Caches/com.vendor.locked could not be opened"))
+
+        // Nothing went and something was in the way: that is a failure.
+        #expect(!executor(fx).execute(.cleanSystemJunk, callerUID: 501).ok)
+    }
+
     // MARK: - Requests
 
     @Test func theVersionQuestionIsAnsweredWithoutRunningAnything() throws {
@@ -259,7 +402,10 @@ import Testing
     @Test func everyTaskHasATimeLimitAndTheToolTasksTheirCommands() {
         #expect(HelperTask.flushDNSCache.commandLines == ["dscacheutil -flushcache", "killall -HUP mDNSResponder"])
         #expect(HelperTask.resetHomePermissions(uid: 501).commandLines == ["diskutil resetUserPermissions / 501"])
-        #expect(HelperTask.setSystemDaemon(label: "a.b.c", enabled: false).commandLines == ["launchctl disable system/a.b.c"])
+        #expect(HelperTask.setSystemDaemon(label: "a.b.c", enabled: false).commandLines
+            == ["launchctl disable system/a.b.c", "launchctl bootout system/a.b.c"])
+        #expect(HelperTask.setSystemDaemon(label: "a.b.c", enabled: true).commandLines
+            == ["launchctl enable system/a.b.c", "launchctl bootstrap system /Library/LaunchDaemons/a.b.c.plist"])
         #expect(HelperTask.cleanSystemJunk.commandLines.isEmpty)
         #expect(HelperTask.verifyStartupDisk.timeout > HelperTask.flushDNSCache.timeout)
     }

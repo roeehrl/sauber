@@ -82,7 +82,7 @@ struct MaintenanceFixture {
             env: .fixture(home: home, root: root, tools: tools),
             paths: AppPaths(support: home.appendingPathComponent("Library/Application Support/Sauber")),
             settings: SettingsStore(file: nil), log: ActivityLog(directory: nil), journal: TrashJournal(file: nil),
-            helper: helper)
+            helper: helper, moveToTrash: CleanEngine.fixtureTrash(home: home))
     }
 }
 

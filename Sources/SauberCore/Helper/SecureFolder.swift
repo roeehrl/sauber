@@ -71,7 +71,9 @@ public final class SecureFolder {
 
     /// A name that is one step down and nothing else.
     public static func isPlainName(_ name: String) -> Bool {
-        !name.isEmpty && name != "." && name != ".." && !name.contains("/") && !name.utf8.contains(0)
+        // Byte by byte: a slash with a combining mark after it is another character to Swift
+        // and still a slash to the system.
+        !name.isEmpty && name != "." && name != ".." && !name.utf8.contains { $0 == 0x2F || $0 == 0 }
     }
 
     /// The folder `name` inside this one. Nil if it is a link, not a folder, or (unless
@@ -123,6 +125,47 @@ public final class SecureFolder {
     public static func isFolder(_ st: stat) -> Bool { (st.st_mode & S_IFMT) == S_IFDIR }
     public static func isFile(_ st: stat) -> Bool { (st.st_mode & S_IFMT) == S_IFREG }
     public static func isLink(_ st: stat) -> Bool { (st.st_mode & S_IFMT) == S_IFLNK }
+
+    /// Whether nobody but `owner` (and root) can change what `st` describes.
+    public static func isWritable(_ st: stat, onlyBy owner: UInt32) -> Bool {
+        st.st_uid == owner && st.st_mode & (S_IWGRP | S_IWOTH) == 0
+    }
+
+    /// Whether nobody but `owner` (and root) can add, remove or swap things in this folder.
+    public func isWritable(onlyBy owner: UInt32) -> Bool {
+        var st = stat()
+        return fstat(fd, &st) == 0 && Self.isWritable(st, onlyBy: owner)
+    }
+
+    /// What the file `name` holds. Nil if it is a link, not a plain file, or larger than
+    /// `limit` bytes.
+    public func contents(of name: String, limit: Int) -> Data? {
+        guard Self.isPlainName(name) else { return nil }
+        // Without O_NONBLOCK, opening a named pipe would wait for someone to write to it.
+        let file = openat(fd, name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
+        guard file >= 0 else { return nil }
+        let handle = FileHandle(fileDescriptor: file, closeOnDealloc: true)
+        var st = stat()
+        guard fstat(file, &st) == 0, Self.isFile(st), st.st_size <= limit else { return nil }
+        return try? handle.read(upToCount: limit) ?? Data()
+    }
+
+    /// Removes the file `name`, if it is still the very file `seen` describes and has not
+    /// been written to since. Anything else that has taken its name is left alone.
+    public func removeFile(_ name: String, seen: stat) -> SecureTally {
+        guard let st = status(of: name), Self.isFile(st), st.st_dev == seen.st_dev, st.st_ino == seen.st_ino,
+              st.st_mtimespec.tv_sec == seen.st_mtimespec.tv_sec
+        else { return SecureTally() }
+        var tally = SecureTally()
+        // Never removes a folder: that would take AT_REMOVEDIR.
+        if unlinkat(fd, name, 0) == 0 {
+            if st.st_nlink <= 1 { tally.bytes = Int64(st.st_blocks) * 512 }
+            tally.items = 1
+        } else {
+            tally.fail("\(path)/\(name): \(String(cString: strerror(errno)))")
+        }
+        return tally
+    }
 
     /// The space `name` takes: a file, or a folder with everything in it. A link counts as
     /// the link itself.

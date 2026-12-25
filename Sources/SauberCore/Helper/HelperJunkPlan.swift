@@ -139,7 +139,8 @@ public struct HelperJunkPlan: Sendable {
                 let modified = Date(timeIntervalSince1970: Double(st.st_mtimespec.tv_sec))
                 guard modified < cutoff else { continue }
                 if remove {
-                    tally.add(folder.remove(name))
+                    // Logs are rotated: by now the name may belong to a newer file.
+                    tally.add(folder.removeFile(name, seen: st))
                 } else {
                     tally.bytes += Int64(st.st_blocks) * 512
                     tally.items += 1

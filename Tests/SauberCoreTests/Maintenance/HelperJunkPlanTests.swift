@@ -294,7 +294,7 @@ import Testing
         try fx.file("/Library/Caches/inner/file")
         try fx.file("/Library/outside")
         let folder = try #require(SecureFolder.open("/Library/Caches", below: fx.root))
-        for name in ["..", ".", "", "inner/file", "../outside"] {
+        for name in ["..", ".", "", "inner/file", "../outside", "inner/\u{301}file", "a\u{0}b"] {
             #expect(folder.status(of: name) == nil)
             #expect(folder.subfolder(name) == nil)
             let removed = folder.remove(name)
@@ -302,6 +302,46 @@ import Testing
         }
         #expect(fx.exists("/Library/outside"))
         #expect(fx.exists("/Library/Caches/inner/file"))
+    }
+
+    @Test func aFileThatWasReplacedSinceItWasSeenIsLeftAlone() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        let file = try fx.file("/Library/Logs/app.log", bytes: 10_000, daysOld: 20)
+        let folder = try #require(SecureFolder.open("/Library/Logs", below: fx.root))
+        let seen = try #require(folder.status(of: "app.log"))
+
+        // Rotated: another file has the name now.
+        try FileManager.default.moveItem(at: file, to: fx.url("/Library/Logs/app.log.1"))
+        try fx.file("/Library/Logs/app.log")
+        #expect(folder.removeFile("app.log", seen: seen) == SecureTally())
+        #expect(fx.exists("/Library/Logs/app.log"))
+
+        // A folder in its place is not a file.
+        try fx.folder("/Library/Logs/folder.log")
+        #expect(folder.removeFile("folder.log", seen: seen) == SecureTally())
+        #expect(fx.exists("/Library/Logs/folder.log"))
+
+        // The very same file goes, whatever it is called now.
+        let removed = folder.removeFile("app.log.1", seen: seen)
+        #expect(removed.items == 1)
+        #expect(removed.bytes >= 10_000)
+        #expect(!fx.exists("/Library/Logs/app.log.1"))
+    }
+
+    @Test func onlySmallPlainFilesAreRead() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        try fx.file("/Library/a", bytes: 100)
+        try fx.folder("/Library/folder")
+        try fx.link("/Library/link", to: "/Library/a")
+        #expect(mkfifo(fx.url("/Library/pipe").path, 0o644) == 0)
+        let folder = try #require(SecureFolder.open("/Library", below: fx.root))
+        #expect(folder.contents(of: "a", limit: 100)?.count == 100)
+        #expect(folder.contents(of: "a", limit: 99) == nil)
+        for name in ["folder", "link", "pipe", "missing", "../Library/a"] {
+            #expect(folder.contents(of: name, limit: 100) == nil, "\(name)")
+        }
     }
 
     @Test func removingSomethingThatIsGoneIsNotAFailure() throws {

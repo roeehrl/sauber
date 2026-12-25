@@ -148,6 +148,23 @@ import Testing
         #expect(!installer.isInstalled)
     }
 
+    @Test func aScheduleWhoseAppIsGoneDoesNotCountAsInstalled() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        let old = makeInstaller(fx, app: try makeApp(in: fx))
+        try old.apply(weekly())
+        #expect(old.isInstalled)
+
+        // The app moves: the launch agent points at nothing until it is written again.
+        let moved = try fx.folder("/Users/tester/Applications").appendingPathComponent("Sauber.app")
+        try FileManager.default.moveItem(at: fx.url("/Applications/Sauber.app"), to: moved)
+        let new = makeInstaller(fx, app: moved)
+        #expect(!new.isInstalled)
+        try new.apply(weekly())
+        #expect(new.isInstalled)
+        #expect((try installed(fx)["ProgramArguments"] as? [String])?.first == moved.path + "/Contents/Resources/bin/sauber")
+    }
+
     @Test func theDemoNeverTouchesTheDisk() throws {
         let fx = try MaintenanceFixture()
         defer { fx.cleanUp() }
