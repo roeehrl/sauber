@@ -144,7 +144,9 @@ struct ContainerScanner: Sendable {
     /// What Docker holds right now, or why that is not known.
     func dockerUsage() async -> (usage: DockerUsage?, note: String?) {
         guard tools.has("docker") else { return (nil, nil) }
-        guard let summary = await tools.attempt("docker", ["system", "df", "--format", "json"], timeout: 8) else {
+        // Docker adds up every image and volume to answer, which takes a while on a busy Mac.
+        // The rest of the scan goes on in the meantime.
+        guard let summary = await tools.attempt("docker", ["system", "df", "--format", "json"], timeout: 20) else {
             return (nil, Self.noAnswer)
         }
         guard summary.ok, var usage = DockerUsage.parseSummary(summary.text) else {
@@ -218,11 +220,10 @@ struct ContainerScanner: Sendable {
 
     func colimaRow(progress: @escaping @Sendable (String) -> Void = { _ in }) async -> DeveloperRow? {
         let env = context.env
-        guard tools.has("colima"), let home = colimaHome(),
-              !RuleEvaluator(env: env, exclusions: context.settings.value.exclusions).isExcluded(home)
-        else { return nil }
+        let exclusions = DeveloperExclusions(env: env, settings: context.settings.value)
+        guard tools.has("colima"), let home = colimaHome(), !exclusions.covers(home) else { return nil }
         progress("colima list")
-        guard let listing = await tools.run("colima", ["list", "-j"], timeout: 8) else { return nil }
+        guard let listing = await tools.run("colima", ["list", "-j"], timeout: 15) else { return nil }
         let stopped = ColimaProfile.parse(listing.text).filter { $0.isStopped && $0.hasPlainName }
         guard !stopped.isEmpty else { return nil }
 
@@ -233,6 +234,8 @@ struct ContainerScanner: Sendable {
         var parts: [DeveloperPart] = []
         for profile in stopped {
             let folders = colimaFolders(profile, home: home, withData: withData)
+            // Colima would not know that something in here is excluded.
+            guard !folders.contains(where: exclusions.touches) else { continue }
             let measure = folders.reduce(FSMeasure.zero) { var m = $0; m.add(FSScan.measure($1)); return m }
             guard measure.bytes > 0 else { continue }
             let arguments = ["delete", profile.name] + (withData ? ["--data"] : []) + ["-f"]

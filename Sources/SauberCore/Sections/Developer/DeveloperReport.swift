@@ -218,6 +218,10 @@ public struct DeveloperReport: CleanableReport {
     public var staleSimulatorDays: Int
     /// Things the scan could not look at, in plain words.
     public var notes: [String]
+    /// Parts something was using during the scan, by ID: a Gradle cache with a daemon
+    /// running. `DeveloperCleaner` stops the daemon first; a plain list of requests cannot,
+    /// so `defaultCleanRequests()` leaves these out.
+    public var partsInUse: Set<String> = []
 
     public static let foundHeadline = "Simulators, package caches, stale build folders"
     public static let emptyHeadline = "No developer caches or build folders found"
@@ -286,7 +290,7 @@ public struct DeveloperReport: CleanableReport {
     }
 
     public func defaultCleanRequests() -> [CleanRequest] {
-        cleanRequests(for: defaultSelection())
+        cleanRequests(for: defaultSelection()).filter { !partsInUse.contains($0.id) }
     }
 
     /// Works the totals and the headline out again after the rows or the scope changed.

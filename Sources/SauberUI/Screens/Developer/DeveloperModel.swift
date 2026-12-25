@@ -17,6 +17,8 @@ public final class DeveloperModel: CleaningSectionModel {
     /// True while a clean started here or from the Overview is running.
     public private(set) var isCleaning = false
     public private(set) var cleanProgress: CleanProgress?
+    /// Something was removed since the last scan, so the rows no longer say what is there.
+    public private(set) var isOutdated = false
     /// What the last clean did, until the next scan result replaces the rows.
     public private(set) var lastClean: CleanSummary?
 
@@ -48,10 +50,16 @@ public final class DeveloperModel: CleaningSectionModel {
             loadDemo()
             return
         }
+        let before = phase
         phase = .scanning("")
         lastClean = nil
         let found = await DeveloperScanner(context: context).scan { [weak self] what in
             Task { @MainActor in self?.noteProgress(what) }
+        }
+        // A scan that was stopped has measured only part of what is there.
+        guard !Task.isCancelled else {
+            phase = before
+            return
         }
         show(found)
     }
@@ -71,6 +79,7 @@ public final class DeveloperModel: CleaningSectionModel {
         report = found
         scope = found.scope
         selection = found.defaultSelection()
+        isOutdated = false
         phase = .ready
     }
 
@@ -146,6 +155,7 @@ public final class DeveloperModel: CleaningSectionModel {
         defer {
             if !dryRun {
                 isCleaning = false
+                isOutdated = true
                 cleanProgress = nil
             }
         }

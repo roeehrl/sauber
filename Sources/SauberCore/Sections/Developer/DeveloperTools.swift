@@ -19,17 +19,21 @@ struct DeveloperTools: Sendable {
     }
 
     /// The same, but an answer that ended with an error is handed back too, so the caller
-    /// can tell "said no" from "did not answer".
+    /// can tell "said no" from "did not answer". Tools run in "/", as they do when the
+    /// clean engine of an app opened from the Finder starts them: some answer differently
+    /// inside a project.
     func attempt(_ name: String, _ arguments: [String], timeout: TimeInterval = 10) async -> ProcessOutput? {
         guard !env.isDemo, let exe = env.tool(name) else { return nil }
         return try? await ProcessRunner.run(
-            exe, arguments, environment: Self.environment(env), currentDirectory: env.home, timeout: timeout)
+            exe, arguments, environment: Self.environment(env), currentDirectory: URL(fileURLWithPath: "/"),
+            timeout: timeout)
     }
 
     /// The folder a tool names on the last line it prints (`go env GOCACHE`, `uv cache dir`),
     /// or nil when it gives no usable answer.
     func folder(_ name: String, _ arguments: [String]) async -> URL? {
-        guard let output = await run(name, arguments, timeout: 10) else { return nil }
+        // A tool that has not been used for a while can take a few seconds to start.
+        guard let output = await run(name, arguments, timeout: 15) else { return nil }
         let line = output.text.split(whereSeparator: \.isNewline)
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .last { !$0.isEmpty }
@@ -44,6 +48,10 @@ struct DeveloperTools: Sendable {
         var values = ProcessInfo.processInfo.environment
         values["HOME"] = env.home.path
         values["PATH"] = path(env, current: values["PATH"])
+        // A question must not turn into a download: Corepack fetches a missing pnpm or Yarn,
+        // and Homebrew updates itself, unless told not to.
+        values["COREPACK_ENABLE_NETWORK"] = "0"
+        values["HOMEBREW_NO_AUTO_UPDATE"] = "1"
         return values
     }
 
@@ -54,31 +62,38 @@ struct DeveloperTools: Sendable {
         }
         return parts.joined(separator: ":")
     }
-
-    /// Puts the tool folders on this process's PATH, so the commands a clean starts through
-    /// the engine (npm, pnpm, colima, gradle) find the programs they start in turn. Only for
-    /// the real system: a test's stand-in tools never need it.
-    static func prepareProcessPath(_ env: SystemEnvironment) {
-        guard env.isRealRoot, !env.isDemo else { return }
-        let current = ProcessInfo.processInfo.environment["PATH"]
-        let wanted = path(env, current: current)
-        if wanted != current { setenv("PATH", wanted, 1) }
-    }
 }
 
-/// The programs that are running, as their command lines. Used to leave alone what a
+/// The programs that are running: their command lines and the files they were started from. Used to leave alone what a
 /// running tool is using: a Gradle daemon's cache, the version of an agent that is open.
 enum RunningCommands {
-    /// One line per process, or nil when the list cannot be read. A stand-in system for
-    /// tests has no processes of its own.
+    /// The command line of every process and the path of the file it runs, or nil when the
+    /// list cannot be read. The path is needed beside the command line because a program
+    /// started by name ("claude") does not say there which of its versions it is. A stand-in
+    /// system for tests has no processes of its own.
     static func list(_ env: SystemEnvironment) async -> [String]? {
         guard !env.isDemo else { return [] }
         guard env.isRealRoot else { return [] }
         let ps = URL(fileURLWithPath: "/bin/ps")
-        guard let output = try? await ProcessRunner.run(ps, ["-axww", "-o", "args="], timeout: 10), output.ok else {
+        guard let output = try? await ProcessRunner.run(ps, ["-axww", "-o", "args="], timeout: 30), output.ok else {
             return nil
         }
-        return output.text.split(whereSeparator: \.isNewline).map(String.init)
+        return output.text.split(whereSeparator: \.isNewline).map(String.init) + programPaths()
+    }
+
+    /// The files the running programs were started from, with links followed.
+    private static func programPaths() -> [String] {
+        let expected = proc_listallpids(nil, 0)
+        guard expected > 0 else { return [] }
+        // Room to spare for programs that start in between.
+        var pids = [pid_t](repeating: 0, count: Int(expected) + 256)
+        let count = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.stride))
+        guard count > 0 else { return [] }
+        var buffer = [UInt8](repeating: 0, count: 4 * Int(MAXPATHLEN))
+        return pids.prefix(Int(count)).compactMap { pid in
+            let length = proc_pidpath(pid, &buffer, UInt32(buffer.count))
+            return length > 0 ? String(decoding: buffer.prefix(Int(length)), as: UTF8.self) : nil
+        }
     }
 
     static let gradleDaemonMarker = "org.gradle.launcher.daemon.bootstrap.GradleDaemon"
@@ -147,10 +162,44 @@ enum DockerSize {
     }
 }
 
-extension SauberSettings {
-    /// How a cache or a build folder is removed: deleted, or moved to the Trash when the
-    /// user asked for that in Settings.
-    var cacheMethod: CleanMethod { cacheRemoval == .trash ? .trash : .delete }
+/// The paths the user excluded in Settings, as the Developer scanners need them. The clean
+/// engine refuses to remove an excluded path itself, but it cannot see what a tool's own
+/// command removes, so the scan has to leave out every command that would reach one.
+struct DeveloperExclusions: Sendable {
+    private let paths: [String]
+
+    init(env: SystemEnvironment, settings: SauberSettings) {
+        self.init(settings.exclusions.map { env.expand($0) })
+    }
+
+    init(_ urls: [URL]) {
+        paths = urls.map { Self.key($0.path) }
+    }
+
+    /// Mac disks ignore case by default, so paths are compared without it.
+    private static func key(_ path: String) -> String {
+        URL(fileURLWithPath: path).standardizedFileURL.path.lowercased()
+    }
+
+    /// `path` is excluded, or lies in something that is.
+    func covers(_ path: String) -> Bool {
+        guard !paths.isEmpty else { return false }
+        let p = Self.key(path)
+        return paths.contains { p == $0 || p.hasPrefix($0 + "/") }
+    }
+
+    func covers(_ url: URL) -> Bool { covers(url.path) }
+
+    /// Something excluded lies inside `path`.
+    func liesInside(_ path: String) -> Bool {
+        guard !paths.isEmpty else { return false }
+        let p = Self.key(path)
+        return paths.contains { $0.hasPrefix(p + "/") }
+    }
+
+    /// Removing `path` would remove something excluded.
+    func touches(_ path: String) -> Bool { covers(path) || liesInside(path) }
+    func touches(_ url: URL) -> Bool { touches(url.path) }
 }
 
 /// Small helpers the Developer scanners share.
@@ -171,21 +220,26 @@ public enum DeveloperPaths {
         return a == b || a.hasPrefix(b + "/")
     }
 
-    /// The parts that empty a folder: one part that deletes its contents, or, when caches
-    /// go to the Trash, one part that moves everything in it there.
+    /// The part that empties a folder and keeps the folder itself. When something excluded
+    /// lies inside, only what is beside it goes. Nil when nothing is left to remove.
+    ///
+    /// Whether caches are deleted or go to the Trash is the clean engine's business.
     static func emptying(
-        _ folder: URL, id: String, title: String, measure: FSMeasure, settings: SauberSettings,
-        requiresClosedApps: [String] = [], stale: Bool = true
-    ) -> DeveloperPart {
-        if settings.cacheRemoval == .trash {
-            return DeveloperPart(
-                id: id, title: title, paths: FSScan.children(folder), method: .trash, bytes: measure.bytes,
-                items: max(measure.files, 1), stale: stale, modified: measure.newest,
-                requiresClosedApps: requiresClosedApps)
+        _ folder: URL, id: String, title: String, exclusions: DeveloperExclusions, measure: FSMeasure? = nil,
+        requiresClosedApps: [String] = []
+    ) -> DeveloperPart? {
+        guard !exclusions.covers(folder) else { return nil }
+        var paths = [folder], method = CleanMethod.deleteContents
+        var size = measure
+        if exclusions.liesInside(folder.path) {
+            paths = FSScan.children(folder).filter { !exclusions.touches($0) }
+            method = .delete
+            size = nil
         }
+        let found = size ?? paths.reduce(FSMeasure.zero) { var m = $0; m.add(FSScan.measure($1)); return m }
+        guard found.bytes > 0, found.files > 0 else { return nil }
         return DeveloperPart(
-            id: id, title: title, paths: [folder], method: .deleteContents, bytes: measure.bytes,
-            items: max(measure.files, 1), stale: stale, modified: measure.newest,
-            requiresClosedApps: requiresClosedApps)
+            id: id, title: title, paths: paths, method: method, bytes: found.bytes, items: found.files,
+            modified: found.newest, requiresClosedApps: requiresClosedApps)
     }
 }

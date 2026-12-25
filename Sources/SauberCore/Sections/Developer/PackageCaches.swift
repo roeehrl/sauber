@@ -9,6 +9,8 @@ struct PackageCacheRule: Sendable {
     var tool: String?
     /// Arguments that make the tool print where its cache is.
     var locate: [String]?
+    /// The part of the folder the tool names that its clean command empties, if not all of it.
+    var subfolder: String?
     /// Where the cache is when the tool is not installed or does not say.
     var defaultFolder: String
     /// Arguments that make the tool clean its cache.
@@ -50,7 +52,8 @@ struct PackageCacheRule: Sendable {
             why: "Browser builds Playwright downloaded for tests. `playwright install` downloads them again.",
             whatHappens: "The folder is emptied."),
         PackageCacheRule(
-            id: "npm", title: "npm", tool: "npm", defaultFolder: "~/.npm/_cacache",
+            id: "npm", title: "npm", tool: "npm", locate: ["config", "get", "cache"], subfolder: "_cacache",
+            defaultFolder: "~/.npm/_cacache",
             clean: ["cache", "clean", "--force"],
             why: "Package downloads npm keeps to save time. It downloads them again when needed.",
             whatHappens: "npm empties its own cache."),
@@ -106,17 +109,21 @@ struct PackageCacheScanner: Sendable {
 
     func row(_ rule: PackageCacheRule, settings: SauberSettings, progress: @escaping @Sendable (String) -> Void = { _ in }) async -> DeveloperRow? {
         let env = context.env
-        let installed = rule.tool.map(tools.has) ?? false
+        let exclusions = DeveloperExclusions(env: env, settings: settings)
+        var usesTool = rule.clean != nil && (rule.tool.map(tools.has) ?? false)
         var folder = env.expand(rule.defaultFolder)
-        if installed, let tool = rule.tool, let locate = rule.locate, let named = await tools.folder(tool, locate) {
-            folder = named
+        if usesTool, let tool = rule.tool, let locate = rule.locate {
+            if let named = await tools.folder(tool, locate) {
+                folder = rule.subfolder.map { named.appendingPathComponent($0) } ?? named
+            } else {
+                // A tool that cannot say where its cache is (Yarn 4 outside a project) will
+                // not clean it either. Then its usual folder is emptied instead.
+                usesTool = false
+            }
         }
-        guard FSScan.isFolder(folder), !RuleEvaluator(env: env, exclusions: settings.exclusions).isExcluded(folder) else {
-            return nil
-        }
+        guard FSScan.isFolder(folder), !exclusions.covers(folder) else { return nil }
         progress(env.display(folder))
 
-        let usesTool = installed && rule.clean != nil
         let blocked = rule.requiresClosedApps.first { env.isRunning($0) }.map { "\(DeveloperApps.name($0)) is open" }
 
         // What the clean frees. Most caches go whole; pnpm and Homebrew keep what is in use.
@@ -136,23 +143,47 @@ struct PackageCacheScanner: Sendable {
         let part: DeveloperPart
         let evidence: String
         if usesTool, let tool = rule.tool, let clean = rule.clean {
+            // What is measured before and after the command. Homebrew also removes old
+            // versions from its Cellar.
+            var measured = [folder]
+            if rule.id == "homebrew", let cellar = homebrewCellar() { measured.append(cellar) }
+            // The command would not know about an excluded folder.
+            guard !measured.contains(where: exclusions.touches) else { return nil }
             let method = CleanMethod.command(tool: tool, arguments: clean)
             part = DeveloperPart(
-                id: "packages." + rule.id, title: rule.title, paths: [folder], method: method, bytes: measure.bytes,
+                id: "packages." + rule.id, title: rule.title, paths: measured, method: method, bytes: measure.bytes,
                 items: max(measure.files, 1), modified: measure.newest, requiresClosedApps: rule.requiresClosedApps)
             evidence = method.commandLine ?? env.display(folder)
         } else {
             // Without the tool the folder itself is emptied, so it has to be a place Sauber
             // may clean.
             guard PathSafety(env: env).isSafe(folder, method: .deleteContents) else { return nil }
-            part = DeveloperPaths.emptying(
-                folder, id: "packages." + rule.id, title: rule.title, measure: measure, settings: settings,
+            // Projects can link into a pnpm store's "links" folder. Only pnpm knows which.
+            if rule.id == "pnpm", Self.hasLinkedPackages(in: folder) { return nil }
+            guard let emptied = DeveloperPaths.emptying(
+                folder, id: "packages." + rule.id, title: rule.title, exclusions: exclusions, measure: measure,
                 requiresClosedApps: rule.requiresClosedApps)
+            else { return nil }
+            part = emptied
             evidence = env.display(folder)
         }
         return DeveloperRow(
             id: "packages." + rule.id, title: rule.title, detail: evidence, parts: [part], blocked: blocked,
-            why: rule.why, whatHappens: rule.whatHappens)
+            why: rule.why, whatHappens: usesTool || rule.tool == nil ? rule.whatHappens : "The folder is emptied.")
+    }
+
+    /// Whether a pnpm store holds packages that projects or global installs link to in
+    /// place. The store has one folder per format version ("v11"); the tool names that one,
+    /// the default folder is the one above it.
+    static func hasLinkedPackages(in store: URL) -> Bool {
+        ([store] + FSScan.children(store)).contains { !FSScan.children($0.appendingPathComponent("links")).isEmpty }
+    }
+
+    /// Where Homebrew keeps installed versions: beside the `bin` folder brew is in.
+    private func homebrewCellar() -> URL? {
+        guard let brew = context.env.tool("brew") else { return nil }
+        let cellar = brew.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Cellar")
+        return FSScan.isFolder(cellar) ? cellar : nil
     }
 
     /// The package files in a pnpm store that nothing links to: the ones `pnpm store prune`
@@ -176,7 +207,7 @@ struct PackageCacheScanner: Sendable {
     /// What `brew cleanup -s` would free, asked of Homebrew itself with a dry run. Nil when
     /// it does not answer, in which case the row is left out.
     private func homebrewEstimate() async -> (bytes: Int64, items: Int)? {
-        guard let output = await tools.run("brew", ["cleanup", "-s", "--dry-run"], timeout: 45) else { return nil }
+        guard let output = await tools.run("brew", ["cleanup", "-s", "--dry-run"], timeout: 60) else { return nil }
         return Self.parseHomebrewDryRun(output.text)
     }
 

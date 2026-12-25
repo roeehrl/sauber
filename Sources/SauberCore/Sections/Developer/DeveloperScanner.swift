@@ -35,7 +35,7 @@ public struct DeveloperScanner: Sendable {
         if running == nil {
             notes.append("The running programs could not be listed, so caches a running agent may be using are not offered.")
         }
-        return DeveloperReport(
+        var report = DeveloperReport(
             groups: [
                 DeveloperGroup(id: .packageCaches, rows: p),
                 c,
@@ -45,5 +45,8 @@ public struct DeveloperScanner: Sendable {
             ],
             scope: settings.developerScope, staleBuildFolderDays: settings.staleBuildFolderDays,
             staleSimulatorDays: settings.staleSimulatorDays, notes: notes)
+        // When the running programs are not known, a daemon has to be assumed.
+        if running.map(RunningCommands.hasGradleDaemon) ?? true { report.partsInUse = [DeveloperCleaner.gradlePartID] }
+        return report
     }
 }

@@ -179,7 +179,36 @@ import Testing
         #expect(row.detail == "iOS 26.1 symbols go; iOS 27.2 stays")
         #expect(row.parts.allSatisfy { $0.method == .delete })
         #expect(row.defaultSelection(scope: .staleOnly) == .stale)
-        #expect(row.defaultSelection(scope: .everything) == .all)
+        // "Everything" keeps the newest as well.
+        #expect(row.defaultSelection(scope: .everything) == .stale)
+    }
+
+    @Test func anExcludedSimulatorIsNotOffered() async throws {
+        let fx = try Self.simulatorFixture()
+        let device = "~/Library/Developer/CoreSimulator/Devices/\(Self.old)"
+        // The device itself, or only something inside it: `simctl delete` would take both.
+        for path in [device, device + "/data/Library", device.lowercased()] {
+            let found = await XcodeScanner(context: fx.context { $0.exclusions = [path] }).simulators()
+            let row = try #require(found.row)
+            #expect(row.parts.count == 3)
+            #expect(!row.parts.contains { $0.id.hasSuffix(Self.old) })
+        }
+    }
+
+    @Test func anExcludedProjectStaysInDerivedData() async throws {
+        let fx = try DeveloperFixture()
+        let dd = "Library/Developer/Xcode/DerivedData"
+        try fx.file("\(dd)/Keep-ecnkgsqhmomozkhdahfbewbcvpcy/Build/app", bytes: 40_000)
+        try fx.file("\(dd)/Old-drgwsgqajkoiomcfzjhrntnzyndf/Build/app", bytes: 40_000)
+        let context = fx.context { $0.exclusions = ["~/\(dd)/Keep-ecnkgsqhmomozkhdahfbewbcvpcy"] }
+        let report = await DeveloperScanner(context: context).scan()
+        let part = try #require(report.row("xcode.derivedData")?.parts.first)
+        #expect(part.method == .delete)
+        #expect(part.paths.map(\.lastPathComponent) == ["Old-drgwsgqajkoiomcfzjhrntnzyndf"])
+
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: ["xcode.derivedData": .all])
+        #expect(summary.outcomes.allSatisfy { $0.failures.isEmpty })
+        #expect(fx.children(dd) == ["Keep-ecnkgsqhmomozkhdahfbewbcvpcy"])
     }
 
     @Test func derivedDataCountsProjectsAndWaitsForXcode() async throws {

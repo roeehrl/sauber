@@ -69,17 +69,18 @@ import Testing
         demo.scope = .everything
         demo.retotal()
         let selection = demo.defaultSelection()
-        // Build folders and device support rebuild themselves entirely.
+        // Build folders rebuild themselves entirely.
         #expect(selection["build.target"] == .all)
         #expect(selection["build.nodeModules"] == .all)
-        #expect(selection["xcode.deviceSupport"] == .all)
+        // The newest device support of each platform stays, whatever the scope.
+        #expect(selection["xcode.deviceSupport"] == .stale)
         // A simulator somebody booted last week holds apps and their data.
         #expect(selection["xcode.simulators"] == .stale)
         #expect(selection["ai.models"] == DeveloperSelection.nothing)
         #expect(demo.totals.foundBytes == 267_800_000_000)
-        // 164.7 GB plus the fresh build folders (46.6 GB) and the newest device support (6.4 GB).
-        #expect(demo.totals.safeBytes == 217_700_000_000)
-        #expect(demo.totals.reviewBytes == 50_100_000_000)
+        // 164.7 GB plus the fresh build folders (46.6 GB).
+        #expect(demo.totals.safeBytes == 211_300_000_000)
+        #expect(demo.totals.reviewBytes == 56_500_000_000)
     }
 
     @Test func aClickGoesFromNothingToTheStalePartToAllOfIt() throws {
@@ -116,6 +117,16 @@ import Testing
         #expect(target.staleBytes == 0)
         #expect(target.totalBytes == 16_700_000_000)
         #expect(target.defaultSelection(scope: .staleOnly) == DeveloperSelection.nothing)
+    }
+
+    @Test func whatIsInUseIsNotInAPlainListOfRequests() {
+        var demo = DeveloperReport.demo()
+        #expect(demo.defaultCleanRequests().contains { $0.id == "packages.gradle" })
+        demo.partsInUse = ["packages.gradle"]
+        #expect(!demo.defaultCleanRequests().contains { $0.id == "packages.gradle" })
+        #expect(demo.defaultCleanRequests().contains { $0.id == "packages.uv" })
+        // The cleaner stops the daemon itself, so the row stays selected.
+        #expect(demo.defaultSelection()["packages.gradle"] == .all)
     }
 
     @Test func aReportSurvivesEncoding() throws {

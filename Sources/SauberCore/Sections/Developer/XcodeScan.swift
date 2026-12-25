@@ -110,8 +110,8 @@ struct XcodeScanner: Sendable {
         return ([a, b.row, c].compactMap { $0 }, b.note.map { [$0] } ?? [])
     }
 
-    private var exclusions: RuleEvaluator {
-        RuleEvaluator(env: context.env, exclusions: context.settings.value.exclusions)
+    private var exclusions: DeveloperExclusions {
+        DeveloperExclusions(env: context.env, settings: context.settings.value)
     }
 
     // MARK: - DerivedData
@@ -132,14 +132,13 @@ struct XcodeScanner: Sendable {
 
     func derivedData(progress: @escaping @Sendable (String) -> Void = { _ in }) async -> DeveloperRow? {
         let env = context.env
-        let settings = context.settings.value
         let folder = derivedDataFolder()
-        guard FSScan.isFolder(folder), !exclusions.isExcluded(folder),
-              PathSafety(env: env).isSafe(folder, method: .deleteContents)
-        else { return nil }
+        guard FSScan.isFolder(folder), PathSafety(env: env).isSafe(folder, method: .deleteContents) else { return nil }
         progress(env.display(folder))
-        let measure = FSScan.measure(folder)
-        guard measure.bytes > 0 else { return nil }
+        let closed = [DeveloperApps.xcode]
+        guard let part = DeveloperPaths.emptying(
+            folder, id: "xcode.derivedData", title: "DerivedData", exclusions: exclusions, requiresClosedApps: closed)
+        else { return nil }
 
         // Every project gets a folder "Name-<hash>"; the rest are caches all projects share.
         let projects = FSScan.children(folder).filter {
@@ -150,13 +149,9 @@ struct XcodeScanner: Sendable {
         case 1: "Build products and indexes for 1 project"
         default: "Build products and indexes for \(ByteFormat.count(projects)) projects"
         }
-        let closed = [DeveloperApps.xcode]
         return DeveloperRow(
             id: "xcode.derivedData", title: "DerivedData", detail: detail, evidence: env.display(folder),
-            layout: .twoLine,
-            parts: [DeveloperPaths.emptying(
-                folder, id: "xcode.derivedData", title: "DerivedData", measure: measure, settings: settings,
-                requiresClosedApps: closed)],
+            layout: .twoLine, parts: [part],
             blocked: DeveloperApps.blocked(closed, env),
             why: "Xcode's build products and indexes. It rebuilds them the next time a project is opened.",
             whatHappens: "The folder is emptied. Xcode has to be closed.")
@@ -177,7 +172,7 @@ struct XcodeScanner: Sendable {
         let env = context.env
         let days = context.settings.value.staleSimulatorDays
         let devicesFolder = env.expand("~/Library/Developer/CoreSimulator/Devices")
-        guard FSScan.isFolder(devicesFolder), !exclusions.isExcluded(devicesFolder), hasXcode(), tools.has("xcrun") else {
+        guard FSScan.isFolder(devicesFolder), !exclusions.covers(devicesFolder), hasXcode(), tools.has("xcrun") else {
             return (nil, nil)
         }
         progress(env.display(devicesFolder))
@@ -194,7 +189,7 @@ struct XcodeScanner: Sendable {
             // The UDID becomes an argument of `simctl delete`; anything that is not one is skipped.
             guard UUID(uuidString: device.udid) != nil else { continue }
             let folder = devicesFolder.appendingPathComponent(device.udid)
-            guard FSScan.isFolder(folder) else { continue }
+            guard FSScan.isFolder(folder), !exclusions.touches(folder) else { continue }
             // The folder measured has to be the one simctl says the device lives in.
             if let dataPath = device.dataPath {
                 let named = URL(fileURLWithPath: dataPath).deletingLastPathComponent().resolvingSymlinksInPath()
@@ -232,8 +227,8 @@ struct XcodeScanner: Sendable {
         var out: [DeviceSupportFolder] = []
         for platform in Self.deviceSupportPlatforms {
             let folder = env.expand("~/Library/Developer/Xcode/\(platform) DeviceSupport")
-            guard FSScan.isFolder(folder), !exclusions.isExcluded(folder) else { continue }
-            for child in FSScan.children(folder) where FSScan.isFolder(child) && !exclusions.isExcluded(child) {
+            guard FSScan.isFolder(folder) else { continue }
+            for child in FSScan.children(folder) where FSScan.isFolder(child) && !exclusions.touches(child) {
                 let v = DeviceSupportFolder.version(in: child.lastPathComponent)
                 out.append(DeviceSupportFolder(
                     url: child, platform: platform, version: v?.numbers, versionText: v?.text ?? child.lastPathComponent))
@@ -246,8 +241,7 @@ struct XcodeScanner: Sendable {
     /// carries no version is never offered, because Sauber cannot tell how old it is.
     func deviceSupport(progress: @escaping @Sendable (String) -> Void = { _ in }) async -> DeveloperRow? {
         let env = context.env
-        let settings = context.settings.value
-        let method = settings.cacheMethod
+        let method = CleanMethod.delete
         let safety = PathSafety(env: env)
         let folders = deviceSupportFolders().filter { $0.version != nil && safety.isSafe($0.url, method: method) }
         guard !folders.isEmpty else { return nil }
@@ -279,9 +273,9 @@ struct XcodeScanner: Sendable {
         let evidence = Set(folders.map { env.display($0.url.deletingLastPathComponent()) }).sorted().joined(separator: " ")
         return DeveloperRow(
             id: "xcode.deviceSupport", title: "Device support", detail: detail, evidence: evidence, layout: .twoLine,
-            parts: parts, freshIsSafe: true, showsTotal: true,
+            parts: parts, showsTotal: true,
             why: "Debug symbols copied from a device. Xcode copies them again when that system version is connected.",
-            whatHappens: "Symbols for older system versions are deleted. The newest of each platform stays.")
+            whatHappens: "Symbols for older system versions are removed. The newest of each platform stays unless you select it too.")
     }
 
     /// "iOS 26.1 symbols go; iOS 27.2 stays".

@@ -172,6 +172,8 @@ import Testing
         try fx.file("work/c/node_modules/x/index.js")
         #expect(Set(find(fx, exclusions: ["work"]).keys) == ["git/a/node_modules"])
         #expect(Set(find(fx, exclusions: ["work/b/node_modules"]).keys) == ["git/a/node_modules", "work/c/node_modules"])
+        // Something excluded inside a build folder keeps all of it.
+        #expect(Set(find(fx, exclusions: ["work/b/node_modules/x"]).keys) == ["git/a/node_modules", "work/c/node_modules"])
         #expect(Set(find(fx, roots: ["work"]).keys) == ["work/b/node_modules", "work/c/node_modules"])
     }
 
@@ -257,5 +259,34 @@ import Testing
         let set = BuildFolderScanner(context: fx.context { $0.projectFolders = ["~/git", "~/git/inner", "~/work", "~/missing"] })
             .roots().map(\.path)
         #expect(set == [fx.url("git").path, fx.url("work").path])
+    }
+
+    @Test func chosenFoldersThatCannotBeSearchedAreSaidAndNotReplaced() async throws {
+        let fx = try DeveloperFixture()
+        try fx.file("git/web/package.json")
+        try fx.file("git/web/node_modules/x/index.js")
+        try fx.systemFolder("/Volumes/Work")
+        let scanner = BuildFolderScanner(context: fx.context { $0.projectFolders = ["~/missing", "/Volumes/Work"] })
+        // The home folder is not searched instead: the user chose other folders.
+        #expect(scanner.roots().isEmpty)
+        let found = await scanner.scan(progress: { _ in })
+        #expect(found.rows.isEmpty)
+        #expect(found.notes == [
+            "~/missing was not found, so build folders in it are not listed.",
+            "/Volumes/Work is outside your home folder, so build folders in it are not listed.",
+        ])
+    }
+
+    @Test func aProjectWithAnUnreadableFolderCountsAsInUse() throws {
+        let fx = try DeveloperFixture()
+        try fx.file("git/app/package.json")
+        try fx.file("git/app/node_modules/x/index.js")
+        try fx.file("git/app/src/private/a.js")
+        try fx.age("git/app", days: 90)
+        let closed = fx.url("git/app/src/private").path
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: closed)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: closed) }
+        let modified = try #require(find(fx)["git/app/node_modules"]?.projectModified)
+        #expect(modified > Date().addingTimeInterval(-86_400))
     }
 }

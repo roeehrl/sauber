@@ -83,6 +83,15 @@ public extension DeveloperReport {
 
         let devices = url("Library/Developer/CoreSimulator/Devices")
         let support = url("Library/Developer/Xcode/iOS DeviceSupport")
+        // Nine devices nobody booted for two months, 28.9 GB, and six in use, 17.3 GB.
+        let sizes = [61, 48, 42, 35, 31, 26, 20, 15, 11, 52, 41, 30, 22, 17, 11]
+        let simulators = sizes.enumerated().map { i, tenths in
+            let udid = String(format: "00000000-0000-4000-8000-%012d", i + 1)
+            return DeveloperPart(
+                id: "xcode.simulators." + udid, title: "Simulator \(i + 1)", paths: [devices.appendingPathComponent(udid)],
+                method: .command(tool: "xcrun", arguments: ["simctl", "delete", udid]), bytes: gb(tenths), items: 1,
+                stale: i < 9)
+        }
         let xcode = DeveloperGroup(id: .xcode, rows: [
             DeveloperRow(
                 id: "xcode.derivedData", title: "DerivedData", detail: "Build products and indexes for 23 projects",
@@ -95,16 +104,7 @@ public extension DeveloperReport {
             DeveloperRow(
                 id: "xcode.simulators", title: "Simulators", detail: "9 of 15 devices not booted in 60 days",
                 evidence: "xcrun simctl delete <device>", layout: .twoLine,
-                parts: [
-                    DeveloperPart(
-                        id: "xcode.simulators.stale", title: "9 simulators", paths: [devices],
-                        method: .command(tool: "xcrun", arguments: ["simctl", "delete", "unavailable"]),
-                        bytes: gb(289), items: 9),
-                    DeveloperPart(
-                        id: "xcode.simulators.fresh", title: "6 simulators", paths: [devices],
-                        method: .command(tool: "xcrun", arguments: ["simctl", "delete", "all"]),
-                        bytes: gb(173), items: 6, stale: false),
-                ],
+                parts: simulators,
                 showsTotal: true,
                 why: "Simulator devices nobody booted for two months. Xcode creates a new one in seconds.",
                 whatHappens: "Each device is removed with simctl, never by deleting its folder."),
@@ -121,23 +121,24 @@ public extension DeveloperReport {
                         paths: [support.appendingPathComponent("iPhone18,2 27.2 (24C101)")], method: .delete,
                         bytes: gb(64), items: 1, stale: false),
                 ],
-                freshIsSafe: true, showsTotal: true,
+                showsTotal: true,
                 why: "Debug symbols copied from a device. Xcode copies them again when that system version is connected.",
-                whatHappens: "Symbols for older system versions are deleted. The newest of each platform stays."),
+                whatHappens: "Symbols for older system versions are removed. The newest of each platform stays unless you select it too."),
         ])
 
         func build(
-            _ id: String, _ title: String, _ count: String, stale: Int, total: Int, staleItems: Int, freshItems: Int
+            _ id: String, _ title: String, _ count: String, folder: String, stale: Int, total: Int, staleItems: Int,
+            freshItems: Int
         ) -> DeveloperRow {
             DeveloperRow(
                 id: "build." + id, title: title, detail: count, evidence: title, layout: .bar,
                 parts: [
                     DeveloperPart(
                         id: "build.\(id).stale", title: "\(title) in projects untouched for 30 days",
-                        paths: [url("Projects")], method: .delete, bytes: gb(stale), items: staleItems),
+                        paths: [url("Projects/idle/\(folder)")], method: .delete, bytes: gb(stale), items: staleItems),
                     DeveloperPart(
                         id: "build.\(id).fresh", title: "\(title) in projects in use",
-                        paths: [url("Projects")], method: .delete, bytes: gb(total - stale), items: freshItems,
+                        paths: [url("Projects/current/\(folder)")], method: .delete, bytes: gb(total - stale), items: freshItems,
                         stale: false),
                 ],
                 freshIsSafe: true, showsTotal: true,
@@ -146,10 +147,10 @@ public extension DeveloperReport {
         }
 
         let builds = DeveloperGroup(id: .buildFolders, rows: [
-            build("target", "target", "Rust · 10 projects", stale: 229, total: 396, staleItems: 6, freshItems: 4),
-            build("nodeModules", "node_modules", "Node · 180 folders", stale: 224, total: 364, staleItems: 62, freshItems: 118),
-            build("output", "build, dist", "Mixed · 103 folders", stale: 52, total: 158, staleItems: 21, freshItems: 82),
-            build("venv", ".venv", "Python · 43 environments", stale: 71, total: 124, staleItems: 14, freshItems: 29),
+            build("target", "target", "Rust · 10 projects", folder: "target", stale: 229, total: 396, staleItems: 6, freshItems: 4),
+            build("nodeModules", "node_modules", "Node · 180 folders", folder: "node_modules", stale: 224, total: 364, staleItems: 62, freshItems: 118),
+            build("output", "build, dist", "Mixed · 103 folders", folder: "build", stale: 52, total: 158, staleItems: 21, freshItems: 82),
+            build("venv", ".venv", "Python · 43 environments", folder: ".venv", stale: 71, total: 124, staleItems: 14, freshItems: 29),
         ])
 
         let ai = DeveloperGroup(id: .aiTools, rows: [

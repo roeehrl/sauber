@@ -2,8 +2,7 @@ import Foundation
 import Testing
 @testable import SauberCore
 
-/// Cleans on fixtures. Everything removed here is in the test's own temporary folder, and
-/// nothing in these tests is ever moved to the Trash.
+/// Cleans on fixtures. Everything removed here is in the test's own temporary folder.
 @Suite struct DeveloperCleanTests {
     /// A home folder with something in most areas: caches, an old and an active project,
     /// DerivedData and agent sessions.
@@ -129,7 +128,11 @@ import Testing
         let fx = try DeveloperFixture()
         try fx.file(".npm/_cacache/content-v2/aa/one", bytes: 40_000)
         try fx.file(".npm/_logs/debug.log", bytes: 4_000)
-        try fx.tool("npm", "echo \"$*\" >> \"$LOG\"\nrm -rf '\(fx.url(".npm/_cacache").path)'/*")
+        try fx.tool("npm", """
+        if [ "$*" = 'config get cache' ]; then echo '\(fx.url(".npm").path)'; exit 0; fi
+        echo "$*" >> "$LOG"
+        if [ "$*" = 'cache clean --force' ]; then rm -rf '\(fx.url(".npm/_cacache").path)'/*; fi
+        """)
         let context = fx.context()
         let report = await DeveloperScanner(context: context).scan()
         let summary = await DeveloperCleaner(context: context).clean(report, selection: report.defaultSelection())
@@ -180,10 +183,51 @@ import Testing
         let again = await DeveloperScanner(context: context).scan()
         var stubborn = DeveloperCleaner(context: context, runningCommands: { [daemon] })
         stubborn.daemonWait = .milliseconds(300)
+        #expect(again.partsInUse.isEmpty)
         let second = await stubborn.clean(again, selection: again.defaultSelection())
         #expect(second.freedBytes == 0)
         #expect(second.outcomes.first?.skipped == "A Gradle daemon is still running")
         #expect(fx.exists(".gradle/caches/modules-2/files-2.1/b.jar"))
+    }
+
+    @Test func sessionsGoToTheTrashAndCanBePutBack() async throws {
+        let fx = try Self.fixture()
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        // Only because the test, like a user, selects the row.
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: ["ai.sessions": .all])
+        #expect(summary.outcomes.allSatisfy { $0.failures.isEmpty })
+        #expect(!fx.exists(".claude/projects"))
+        #expect(fx.exists(".Trash/projects/-Users-you-git-old/session.jsonl"))
+        let item = try #require(await context.journal.restorable().first)
+        try await context.journal.putBack(item.id)
+        #expect(fx.exists(".claude/projects/-Users-you-git-old/session.jsonl"))
+    }
+
+    @Test func derivedDataStaysDuringACommandLineBuild() async throws {
+        let fx = try Self.fixture()
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        let build = "/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -scheme App build"
+        let cleaner = DeveloperCleaner(context: context, runningCommands: { [build] })
+        let summary = await cleaner.clean(report, selection: ["xcode.derivedData": .all])
+        #expect(summary.outcomes.first?.skipped == "xcodebuild is running")
+        #expect(fx.exists("Library/Developer/Xcode/DerivedData/App-abcdefghijklmnopqrstuvwxyzab/Build/app"))
+    }
+
+    @Test func aDryRunOfAPruneCountsOnlyWhatItWouldRemove() async throws {
+        let fx = try DeveloperFixture()
+        let used = try fx.file("Library/pnpm/store/v11/files/aa/used", bytes: 64_000)
+        try fx.file("Library/pnpm/store/v11/files/bb/unused", bytes: 32_000)
+        try fx.folder("git/app/node_modules/pkg")
+        try FileManager.default.linkItem(at: used, to: fx.url("git/app/node_modules/pkg/index.js"))
+        try fx.tool("pnpm", "if [ \"$*\" = 'store path' ]; then echo '\(fx.url("Library/pnpm/store/v11").path)'; exit 0; fi\necho \"$*\" >> \"$LOG\"")
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        let dry = await DeveloperCleaner(context: context).clean(report, selection: report.defaultSelection(), dryRun: true)
+        #expect(dry.freedBytes == report.totals.safeBytes)
+        #expect(dry.freedBytes >= 32_000 && dry.freedBytes < 64_000)
+        #expect(fx.calls("pnpm").isEmpty)
     }
 
     @Test func gradleStaysWhileAndroidStudioIsOpen() async throws {

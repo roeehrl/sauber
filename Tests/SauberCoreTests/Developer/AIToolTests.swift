@@ -125,6 +125,41 @@ import Testing
         #expect(part.paths.map(\.lastPathComponent).sorted() == ["2.1.350", "2.1.355"])
     }
 
+    /// Newer Claude Code: an app per version in `bundles`, and a link beside it named after
+    /// the version that leads to the program inside the app.
+    @Test func oldAppVersionsGoTogetherWithTheirLinks() async throws {
+        let fx = try DeveloperFixture()
+        let versions = ".local/share/claude/versions"
+        let names = ["2.1.352", "2.1.355", "2.1.357", "2.1.358"]
+        for (i, v) in names.enumerated() {
+            try fx.file("\(versions)/bundles/\(v)@abc.def/claude.app/Contents/MacOS/claude", bytes: 30_000)
+            try fx.age("\(versions)/bundles/\(v)@abc.def", days: 50 - i * 10)
+            try FileManager.default.createSymbolicLink(
+                atPath: fx.url("\(versions)/\(v)").path,
+                withDestinationPath: "bundles/\(v)@abc.def/claude.app/Contents/MacOS/claude")
+        }
+        try fx.folder(".local/bin")
+        try FileManager.default.createSymbolicLink(
+            at: fx.url(".local/bin/claude"), withDestinationURL: fx.url("\(versions)/2.1.358"))
+        let folder = try #require(AIToolScanner.versionFolders.first { $0.title == "Claude Code" })
+
+        let idle = AIToolScanner(context: fx.context(), running: []).oldVersions(folder).map(\.lastPathComponent).sorted()
+        #expect(idle == ["2.1.352", "2.1.352@abc.def", "2.1.355", "2.1.355@abc.def"])
+
+        // The path of the running program is the one inside the app.
+        let program = fx.url("\(versions)/bundles/2.1.352@abc.def/claude.app/Contents/MacOS/claude").path
+        let busy = AIToolScanner(context: fx.context(), running: ["claude --resume", program]).oldVersions(folder)
+        #expect(busy.map(\.lastPathComponent).sorted() == ["2.1.355", "2.1.355@abc.def"])
+
+        // The clean asks again what is running, and takes only the rest.
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        _ = await DeveloperCleaner(context: context, runningCommands: { [program] })
+            .clean(report, selection: report.defaultSelection())
+        #expect(fx.children("\(versions)/bundles") == ["2.1.352@abc.def", "2.1.357@abc.def", "2.1.358@abc.def"])
+        #expect(fx.children(versions) == ["2.1.352", "2.1.357", "2.1.358", "bundles"])
+    }
+
     @Test func withoutTheCommandNoVersionIsOffered() throws {
         let fx = try DeveloperFixture()
         for v in ["1.0.0", "1.0.1", "1.0.2", "1.0.3"] {

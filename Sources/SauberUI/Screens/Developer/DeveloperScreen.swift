@@ -15,8 +15,6 @@ public struct DeveloperScreen: View {
         ScreenScaffold(SectionID.developer.title, tools: { tools(model) }) {
             if let report = model.report {
                 SummaryLine(app.size(report.totals.foundBytes), summary(report, model))
-                    .padding(.top, Self.summaryInset.top)
-                    .padding(.bottom, Self.summaryInset.bottom)
                 if report.groups.isEmpty {
                     DeveloperMessagePanel(icon: .check, text: "Nothing to clear. No package caches, simulators, build folders or containers were found.")
                 } else {
@@ -25,8 +23,6 @@ public struct DeveloperScreen: View {
                 footer(report, model)
             } else {
                 SummaryLine(app.size(0), "Developer has not been scanned yet.")
-                    .padding(.top, Self.summaryInset.top)
-                    .padding(.bottom, Self.summaryInset.bottom)
                 if model.phase.isScanning {
                     DeveloperMessagePanel(icon: nil, text: activity(model))
                 } else {
@@ -34,13 +30,17 @@ public struct DeveloperScreen: View {
                         icon: .code,
                         text: "A scan measures package caches, Xcode's leftovers, build folders, containers and AI tools. It only reads.")
                 }
-                footerBar("Scanning changes nothing.") {
+                FooterBar("Scanning changes nothing.") {
                     SBButton("Scan Developer", kind: .primary, size: .large) { Task { await model.scan() } }
                         .disabled(model.isBusy)
                 }
             }
         }
-        .onAppear { model.applyScope(app.settings.value.developerScope) }
+        .onAppear {
+            model.applyScope(app.settings.value.developerScope)
+            // The Overview cleaned this section since the last look: what is listed is gone.
+            if model.isOutdated { Task { await model.scan() } }
+        }
         .onChange(of: app.settings.value.developerScope) { _, new in model.applyScope(new) }
         .confirmationDialog(
             "Remove data that cannot be recreated?", isPresented: $confirmsData, titleVisibility: .visible
@@ -51,10 +51,6 @@ public struct DeveloperScreen: View {
             Text("You selected \(model.selectedRowsHoldingData.map(\.title).joined(separator: ", ")). Sauber never selects these for you, because they hold data.")
         }
     }
-
-    /// The summary line stands a little lower in the mockup than `SummaryLine` puts it, and
-    /// the panels start a little further below it.
-    private static let summaryInset = (top: CGFloat(2), bottom: CGFloat(4))
 
     // MARK: - Title bar
 
@@ -145,7 +141,7 @@ public struct DeveloperScreen: View {
     // MARK: - Footer
 
     private func footer(_ report: DeveloperReport, _ model: DeveloperModel) -> some View {
-        footerBar(footerNote(report, model)) {
+        FooterBar(footerNote(report, model)) {
             if model.isCleaning {
                 HStack(spacing: 10) {
                     Spinner(size: 16)
@@ -164,11 +160,6 @@ public struct DeveloperScreen: View {
                 .disabled(model.selectedBytes == 0 || model.isBusy)
             }
         }
-    }
-
-    /// The footer at the height the mockup gives it: 76 points, four more than `FooterBar`.
-    private func footerBar<Buttons: View>(_ note: String, @ViewBuilder buttons: () -> Buttons) -> some View {
-        FooterBar(note, buttons: buttons).padding(.vertical, 2)
     }
 
     private func clean(_ model: DeveloperModel) async {

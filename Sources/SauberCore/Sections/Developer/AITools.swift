@@ -31,6 +31,7 @@ struct AIToolScanner: Sendable {
         CacheFolder(path: "~/.claude/debug", title: "Claude Code debug logs"),
         CacheFolder(path: "~/.codex/log", title: "Codex logs"),
         CacheFolder(path: "~/.copilot/logs", title: "Copilot logs"),
+        CacheFolder(path: "~/.gemini/antigravity-cli/log", title: "Antigravity logs"),
     ]
 
     /// Folders where an agent keeps one file or folder per installed version. Updates
@@ -45,6 +46,7 @@ struct AIToolScanner: Sendable {
     static let versionFolders: [VersionFolder] = [
         VersionFolder(path: "~/.local/share/claude/versions", title: "Claude Code", link: "~/.local/bin/claude"),
         VersionFolder(path: "~/.local/share/cursor-agent/versions", title: "Cursor Agent", link: "~/.local/bin/cursor-agent"),
+        VersionFolder(path: "~/.codex/packages/standalone/releases", title: "Codex", link: "~/.local/bin/codex"),
     ]
 
     /// How many of the newest versions stay besides the one in use.
@@ -79,8 +81,8 @@ struct AIToolScanner: Sendable {
         self.running = running
     }
 
-    private var exclusions: RuleEvaluator {
-        RuleEvaluator(env: context.env, exclusions: context.settings.value.exclusions)
+    private var exclusions: DeveloperExclusions {
+        DeveloperExclusions(env: context.env, settings: context.settings.value)
     }
 
     func scan(progress: @escaping @Sendable (String) -> Void) async -> [DeveloperRow] {
@@ -93,6 +95,35 @@ struct AIToolScanner: Sendable {
 
     // MARK: - Caches and logs
 
+    /// One installed version of an agent.
+    private struct Installed {
+        var url: URL
+        var date: Date
+        /// Links named after the version that lead into `url`. They go with it.
+        var links: [URL] = []
+    }
+
+    /// The versions in a version folder: files or folders named after their number. Newer
+    /// Claude Code keeps an app per version in `bundles` and a link beside it that leads
+    /// into the app.
+    private func installed(in dir: URL) -> [Installed] {
+        func named(_ folder: URL) -> [URL] {
+            FSScan.children(folder).filter { $0.lastPathComponent.first?.isNumber ?? false }
+        }
+        let top = named(dir)
+        var found = (top + named(dir.appendingPathComponent("bundles"))).filter { !FSScan.isSymlink($0) }.map { url in
+            let date = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+            return Installed(url: url, date: date ?? .distantFuture)
+        }
+        for link in top where FSScan.isSymlink(link) {
+            let target = link.resolvingSymlinksInPath()
+            if let i = found.firstIndex(where: { DeveloperPaths.isInside(target, $0.url.resolvingSymlinksInPath()) }) {
+                found[i].links.append(link)
+            }
+        }
+        return found.sorted { $0.date > $1.date }
+    }
+
     /// The old versions in a version folder: everything but the version the command points
     /// at, the newest few, and any version a running program was started from. When the
     /// running programs cannot be listed, or the command points elsewhere, nothing is offered.
@@ -102,34 +133,27 @@ struct AIToolScanner: Sendable {
         guard FSScan.isFolder(dir), let running else { return [] }
         // The command has to point into this folder. If it does not, Sauber cannot tell
         // which version is in use, and offers none.
-        let inUse = env.expand(folder.link).resolvingSymlinksInPath().path
-        guard inUse.hasPrefix(dir.resolvingSymlinksInPath().path + "/") else { return [] }
-        // A version is a file or a folder named after its number. Anything else is not one.
-        let versions = FSScan.children(dir).filter { url in
-            guard let first = url.lastPathComponent.first, first.isNumber else { return false }
-            return !FSScan.isSymlink(url)
-        }
-        let dated = versions.map { url -> (url: URL, date: Date) in
-            let date = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
-            return (url, date ?? .distantFuture)
-        }.sorted { $0.date > $1.date }
-        return dated.dropFirst(Self.versionsKept).map(\.url).filter { url in
-            let path = url.resolvingSymlinksInPath().path
-            if inUse == path || inUse.hasPrefix(path + "/") { return false }
-            return !RunningCommands.uses(url, in: running)
-        }
+        let inUse = env.expand(folder.link).resolvingSymlinksInPath()
+        guard inUse.path != dir.resolvingSymlinksInPath().path,
+              DeveloperPaths.isInside(inUse, dir.resolvingSymlinksInPath())
+        else { return [] }
+        return installed(in: dir).dropFirst(Self.versionsKept).filter { version in
+            !DeveloperPaths.isInside(inUse, version.url.resolvingSymlinksInPath())
+                && !([version.url, version.url.resolvingSymlinksInPath()] + version.links)
+                    .contains { RunningCommands.uses($0, in: running) }
+        }.flatMap { [$0.url] + $0.links }
     }
 
     func cachesRow() async -> DeveloperRow? {
         let env = context.env
-        let settings = context.settings.value
+        let exclusions = self.exclusions
         let safety = PathSafety(env: env)
         var parts: [DeveloperPart] = []
         var shown: [String] = []
 
         for folder in Self.cacheFolders {
             let url = env.expand(folder.path)
-            guard FSScan.isFolder(url), !exclusions.isExcluded(url), safety.isSafe(url, method: .deleteContents) else { continue }
+            guard FSScan.isFolder(url), safety.isSafe(url, method: .deleteContents) else { continue }
             // What a running agent is using is left out of the scan altogether.
             if folder.closed.contains(where: env.isRunning) { continue }
             if let program = folder.program {
@@ -137,23 +161,23 @@ struct AIToolScanner: Sendable {
                       !RunningCommands.uses(url, in: running)
                 else { continue }
             }
-            let measure = FSScan.measure(url)
-            guard measure.bytes > 0, measure.files > 0 else { continue }
-            parts.append(DeveloperPaths.emptying(
-                url, id: "ai.caches:" + folder.path, title: folder.title, measure: measure, settings: settings,
-                requiresClosedApps: folder.closed))
+            guard let part = DeveloperPaths.emptying(
+                url, id: "ai.caches:" + folder.path, title: folder.title, exclusions: exclusions,
+                requiresClosedApps: folder.closed)
+            else { continue }
+            parts.append(part)
             shown.append(folder.path)
         }
 
         for folder in Self.versionFolders {
-            let old = oldVersions(folder).filter { !exclusions.isExcluded($0) && safety.isSafe($0, method: settings.cacheMethod) }
+            let old = oldVersions(folder).filter { !exclusions.touches($0) && safety.isSafe($0, method: .delete) }
             guard !old.isEmpty else { continue }
             let measures = await FSScan.measure(all: old)
             let measure = measures.reduce(FSMeasure.zero) { var m = $0; m.add($1); return m }
             guard measure.bytes > 0 else { continue }
             parts.append(DeveloperPart(
                 id: "ai.caches:" + folder.path, title: "Old versions of \(folder.title)", paths: old,
-                method: settings.cacheMethod, bytes: measure.bytes, items: max(measure.files, old.count),
+                method: .delete, bytes: measure.bytes, items: measures.reduce(0) { $0 + max($1.files, 1) },
                 modified: measure.newest))
             shown.append(folder.path)
         }
@@ -169,17 +193,16 @@ struct AIToolScanner: Sendable {
 
     func modelsRow() async -> DeveloperRow? {
         let env = context.env
-        let settings = context.settings.value
         let safety = PathSafety(env: env)
         var parts: [DeveloperPart] = []
         var shown: [String] = []
         for folder in Self.modelFolders {
             let url = env.expand(folder.path)
-            guard FSScan.isFolder(url), !exclusions.isExcluded(url), safety.isSafe(url, method: .deleteContents) else { continue }
-            let measure = FSScan.measure(url)
-            guard measure.bytes > 0, measure.files > 0 else { continue }
-            parts.append(DeveloperPaths.emptying(
-                url, id: "ai.models:" + folder.path, title: "Models in \(folder.path)", measure: measure, settings: settings))
+            guard FSScan.isFolder(url), safety.isSafe(url, method: .deleteContents),
+                  let part = DeveloperPaths.emptying(
+                      url, id: "ai.models:" + folder.path, title: "Models in \(folder.path)", exclusions: exclusions)
+            else { continue }
+            parts.append(part)
             if !shown.contains(folder.shown) { shown.append(folder.shown) }
         }
         guard !parts.isEmpty else { return nil }
@@ -198,7 +221,7 @@ struct AIToolScanner: Sendable {
         var shown: [String] = []
         for folder in Self.sessionFolders {
             let url = env.expand(folder.path)
-            guard FSScan.isFolder(url), !exclusions.isExcluded(url), safety.isSafe(url, method: .trash) else { continue }
+            guard FSScan.isFolder(url), !exclusions.touches(url), safety.isSafe(url, method: .trash) else { continue }
             let measure = FSScan.measure(url)
             guard measure.bytes > 0, measure.files > 0 else { continue }
             // Conversations are the user's own: they go to the Trash, whatever the setting

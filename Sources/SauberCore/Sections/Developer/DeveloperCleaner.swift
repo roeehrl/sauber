@@ -2,7 +2,8 @@ import Foundation
 
 /// Removes what is selected in the Developer section. Everything goes through the clean
 /// engine; this type only decides, right before, what must be left alone after all: a
-/// Gradle cache a daemon is still using, an agent's files a running agent was started from.
+/// Gradle cache a daemon is still using, DerivedData during an `xcodebuild`, an agent's
+/// files a running agent was started from.
 public struct DeveloperCleaner: Sendable {
     public let context: AppContext
     /// Lists the command lines of running programs, or nil when it cannot. Tests replace it.
@@ -20,6 +21,7 @@ public struct DeveloperCleaner: Sendable {
     }
 
     static let gradlePartID = "packages.gradle"
+    static let derivedDataPartID = "xcode.derivedData"
 
     /// Removes the parts of `report` that `selection` covers. With `dryRun` nothing is
     /// changed and the summary says what would be freed.
@@ -37,7 +39,9 @@ public struct DeveloperCleaner: Sendable {
         }
 
         // The running programs are only listed when something selected depends on them.
-        let needsRunning = parts.contains { $0.id == Self.gradlePartID || $0.id.hasPrefix("ai.caches:") }
+        let needsRunning = parts.contains {
+            $0.id == Self.gradlePartID || $0.id == Self.derivedDataPartID || $0.id.hasPrefix("ai.caches:")
+        }
         var running: [String]? = needsRunning && !dryRun ? await runningCommands() : []
 
         for part in parts {
@@ -45,6 +49,17 @@ public struct DeveloperCleaner: Sendable {
                 requests.append(part.request())
             } else if part.id == Self.gradlePartID {
                 if let why = await stopGradleDaemons(&running) { skip(part, why) } else { requests.append(part.request()) }
+            } else if part.id == Self.derivedDataPartID {
+                // Xcode itself is checked by the engine; a build started in Terminal is not an app.
+                if let commands = running {
+                    if RunningCommands.hasProgram("xcodebuild", in: commands) {
+                        skip(part, "xcodebuild is running")
+                    } else {
+                        requests.append(part.request())
+                    }
+                } else {
+                    skip(part, "Sauber could not check for a running build")
+                }
             } else if part.id.hasPrefix("ai.caches:") {
                 switch agentRequest(part, running: running) {
                 case .success(let request): requests.append(request)
@@ -55,10 +70,12 @@ public struct DeveloperCleaner: Sendable {
             }
         }
 
-        // npm, pnpm, colima and gradle start other programs by name.
-        if !dryRun { DeveloperTools.prepareProcessPath(context.env) }
         var summary = await context.engine.run(requests, dryRun: dryRun, logTitle: "Clean Developer", progress: progress)
-        await settleDocker(&summary, parts: parts, dryRun: dryRun)
+        if dryRun {
+            settleDryRun(&summary, parts: parts)
+        } else {
+            await settleDocker(&summary, parts: parts)
+        }
         summary.outcomes += skipped
         summary.freedBytes = summary.outcomes.reduce(0) { $0 + $1.freedBytes }
         summary.removedItems = summary.outcomes.reduce(0) { $0 + $1.removedItems }
@@ -78,7 +95,6 @@ public struct DeveloperCleaner: Sendable {
         let stop = CleanRequest(
             id: "packages.gradle.stop", section: .developer, title: "Stop Gradle daemons", paths: [],
             method: .command(tool: "gradle", arguments: ["--stop"]))
-        DeveloperTools.prepareProcessPath(context.env)
         _ = await context.engine.run([stop], logTitle: "Stop Gradle daemons")
 
         // A daemon takes a moment to exit. One started by another Gradle version does not
@@ -110,36 +126,43 @@ public struct DeveloperCleaner: Sendable {
                 return .failure(Reason(text: "\(program) is running"))
             }
         }
-        if AIToolScanner.versionFolders.contains(where: { $0.path == path }) {
-            request.paths = request.paths.filter { !RunningCommands.uses($0, in: running) }
+        if let folder = AIToolScanner.versionFolders.first(where: { $0.path == path }) {
+            // An update since the scan may have moved the command to another version, too.
+            let old = Set(AIToolScanner(context: context, running: running).oldVersions(folder).map(\.path))
+            request.paths = request.paths.filter { old.contains($0.path) }
             if request.paths.isEmpty { return .failure(Reason(text: "Every old version is in use")) }
         }
         return .success(request)
     }
 
-    // MARK: - Docker
+    // MARK: - Figures
+
+    /// A dry run of the engine counts everything in the folder a command works on. The scan
+    /// knows better: `pnpm store prune` leaves what projects use, and Docker's data is in no
+    /// folder at all.
+    private func settleDryRun(_ summary: inout CleanSummary, parts: [DeveloperPart]) {
+        let commands = Dictionary(uniqueKeysWithValues: parts.filter(\.method.isCommand).map { ($0.id, $0) })
+        for i in summary.outcomes.indices where summary.outcomes[i].skipped == nil {
+            guard let part = commands[summary.outcomes[i].id] else { continue }
+            summary.outcomes[i].freedBytes = part.bytes
+            summary.outcomes[i].removedItems = part.items
+        }
+    }
 
     /// Docker's data is inside its own disk, so the engine cannot measure what a prune
     /// freed. Docker is asked again instead, and the difference is what was freed.
-    private func settleDocker(_ summary: inout CleanSummary, parts: [DeveloperPart], dryRun: Bool) async {
+    private func settleDocker(_ summary: inout CleanSummary, parts: [DeveloperPart]) async {
         let docker = Dictionary(uniqueKeysWithValues: parts.filter(Self.isDocker).map { ($0.id, $0) })
         let ran = summary.outcomes.indices.filter {
             docker[summary.outcomes[$0].id] != nil && summary.outcomes[$0].skipped == nil && summary.outcomes[$0].failures.isEmpty
         }
         guard !ran.isEmpty else { return }
-        let after: DockerUsage? = dryRun ? nil : await ContainerScanner(context: context).dockerUsage().usage
+        let after = await ContainerScanner(context: context).dockerUsage().usage
         for i in ran {
             guard let part = docker[summary.outcomes[i].id] else { continue }
-            let left: (bytes: Int64, items: Int)
-            if dryRun {
-                left = (0, 0)
-            } else if let after {
-                left = Self.remaining(part.id, in: after)
-            } else {
-                // Docker did not answer afterwards. The command reported no error, so the
-                // figure from the scan is the best that is known.
-                left = (0, 0)
-            }
+            // If Docker does not answer afterwards, the figure from the scan is the best that
+            // is known: the command reported no error.
+            let left = after.map { Self.remaining(part.id, in: $0) } ?? (0, 0)
             summary.outcomes[i].freedBytes = max(part.bytes - left.bytes, 0)
             summary.outcomes[i].removedItems = max(part.items - left.items, 0)
         }

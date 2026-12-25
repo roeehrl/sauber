@@ -35,13 +35,15 @@ import Testing
         try fx.file(".npm/_cacache/index-v5/aa/one", bytes: 20_000)
         try fx.file("Library/Caches/go-build/00/abc-d", bytes: 20_000)
         try fx.file("Library/Caches/CocoaPods/Pods/Release/A/a.podspec", bytes: 20_000)
-        try fx.tool("npm", "exit 0")
+        try fx.tool("npm", "if [ \"$*\" = 'config get cache' ]; then echo '\(fx.url(".npm").path)'; fi")
         try fx.tool("go", "if [ \"$1 $2\" = 'env GOCACHE' ]; then echo '\(fx.url("Library/Caches/go-build").path)'; fi")
         try fx.tool("pod", "exit 0")
         let found = await rows(fx, fx.context())
 
         let npm = try #require(found.first { $0.id == "packages.npm" })
         #expect(npm.detail == "npm cache clean --force")
+        // npm empties `_cacache` only; its logs and npx installs stay.
+        #expect(npm.parts.first?.paths.map(\.path) == [fx.url(".npm/_cacache").path])
         #expect(npm.parts.first?.method == .command(tool: "npm", arguments: ["cache", "clean", "--force"]))
         let go = try #require(found.first { $0.id == "packages.go" })
         #expect(go.detail == "go clean -cache")
@@ -119,14 +121,48 @@ import Testing
         #expect(found.map(\.id) == ["packages.playwright"])
     }
 
+    @Test func aCommandThatWouldReachAnExcludedFolderIsNotOffered() async throws {
+        let fx = try DeveloperFixture()
+        try fx.file(".cache/uv/wheels-v5/a.whl", bytes: 20_000)
+        try fx.file(".cache/uv/archive-v0/b", bytes: 20_000)
+        try fx.tool("uv", "if [ \"$1 $2\" = 'cache dir' ]; then echo '\(fx.url(".cache/uv").path)'; fi")
+        #expect(await rows(fx, fx.context()).map(\.id) == ["packages.uv"])
+        #expect(await rows(fx, fx.context { $0.exclusions = ["~/.cache/uv/wheels-v5"] }).isEmpty)
+    }
+
+    @Test func aToolThatCannotNameItsCacheLeavesItToTheFolder() async throws {
+        let fx = try DeveloperFixture()
+        try fx.file("Library/Caches/Yarn/v6/a.tgz", bytes: 20_000)
+        try fx.tool("yarn", "echo 'Usage Error: No project found' >&2\nexit 1")
+        let row = try #require(await rows(fx, fx.context()).first)
+        #expect(row.id == "packages.yarn")
+        #expect(row.detail == "~/Library/Caches/Yarn")
+        #expect(row.parts.first?.method == .deleteContents)
+    }
+
+    @Test func aPnpmStoreProjectsLinkIntoIsLeftToPnpm() async throws {
+        let fx = try DeveloperFixture()
+        try fx.file("Library/pnpm/store/v11/files/bb/unused", bytes: 32_000)
+        try fx.file("Library/pnpm/store/v11/links/left-pad/index.js", bytes: 4_000)
+        #expect(await rows(fx, fx.context()).isEmpty)
+
+        try fx.tool("pnpm", "if [ \"$*\" = 'store path' ]; then echo '\(fx.url("Library/pnpm/store/v11").path)'; fi")
+        let row = try #require(await rows(fx, fx.context()).first)
+        #expect(row.detail == "pnpm store prune")
+        #expect(row.parts.first?.method == .command(tool: "pnpm", arguments: ["store", "prune"]))
+    }
+
     @Test func cachesGoToTheTrashWhenTheUserAskedForThat() async throws {
         let fx = try DeveloperFixture()
         try fx.file("Library/Caches/ms-playwright/chromium-1140/chrome", bytes: 20_000)
         try fx.file("Library/Caches/ms-playwright/firefox-1465/firefox", bytes: 20_000)
-        let found = await rows(fx, fx.context { $0.cacheRemoval = .trash })
-        let part = try #require(found.first?.parts.first)
-        #expect(part.method == .trash)
-        #expect(Set(part.paths.map(\.lastPathComponent)) == ["chromium-1140", "firefox-1465"])
+        // The engine follows the setting; the stand-in home has its own Trash.
+        let context = fx.context { $0.cacheRemoval = .trash }
+        let report = await DeveloperScanner(context: context).scan()
+        #expect(report.row("packages.playwright")?.parts.first?.method == .deleteContents)
+        _ = await DeveloperCleaner(context: context).clean(report, selection: report.defaultSelection())
+        #expect(fx.children("Library/Caches/ms-playwright").isEmpty)
+        #expect(fx.children(".Trash") == ["chromium-1140", "firefox-1465"])
     }
 
     @Test func homebrewsDryRunIsReadInItsOwnUnits() throws {

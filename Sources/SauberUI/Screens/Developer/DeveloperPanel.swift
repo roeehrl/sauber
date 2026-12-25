@@ -128,7 +128,8 @@ struct DeveloperRowView: View {
                 .raised()
             case .bar:
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(row.title).font(.system(size: 12, weight: .medium, design: .monospaced)).lineLimit(1)
+                    Text(row.title).font(.system(size: 12, weight: .medium, design: .monospaced)).tracking(-0.18)
+                        .lineLimit(1)
                     Text(row.detail).font(.sb(12)).foregroundStyle(t.ink3).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -195,11 +196,12 @@ struct StaleBar: View {
     var width: CGFloat = 150
 
     var body: some View {
-        // The gap between the two parts comes out of the bar, not on top of it.
-        let usable = stale > 0 && total > stale ? width - 2 : width
-        let unit = scale > 0 ? usable / CGFloat(scale) : 0
-        let a = (CGFloat(stale) * unit).rounded()
-        let b = (CGFloat(max(total - stale, 0)) * unit).rounded()
+        let unit = scale > 0 ? width / CGFloat(scale) : 0
+        let first = (CGFloat(stale) * unit).rounded(), second = (CGFloat(max(total - stale, 0)) * unit).rounded()
+        // On the longest row the gap between the two parts comes out of the bar.
+        let usable = first > 0 && second > 0 ? width - 2 : width
+        let shrink = first + second > usable ? usable / (first + second) : 1
+        let a = first * shrink, b = second * shrink
         HStack(spacing: 2) {
             if a > 0 { Capsule().fill(t.mark).frame(width: a, height: 6) }
             if b > 0 { Capsule().fill(t.keep2).frame(width: b, height: 6) }

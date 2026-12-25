@@ -64,7 +64,7 @@ struct GitIgnore: Sendable {
     init?(folder: String) {
         let file = folder + "/.gitignore"
         var st = stat()
-        guard lstat(file, &st) == 0, (st.st_mode & S_IFMT) == S_IFREG, st.st_size <= 512_000,
+        guard lstat(file, &st) == 0, (st.st_mode & S_IFMT) == S_IFREG, st.st_size <= 512_000, !st.isInCloudOnly,
               let text = try? String(contentsOfFile: file, encoding: .utf8)
         else { return nil }
         self.init(base: folder, text: text)
@@ -92,6 +92,11 @@ struct GitIgnore: Sendable {
     }
 }
 
+private extension stat {
+    /// An iCloud placeholder: reading the file or listing the folder would download it.
+    var isInCloudOnly: Bool { st_flags & 0x4000_0000 != 0 }
+}
+
 /// Walks project folders and finds the build folders in them. Reads only.
 ///
 /// A folder counts as build output when it sits beside the file that marks a project and
@@ -101,13 +106,14 @@ struct GitIgnore: Sendable {
 /// with no such proof may be source, and is left alone.
 struct BuildFolderFinder: Sendable {
     let env: SystemEnvironment
-    /// Folders the user excluded. Nothing at or below one is looked at.
-    let exclusions: [String]
+    /// Folders the user excluded. Nothing at or below one is looked at, and a build folder
+    /// with one inside is left out.
+    let exclusions: DeveloperExclusions
     var maxDepth = 24
 
     init(env: SystemEnvironment, exclusions: [URL] = []) {
         self.env = env
-        self.exclusions = exclusions.map { $0.standardizedFileURL.path }
+        self.exclusions = DeveloperExclusions(exclusions)
     }
 
     struct Result: Sendable {
@@ -146,7 +152,7 @@ struct BuildFolderFinder: Sendable {
         for root in roots {
             let path = root.standardizedFileURL.path
             var st = stat()
-            guard lstat(path, &st) == 0, (st.st_mode & S_IFMT) == S_IFDIR, !isExcluded(path) else { continue }
+            guard lstat(path, &st) == 0, (st.st_mode & S_IFMT) == S_IFDIR, !exclusions.covers(path) else { continue }
             // A root inside a repository still answers to the .gitignore files above it.
             var above: [GitIgnore] = []
             var parent = (path as NSString).deletingLastPathComponent
@@ -163,10 +169,6 @@ struct BuildFolderFinder: Sendable {
                 projectModified: walk.projectNewest[$0.project])
         }
         return result
-    }
-
-    func isExcluded(_ path: String) -> Bool {
-        exclusions.contains { path == $0 || path.hasPrefix($0 + "/") }
     }
 
     // MARK: - The walk
@@ -217,7 +219,8 @@ struct BuildFolderFinder: Sendable {
             if Task.isCancelled { return nil }
             guard let dir = opendir(path) else {
                 if depth <= 1 { unreadable.append(path) }
-                return nil
+                // What is in there cannot be seen, so the project counts as in use.
+                return project == nil ? nil : finder.env.now()
             }
             visited += 1
             if visited % 256 == 0 { progress(finder.env.display(URL(fileURLWithPath: path))) }
@@ -273,10 +276,12 @@ struct BuildFolderFinder: Sendable {
             // Folders a marker file claims are never entered, proven or not.
             var claimed = Set<String>()
             var accepted = Set<String>()
-            for candidate in candidates where folders[candidate.name] != nil {
+            for candidate in candidates {
+                guard let st = folders[candidate.name] else { continue }
                 claimed.insert(candidate.name)
+                guard !st.isInCloudOnly else { continue }
                 let folder = path + "/" + candidate.name
-                guard let project, !accepted.contains(candidate.name), !finder.isExcluded(folder) else { continue }
+                guard let project, !accepted.contains(candidate.name), !finder.exclusions.touches(folder) else { continue }
                 guard proves(candidate.proof, folder: folder, ignores: ignores) else { continue }
                 accepted.insert(candidate.name)
                 found.append(Found(path: folder, kind: candidate.kind, language: candidate.language, project: project))
@@ -286,12 +291,12 @@ struct BuildFolderFinder: Sendable {
 
             if depth < finder.maxDepth {
                 for (name, st) in folders where !claimed.contains(name) {
-                    // A repository's own folder counts as a change; it is not entered.
-                    if name == ".git" { note(Self.modified(st)) }
-                    guard st.st_dev == device, !shouldSkip(name, in: path, isHome: isHome) else { continue }
-                    let child = path + "/" + name
-                    guard !finder.isExcluded(child) else { continue }
+                    // Folders that are not entered (.git, an .xcodeproj) count with their own
+                    // date: committing or saving a project changes it.
                     note(Self.modified(st))
+                    guard !st.isInCloudOnly, st.st_dev == device, !shouldSkip(name, in: path, isHome: isHome) else { continue }
+                    let child = path + "/" + name
+                    guard !finder.exclusions.covers(child) else { continue }
                     if let below = visit(child, depth: depth + 1, project: project, ignores: ignores, device: device, isHome: false) {
                         note(below)
                     }
@@ -427,13 +432,24 @@ struct BuildFolderScanner: Sendable {
         self.context = context
     }
 
-    /// The folders searched: the ones set in Settings, or the home folder.
-    func roots() -> [URL] {
+    /// Why a folder set in Settings is not searched, or nil when it is. Sauber removes
+    /// nothing outside the home folder, so it does not list anything there either.
+    func problem(with folder: URL) -> String? {
         let env = context.env
-        let set = context.settings.value.projectFolders
-            .map { env.expand($0).standardizedFileURL }
-            .filter { FSScan.isFolder($0) }
-        guard !set.isEmpty else { return [env.home] }
+        if !DeveloperPaths.isInside(folder, env.home) {
+            return "\(env.display(folder)) is outside your home folder, so build folders in it are not listed."
+        }
+        return FSScan.isFolder(folder) ? nil : "\(env.display(folder)) was not found, so build folders in it are not listed."
+    }
+
+    private var chosenFolders: [URL] {
+        context.settings.value.projectFolders.map { context.env.expand($0).standardizedFileURL }
+    }
+
+    /// The folders searched: the ones set in Settings, or the home folder if none is set.
+    func roots() -> [URL] {
+        guard !chosenFolders.isEmpty else { return [context.env.home] }
+        let set = chosenFolders.filter { problem(with: $0) == nil }
         // A folder inside another one on the list would be walked twice.
         return set.filter { url in !set.contains { $0.path != url.path && DeveloperPaths.isInside(url, $0) } }
             .reduce(into: [URL]()) { kept, url in
@@ -444,7 +460,7 @@ struct BuildFolderScanner: Sendable {
     func scan(progress: @escaping @Sendable (String) -> Void) async -> (rows: [DeveloperRow], notes: [String]) {
         let env = context.env
         let settings = context.settings.value
-        let method = settings.cacheMethod
+        let method = CleanMethod.delete
         let finder = BuildFolderFinder(env: env, exclusions: settings.exclusions.map { env.expand($0) })
         let result = finder.find(in: roots(), progress: progress)
 
@@ -476,13 +492,13 @@ struct BuildFolderScanner: Sendable {
                     + (sorted.count > 4 ? "\nand \(ByteFormat.count(sorted.count - 4)) more" : ""),
                 layout: .bar, parts: sorted.map(\.part), freshIsSafe: true, showsTotal: true,
                 why: Self.why(kind, days: settings.staleBuildFolderDays),
-                whatHappens: method == .trash
+                whatHappens: settings.cacheRemoval == .trash
                     ? "The folders go to the Trash. Source files are not touched."
                     : "The folders are deleted. Source files are not touched."))
         }
         rows.sort { $0.totalBytes > $1.totalBytes }
 
-        let notes = result.unreadable.map {
+        let notes = chosenFolders.compactMap(problem(with:)) + result.unreadable.map {
             "\(env.display($0)) could not be read, so build folders in it are not listed."
         }
         return (rows, notes)
