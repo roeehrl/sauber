@@ -1,23 +1,578 @@
+import AppKit
 import SauberCore
 import SwiftUI
 
-// PLACEHOLDER: replaced by the real Applications screen.
-
+/// Applications: every app with its data, the ones not opened in six months, leftovers of
+/// apps that are gone, and the apps that have an update. The list is on the left, the
+/// inspector with "What goes" on the right.
 public struct ApplicationsScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var t
+    @Environment(\.byteUnits) private var units
 
     public init() {}
 
     public var body: some View {
-        ScreenScaffold(SectionID.applications.title) {
-            SummaryLine(ByteFormat.string(app.applications.totals.foundBytes), app.applications.headline)
-            Panel {
-                Text("This section is being built.")
-                    .foregroundStyle(t.ink3)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+        @Bindable var model = app.applications
+        ScreenScaffold(SectionID.applications.title, tools: {
+            SBSegmented(
+                ApplicationsModel.Tab.allCases.map { tab in
+                    SBSegment(tab, tab.title, count: model.report == nil ? nil : ByteFormat.count(model.count(tab)))
+                },
+                selection: $model.tab, label: "Filter apps")
+            SBSearchField($model.search, placeholder: model.tab == .leftovers ? "Search leftovers" : "Search apps", width: 170)
+        }) {
+            if model.report == nil {
+                AppsNotScanned(model: model)
+            } else {
+                SummaryLine(model.summaryFigure, model.summaryText(units))
+                HStack(alignment: .top, spacing: 14) {
+                    AppsListPanel(model: model)
+                    AppsInspector(model: model)
+                }
+                .frame(maxHeight: .infinity)
+                FooterBar(model.footerNote(units)) { footerButton(model) }
             }
-            FooterBar("")
+        }
+        .alert(
+            model.pending.map { model.question($0, units).title } ?? "",
+            isPresented: Binding(get: { model.pending != nil }, set: { if !$0 { model.pending = nil } }),
+            presenting: model.pending
+        ) { pending in
+            Button(model.question(pending, units).action, role: .destructive) {
+                Task { await model.confirm(pending) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { pending in
+            Text(model.question(pending, units).message)
+        }
+    }
+
+    /// The one action of the list that is showing.
+    @ViewBuilder
+    private func footerButton(_ model: ApplicationsModel) -> some View {
+        switch model.tab {
+        case .all, .unused:
+            let n = model.selectedRemovableApps.count
+            SBButton(n == 0 ? "Uninstall" : "Uninstall \(n) \(n == 1 ? "App" : "Apps")", kind: .primary, size: .large, icon: .trash) {
+                model.askToUninstallSelected()
+            }
+            .disabled(n == 0 || model.isWorking)
+        case .leftovers:
+            let n = model.leftovers.filter { model.isSelected($0) }.count
+            SBButton(n == 0 ? "Move to Trash" : "Move \(n) to Trash", kind: .primary, size: .large, icon: .trash) {
+                model.askToRemoveSelectedLeftovers()
+            }
+            .disabled(n == 0 || model.isWorking)
+        case .updates:
+            EmptyView()
+        }
+    }
+}
+
+// MARK: - Before the first scan
+
+private struct AppsNotScanned: View {
+    @Environment(\.theme) private var t
+    let model: ApplicationsModel
+
+    var body: some View {
+        let scanning = model.phase.isScanning
+        SummaryLine(scanning ? "Reading apps" : "Not scanned", scanning
+            ? "Measuring each app with its data and asking for updates."
+            : "A scan lists every app with its data, the unused ones, leftovers and updates.")
+        Panel {
+            VStack(spacing: 14) {
+                if case .scanning(let what) = model.phase {
+                    Spinner(size: 22)
+                    Text(what).font(.sb(12.5)).foregroundStyle(t.ink3).lineLimit(1)
+                } else {
+                    IconTile(.window, size: 44)
+                    Text("Scanning only reads. It changes nothing.").font(.sb(12.5)).foregroundStyle(t.ink3)
+                    SBButton("Scan Applications", kind: .accentGhost) {
+                        Task { await model.scan() }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        FooterBar("Apps are read from /Applications and ~/Applications. Apps that are part of macOS are never offered for removal.")
+    }
+}
+
+// MARK: - The list
+
+private struct AppsListPanel: View {
+    @Environment(\.theme) private var t
+    @Environment(\.byteUnits) private var units
+    let model: ApplicationsModel
+
+    var body: some View {
+        Panel {
+            VStack(spacing: 0) {
+                PanelHeader(model.panelTitle(), trailing: model.panelNote(units))
+                Group {
+                    switch model.tab {
+                    case .all, .unused: appsTable
+                    case .leftovers: leftoversTable
+                    case .updates: updatesTable
+                    }
+                }
+                .padding(.horizontal, 4)
+                .padding(.bottom, 4)
+                if let note = model.report?.notes.first {
+                    Hairline()
+                    HStack(spacing: 8) {
+                        SBIcon(.warn, size: 14).foregroundStyle(t.amber)
+                        Text(note).font(.sb(12)).foregroundStyle(t.ink3).lineLimit(2)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 36)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+    }
+
+    // MARK: All and Unused
+
+    @ViewBuilder
+    private var appsTable: some View {
+        let rows = model.visibleApps
+        let focused = model.inspectedApp?.id
+        if rows.isEmpty {
+            EmptyList(text: model.search.isEmpty
+                ? (model.tab == .unused ? "Every app was opened in the last 6 months." : "No apps were found.")
+                : "No app matches “\(model.search)”.")
+        } else {
+            SBTable(
+                columns: [
+                    SBColumn("", width: 0.06) { app in
+                        SBCheckbox(CheckState(model.isSelected(app)), label: "Select \(app.name)") { model.toggle(app) }
+                            .disabled(!app.isRemovable)
+                            .opacity(app.isRemovable ? 1 : 0.35)
+                            .help(app.protection.map { "\($0). Sauber never removes it." }
+                                ?? (app.isRunning ? "\(app.name) is open. Quit it to uninstall it." : "Select \(app.name)"))
+                    },
+                    SBColumn("App", width: 0.42) { app in
+                        AppCell(image: model.icon(for: app), letters: app.letters, tone: app.tone,
+                                name: app.name, detail: "\(app.version) · \(app.vendor)")
+                    },
+                    SBColumn("Last opened", width: 0.19) { app in
+                        Num(AppsFormat.lastOpened(app.lastOpened, now: model.scanned))
+                    },
+                    SBColumn("Status", width: 0.15) { app in
+                        AppStatusPill(app: app)
+                    },
+                    SBColumn("With data", width: 0.18, alignment: .trailing) { app in
+                        Num(AppsFormat.columnSize(app.totalBytes, units), strong: app.id == focused)
+                    },
+                ],
+                rows: rows, rowHeight: 47, selection: focused,
+                onSelect: { model.focusedApp = $0.id })
+        }
+    }
+
+    // MARK: Leftovers
+
+    @ViewBuilder
+    private var leftoversTable: some View {
+        let rows = model.visibleLeftovers
+        let focused = model.inspectedLeftover?.id
+        if rows.isEmpty {
+            EmptyList(text: model.search.isEmpty
+                ? "No leftovers. Sauber lists a folder only when it is sure no installed app uses it."
+                : "No leftover matches “\(model.search)”.")
+        } else {
+            SBTable(
+                columns: [
+                    SBColumn("", width: 0.06) { item in
+                        SBCheckbox(CheckState(model.isSelected(item)), label: "Select \(item.id)") { model.toggle(item) }
+                    },
+                    SBColumn("Left behind by", width: 0.42) { item in
+                        HStack(spacing: 10) {
+                            IconTile(.box, size: 28)
+                            TwoLine(item.name, item.id)
+                        }
+                    },
+                    SBColumn("Last changed", width: 0.19) { item in
+                        Num(item.lastChanged.map { AppsFormat.ago($0, now: model.scanned) } ?? "")
+                    },
+                    SBColumn("Where", width: 0.15) { item in
+                        Num(Fmt.count(item.places.count, "place"))
+                    },
+                    SBColumn("Size", width: 0.18, alignment: .trailing) { item in
+                        Num(Fmt.size(item.bytes, units), strong: item.id == focused)
+                    },
+                ],
+                rows: rows, rowHeight: 47, selection: focused,
+                onSelect: { model.focusedLeftover = $0.id })
+        }
+    }
+
+    // MARK: Updates
+
+    @ViewBuilder
+    private var updatesTable: some View {
+        let rows = model.visibleUpdates
+        let focused = model.inspectedApp?.id
+        if rows.isEmpty {
+            EmptyList(text: model.search.isEmpty
+                ? "No updates were found for the apps Sauber can ask about."
+                : "No update matches “\(model.search)”.")
+        } else {
+            SBTable(
+                columns: [
+                    SBColumn("App", width: 0.44) { app in
+                        AppCell(image: model.icon(for: app), letters: app.letters, tone: app.tone,
+                                name: app.name, detail: app.vendor)
+                    },
+                    SBColumn("Installed", width: 0.18) { app in
+                        Num(app.version)
+                    },
+                    SBColumn("Available", width: 0.18) { app in
+                        Num(app.update.update?.availableVersion ?? "Not known", strong: app.update.update != nil && app.id == focused)
+                    },
+                    SBColumn("From", width: 0.20, alignment: .trailing) { app in
+                        if let update = app.update.update {
+                            Pill(update.channel.label, tone: .accent)
+                        } else {
+                            Pill("Could not check", tone: .amber)
+                        }
+                    },
+                ],
+                rows: rows, rowHeight: 47, selection: focused,
+                onSelect: { model.focusedUpdate = $0.id })
+        }
+    }
+}
+
+private struct EmptyList: View {
+    @Environment(\.theme) private var t
+    let text: String
+
+    var body: some View {
+        Text(text).font(.sb(12.5)).foregroundStyle(t.ink3).multilineTextAlignment(.center)
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// An app's icon beside its name and a quieter second line.
+private struct AppCell: View {
+    @Environment(\.theme) private var t
+    let image: NSImage?
+    let letters: String
+    let tone: Int
+    let name: String
+    let detail: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            AppIconView(image: image, letters: letters, tone: tone, size: 28)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(name).font(.sb(12.5, .medium)).foregroundStyle(t.ink).lineLimit(1)
+                Text(detail).font(.sb(11.5)).foregroundStyle(t.ink3).lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The app's own icon, or in the demo a lettered square in one of four quiet fills.
+struct AppIconView: View {
+    @Environment(\.theme) private var t
+    let image: NSImage?
+    let letters: String
+    let tone: Int
+    let size: CGFloat
+
+    var body: some View {
+        if let image {
+            Image(nsImage: image).resizable().interpolation(.high)
+                .frame(width: size, height: size)
+                .accessibilityHidden(true)
+        } else {
+            let fills = [t.keep, t.keep2, t.keep3, t.keep4]
+            Text(letters)
+                .font(.sb((size * 0.4).rounded(), .semibold))
+                .foregroundStyle(t.ink)
+                .frame(width: size, height: size)
+                .background(fills[((tone % 4) + 4) % 4], in: RoundedRectangle(cornerRadius: (size * 0.24).rounded(), style: .continuous))
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// The one thing worth saying about an app in the Status column.
+private struct AppStatusPill: View {
+    let app: InstalledApp
+
+    var body: some View {
+        // The stack keeps the column's place in the row when there is nothing to say.
+        ZStack(alignment: .leading) {
+            if app.protection != nil {
+                Pill("Kept", icon: .lock)
+            } else if app.isUnused {
+                Pill("Unused", tone: .amber)
+            } else if app.update.update != nil {
+                Pill("Update", tone: .accent)
+            } else if app.isRunning {
+                Pill("Open")
+            }
+        }
+    }
+}
+
+// MARK: - The inspector
+
+private struct AppsInspector: View {
+    let model: ApplicationsModel
+
+    var body: some View {
+        switch model.tab {
+        case .all, .unused:
+            if let app = model.inspectedApp { AppInspector(model: model, app: app) } else { EmptyInspector() }
+        case .leftovers:
+            if let item = model.inspectedLeftover { LeftoverInspector(model: model, item: item) } else { EmptyInspector() }
+        case .updates:
+            if let app = model.inspectedApp { UpdateInspector(model: model, app: app) } else { EmptyInspector() }
+        }
+    }
+}
+
+private struct EmptyInspector: View {
+    @Environment(\.theme) private var t
+
+    var body: some View {
+        Inspector(width: 300) {
+            Text("Nothing is selected.").font(.sb(12.5)).foregroundStyle(t.ink3)
+        } actions: {
+            EmptyView()
+        }
+    }
+}
+
+/// The icon, the name and one quiet line: the head of every inspector here.
+private struct AppHeader: View {
+    @Environment(\.theme) private var t
+    let image: NSImage?
+    let letters: String
+    let tone: Int
+    let name: String
+    let detail: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            AppIconView(image: image, letters: letters, tone: tone, size: 44)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(name).font(.sb(15, .semibold)).lineLimit(1)
+                Text(detail).font(.sb(12)).foregroundStyle(t.ink3).lineLimit(1).truncationMode(.middle)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One app: when it was used, and what an uninstall takes.
+private struct AppInspector: View {
+    @Environment(\.theme) private var t
+    @Environment(\.byteUnits) private var units
+    let model: ApplicationsModel
+    let app: InstalledApp
+
+    var body: some View {
+        Inspector(width: 300) {
+            AppHeader(image: model.icon(for: app), letters: app.letters, tone: app.tone, name: app.name, detail: detail)
+            KeyValueList([
+                ("Last opened", AppsFormat.monthAndYear(app.lastOpened, now: model.scanned)),
+                ("Installed", AppsFormat.monthAndYear(app.installed, now: model.scanned, never: "Not known")),
+            ])
+            Hairline()
+            VStack(alignment: .leading, spacing: 4) {
+                Eyebrow("What goes")
+                ViewThatFits(in: .vertical) {
+                    parts
+                    ScrollView { parts }
+                }
+            }
+            if let note {
+                Text(note).font(.sb(12)).lineSpacing(2).foregroundStyle(t.ink3)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } actions: {
+            SBButton("Reset", expands: true) { model.askToReset(app) }
+                .disabled(!model.canReset(app) || model.isWorking)
+                .help("Moves the app's data to the Trash and keeps the app")
+            SBButton("Uninstall", kind: .danger, icon: .trash, expands: true) { model.askToUninstall(app) }
+                .disabled(!app.isRemovable || model.isWorking)
+        }
+    }
+
+    /// "10.5 · Apple · Mac App Store"
+    private var detail: String {
+        var bits = [app.version, app.vendor]
+        if let from = app.source.label, from != app.vendor { bits.append(from) }
+        return bits.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    /// Why the buttons are off, when they are.
+    private var note: String? {
+        if let why = app.protection { return "\(why). Sauber never removes it." }
+        if app.isRunning { return "\(app.name) is open. Quit it to uninstall or reset it." }
+        if app.hasOtherCopy { return "Another copy of \(app.name) is installed and uses the same data, so the data stays." }
+        return nil
+    }
+
+    private var parts: some View {
+        VStack(spacing: 0) {
+            ForEach(app.parts) { part in
+                PartRow(
+                    state: CheckState(part.kind == .bundle ? app.protection == nil : model.isSelected(part, of: app)),
+                    enabled: model.canToggle(part, of: app) || (part.kind == .bundle && app.protection == nil),
+                    title: part.title, evidence: part.evidence, size: Fmt.size(part.bytes, units),
+                    pill: pill(part), help: part.blocked ?? part.paths.map { model.context.env.display($0) }.joined(separator: "\n")
+                ) {
+                    model.toggle(part, of: app)
+                }
+            }
+        }
+    }
+
+    private func pill(_ part: AppPart) -> (String, Tone, Icon?)? {
+        if part.blocked != nil { return ("Kept", .neutral, .lock) }
+        switch part.kind {
+        case .yourFiles: return ("Your files", .amber, nil)
+        case .profile: return ("Holds data", .amber, nil)
+        case .system: return ("System", .neutral, nil)
+        default: return nil
+        }
+    }
+}
+
+/// A line of "What goes": a tick, the part and where it is, and its size.
+private struct PartRow: View {
+    @Environment(\.theme) private var t
+    let state: CheckState?
+    var enabled = true
+    let title: String
+    let evidence: String
+    let size: String
+    var pill: (String, Tone, Icon?)?
+    var help = ""
+    var action: () -> Void = {}
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if let state {
+                SBCheckbox(state, label: "Remove \(title)", action: action)
+                    .disabled(!enabled)
+                    .opacity(enabled ? 1 : 0.35)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.sb(13, .medium)).lineLimit(1)
+                Text(evidence).font(.sbMono(11)).foregroundStyle(t.ink3).lineLimit(1).truncationMode(.tail)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let pill { Pill(pill.0, tone: pill.1, icon: pill.2) }
+            Text(size).font(.sb(13)).foregroundStyle(t.ink2).tabular().lineLimit(1).fixedSize()
+        }
+        .frame(height: 42.5)
+        .help(help)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Files whose app is gone: where they are and why Sauber thinks nothing uses them.
+private struct LeftoverInspector: View {
+    @Environment(\.theme) private var t
+    @Environment(\.byteUnits) private var units
+    let model: ApplicationsModel
+    let item: Leftover
+
+    var body: some View {
+        Inspector(width: 300) {
+            InspectorHeader(.box, name: item.name, kind: item.id)
+            KeyValueList([
+                ("Last changed", AppsFormat.monthAndYear(item.lastChanged, now: model.scanned, never: "Not known")),
+                ("Size", Fmt.size(item.bytes, units)),
+            ])
+            Hairline()
+            VStack(alignment: .leading, spacing: 4) {
+                Eyebrow("What goes")
+                ViewThatFits(in: .vertical) {
+                    places
+                    ScrollView { places }
+                }
+            }
+            NoteBlock("Sauber's read", "No app with this ID is installed or running, nothing starts it, and nothing in it has changed for two weeks or more. It goes to the Trash, so you can put it back.")
+        } actions: {
+            SBIconButton(.reveal, label: "Reveal in Finder") {
+                if let first = item.places.first { model.reveal(first.url) }
+            }
+            SBButton("Move to Trash", kind: .danger, icon: .trash, expands: true) { model.askToRemove(item) }
+                .disabled(model.isWorking)
+        }
+    }
+
+    private var places: some View {
+        VStack(spacing: 0) {
+            ForEach(item.places) { place in
+                PartRow(state: nil, title: place.title, evidence: place.evidence, size: Fmt.size(place.bytes, units),
+                        help: place.evidence)
+            }
+        }
+    }
+}
+
+/// A newer version, or a check that failed, and where the update is installed from.
+private struct UpdateInspector: View {
+    @Environment(\.theme) private var t
+    let model: ApplicationsModel
+    let app: InstalledApp
+
+    var body: some View {
+        Inspector(width: 300) {
+            AppHeader(image: model.icon(for: app), letters: app.letters, tone: app.tone, name: app.name,
+                      detail: [app.vendor, app.source.label].compactMap { $0 }.joined(separator: " · "))
+            if let update = app.update.update {
+                KeyValueList([
+                    ("Installed", update.installedVersion),
+                    ("Available", update.availableVersion),
+                    ("From", update.channel.label),
+                ])
+                Hairline()
+                NoteBlock("How to update", how(update))
+                if case .brew(let command) = update.action {
+                    Text(command).font(.sbMono(11.5)).foregroundStyle(t.ink).textSelection(.enabled)
+                        .padding(.horizontal, 10).padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(t.well, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                }
+            } else if case .unknown(let why) = app.update {
+                KeyValueList([("Installed", app.version), ("Available", "Not known")])
+                Hairline()
+                NoteBlock("Could not check", "\(why). That is not the same as up to date: Sauber simply does not know. The next scan asks again.")
+            }
+        } actions: {
+            if let update = app.update.update {
+                SBButton(model.updateActionTitle(update), kind: .accentGhost, expands: true) { model.startUpdate(update) }
+            } else {
+                SBButton("Reveal", icon: .reveal, expands: true) { model.reveal(app.url) }
+            }
+        }
+    }
+
+    private func how(_ update: AppUpdate) -> String {
+        switch update.action {
+        case .openApp:
+            "\(update.name) updates itself. Open it and it offers the new version, or choose Check for Updates in its menu."
+        case .appStore:
+            "The App Store installs this update. Sauber opens the app's page there."
+        case .brew:
+            "Homebrew installed \(update.name), so Homebrew updates it. Run this in Terminal:"
         }
     }
 }
