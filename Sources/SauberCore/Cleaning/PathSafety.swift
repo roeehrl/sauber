@@ -54,6 +54,9 @@ public struct PathSafety: Sendable {
         guard !url.pathComponents.contains("..") else { throw SafetyError.traversal(path) }
         let std = url.standardizedFileURL
 
+        // Emptying a link would empty whatever it points to, wherever that is.
+        if method == .deleteContents, FSScan.isSymlink(std) { throw SafetyError.leavesItsFolder(path) }
+
         // The folder the thing is in must really be where its path says: a link on the way
         // may not lead out of the places Sauber cleans. The last part is never followed.
         let parent = std.deletingLastPathComponent().resolvingSymlinksInPath()
@@ -83,8 +86,9 @@ public struct PathSafety: Sendable {
         }
         guard !rel.isEmpty else { throw SafetyError.tooBroad(displayed) }
 
-        let joined = rel.joined(separator: "/")
-        for p in Self.protectedHomePaths where joined == p || joined.hasPrefix(p + "/") {
+        // Mac disks ignore case by default, so "library/keychains" is the same folder.
+        let joined = rel.joined(separator: "/").lowercased()
+        for p in Self.protectedHomePaths.map({ $0.lowercased() }) where joined == p || joined.hasPrefix(p + "/") {
             throw SafetyError.protected(displayed)
         }
         for part in rel {
@@ -92,10 +96,11 @@ public struct PathSafety: Sendable {
             if Self.protectedExtensions.contains(ext) { throw SafetyError.protected(displayed) }
         }
         // Apple's own containers hold app data. Only their cache folders may be emptied.
-        if rel.count >= 3, rel[0] == "Library", rel[1] == "Containers" || rel[1] == "Group Containers" {
-            let owner = rel[2]
+        let low = rel.map { $0.lowercased() }
+        if low.count >= 3, low[0] == "library", low[1] == "containers" || low[1] == "group containers" {
+            let owner = low[2]
             if owner.hasPrefix("com.apple.") || owner.hasPrefix("group.com.apple.") {
-                let inCaches = rel.count >= 6 && rel[3] == "Data" && rel[4] == "Library" && rel[5] == "Caches"
+                let inCaches = low.count >= 6 && low[3] == "data" && low[4] == "library" && low[5] == "caches"
                 if !inCaches { throw SafetyError.protected(displayed) }
             }
         }
@@ -107,7 +112,7 @@ public struct PathSafety: Sendable {
         }
         // "~/Library/<folder>" is still too broad to remove. Only Caches and Logs may be
         // emptied whole.
-        if rel.count == 2, rel[0] == "Library", FSScan.isFolder(url) {
+        if rel.count == 2, low[0] == "library", FSScan.isFolder(url) {
             guard method == .deleteContents, ["Caches", "Logs"].contains(rel[1]) else {
                 throw SafetyError.tooBroad(displayed)
             }
