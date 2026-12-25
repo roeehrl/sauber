@@ -20,6 +20,7 @@ public final class StartupModel: SectionModel {
     public private(set) var notice: String?
     /// The item an action is working on right now.
     public private(set) var busyID: String?
+    public var isWorking: Bool { busyID != nil }
     /// The item the user asked to remove, until they confirm or cancel.
     public var pendingRemoval: StartupItem?
     /// System Settings was opened for the user to change something: look again when they

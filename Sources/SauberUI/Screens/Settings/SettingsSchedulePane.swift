@@ -131,7 +131,9 @@ struct SettingsSchedulePane: View {
         value.afterScheduledScan = next.afterScheduledScan
         value.warnWhenSpaceIsLow = next.warnWhenSpaceIsLow
         value.lowSpaceBytes = next.lowSpaceBytes
+        let old = app.settings.value
         app.settings.value = value
+        app.notificationsMayBeNeeded(from: old, to: value)
     }
 
     /// Compares what the settings say with what macOS has.

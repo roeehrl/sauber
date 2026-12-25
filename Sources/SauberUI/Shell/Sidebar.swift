@@ -63,7 +63,7 @@ private struct NavRow: View {
                 SBIcon(icon, size: 17).foregroundStyle(on ? t.accentText : t.ink3).padding(.trailing, 10)
                 Text(section.title).font(.sb(13, .medium)).foregroundStyle(on ? t.ink : t.ink2).lineLimit(1).fixedSize().layoutPriority(1)
                 Spacer(minLength: 6)
-                if app.phase != .ready, app.phase != .scanning, let badge = app.model(for: section)?.sidebarBadge {
+                if app.phase != .ready, app.phase != .scanning, let badge = app.sidebarBadge(for: section) {
                     Text(badge).font(.sb(11.5)).foregroundStyle(on ? t.ink2 : t.ink3).tabular().lineLimit(1).fixedSize()
                 }
             }

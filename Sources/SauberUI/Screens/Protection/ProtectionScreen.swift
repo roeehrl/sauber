@@ -326,8 +326,8 @@ public struct ProtectionScreen: View {
                     ProtectionCount(Fmt.count(app.settings.value.deepScanFolders.count, "folder"))
                 }
                 ProtectionStatRow(icon: .globe, title: "VirusTotal lookups", chevron: true, action: {
-                    model.refreshKeyState()
                     sheet = .virusTotal
+                    Task { await model.refreshKeyState() }
                 }) {
                     Pill(lookups ? "On" : "Off", tone: lookups ? .accent : .neutral)
                 }
@@ -528,7 +528,8 @@ private struct VirusTotalSheet: View {
                     HStack(spacing: 10) {
                         Pill("Saved in the Keychain", tone: .accent, icon: .check)
                         Spacer(minLength: 0)
-                        SBButton("Remove Key", kind: .danger, size: .small) { model.removeVirusTotalKey() }
+                        SBButton("Remove Key", kind: .danger, size: .small) { Task { await model.removeVirusTotalKey() } }
+                            .disabled(model.isChangingKey)
                     }
                 } else {
                     HStack(spacing: 8) {
@@ -543,7 +544,7 @@ private struct VirusTotalSheet: View {
                             .accessibilityLabel("VirusTotal API key")
                             .onSubmit(save)
                         SBButton("Save", action: save)
-                            .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            .disabled(model.isChangingKey || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                     Text("A free key comes with a VirusTotal account. Sauber keeps it in your Keychain, not in its settings file.")
                         .font(.sb(12)).foregroundStyle(t.ink3).fixedSize(horizontal: false, vertical: true)
@@ -559,8 +560,10 @@ private struct VirusTotalSheet: View {
     }
 
     private func save() {
-        app.protection.saveVirusTotalKey(draft)
-        if app.protection.hasVirusTotalKey { draft = "" }
+        let key = draft
+        Task {
+            if await app.protection.saveVirusTotalKey(key), draft == key { draft = "" }
+        }
     }
 }
 
