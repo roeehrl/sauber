@@ -2,44 +2,194 @@ import Observation
 import SauberCore
 import SwiftUI
 
-// PLACEHOLDER: replaced by the real Developer model. `DeveloperModel(context:)`, `scan()`,
-// `loadDemo()` and the `CleaningSectionModel` members are the contract the Overview relies on.
-
+/// The model behind the Developer screen: the last scan, how much of each row is selected,
+/// and the clean.
 @Observable
 public final class DeveloperModel: CleaningSectionModel {
     public let section = SectionID.developer
     public let context: AppContext
     public private(set) var phase: SectionPhase = .idle
     public private(set) var report: DeveloperReport?
+    /// How much of each row is selected, by the row's ID.
+    public private(set) var selection: [String: DeveloperSelection] = [:]
+    /// "Stale only" or "Everything": what Sauber selects on its own.
+    public private(set) var scope: SauberSettings.DeveloperScope
+    /// True while a clean started here or from the Overview is running.
+    public private(set) var isCleaning = false
+    public private(set) var cleanProgress: CleanProgress?
+    /// Something was removed since the last scan, so the rows no longer say what is there.
+    public private(set) var isOutdated = false
+    /// What the last clean did, until the next scan result replaces the rows.
+    public private(set) var lastClean: CleanSummary?
 
     public init(context: AppContext) {
         self.context = context
+        self.scope = context.settings.value.developerScope
     }
+
+    // MARK: - What the Overview and the sidebar read
 
     public var totals: SectionTotals { report?.totals ?? .zero }
     public var headline: String { report?.headline ?? "" }
     public var attention: Attention? { report?.attention }
-    public var sidebarBadge: String? { phase == .ready && totals.foundBytes > 0 ? ByteFormat.string(totals.foundBytes, units: context.settings.value.units) : nil }
+
+    /// The found size, once there is a scan to speak of.
+    public var sidebarBadge: String? {
+        guard report != nil, phase == .ready, totals.foundBytes > 0 else { return nil }
+        return ByteFormat.string(totals.foundBytes, units: context.settings.value.units)
+    }
+
+    public var groups: [DeveloperGroup] { report?.groups ?? [] }
+    public var isBusy: Bool { phase.isScanning || isCleaning }
+
+    // MARK: - Scan
 
     public func scan() async {
+        guard !isBusy else { return }
+        if context.isDemo {
+            loadDemo()
+            return
+        }
+        let before = phase
         phase = .scanning("")
-        report = await DeveloperScanner(context: context).scan()
-        phase = .ready
+        lastClean = nil
+        let found = await DeveloperScanner(context: context).scan { [weak self] what in
+            Task { @MainActor in self?.noteProgress(what) }
+        }
+        // A scan that was stopped has measured only part of what is there.
+        guard !Task.isCancelled else {
+            phase = before
+            return
+        }
+        show(found)
     }
 
     public func loadDemo() {
-        report = .demo()
+        var demo = DeveloperReport.demo()
+        demo.scope = scope
+        demo.retotal()
+        show(demo)
+    }
+
+    private func noteProgress(_ what: String) {
+        if phase.isScanning { phase = .scanning(what) }
+    }
+
+    private func show(_ found: DeveloperReport) {
+        report = found
+        scope = found.scope
+        selection = found.defaultSelection()
+        isOutdated = false
         phase = .ready
     }
 
-    // Cleaning. The placeholder selects all or nothing.
-    public private(set) var allSelected = true
-    public var selectedBytes: Int64 { allSelected ? (totals.safeBytes > 0 ? totals.safeBytes : totals.foundBytes) : 0 }
-    public var selectedItems: Int { allSelected ? totals.items : 0 }
+    // MARK: - Selection
+
+    public var selectedBytes: Int64 { report?.selectedBytes(selection) ?? 0 }
+    public var selectedItems: Int { report?.selectedItems(selection) ?? 0 }
+
     public var selectionState: CheckState {
-        guard allSelected else { return .off }
-        return selectedBytes < totals.foundBytes ? .mixed : .on
+        let selected = selectedBytes
+        if selected == 0 { return .off }
+        return selected < totals.foundBytes ? .mixed : .on
     }
-    public func setAllSelected(_ on: Bool) { allSelected = on }
-    public func cleanSelected(dryRun: Bool) async -> CleanSummary { .nothing }
+
+    /// On: back to what Sauber selects for you. Off: nothing selected.
+    public func setAllSelected(_ on: Bool) {
+        guard let report, !isCleaning else { return }
+        selection = on ? report.defaultSelection() : [:]
+    }
+
+    public func selection(of row: DeveloperRow) -> DeveloperSelection {
+        row.normalized(selection[row.id] ?? .nothing)
+    }
+
+    public func checkState(of row: DeveloperRow) -> CheckState {
+        switch row.coverage(selection[row.id] ?? .nothing) {
+        case .nothing: .off
+        case .part: .mixed
+        case .whole: .on
+        }
+    }
+
+    /// A click on a row's checkbox: nothing, the stale part, all of it, and round again.
+    public func toggle(_ row: DeveloperRow) {
+        guard !isCleaning, row.blocked == nil else { return }
+        selection[row.id] = row.nextSelection(after: selection[row.id] ?? .nothing)
+        lastClean = nil
+    }
+
+    /// The size selected in one area, and the area's whole size.
+    public func figures(of group: DeveloperGroup) -> (selected: Int64, total: Int64) {
+        (group.rows.reduce(0) { $0 + $1.bytes(selection[$1.id] ?? .nothing) }, group.totalBytes)
+    }
+
+    /// Rows that hold data and are selected. The screen asks before it removes these.
+    public var selectedRowsHoldingData: [DeveloperRow] {
+        (report?.rows ?? []).filter { $0.holdsData && $0.bytes(selection[$0.id] ?? .nothing) > 0 }
+    }
+
+    /// Follows the scope set in the title bar or in Settings: the totals are worked out
+    /// again and the selection goes back to what that scope selects.
+    public func applyScope(_ new: SauberSettings.DeveloperScope) {
+        guard new != scope || report?.scope != new else { return }
+        scope = new
+        guard var updated = report, !isCleaning else { return }
+        updated.scope = new
+        updated.retotal()
+        report = updated
+        selection = updated.defaultSelection()
+    }
+
+    // MARK: - Clean
+
+    /// Removes what is selected. With `dryRun` nothing is changed. In the demo only the
+    /// model changes.
+    public func cleanSelected(dryRun: Bool) async -> CleanSummary {
+        guard let report, !isCleaning else { return .nothing }
+        let chosen = selection
+        if context.isDemo {
+            return cleanDemo(report, chosen, dryRun: dryRun)
+        }
+        if !dryRun { isCleaning = true }
+        defer {
+            if !dryRun {
+                isCleaning = false
+                isOutdated = true
+                cleanProgress = nil
+            }
+        }
+        return await DeveloperCleaner(context: context).clean(report, selection: chosen, dryRun: dryRun) { [weak self] p in
+            guard !dryRun else { return }
+            Task { @MainActor in
+                if self?.isCleaning == true { self?.cleanProgress = p }
+            }
+        }
+    }
+
+    /// The Clean button of the Developer screen: removes what is selected, then looks at
+    /// the disk again.
+    public func clean() async {
+        guard !isBusy, selectedBytes > 0 else { return }
+        let summary = await cleanSelected(dryRun: false)
+        if !context.isDemo { await scan() }
+        lastClean = summary
+    }
+
+    /// The demo's clean: the selected parts leave the model, the disk is not touched.
+    private func cleanDemo(_ report: DeveloperReport, _ chosen: [String: DeveloperSelection], dryRun: Bool) -> CleanSummary {
+        let parts = report.selectedParts(chosen)
+        let summary = CleanSummary(
+            freedBytes: parts.reduce(0) { $0 + $1.bytes }, removedItems: parts.reduce(0) { $0 + $1.items },
+            outcomes: parts.map {
+                CleanOutcome(id: $0.id, section: .developer, title: $0.title, freedBytes: $0.bytes, removedItems: $0.items)
+            },
+            seconds: 0, dryRun: dryRun)
+        guard !dryRun else { return summary }
+        let left = report.removing(partIDs: Set(parts.map(\.id)))
+        self.report = left
+        // What was selected is gone; what is left starts unselected.
+        selection = [:]
+        return summary
+    }
 }
