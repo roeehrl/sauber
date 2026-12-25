@@ -71,17 +71,20 @@ public struct TileMap: View {
     /// Tile size as a share of the distance between tiles.
     let tileRatio: CGFloat
     let cornerRatio: CGFloat
+    /// Outline of a "worth a look" tile as a share of the tile.
+    let strokeRatio: CGFloat
     let sweeping: Bool
     let label: String
 
     public init(
         _ segments: [TileSegment], rows: Int = 17, tileRatio: CGFloat = 13.0 / 16.5, cornerRatio: CGFloat = 3.2 / 13.0,
-        sweeping: Bool = false, label: String
+        strokeRatio: CGFloat = 1.4 / 13.0, sweeping: Bool = false, label: String
     ) {
         self.segments = segments
         self.rows = rows
         self.tileRatio = tileRatio
         self.cornerRatio = cornerRatio
+        self.strokeRatio = strokeRatio
         self.sweeping = sweeping
         self.label = label
     }
@@ -126,7 +129,7 @@ public struct TileMap: View {
                 case .free: ctx.fill(shape, with: .color(t.free))
                 case .pending: ctx.fill(shape, with: .color(t.keep4))
                 case .review:
-                    let sw = tile * 0.108
+                    let sw = tile * strokeRatio
                     let inner = Path(roundedRect: rect.insetBy(dx: sw / 2, dy: sw / 2), cornerRadius: max(radius - sw / 2, 0.4), style: .continuous)
                     ctx.fill(inner, with: .color(t.accentSoft))
                     ctx.stroke(inner, with: .color(t.mark), lineWidth: sw)
