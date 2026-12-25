@@ -132,6 +132,8 @@ public struct CleanEngine: Sendable {
     public let moveToTrash: @Sendable (URL) throws -> URL
     /// Whether caches are deleted or moved to the Trash, as set in Settings.
     public let cacheRemoval: @Sendable () -> SauberSettings.CacheRemoval
+    /// Paths the user excluded in Settings. Nothing at, below or around one is removed.
+    public let exclusions: @Sendable () -> [String]
 
     /// The only tools a clean may start. Commands come from Sauber's own rules, never from
     /// anything read off the disk.
@@ -143,13 +145,15 @@ public struct CleanEngine: Sendable {
     public init(
         env: SystemEnvironment, journal: TrashJournal, log: ActivityLog,
         moveToTrash: (@Sendable (URL) throws -> URL)? = nil,
-        cacheRemoval: @escaping @Sendable () -> SauberSettings.CacheRemoval = { .delete }
+        cacheRemoval: @escaping @Sendable () -> SauberSettings.CacheRemoval = { .delete },
+        exclusions: @escaping @Sendable () -> [String] = { [] }
     ) {
         self.env = env
         self.journal = journal
         self.log = log
         self.moveToTrash = moveToTrash ?? Self.systemTrash
         self.cacheRemoval = cacheRemoval
+        self.exclusions = exclusions
     }
 
     /// The real Trash, through Finder's own mechanism.
@@ -268,7 +272,12 @@ public struct CleanEngine: Sendable {
                             continue
                         }
                     }
+                    if !isTrash, let excluded = excluded(by: target) {
+                        outcome.failures.append("\(env.display(target)): left alone, \(excluded) is excluded in Settings")
+                        continue
+                    }
                     let size = FSScan.measure(target)
+                    let shown = env.display(target)
                     if dryRun {
                         outcome.freedBytes += size.bytes
                         outcome.removedItems += max(size.files, 1)
@@ -283,14 +292,23 @@ public struct CleanEngine: Sendable {
                         }
                         outcome.freedBytes += size.bytes
                         outcome.removedItems += max(size.files, 1)
-                        details.append(ActivityDetail(path: env.display(target), bytes: size.bytes))
+                        details.append(ActivityDetail(path: shown, bytes: size.bytes))
                     } catch {
-                        outcome.failures.append("\(env.display(target)): \(error.localizedDescription)")
+                        outcome.failures.append("\(shown): \(error.localizedDescription)")
                     }
                 }
             }
         }
         return outcome
+    }
+
+    /// The exclusion that covers `url` or lies inside it, as the user wrote it.
+    private func excluded(by url: URL) -> String? {
+        let path = url.standardizedFileURL.path.lowercased()
+        return exclusions().first { raw in
+            let ex = env.expand(raw).standardizedFileURL.path.lowercased()
+            return path == ex || path.hasPrefix(ex + "/") || ex.hasPrefix(path + "/")
+        }
     }
 
     private func appName(_ bundleID: String) -> String {

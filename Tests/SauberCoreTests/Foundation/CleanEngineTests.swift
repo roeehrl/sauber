@@ -55,6 +55,17 @@ import Testing
         #expect(!h.exists("Library/Caches/com.example/a.bin"))
     }
 
+    @Test func anExclusionInsideAFolderProtectsTheFolder() async throws {
+        let h = try TestHome()
+        defer { h.remove() }
+        try h.file("Library/Caches/com.example/keep/a.bin")
+        let context = h.context
+        context.settings.update { $0.exclusions = ["~/Library/Caches/com.example/keep"] }
+        let summary = await context.engine.run([request("c", [h.url("Library/Caches/com.example")], .delete)])
+        #expect(h.exists("Library/Caches/com.example/keep/a.bin"))
+        #expect(summary.outcomes.first?.failures.count == 1)
+    }
+
     @Test func cachesGoToTheTrashWhenSettingsSaySo() async throws {
         let h = try TestHome()
         defer { h.remove() }

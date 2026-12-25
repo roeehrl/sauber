@@ -137,8 +137,7 @@ struct ClearRow<Lead: View, Action: View>: View {
                     Text(title).font(.sb(13.5, .semibold)).lineLimit(1)
                     Text(detail).font(.sb(12)).foregroundStyle(t.ink3).lineLimit(1)
                 }
-                .layoutPriority(1)
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 if !size.isEmpty || !sub.isEmpty {
                     VStack(alignment: .trailing, spacing: 0) {
                         Text(size).font(.sb(14, .semibold)).foregroundStyle(strong ? t.ink : t.ink2)
@@ -180,8 +179,7 @@ struct HealthRow<Trailing: View>: View {
                         Text(title).font(.sb(13.5, .semibold)).foregroundStyle(t.ink).lineLimit(1)
                         Text(detail).font(.sb(12)).foregroundStyle(t.ink3).lineLimit(1)
                     }
-                    .layoutPriority(1)
-                    Spacer(minLength: 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     trailing
                     SBIcon(.chevron, size: 14).foregroundStyle(t.ink3)
                 }
@@ -291,7 +289,7 @@ struct OverviewReady: View {
                           action: { app.selection = .protection }) {}
             },
             footer: {
-                FooterBar("A full scan takes about a minute on this Mac. Scanning only reads; it changes nothing.")
+                FooterBar("A full scan takes about a minute on this Mac. Scanning only reads; it changes nothing.", height: 68)
             })
     }
 
@@ -357,7 +355,7 @@ struct OverviewScanning: View {
                 checkRow(false, app.protection, .shield, "Protection", demo: (.idle, "Queued"))
             },
             footer: {
-                FooterBar("You can keep working. Sauber only reads during a scan.") {
+                FooterBar("You can keep working. Sauber only reads during a scan.", height: 68) {
                     SBButton("Stop", size: .large, icon: .stop) { app.stopScan() }
                 }
             })
@@ -479,7 +477,7 @@ struct OverviewResults: View {
             footer: {
                 FooterBar(cleaning
                     ? "Clearing \(app.cleanProgress?.title ?? "")…"
-                    : "Caches and build folders are deleted. Your own files go to the Trash.") {
+                    : "Caches and build folders are deleted. Your own files go to the Trash.", height: 68) {
                     SBButton("Review everything", size: .large) { app.selection = .systemJunk }.disabled(cleaning)
                     if cleaning {
                         HStack(spacing: 10) { Spinner(size: 16); Text("Cleaning").font(.sb(14, .semibold)) }
@@ -582,7 +580,7 @@ struct OverviewDone: View {
                 }
             },
             footer: {
-                FooterBar("Sauber never empties the Trash or deletes your documents on its own.") {
+                FooterBar("Sauber never empties the Trash or deletes your documents on its own.", height: 68) {
                     SBButton("Scan again", size: .large, icon: .refresh) { app.finishClean() }
                     SBButton("Done", kind: .primary, size: .large) { app.finishClean() }
                 }
