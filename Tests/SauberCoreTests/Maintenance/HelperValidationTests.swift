@@ -38,8 +38,34 @@ import Testing
 
     // MARK: - Users
 
-    private func validator(existing: Set<UInt32>) -> HelperValidator {
-        HelperValidator(userExists: { existing.contains($0) })
+    /// A stand-in Mac on which 501 is the only administrator.
+    private func validator(existing: Set<UInt32> = [501], root: URL = URL(fileURLWithPath: "/nonexistent")) -> HelperValidator {
+        HelperValidator(root: root, userExists: { existing.contains($0) }, isAdministrator: { $0 == 501 })
+    }
+
+    private static let everyTask: [HelperTask] = [
+        .thinLocalSnapshots, .listLocalSnapshots, .flushDNSCache, .reindexSpotlight, .verifyStartupDisk,
+        .resetHomePermissions(uid: 502), .dumpBackgroundItems, .setSystemDaemon(label: "com.vendor.daemon", enabled: false),
+        .measureSystemJunk, .cleanSystemJunk, .removeSystemLeftover(path: "/Library/Caches/com.vendor.app"),
+    ]
+
+    @Test func onlyAnAdministratorIsHelped() {
+        let v = validator(existing: [501, 502])
+        for task in Self.everyTask {
+            // A standard user, and a caller nobody can name.
+            #expect(throws: HelperRejection.notAdministrator, "\(task)") { try v.check(task, callerUID: 502) }
+            #expect(throws: HelperRejection.notAdministrator, "\(task)") { try v.check(task, callerUID: nil) }
+        }
+    }
+
+    @Test func rootNeedsNoGroup() throws {
+        let nobody = HelperValidator(isAdministrator: { _ in false })
+        try nobody.checkCaller(0)
+        #expect(throws: HelperRejection.notAdministrator) { try nobody.checkCaller(501) }
+    }
+
+    @Test func anAccountThatDoesNotExistIsNoAdministrator() {
+        #expect(!AdministratorGroup.contains(4_000_000_001))
     }
 
     @Test func theCallersOwnAccountPasses() throws {
@@ -75,11 +101,52 @@ import Testing
     }
 
     @Test func tasksWithoutArgumentsPass() throws {
-        let v = validator(existing: [])
+        let v = validator()
         for task: HelperTask in [.thinLocalSnapshots, .listLocalSnapshots, .flushDNSCache, .reindexSpotlight,
                                  .verifyStartupDisk, .dumpBackgroundItems, .measureSystemJunk, .cleanSystemJunk] {
-            try v.check(task, callerUID: nil)
+            try v.check(task, callerUID: 501)
         }
+    }
+
+    // MARK: - macOS's own daemons
+
+    private func systemDaemon(_ fx: MaintenanceFixture, _ name: String, label: String) throws {
+        let file = try fx.folder("/System/Library/LaunchDaemons").appendingPathComponent(name)
+        try PropertyListSerialization.data(fromPropertyList: ["Label": label], format: .binary, options: 0).write(to: file)
+    }
+
+    @Test func aSystemDaemonWithoutApplesNameIsRefused() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        try systemDaemon(fx, "com.apple.thing.plist", label: "com.apple.thing")
+        // As on a real Mac: the file is named for something else than the label inside it.
+        try systemDaemon(fx, "ssh.plist", label: "com.openssh.sshd")
+        let v = validator(root: fx.root)
+        for label in ["com.openssh.sshd", "com.OpenSSH.sshd"] {
+            for on in [true, false] {
+                #expect(throws: HelperRejection.appleLabel(label)) {
+                    try v.check(.setSystemDaemon(label: label, enabled: on), callerUID: 501)
+                }
+            }
+        }
+        // A daemon that no file in /Library/LaunchDaemons defines still passes: apps can
+        // register theirs from inside the app.
+        try v.check(.setSystemDaemon(label: "com.vendor.daemon", enabled: false), callerUID: 501)
+    }
+
+    @Test func withoutTheSystemsLabelsNoDaemonIsSwitched() throws {
+        let fx = try MaintenanceFixture()
+        defer { fx.cleanUp() }
+        let v = validator(root: fx.root)
+        let task = HelperTask.setSystemDaemon(label: "com.vendor.daemon", enabled: false)
+        #expect(throws: HelperRejection.systemLabelsUnreadable) { try v.check(task, callerUID: 501) }
+        // There, but empty: that cannot be right either.
+        try fx.folder("/System/Library/LaunchDaemons")
+        #expect(throws: HelperRejection.systemLabelsUnreadable) { try v.check(task, callerUID: 501) }
+        // One file that cannot be read may be the one that has the label.
+        try systemDaemon(fx, "com.apple.thing.plist", label: "com.apple.thing")
+        try fx.link("/System/Library/LaunchDaemons/other.plist", to: "/nowhere")
+        #expect(throws: HelperRejection.systemLabelsUnreadable) { try v.check(task, callerUID: 501) }
     }
 
     // MARK: - Leftover paths, as text
@@ -161,7 +228,7 @@ import Testing
         defer { fx.cleanUp() }
         try fx.file("/Library/Caches/com.vendor.app/data")
         try fx.file("/Library/Caches/com.vendor.file.plist")
-        let v = HelperValidator(root: fx.root)
+        let v = validator(root: fx.root)
         _ = try v.openLeftover(place())
         _ = try v.openLeftover(place("com.vendor.file.plist"))
         try v.check(.removeSystemLeftover(path: "/Library/Caches/com.vendor.app"), callerUID: 501)
@@ -172,7 +239,7 @@ import Testing
         defer { fx.cleanUp() }
         try fx.folder("/Library/Caches")
         #expect(throws: HelperRejection.missing("/Library/Caches/com.vendor.app")) {
-            _ = try HelperValidator(root: fx.root).openLeftover(place())
+            _ = try validator(root: fx.root).openLeftover(place())
         }
     }
 
@@ -182,10 +249,10 @@ import Testing
         try fx.file("/Users/tester/Documents/thesis.txt")
         try fx.link("/Library/Caches/com.vendor.app", to: "/Users/tester/Documents")
         #expect(throws: HelperRejection.symlink("/Library/Caches/com.vendor.app")) {
-            _ = try HelperValidator(root: fx.root).openLeftover(place())
+            _ = try validator(root: fx.root).openLeftover(place())
         }
         #expect(throws: HelperRejection.symlink("/Library/Caches/com.vendor.app")) {
-            try HelperValidator(root: fx.root).check(.removeSystemLeftover(path: "/Library/Caches/com.vendor.app"), callerUID: 501)
+            try validator(root: fx.root).check(.removeSystemLeftover(path: "/Library/Caches/com.vendor.app"), callerUID: 501)
         }
     }
 
@@ -195,7 +262,7 @@ import Testing
         try fx.file("/Users/tester/Elsewhere/com.vendor.app/data")
         try fx.link("/Library/Caches", to: "/Users/tester/Elsewhere")
         #expect(throws: HelperRejection.folderNotReal("/Library/Caches")) {
-            _ = try HelperValidator(root: fx.root).openLeftover(place())
+            _ = try validator(root: fx.root).openLeftover(place())
         }
     }
 
@@ -203,7 +270,7 @@ import Testing
         let fx = try MaintenanceFixture()
         defer { fx.cleanUp() }
         #expect(throws: HelperRejection.folderNotReal("/Library/Caches")) {
-            _ = try HelperValidator(root: fx.root).openLeftover(place())
+            _ = try validator(root: fx.root).openLeftover(place())
         }
     }
 
@@ -213,7 +280,7 @@ import Testing
         try fx.folder("/Library/Caches")
         #expect(mkfifo(fx.url("/Library/Caches/com.vendor.app").path, 0o644) == 0)
         #expect(throws: HelperRejection.notFileOrFolder("/Library/Caches/com.vendor.app")) {
-            _ = try HelperValidator(root: fx.root).openLeftover(place())
+            _ = try validator(root: fx.root).openLeftover(place())
         }
     }
 }

@@ -84,8 +84,17 @@ public enum SauberBundle {
 
     /// Whether the app at `app` says it is Sauber.
     public static func isSauber(_ app: URL) -> Bool {
-        let info = NSDictionary(contentsOf: app.appendingPathComponent("Contents/Info.plist")) as? [String: Any]
-        return info?["CFBundleIdentifier"] as? String == AppInfo.bundleID
+        info(of: app)?["CFBundleIdentifier"] as? String == AppInfo.bundleID
+    }
+
+    /// The version of the app around the running program as its file says now. After an
+    /// update that is not the version this program is.
+    public static var versionOnDisk: String? {
+        url.flatMap(info(of:))?["CFBundleShortVersionString"] as? String
+    }
+
+    private static func info(of app: URL) -> [String: Any]? {
+        NSDictionary(contentsOf: app.appendingPathComponent("Contents/Info.plist")) as? [String: Any]
     }
 
     /// The program was started to show sample data (`--demo`) or to draw the screens

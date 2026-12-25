@@ -10,16 +10,25 @@ import Synchronization
 /// opens to Sauber's helper, signed by the same team as the app.
 public final class SauberHelperClient: PrivilegedHelper {
     private let requirement: String
+    /// The version of the Sauber.app this process runs from, as the disk has it now.
+    private let versionOnDisk: @Sendable () -> String?
+    /// The same, read once when the client was made at start-up.
+    private let versionAtStart: String?
 
     /// The daemon's property list inside the app.
     public static var plistName: String { AppInfo.helperLabel + ".plist" }
 
-    /// Nil unless `team` is an Apple developer team.
-    public init?(team: String) {
+    /// Nil unless `team` is an Apple developer team. Make it when the program starts: it notes
+    /// which version of the app that was.
+    public init?(
+        team: String, versionOnDisk: @escaping @Sendable () -> String? = { SauberBundle.versionOnDisk }
+    ) {
         guard let requirement = HelperSigning.requirement(team: team, identifiers: HelperSigning.helperIdentifiers) else {
             return nil
         }
         self.requirement = requirement
+        self.versionOnDisk = versionOnDisk
+        self.versionAtStart = versionOnDisk()
     }
 
     /// Whether this copy of the app carries the helper at all.
@@ -97,6 +106,11 @@ public final class SauberHelperClient: PrivilegedHelper {
     }
 
     public func run(_ task: HelperTask) async throws -> HelperReply {
+        // `sauber update` can replace the app while it is open. macOS can then no longer say
+        // who signed the running copy, and the helper refuses it.
+        guard versionOnDisk() == versionAtStart else {
+            throw HelperError.unavailable("Sauber was updated while it was open. Quit and reopen it to use the helper tool")
+        }
         switch await status() {
         case .installed:
             break

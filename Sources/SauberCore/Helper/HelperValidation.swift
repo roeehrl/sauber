@@ -1,7 +1,10 @@
+import Darwin.membership
 import Foundation
 
 /// Why the helper refuses a task.
 public enum HelperRejection: Error, Sendable, Equatable, CustomStringConvertible {
+    case notAdministrator
+    case systemLabelsUnreadable
     case badLabel(String)
     case appleLabel(String)
     case ownLabel(String)
@@ -21,6 +24,8 @@ public enum HelperRejection: Error, Sendable, Equatable, CustomStringConvertible
 
     public var description: String {
         switch self {
+        case .notAdministrator: "only an administrator of this Mac can use the helper tool"
+        case .systemLabelsUnreadable: "the labels of macOS's own daemons could not be read"
         case .badLabel(let l): "\"\(l)\" is not a launchd label"
         case .appleLabel(let l): "\(l) belongs to macOS and is left alone"
         case .ownLabel(let l): "\(l) is part of Sauber"
@@ -48,13 +53,17 @@ public struct HelperValidator: Sendable {
     /// "/" in the helper. In tests, a folder that stands in for it.
     public var root: URL
     public var userExists: @Sendable (UInt32) -> Bool
+    /// Whether an account is an administrator of this Mac.
+    public var isAdministrator: @Sendable (UInt32) -> Bool
 
     public init(
         root: URL = URL(fileURLWithPath: "/"),
-        userExists: @escaping @Sendable (UInt32) -> Bool = { getpwuid($0) != nil }
+        userExists: @escaping @Sendable (UInt32) -> Bool = { getpwuid($0) != nil },
+        isAdministrator: @escaping @Sendable (UInt32) -> Bool = { AdministratorGroup.contains($0) }
     ) {
         self.root = root
         self.userExists = userExists
+        self.isAdministrator = isAdministrator
     }
 
     /// The only folders a leftover may be removed from, and only as a direct child.
@@ -71,9 +80,10 @@ public struct HelperValidator: Sendable {
     /// Accounts below this number belong to macOS.
     public static let firstUserID: UInt32 = 500
 
-    /// Throws unless the task's arguments are ones the helper acts on. `callerUID` is the
-    /// user at the other end of the connection.
+    /// Throws unless the one who asks may use the helper and the task's arguments are ones it
+    /// acts on. `callerUID` is the user at the other end of the connection.
     public func check(_ task: HelperTask, callerUID: UInt32?) throws {
+        try checkCaller(callerUID)
         switch task {
         case .thinLocalSnapshots, .listLocalSnapshots, .flushDNSCache, .reindexSpotlight, .verifyStartupDisk,
              .dumpBackgroundItems, .measureSystemJunk, .cleanSystemJunk:
@@ -82,6 +92,7 @@ public struct HelperValidator: Sendable {
             try checkUser(uid, callerUID: callerUID)
         case .setSystemDaemon(let label, _):
             try Self.checkLabel(label)
+            try checkIsNotSystemDaemon(label)
         case .removeSystemLeftover(let path):
             let place = try Self.checkLeftoverPath(path)
             _ = try openLeftover(place)
@@ -101,7 +112,44 @@ public struct HelperValidator: Sendable {
         if isOwn(label) { throw HelperRejection.ownLabel(label) }
     }
 
+    /// macOS's own daemons do not all have a label that starts with "com.apple": remote login
+    /// is "com.openssh.sshd" and printing "org.cups.cupsd". Every label that a property list
+    /// in /System/Library/LaunchDaemons names is refused. If those cannot be read there is no
+    /// telling whose the label is, so that is a refusal too.
+    public func checkIsNotSystemDaemon(_ label: String) throws {
+        guard let folder = SecureFolder.open("/System/Library/LaunchDaemons", below: root) else {
+            throw HelperRejection.systemLabelsUnreadable
+        }
+        let files = folder.names().filter { $0.hasSuffix(".plist") }
+        // macOS always has daemons, so an empty list is not an answer.
+        guard !files.isEmpty else { throw HelperRejection.systemLabelsUnreadable }
+        let wanted = label.lowercased()
+        for file in files {
+            if file.lowercased() == wanted + ".plist" { throw HelperRejection.appleLabel(label) }
+            guard let data = folder.contents(of: file, limit: Self.largestPropertyList) else {
+                throw HelperRejection.systemLabelsUnreadable
+            }
+            if Self.label(in: data)?.lowercased() == wanted { throw HelperRejection.appleLabel(label) }
+        }
+    }
+
+    /// Property lists of launchd jobs are small. Anything bigger than this is not one.
+    static let largestPropertyList = 1 << 20
+
+    /// The label a launchd property list gives its job.
+    static func label(in propertyList: Data) -> String? {
+        let object = try? PropertyListSerialization.propertyList(from: propertyList, format: nil)
+        return (object as? [String: Any])?["Label"] as? String
+    }
+
     // MARK: - Users
+
+    /// The helper's Mach service can be reached from every account on the Mac. What it does
+    /// is what macOS asks an administrator's password for, so it works for administrators
+    /// only. A caller that cannot be named is not one.
+    public func checkCaller(_ uid: UInt32?) throws {
+        guard let uid, uid == 0 || isAdministrator(uid) else { throw HelperRejection.notAdministrator }
+    }
 
     /// A user whose home folder may be reset: a real account, not a system one, and the
     /// one who is asking.
@@ -191,5 +239,23 @@ public struct HelperValidator: Sendable {
 
     private static func isLabelByte(_ b: UInt8) -> Bool {
         isLetterOrDigit(b) || b == 46 || b == 45 || b == 95
+    }
+}
+
+/// The group macOS keeps its administrators in.
+public enum AdministratorGroup {
+    /// The group "admin" has this number on every Mac.
+    static let groupID: gid_t = 80
+
+    /// Whether an account is in the group, directly or through another group. An account that
+    /// cannot be looked up is not.
+    public static func contains(_ uid: UInt32) -> Bool {
+        var user = [UInt8](repeating: 0, count: 16)
+        var group = [UInt8](repeating: 0, count: 16)
+        var isMember: Int32 = 0
+        guard mbr_uid_to_uuid(uid, &user) == 0, mbr_gid_to_uuid(groupID, &group) == 0,
+              mbr_check_membership(&user, &group, &isMember) == 0
+        else { return false }
+        return isMember == 1
     }
 }
