@@ -230,6 +230,11 @@ public struct CleanEngine: Sendable {
                 outcome.skipped = "\(tool) is not installed"
                 return outcome
             }
+            // The tool knows nothing about exclusions, so it may not run on a folder with one.
+            if request.paths.contains(where: { SettingsPaths.touchesExclusion($0, exclusions: exclusions(), env: env) }) {
+                outcome.skipped = "Settings excludes something in it"
+                return outcome
+            }
             let before = request.paths.reduce(FSMeasure.zero) { var m = $0; m.add(FSScan.measure($1)); return m }
             if dryRun {
                 outcome.freedBytes = before.bytes
@@ -237,7 +242,8 @@ public struct CleanEngine: Sendable {
                 return outcome
             }
             do {
-                let result = try await ProcessRunner.run(exe, arguments, timeout: 900)
+                let result = try await ProcessRunner.run(
+                    exe, arguments, currentDirectory: URL(fileURLWithPath: "/"), timeout: 900)
                 if !result.ok {
                     outcome.failures.append("\(tool) ended with status \(result.status): \(result.errorText.prefix(300))")
                 }
@@ -272,8 +278,8 @@ public struct CleanEngine: Sendable {
                             continue
                         }
                     }
-                    if !isTrash, let excluded = excluded(by: target) {
-                        outcome.failures.append("\(env.display(target)): left alone, \(excluded) is excluded in Settings")
+                    if !isTrash, SettingsPaths.touchesExclusion(target, exclusions: exclusions(), env: env) {
+                        outcome.failures.append("\(env.display(target)): left alone, Settings excludes it or something in it")
                         continue
                     }
                     let size = FSScan.measure(target)
@@ -302,21 +308,14 @@ public struct CleanEngine: Sendable {
         return outcome
     }
 
-    /// The exclusion that covers `url` or lies inside it, as the user wrote it.
-    private func excluded(by url: URL) -> String? {
-        let path = url.standardizedFileURL.path.lowercased()
-        return exclusions().first { raw in
-            let ex = env.expand(raw).standardizedFileURL.path.lowercased()
-            return path == ex || path.hasPrefix(ex + "/") || ex.hasPrefix(path + "/")
-        }
-    }
-
     private func appName(_ bundleID: String) -> String {
         let known = [
             "com.apple.dt.Xcode": "Xcode", "com.apple.Safari": "Safari", "com.google.Chrome": "Google Chrome",
             "org.mozilla.firefox": "Firefox", "com.microsoft.edgemac": "Microsoft Edge", "company.thebrowser.Browser": "Arc",
             "com.google.android.studio": "Android Studio", "com.apple.iphonesimulator": "Simulator",
             "com.docker.docker": "Docker", "com.brave.Browser": "Brave",
+            "org.mozilla.firefoxdeveloperedition": "Firefox Developer Edition", "org.mozilla.nightly": "Firefox Nightly",
+            "com.vivaldi.Vivaldi": "Vivaldi", "com.operasoftware.Opera": "Opera", "org.chromium.Chromium": "Chromium",
         ]
         return known[bundleID] ?? bundleID.split(separator: ".").last.map(String.init) ?? bundleID
     }

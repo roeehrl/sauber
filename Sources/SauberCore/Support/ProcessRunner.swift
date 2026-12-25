@@ -84,6 +84,8 @@ public enum ProcessRunner {
             path.append(dir)
         }
         env["PATH"] = path.joined(separator: ":")
+        // Finder gives none either, and some tools (CocoaPods) refuse to work without UTF-8.
+        if env["LANG"] == nil { env["LANG"] = "en_US.UTF-8" }
         return env
     }()
 

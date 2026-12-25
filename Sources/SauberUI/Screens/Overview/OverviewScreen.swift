@@ -535,7 +535,7 @@ struct OverviewDone: View {
             tools: {},
             hero: {
                 OverviewHero(eyebrow: "Finished in \(Fmt.count(max(Int(s.seconds.rounded()), 1), "second"))") {
-                    (Text("Sauber") + Text(".").foregroundStyle(t.accentText))
+                    Text("Sauber\(Text(".").foregroundStyle(t.accentText))")
                         .font(.sb(60, .semibold)).kerning(-2.4).lineLimit(1).fixedSize()
                     Tagline(text: "\(app.size(freed)) cleared")
                 } sub: {
@@ -568,7 +568,7 @@ struct OverviewDone: View {
             },
             right: {
                 SmallPanelHeader("Next")
-                let more = max(app.developer.totals.foundBytes - s.freed(in: .developer), 0)
+                let more = max(app.developerFoundBeforeClean - s.freed(in: .developer), 0)
                 HealthRow(first: true, icon: .code, title: "\(app.size(more)) more in Developer",
                           detail: "Fresh build folders and idle container disks", action: { app.selection = .developer }) {}
                 HealthRow(first: false, icon: .archive, title: "\(app.size(app.largeFiles.totals.foundBytes)) in Large & Old Files",

@@ -513,7 +513,7 @@ import Testing
         let fx = try SystemJunkFixture()
         defer { fx.remove() }
         try fx.file("~/Library/Logs/Big App/a.log", bytes: big)
-        let helper = RecordingHelper(measured: 123_000_000, cleared: 120_000_000)
+        let helper = JunkRecordingHelper(measured: 123_000_000, cleared: 120_000_000)
         let context = fx.context(helper: helper)
         let scanner = SystemJunkScanner(context: context)
 
@@ -546,7 +546,7 @@ import Testing
     @Test func theHelperIsNotAskedToClearAroundAnExclusion() async throws {
         let fx = try SystemJunkFixture()
         defer { fx.remove() }
-        let helper = RecordingHelper(measured: 123_000_000, cleared: 120_000_000)
+        let helper = JunkRecordingHelper(measured: 123_000_000, cleared: 120_000_000)
         let context = fx.context(helper: helper)
         let scanner = SystemJunkScanner(context: context)
         let before = await scanner.scan()
@@ -563,11 +563,11 @@ import Testing
     @Test func aHelperThatFailsLeavesTheRowOutOrSaysSo() async throws {
         let fx = try SystemJunkFixture()
         defer { fx.remove() }
-        let silent = RecordingHelper(measured: 0, cleared: 0)
+        let silent = JunkRecordingHelper(measured: 0, cleared: 0)
         let none = await SystemJunkScanner(context: fx.context(helper: silent)).scan()
         #expect(none.items.isEmpty)
 
-        let broken = RecordingHelper(measured: 50_000_000, cleared: 0, failsToClean: true)
+        let broken = JunkRecordingHelper(measured: 50_000_000, cleared: 0, failsToClean: true)
         let scanner = SystemJunkScanner(context: fx.context(helper: broken))
         let report = await scanner.scan()
         let system = try #require(report.items.first { $0.source == .helper })
@@ -594,7 +594,7 @@ import Testing
 
 /// A stand-in root helper that is installed, answers the two system junk tasks and notes
 /// what it was asked to do.
-private actor RecordingHelper: PrivilegedHelper {
+private actor JunkRecordingHelper: PrivilegedHelper {
     private(set) var tasks: [HelperTask] = []
     private let measured: Int64
     private let cleared: Int64

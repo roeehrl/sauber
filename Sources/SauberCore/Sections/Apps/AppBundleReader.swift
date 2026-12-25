@@ -19,7 +19,7 @@ public struct AppBundleInfo: Sendable, Equatable {
 }
 
 /// Who signed an app.
-public struct AppSignature: Sendable, Equatable {
+public struct AppSigner: Sendable, Equatable {
     public var teamID: String?
     /// The organisation on the signing certificate: "Google LLC".
     public var organization: String?
@@ -133,7 +133,7 @@ public enum AppBundleReader {
 
     /// Who signed the app, read with the Security framework. The signature is read, not
     /// verified: this is for showing a name, never for deciding what is safe.
-    public static func signature(_ url: URL) -> AppSignature? {
+    public static func signature(_ url: URL) -> AppSigner? {
         var code: SecStaticCode?
         guard SecStaticCodeCreateWithPath(url as CFURL, SecCSFlags(), &code) == errSecSuccess, let code else { return nil }
         var raw: CFDictionary?
@@ -141,7 +141,7 @@ public enum AppBundleReader {
               let info = raw as? [String: Any]
         else { return nil }
 
-        var signature = AppSignature(teamID: info[kSecCodeInfoTeamIdentifier as String] as? String)
+        var signature = AppSigner(teamID: info[kSecCodeInfoTeamIdentifier as String] as? String)
         if let chain = info[kSecCodeInfoCertificates as String] as? [SecCertificate], let leaf = chain.first {
             signature.summary = SecCertificateCopySubjectSummary(leaf) as String?
             signature.organization = organization(of: leaf)
@@ -164,7 +164,7 @@ public enum AppBundleReader {
     }
 
     /// The name to show for whoever made the app.
-    public static func vendor(bundleID: String, hasStoreReceipt: Bool, signature: AppSignature?) -> String {
+    public static func vendor(bundleID: String, hasStoreReceipt: Bool, signature: AppSigner?) -> String {
         if isAppleID(bundleID) { return "Apple" }
         if let org = signature?.organization, !org.isEmpty, !isAppleSigner(org) { return shortCompany(org) }
         if let summary = signature?.summary, let name = developerName(inSummary: summary) { return shortCompany(name) }

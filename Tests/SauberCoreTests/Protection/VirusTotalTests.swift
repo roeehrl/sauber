@@ -4,7 +4,7 @@ import Testing
 @testable import SauberCore
 
 /// A clock the test moves: sleeping only advances it.
-private final class TestClock: Sendable {
+private final class ManualClock: Sendable {
     private let time = Mutex(Date(timeIntervalSince1970: 1_800_000_000))
 
     var now: Date { time.withLock { $0 } }
@@ -13,11 +13,11 @@ private final class TestClock: Sendable {
 
 /// Stands in for VirusTotal: answers from a table and notes when it was asked.
 private final class StubFetcher: VirusTotalFetching {
-    let clock: TestClock
+    let clock: ManualClock
     let answers: [String: VirusTotalResponse]
-    let asked = Recorder<(hash: String, key: String, at: Date)>()
+    let asked = ValueLog<(hash: String, key: String, at: Date)>()
 
-    init(clock: TestClock, answers: [String: VirusTotalResponse] = [:]) {
+    init(clock: ManualClock, answers: [String: VirusTotalResponse] = [:]) {
         self.clock = clock
         self.answers = answers
     }
@@ -60,7 +60,7 @@ private final class StubFetcher: VirusTotalFetching {
     }
 
     @Test func staysUnderFourLookupsAMinute() async {
-        let clock = TestClock()
+        let clock = ManualClock()
         let fetcher = StubFetcher(clock: clock)
         let client = VirusTotalClient(apiKey: "test-key", fetcher: fetcher, now: { clock.now }, sleep: { clock.advance($0) })
 
@@ -81,7 +81,7 @@ private final class StubFetcher: VirusTotalFetching {
     }
 
     @Test func asksOnlyOnceAboutTheSameFile() async {
-        let clock = TestClock()
+        let clock = ManualClock()
         let fetcher = StubFetcher(clock: clock, answers: [hash(7): stats(malicious: 3, undetected: 60)])
         let client = VirusTotalClient(apiKey: "k", fetcher: fetcher, now: { clock.now }, sleep: { clock.advance($0) })
         let first = await client.lookup(sha256: hash(7).uppercased())
@@ -92,7 +92,7 @@ private final class StubFetcher: VirusTotalFetching {
     }
 
     @Test func sendsNothingButAHash() async throws {
-        let clock = TestClock()
+        let clock = ManualClock()
         let fetcher = StubFetcher(clock: clock)
         let client = VirusTotalClient(apiKey: "k", fetcher: fetcher, now: { clock.now }, sleep: { clock.advance($0) })
 

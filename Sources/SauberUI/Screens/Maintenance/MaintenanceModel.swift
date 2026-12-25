@@ -13,6 +13,7 @@ public final class MaintenanceModel: SectionModel {
 
     /// Tasks that are running right now.
     public private(set) var running: Set<MaintenanceTaskID> = []
+    public var isWorking: Bool { !running.isEmpty }
     /// Why a task's last run failed or did not start, shown on its row until it runs again.
     public private(set) var problems: [MaintenanceTaskID: String] = [:]
     /// The helper is being installed or removed.

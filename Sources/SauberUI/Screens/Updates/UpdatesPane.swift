@@ -79,7 +79,7 @@ private struct UpdateHead: View {
         let m = app.updates
         let face = Face(m, cleaning: app.phase == .cleaning)
         HStack(spacing: 14) {
-            UpdateAppMark(size: 44)
+            AppMark(size: 44)
             VStack(alignment: .leading, spacing: 0) {
                 Text(face.title).font(.sb(15, .semibold)).kerning(-0.15).lineLimit(1)
                     .frame(minHeight: 20)
@@ -400,7 +400,9 @@ private struct UpdateDailyCheckGroup: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title).font(.sb(13, .medium)).lineLimit(1).frame(minHeight: 17)
-                    Text("Only the release list is fetched; nothing about you is sent.")
+                    Text(app.context.isDemo
+                        ? "Only the release list is fetched; nothing about you is sent."
+                        : "Only the release list is fetched. The repository is private, so the check is signed in as you.")
                         .font(.sb(12)).foregroundStyle(t.ink3).lineLimit(2).frame(minHeight: 17)
                 }
                 Spacer(minLength: 0)
@@ -468,40 +470,3 @@ private struct UpdateTokenGroup: View {
 }
 
 // MARK: - The app's mark
-
-/// Sauber's icon, drawn: a graphite tile grid with one diagonal wiped clean. Its colours
-/// are the icon's own and stay the same in light and dark, like the icon in the Dock.
-struct UpdateAppMark: View {
-    let size: CGFloat
-
-    var body: some View {
-        Canvas { ctx, s in
-            let side = s.width
-            let corner = side * 0.225
-            let frame = CGRect(origin: .zero, size: s)
-            ctx.fill(
-                Path(roundedRect: frame, cornerRadius: corner, style: .continuous),
-                with: .linearGradient(
-                    Gradient(colors: [.hex(0x2B3036), .hex(0x131517)]),
-                    startPoint: .zero, endPoint: CGPoint(x: 0, y: side)))
-            ctx.stroke(
-                Path(roundedRect: frame.insetBy(dx: 0.5, dy: 0.5), cornerRadius: corner - 0.5, style: .continuous),
-                with: .color(.white.opacity(0.12)), lineWidth: 1)
-            let count = 5
-            let pad = side * 0.175
-            let gap = side * 0.034
-            let tile = (side - 2 * pad - CGFloat(count - 1) * gap) / CGFloat(count)
-            for row in 0..<count {
-                for column in 0..<count {
-                    let diagonal = row + column
-                    let fill: Color = diagonal < count - 1 ? .hex(0x56606A) : diagonal == count - 1 ? .hex(0x3EDDB8) : .white.opacity(0.10)
-                    let rect = CGRect(
-                        x: pad + CGFloat(column) * (tile + gap), y: pad + CGFloat(row) * (tile + gap), width: tile, height: tile)
-                    ctx.fill(Path(roundedRect: rect, cornerRadius: tile * 0.26), with: .color(fill))
-                }
-            }
-        }
-        .frame(width: size, height: size)
-        .accessibilityLabel("Sauber app icon")
-    }
-}

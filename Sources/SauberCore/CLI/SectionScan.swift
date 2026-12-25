@@ -86,12 +86,21 @@ public struct ScanOutcome: Sendable {
     public var result: ScanResult
     /// One request for everything the scanned sections select without being asked.
     public var cleanRequests: [CleanRequest]
+    /// Cleans a section does itself, because it checks more right before it removes things
+    /// than the engine can (a build that has started, an app opened since the scan).
+    public var cleaners: [SectionCleaner]
 
-    public init(result: ScanResult, cleanRequests: [CleanRequest] = []) {
+    public init(result: ScanResult, cleanRequests: [CleanRequest] = [], cleaners: [SectionCleaner] = []) {
         self.result = result
         self.cleanRequests = cleanRequests
+        self.cleaners = cleaners
     }
+
+    public var hasSomethingToClean: Bool { !cleanRequests.isEmpty || !cleaners.isEmpty }
 }
+
+/// Cleans what a section selected, or with `true` only says what that would free.
+public typealias SectionCleaner = @Sendable (_ dryRun: Bool) async -> CleanSummary
 
 /// Runs the sections' scanners side by side. Reads only.
 public enum SectionScan {
@@ -108,14 +117,14 @@ public enum SectionScan {
         progress: @escaping @Sendable (String) -> Void = { _ in }
     ) async -> ScanOutcome {
         let started = Date()
-        let found = await withTaskGroup(of: (SectionID, SectionSummary, [CleanRequest])?.self) { group in
+        let found = await withTaskGroup(of: (SectionID, SectionSummary, SectionCleaner?)?.self) { group in
             for section in sections {
                 group.addTask {
-                    guard let (summary, requests) = await scan(section, context: context, progress: progress) else { return nil }
-                    return (section, summary, requests)
+                    guard let (summary, cleaner) = await scan(section, context: context, progress: progress) else { return nil }
+                    return (section, summary, cleaner)
                 }
             }
-            var parts: [SectionID: (SectionSummary, [CleanRequest])] = [:]
+            var parts: [SectionID: (SectionSummary, SectionCleaner?)] = [:]
             for await part in group {
                 if let part { parts[part.0] = (part.1, part.2) }
             }
@@ -128,29 +137,60 @@ public enum SectionScan {
         let result = ScanResult(
             date: context.env.now(), seconds: seconds,
             volume: VolumeInfo.startup(context.env), sections: ordered.map(\.0))
-        return ScanOutcome(result: result, cleanRequests: ordered.flatMap(\.1))
+        return ScanOutcome(result: result, cleaners: ordered.compactMap(\.1))
     }
 
     private static func scan(
         _ section: SectionID, context: AppContext, progress: @escaping @Sendable (String) -> Void
-    ) async -> (SectionSummary, [CleanRequest])? {
+    ) async -> (SectionSummary, SectionCleaner?)? {
         switch section {
         case .systemJunk:
-            let report = await SystemJunkScanner(context: context).scan(progress: progress)
-            return (SectionSummary(report), report.defaultCleanRequests())
+            let scanner = SystemJunkScanner(context: context)
+            let report = await scanner.scan(progress: progress)
+            let rows = report.items.filter(\.selected)
+            guard !rows.isEmpty else { return (SectionSummary(report), nil) }
+            let cleaner: SectionCleaner = { dryRun in
+                await cleanSystemJunk(rows, scanner: scanner, context: context, dryRun: dryRun)
+            }
+            return (SectionSummary(report), cleaner)
         case .developer:
             let report = await DeveloperScanner(context: context).scan(progress: progress)
-            return (SectionSummary(report), report.defaultCleanRequests())
+            let selection = report.defaultSelection()
+            guard !report.selectedParts(selection).isEmpty else { return (SectionSummary(report), nil) }
+            let cleaner: SectionCleaner = { dryRun in
+                await DeveloperCleaner(context: context).clean(report, selection: selection, dryRun: dryRun)
+            }
+            return (SectionSummary(report), cleaner)
         case .largeFiles:
-            return (SectionSummary(await LargeFilesScanner(context: context).scan(progress: progress)), [])
+            return (SectionSummary(await LargeFilesScanner(context: context).scan(progress: progress)), nil)
         case .applications:
-            return (SectionSummary(await ApplicationsScanner(context: context).scan(progress: progress)), [])
+            return (SectionSummary(await ApplicationsScanner(context: context).scan(progress: progress)), nil)
         case .startup:
-            return (SectionSummary(await StartupScanner(context: context).scan(progress: progress)), [])
+            return (SectionSummary(await StartupScanner(context: context).scan(progress: progress)), nil)
         case .protection:
-            return (SectionSummary(await ProtectionScanner(context: context).scan(progress: progress)), [])
+            return (SectionSummary(await ProtectionScanner(context: context).scan(progress: progress)), nil)
         case .overview, .duplicates, .maintenance, .diskMap:
             return nil
         }
+    }
+
+    /// The same steps as the app's Clean button: ask again which apps are open, leave out
+    /// what a running program uses, and let the helper clear the system's own folders.
+    private static func cleanSystemJunk(
+        _ rows: [SystemJunkItem], scanner: SystemJunkScanner, context: AppContext, dryRun: Bool
+    ) async -> CleanSummary {
+        let plan = await scanner.cleanRequests(for: rows)
+        let (free, held) = InUse.check(
+            plan.requests, running: await InUse.runningCommands(context.env), env: context.env)
+        var summary = await context.engine.run(free, dryRun: dryRun, logTitle: "Clean System Junk")
+        summary.outcomes += plan.held + held
+        for row in rows where row.source == .helper {
+            if Task.isCancelled { break }
+            let outcome = await scanner.cleanSystemFolders(row, dryRun: dryRun)
+            summary.freedBytes += outcome.freedBytes
+            summary.removedItems += outcome.removedItems
+            summary.outcomes.append(outcome)
+        }
+        return summary
     }
 }

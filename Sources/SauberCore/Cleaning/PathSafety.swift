@@ -57,6 +57,16 @@ public struct PathSafety: Sendable {
         // Emptying a link would empty whatever it points to, wherever that is.
         if method == .deleteContents, FSScan.isSymlink(std) { throw SafetyError.leavesItsFolder(path) }
 
+        // Below home, no folder on the way may be a link. It could lead to other folders of
+        // the user's that the path does not show.
+        if let rel = relative(std, to: env.home), rel.count > 1 {
+            var step = env.home
+            for part in rel.dropLast() {
+                step.appendPathComponent(part)
+                if FSScan.isSymlink(step) { throw SafetyError.leavesItsFolder(path) }
+            }
+        }
+
         // The folder the thing is in must really be where its path says: a link on the way
         // may not lead out of the places Sauber cleans. The last part is never followed.
         let parent = std.deletingLastPathComponent().resolvingSymlinksInPath()

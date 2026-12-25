@@ -42,7 +42,7 @@ import Testing
         try f.app("Plain", id: "org.example.plain")
         let probes = ApplicationsProbes(signature: { url in
             url.lastPathComponent == "Signed.app"
-                ? AppSignature(teamID: "ABCDE12345", organization: "Example Software LLC", summary: nil) : nil
+                ? AppSigner(teamID: "ABCDE12345", organization: "Example Software LLC", summary: nil) : nil
         })
 
         let report = await scan(f.context(), probes)

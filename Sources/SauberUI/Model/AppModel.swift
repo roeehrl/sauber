@@ -43,6 +43,9 @@ public final class AppModel {
     public let access: AccessModel
 
     private var scanTask: Task<Void, Never>?
+    @ObservationIgnored private var hasStarted = false
+    /// What Developer had found when the last clean began, for "more in Developer".
+    public private(set) var developerFoundBeforeClean: Int64 = 0
     private var scanStarted: Date?
     private var lastScanSeconds: Double
 
@@ -63,6 +66,28 @@ public final class AppModel {
         self.stats = StatsModel(context: context)
         self.access = AccessModel(context: context)
         self.lastScanSeconds = Self.readLastScanSeconds(context) ?? 60
+        updates.settings = settings
+        updates.isBusy = { [weak self] in self?.isBusy ?? false }
+    }
+
+    /// The sections in the order of the sidebar.
+    public var sections: [any SectionModel] { SectionID.allCases.compactMap(model(for:)) }
+
+    /// Something is being scanned, removed or changed. An update waits for it, and closing
+    /// the last window does not end the app.
+    public var isBusy: Bool {
+        phase == .scanning || phase == .cleaning || sections.contains { $0.isWorking }
+    }
+
+    /// What runs once when the app starts, whether or not a window is open.
+    public func start() async {
+        guard !context.isDemo, !hasStarted else { return }
+        hasStarted = true
+        beginFirstRun()
+        await context.log.prune(olderThanDays: settings.value.logRetentionDays)
+        // After an update the helper that is running is still the old one.
+        _ = await HelperRefresh.refreshIfOutdated(context.helper)
+        await updates.start()
     }
 
     // MARK: - What the Overview shows
@@ -168,6 +193,7 @@ public final class AppModel {
     /// Removes what is selected in the cleaning sections.
     public func cleanSelected() async {
         guard phase == .results, safeBytes > 0 else { return }
+        developerFoundBeforeClean = developer.totals.foundBytes
         freeBeforeClean = volume.freeBytes
         if context.isDemo {
             loadDemo(.done)
@@ -223,6 +249,7 @@ public final class AppModel {
             break
         case .done:
             freeBeforeClean = volume.freeBytes
+            developerFoundBeforeClean = developer.totals.foundBytes
             let dev = developer.selectedBytes, junk = systemJunk.selectedBytes
             cleanSummary = CleanSummary(
                 freedBytes: dev + junk, removedItems: developer.selectedItems + systemJunk.selectedItems,

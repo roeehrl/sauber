@@ -193,7 +193,7 @@ import Testing
                 SystemProtection(.securityUpdates, .on), SystemProtection(.firewall, .unknown),
             ],
             wifi: ["Home", "Office"])
-        let said = Recorder<String>()
+        let said = ValueLog<String>()
         let report = await ProtectionScanner(context: fx.context, probes: probes).scan { said.add($0) }
 
         #expect(report.checkedAt == now)
@@ -216,9 +216,9 @@ import Testing
     }
 
     @Test func theDemoScanTouchesNothing() async {
-        let asked = Recorder<String>()
+        let asked = ValueLog<String>()
         struct Tripwire: CodeSignatureChecking {
-            let asked: Recorder<String>
+            let asked: ValueLog<String>
             func check(_ app: URL) -> AppSignature {
                 asked.add(app.path)
                 return AppSignature(path: app.path, name: "x", kind: .broken)

@@ -28,6 +28,7 @@ public final class SystemJunkModel: CleaningSectionModel {
     public var query = ""
 
     public private(set) var isCleaning = false
+    public var isWorking: Bool { isCleaning }
     public private(set) var cleanProgress: CleanProgress?
     /// What the last clean from this screen did, for the line at the foot.
     public private(set) var lastClean: CleanSummary?

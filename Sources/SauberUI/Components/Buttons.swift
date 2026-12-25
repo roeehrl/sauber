@@ -35,7 +35,7 @@ public struct SBButton: View {
             }
             .frame(maxWidth: expands ? .infinity : nil)
         }
-        .buttonStyle(SBButtonStyle(kind: kind, size: size))
+        .buttonStyle(SBButtonStyle(kind: kind, size: size, padding: expands ? 8 : nil))
         .fixedSize(horizontal: !expands, vertical: true)
     }
 }
@@ -45,10 +45,13 @@ public struct SBButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
     let kind: SBButton.Kind
     let size: SBButton.Size
+    /// Space beside the label, when it differs from the size's own.
+    let padding: CGFloat?
 
-    public init(kind: SBButton.Kind = .glass, size: SBButton.Size = .medium) {
+    public init(kind: SBButton.Kind = .glass, size: SBButton.Size = .medium, padding: CGFloat? = nil) {
         self.kind = kind
         self.size = size
+        self.padding = padding
     }
 
     public func makeBody(configuration: Configuration) -> some View {
@@ -67,7 +70,7 @@ public struct SBButtonStyle: ButtonStyle {
         configuration.label
             .font(.sb(fs, kind == .primary ? .semibold : fw))
             .foregroundStyle(fg)
-            .padding(.horizontal, px)
+            .padding(.horizontal, padding ?? px)
             .frame(height: h)
             .background(bg, in: Capsule(style: .circular))
             .overlay(Capsule(style: .circular).strokeBorder(border, lineWidth: 1))

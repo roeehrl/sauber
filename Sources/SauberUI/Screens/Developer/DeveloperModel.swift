@@ -16,6 +16,7 @@ public final class DeveloperModel: CleaningSectionModel {
     public private(set) var scope: SauberSettings.DeveloperScope
     /// True while a clean started here or from the Overview is running.
     public private(set) var isCleaning = false
+    public var isWorking: Bool { isCleaning }
     public private(set) var cleanProgress: CleanProgress?
     /// Something was removed since the last scan, so the rows no longer say what is there.
     public private(set) var isOutdated = false

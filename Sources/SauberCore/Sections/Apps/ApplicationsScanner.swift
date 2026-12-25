@@ -9,7 +9,7 @@ public struct ApplicationsProbes: Sendable {
     /// When the app arrived on this Mac.
     public var dateAdded: @Sendable (URL) -> Date?
     /// Who signed the app.
-    public var signature: @Sendable (URL) -> AppSignature?
+    public var signature: @Sendable (URL) -> AppSigner?
     /// Whether macOS knows an app with this bundle ID anywhere.
     public var isRegistered: @Sendable (String) -> Bool
     /// Fetches an address for the update check. Nil: no network is used.
@@ -26,7 +26,7 @@ public struct ApplicationsProbes: Sendable {
     public init(
         lastUsed: @escaping @Sendable (URL) -> Date? = { _ in nil },
         dateAdded: @escaping @Sendable (URL) -> Date? = { _ in nil },
-        signature: @escaping @Sendable (URL) -> AppSignature? = { _ in nil },
+        signature: @escaping @Sendable (URL) -> AppSigner? = { _ in nil },
         isRegistered: @escaping @Sendable (String) -> Bool = { _ in false },
         fetch: (@Sendable (URL) async throws -> Data)? = nil,
         brewOutdated: (@Sendable () async -> Data?)? = nil,

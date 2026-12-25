@@ -27,6 +27,7 @@ public final class LargeFilesModel: CleaningSectionModel {
 
     /// True while files are being moved to the Trash.
     public private(set) var isCleaning = false
+    public var isWorking: Bool { isCleaning }
     /// What the last move to the Trash did, for the line at the foot of the screen.
     public private(set) var lastResult: String?
     /// The sample ticks from the mockup have been applied since the sample data was loaded.

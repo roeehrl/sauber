@@ -32,6 +32,12 @@ public protocol SectionModel: AnyObject, Sendable {
     func scan() async
     /// Fills the section with the sample data from the mockups.
     func loadDemo()
+    /// The section is removing or changing something right now, so an update has to wait.
+    var isWorking: Bool { get }
+}
+
+public extension SectionModel {
+    var isWorking: Bool { false }
 }
 
 /// A section whose findings can be removed.

@@ -41,6 +41,7 @@ public final class DuplicatesModel: SectionModel {
 
     /// True while copies are being moved to the Trash.
     public private(set) var isCleaning = false
+    public var isWorking: Bool { isCleaning }
     /// What the last move to the Trash, or a stopped scan, has to say.
     public private(set) var lastResult: String?
     private var scanTask: Task<Void, Never>?

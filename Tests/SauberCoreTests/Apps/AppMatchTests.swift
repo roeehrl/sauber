@@ -92,10 +92,10 @@ import Testing
     }
 
     @Test func theVendorComesFromTheSignatureOrTheStore() {
-        let google = AppSignature(teamID: "EQHXZ8M8AV", organization: "Google LLC", summary: "Developer ID Application: Google LLC (EQHXZ8M8AV)")
+        let google = AppSigner(teamID: "EQHXZ8M8AV", organization: "Google LLC", summary: "Developer ID Application: Google LLC (EQHXZ8M8AV)")
         #expect(AppBundleReader.vendor(bundleID: "com.google.Chrome", hasStoreReceipt: false, signature: google) == "Google")
         #expect(AppBundleReader.vendor(bundleID: "com.apple.iMovieApp", hasStoreReceipt: true, signature: nil) == "Apple")
-        let store = AppSignature(teamID: "57T9237FN3", organization: "Apple Inc.", summary: "Apple Mac OS Application Signing")
+        let store = AppSigner(teamID: "57T9237FN3", organization: "Apple Inc.", summary: "Apple Mac OS Application Signing")
         #expect(AppBundleReader.vendor(bundleID: "net.whatsapp.WhatsApp", hasStoreReceipt: true, signature: store) == "Mac App Store")
         #expect(AppBundleReader.vendor(bundleID: "org.example.tool", hasStoreReceipt: false, signature: nil) == "Unsigned")
     }

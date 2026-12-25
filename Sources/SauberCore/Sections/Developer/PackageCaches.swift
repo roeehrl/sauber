@@ -62,11 +62,6 @@ struct PackageCacheRule: Sendable {
             why: "Downloaded crate archives. Cargo downloads them again on the next build. Installed programs and toolchains are not touched.",
             whatHappens: "The folder is emptied."),
         PackageCacheRule(
-            id: "homebrew", title: "Homebrew", tool: "brew", locate: ["--cache"],
-            defaultFolder: "~/Library/Caches/Homebrew", clean: ["cleanup", "-s"],
-            why: "Downloads and old versions Homebrew no longer needs. It downloads them again if a formula is reinstalled.",
-            whatHappens: "Homebrew cleans up after itself."),
-        PackageCacheRule(
             id: "yarn", title: "Yarn", tool: "yarn", locate: ["cache", "dir"],
             defaultFolder: "~/Library/Caches/Yarn", clean: ["cache", "clean"],
             why: "Package downloads Yarn keeps to save time. It downloads them again when needed.",
@@ -126,34 +121,18 @@ struct PackageCacheScanner: Sendable {
 
         let blocked = rule.requiresClosedApps.first { env.isRunning($0) }.map { "\(DeveloperApps.name($0)) is open" }
 
-        // What the clean frees. Most caches go whole; pnpm and Homebrew keep what is in use.
-        var measure = FSScan.measure(folder)
-        var uninstalls = false
-        switch rule.id {
-        case "pnpm":
-            measure = Self.unreferenced(in: folder)
-        case "homebrew" where usesTool:
-            guard let estimate = await homebrewEstimate() else { return nil }
-            measure.bytes = estimate.bytes
-            measure.files = estimate.items
-            uninstalls = estimate.uninstalls
-        default:
-            break
-        }
+        // What the clean frees. Most caches go whole; pnpm keeps what is in use.
+        let measure = rule.id == "pnpm" ? Self.unreferenced(in: folder) : FSScan.measure(folder)
         guard measure.bytes > 0 else { return nil }
 
         let part: DeveloperPart
         let evidence: String
         if usesTool, let tool = rule.tool, let clean = rule.clean {
-            // What is measured before and after the command. Homebrew also removes old
-            // versions from its Cellar.
-            var measured = [folder]
-            if rule.id == "homebrew", let cellar = homebrewCellar() { measured.append(cellar) }
             // The command would not know about an excluded folder.
-            guard !measured.contains(where: exclusions.touches) else { return nil }
+            guard !exclusions.touches(folder) else { return nil }
             let method = CleanMethod.command(tool: tool, arguments: clean)
             part = DeveloperPart(
-                id: "packages." + rule.id, title: rule.title, paths: measured, method: method, bytes: measure.bytes,
+                id: "packages." + rule.id, title: rule.title, paths: [folder], method: method, bytes: measure.bytes,
                 items: max(measure.files, 1), modified: measure.newest, requiresClosedApps: rule.requiresClosedApps)
             evidence = method.commandLine ?? env.display(folder)
         } else {
@@ -170,11 +149,9 @@ struct PackageCacheScanner: Sendable {
             evidence = env.display(folder)
         }
         return DeveloperRow(
-            id: "packages." + rule.id, title: rule.title, detail: evidence, parts: [part], safe: !uninstalls,
+            id: "packages." + rule.id, title: rule.title, detail: evidence, parts: [part], safe: true,
             blocked: blocked, why: rule.why,
-            whatHappens: uninstalls
-                ? "Homebrew cleans up after itself. It also uninstalls formulae that nothing else needs, so this is your call."
-                : usesTool || rule.tool == nil ? rule.whatHappens : "The folder is emptied.")
+            whatHappens: usesTool || rule.tool == nil ? rule.whatHappens : "The folder is emptied.")
     }
 
     /// Whether a folder can be a cache at all. A tool names the folder it was told to use,
@@ -202,13 +179,6 @@ struct PackageCacheScanner: Sendable {
         ([store] + FSScan.children(store)).contains { !FSScan.children($0.appendingPathComponent("links")).isEmpty }
     }
 
-    /// Where Homebrew keeps installed versions: beside the `bin` folder brew is in.
-    private func homebrewCellar() -> URL? {
-        guard let brew = context.env.tool("brew") else { return nil }
-        let cellar = brew.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Cellar")
-        return FSScan.isFolder(cellar) ? cellar : nil
-    }
-
     /// The package files in a pnpm store that nothing links to: the ones `pnpm store prune`
     /// removes. A file in use is hard-linked into a project, so its link count is above one.
     /// Only the store's `files` folders count; its index is not what takes the space.
@@ -225,47 +195,5 @@ struct PackageCacheScanner: Sendable {
             return .proceed
         }
         return m
-    }
-
-    struct HomebrewEstimate: Equatable {
-        var bytes: Int64
-        var items: Int
-        /// It would also uninstall formulae that were only installed for another one.
-        var uninstalls = false
-    }
-
-    /// What `brew cleanup -s` would free, asked of Homebrew itself with a dry run. Nil when
-    /// it does not answer, in which case the row is left out.
-    private func homebrewEstimate() async -> HomebrewEstimate? {
-        guard let output = await tools.run("brew", ["cleanup", "-s", "--dry-run"], timeout: 60) else { return nil }
-        return Self.parseHomebrewDryRun(output.text)
-    }
-
-    /// Reads "==> This operation would free approximately 230.3MB of disk space." Homebrew
-    /// counts in 1024s.
-    static func parseHomebrewDryRun(_ text: String) -> HomebrewEstimate? {
-        let lines = text.split(whereSeparator: \.isNewline).map(String.init)
-        let items = lines.filter { $0.hasPrefix("Would remove") }.count
-        guard let line = lines.last(where: { $0.contains("would free approximately") }) else {
-            // Nothing to remove prints nothing at all.
-            return items == 0 ? HomebrewEstimate(bytes: 0, items: 0) : nil
-        }
-        let words = line.split(separator: " ").map(String.init)
-        guard let i = words.firstIndex(of: "approximately"), i + 1 < words.count else { return nil }
-        let figure = words[i + 1]
-        let digits = figure.prefix { $0.isNumber || $0 == "." }
-        guard let value = Double(digits) else { return nil }
-        let factor: Double
-        switch figure.dropFirst(digits.count).uppercased() {
-        case "B": factor = 1
-        case "KB": factor = 1024
-        case "MB": factor = 1024 * 1024
-        case "GB": factor = 1024 * 1024 * 1024
-        case "TB": factor = 1024 * 1024 * 1024 * 1024
-        default: return nil
-        }
-        return HomebrewEstimate(
-            bytes: Int64((value * factor).rounded()), items: max(items, 1),
-            uninstalls: lines.contains { $0.contains("Would autoremove") })
     }
 }

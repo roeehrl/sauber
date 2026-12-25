@@ -151,11 +151,17 @@ public struct SauberCLI: Sendable {
     /// Removes what the scan selected. Everything goes through the clean engine, which
     /// checks every path again, skips what belongs to an open app and writes the log. What
     /// a running program is using is not even handed to it.
-    private func clean(_ requests: [CleanRequest], dryRun: Bool, logTitle: String) async -> CleanSummary {
-        guard !requests.isEmpty else { return CleanSummary(dryRun: dryRun) }
-        let (free, held) = InUse.check(requests, running: await running(context.env), env: context.env)
-        var summary = await context.engine.run(free, dryRun: dryRun, logTitle: logTitle)
-        summary.outcomes += held
+    private func clean(_ outcome: ScanOutcome, dryRun: Bool, logTitle: String) async -> CleanSummary {
+        var summary = CleanSummary(dryRun: dryRun)
+        if !outcome.cleanRequests.isEmpty {
+            let (free, held) = InUse.check(outcome.cleanRequests, running: await running(context.env), env: context.env)
+            summary = await context.engine.run(free, dryRun: dryRun, logTitle: logTitle)
+            summary.outcomes += held
+        }
+        for cleaner in outcome.cleaners {
+            if Task.isCancelled { break }
+            summary.merge(await cleaner(dryRun))
+        }
         return summary
     }
 
@@ -202,8 +208,8 @@ public struct SauberCLI: Sendable {
         let settings = context.settings.value
         var exit = CLIExit.ok
 
-        if settings.afterScheduledScan == .cleanSafe, !outcome.cleanRequests.isEmpty, !context.isDemo {
-            let cleaned = await clean(outcome.cleanRequests, dryRun: false, logTitle: "Scheduled clean")
+        if settings.afterScheduledScan == .cleanSafe, outcome.hasSomethingToClean, !context.isDemo {
+            let cleaned = await clean(outcome, dryRun: false, logTitle: "Scheduled clean")
             record.cleaned = cleaned
             if cleaned.outcomes.contains(where: { !$0.failures.isEmpty }) { exit = .failed }
         }
@@ -237,7 +243,7 @@ public struct SauberCLI: Sendable {
         io.progress("")
         if Task.isCancelled { return stopped() }
         let summary = await clean(
-            outcome.cleanRequests, dryRun: mode == .dryRun, logTitle: "Clean from the command line")
+            outcome, dryRun: mode == .dryRun, logTitle: "Clean from the command line")
         if json {
             io.out(CLIText.json(summary))
         } else {

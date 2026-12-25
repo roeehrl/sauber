@@ -116,7 +116,7 @@ import Testing
         #expect(clam.status().installed)
         #expect(clam.status().last == nil)
 
-        let seen = Recorder<DeepScanProgress>()
+        let seen = ValueLog<DeepScanProgress>()
         let result = await clam.scan { seen.add($0) }
         let flagged = fx.url("~/Downloads/eicar.com").path
         #expect(result.failure == nil)

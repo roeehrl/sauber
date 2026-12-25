@@ -105,8 +105,8 @@ public struct DeveloperCleaner: Sendable {
             // An idle daemon is stopped right before the clean.
             if RunningCommands.hasGradleDaemon(running) { return nil }
         }
-        // pnpm and Homebrew keep what is in use themselves.
-        guard !["packages.pnpm", "packages.homebrew"].contains(part.id) else { return nil }
+        // pnpm keeps what is in use itself.
+        guard part.id != "packages.pnpm" else { return nil }
         let text = CommandText(running)
         // For a command the first path is the cache; for DerivedData all of them are.
         let paths = part.id == derivedDataPartID ? part.paths : Array(part.paths.prefix(1))

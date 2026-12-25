@@ -186,7 +186,7 @@ import Testing
         let fx = try ProtectionFixture()
         defer { fx.cleanUp() }
         let now = fx.env.now()
-        let asked = Recorder<Date>()
+        let asked = ValueLog<Date>()
         _ = await RemediatorReader(context: fx.context, source: { since in asked.add(since); return Data() }).read()
         _ = await RemediatorReader(context: fx.context, source: { since in asked.add(since); return Data() }).read()
         let windows = asked.values.map { now.timeIntervalSince($0) }
@@ -197,7 +197,7 @@ import Testing
 
     @Test func theDemoNeverReadsOrWrites() async {
         let context = AppContext.demo()
-        let touched = Recorder<Date>()
+        let touched = ValueLog<Date>()
         let status = await RemediatorReader(context: context, source: { since in touched.add(since); return nil }).read()
         #expect(status.verdict.text == "No recent run")
         #expect(touched.values.isEmpty)
@@ -303,7 +303,7 @@ import Testing
 }
 
 /// Collects values from closures that run on other threads.
-final class Recorder<Value: Sendable>: Sendable {
+final class ValueLog<Value: Sendable>: Sendable {
     private let stored = Mutex<[Value]>([])
 
     func add(_ value: Value) {

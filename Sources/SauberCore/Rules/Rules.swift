@@ -134,8 +134,11 @@ public struct RuleEvaluator: Sendable {
     }
 
     public func isExcluded(_ url: URL) -> Bool {
-        let p = url.standardizedFileURL.path
-        return exclusions.contains { p == $0.path || p.hasPrefix($0.path + "/") }
+        let p = url.standardizedFileURL.path.lowercased()
+        return exclusions.contains { ex in
+            let e = ex.path.lowercased()
+            return p == e || p.hasPrefix(e + "/")
+        }
     }
 
     /// The rows the rules produce on this Mac, biggest first within each rule. Rules whose

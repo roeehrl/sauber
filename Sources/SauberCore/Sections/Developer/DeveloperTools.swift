@@ -325,7 +325,7 @@ public enum DeveloperPaths {
     /// that walks `~/Library/Caches` should leave these out, or they are counted twice.
     public static let claimedLibraryFolders: [String] = [
         "~/Library/Caches/go-build", "~/Library/Caches/CocoaPods", "~/Library/Caches/ms-playwright",
-        "~/Library/Caches/Homebrew", "~/Library/Caches/Yarn", "~/Library/pnpm/store",
+        "~/Library/Caches/Yarn", "~/Library/pnpm/store",
         "~/Library/Developer/Xcode/DerivedData", "~/Library/Developer/CoreSimulator/Devices",
         "~/Library/Developer/Xcode/iOS DeviceSupport", "~/Library/Developer/Xcode/watchOS DeviceSupport",
         "~/Library/Developer/Xcode/tvOS DeviceSupport", "~/Library/Developer/Xcode/visionOS DeviceSupport",
