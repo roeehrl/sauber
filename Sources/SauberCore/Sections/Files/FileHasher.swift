@@ -5,7 +5,7 @@ import Foundation
 /// Fingerprints of a file's contents, for telling identical files apart from files that
 /// only happen to be the same size.
 ///
-/// Every read goes through `DatalessGuard`, and the file is checked again once it is open:
+/// Every read goes through `QuietRead`, and the file is checked again once it is open:
 /// if it is no longer a plain file of the size the walk saw, or its contents have moved to
 /// iCloud, there is no fingerprint and the file drops out of the comparison.
 enum FileHasher {
@@ -17,7 +17,7 @@ enum FileHasher {
     /// SHA-256 over the first and the last 64 KB. A file of up to 128 KB is read whole, so
     /// for those this is already the fingerprint of everything in it.
     static func edgeDigest(path: String, size: Int64) -> Data? {
-        DatalessGuard.reading {
+        QuietRead.reading {
             guard let fd = open(path: path, expectedSize: size) else { return nil }
             defer { close(fd) }
             var hasher = SHA256()
@@ -46,7 +46,7 @@ enum FileHasher {
     /// SHA-256 over the whole file, read a megabyte at a time so a large file never sits in
     /// memory. Stops and returns nil when the task is cancelled.
     static func fullDigest(path: String, size: Int64) -> Data? {
-        DatalessGuard.reading {
+        QuietRead.reading {
             guard let fd = open(path: path, expectedSize: size) else { return nil }
             defer { close(fd) }
             // These reads are one pass over a lot of data: keep them out of the file cache.
@@ -82,7 +82,7 @@ enum FileHasher {
         guard fd >= 0 else { return nil }
         var st = stat()
         guard fstat(fd, &st) == 0, (st.st_mode & S_IFMT) == S_IFREG, Int64(st.st_size) == expectedSize,
-              !DatalessGuard.isDataless(st)
+              !QuietRead.isDataless(st)
         else {
             close(fd)
             return nil

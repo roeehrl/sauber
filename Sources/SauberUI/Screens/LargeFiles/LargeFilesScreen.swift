@@ -101,14 +101,15 @@ public struct LargeFilesScreen: View {
                         SBCheckbox(CheckState(model.isSelected(file)), label: "Select \(file.name)") { model.toggle(file) }
                     },
                     SBColumn("Name", width: 0.44) { file in TwoLine(file.name, file.folder) },
-                    SBColumn("Kind", width: 0.17) { file in Num(file.kindTitle) },
-                    SBColumn("Last opened", width: 0.18) { file in Num(FileDate.day(file.lastOpened)) },
+                    SBColumn("Kind", width: 0.17) { file in Num(file.kindTitle).minimumScaleFactor(0.75) },
+                    // In the smallest window a date is a few points wider than its column, and may
+                    // use the free space beside the size.
+                    SBColumn("Last opened", width: 0.18) { file in Num(FileDate.day(file.lastOpened)).fixedSize() },
                     SBColumn("Size", width: 0.15, alignment: .trailing) { file in
                         Num(app.size(file.bytes), strong: file.id == focused)
                     },
                 ],
-                // 45 points and the hairline below make the design's 46-point rows.
-                rows: rows, rowHeight: 45, selection: focused,
+                rows: rows, rowHeight: 46, selection: focused,
                 onSelect: { model.focusedID = $0.id })
         }
     }

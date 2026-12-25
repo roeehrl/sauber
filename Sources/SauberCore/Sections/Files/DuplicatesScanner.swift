@@ -163,7 +163,8 @@ public struct DuplicatesScanner: Sendable {
             created: candidate.created, modified: candidate.modified, logicalBytes: candidate.logicalBytes,
             bytes: candidate.bytes,
             privateBytes: shares ? min(sharing?.privateBytes ?? candidate.bytes, candidate.bytes) : candidate.bytes,
-            cloneID: shares ? sharing?.cloneID : nil, hardLinks: candidate.links)
+            cloneID: shares ? sharing?.cloneID : nil,
+            cloneFamilySize: shares ? sharing?.familySize : nil, hardLinks: candidate.links)
     }
 
     // MARK: - Similar photos

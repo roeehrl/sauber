@@ -201,6 +201,8 @@ public final class DuplicatesModel: SectionModel {
 
     /// Applies a rule to every set and goes back to what Sauber proposes under it.
     public func setKeepRule(_ rule: SauberSettings.KeepDuplicate) {
+        // A move to the Trash that is running was built on the rule in force now.
+        guard !isCleaning else { return }
         guard rule != keepRule || report?.keep != rule else { return }
         keepRule = rule
         guard let old = report else { return }
@@ -229,6 +231,17 @@ public final class DuplicatesModel: SectionModel {
     public var potentialBytes: Int64 {
         let plan = plan
         return sets.reduce(Int64(0)) { $0 + plan.potentialFrees($1) }
+    }
+
+    /// The "Frees" column for one or more sets: what the ticked copies give back. With
+    /// nothing ticked it is what ticking them would give back, and `isOffer` is true so the
+    /// screen can show it quieter.
+    public func frees(_ sets: [DuplicateSet]) -> (bytes: Int64, isOffer: Bool) {
+        let plan = plan
+        if sets.contains(where: { plan.coverage(of: $0) != .none }) {
+            return (sets.reduce(Int64(0)) { $0 + plan.frees($1) }, false)
+        }
+        return (sets.reduce(Int64(0)) { $0 + plan.potentialFrees($1) }, true)
     }
 
     public var summaryFigure: String {

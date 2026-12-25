@@ -23,7 +23,7 @@ struct FileWalker: Sendable {
         self.excluded = exclusions
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
-            .map { env.expand($0).standardizedFileURL.path }
+            .map { env.expand($0).standardizedFileURL.path.lowercased() }
     }
 
     /// Calls `visit` for every file below the home folder that the sections may look at.
@@ -37,6 +37,8 @@ struct FileWalker: Sendable {
             switch entry.kind {
             case .folder:
                 guard entry.depth > 0 else { return .proceed }
+                // A folder whose listing is still in iCloud: opening it would fetch it.
+                if entry.isDataless { return .skipChildren }
                 if skips(folder: entry, packageByExtension: &packageByExtension) { return .skipChildren }
                 if entry.depth <= 2 { enteringFolder(env.display(entry.url)) }
                 return .proceed
@@ -80,8 +82,12 @@ struct FileWalker: Sendable {
         return BuildFolders.isBuildFolder(name: name, path: entry.path)
     }
 
+    /// Whether the user excluded a path in Settings. Case is ignored, as Mac disks do and as
+    /// the engine does when it refuses to remove such a path.
     func isExcluded(_ path: String) -> Bool {
-        excluded.contains { path == $0 || path.hasPrefix($0 + "/") }
+        guard !excluded.isEmpty else { return false }
+        let path = path.lowercased()
+        return excluded.contains { path == $0 || path.hasPrefix($0 + "/") }
     }
 
     /// The path below the home folder, without a leading slash.

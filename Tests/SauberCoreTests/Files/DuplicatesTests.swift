@@ -187,6 +187,30 @@ import Testing
         #expect(report.totals.foundBytes == separate.bytes)
     }
 
+    @Test func aCloneWhosePartnerIsOutOfSightFreesNothing() async throws {
+        let f = try fixture()
+        defer { f.remove() }
+        // The partner sits in a hidden folder, where the scan does not look.
+        try f.write(".store/clip.mov", bytes: 400_000, seed: 13)
+        try FileManager.default.createDirectory(at: f.url("Movies"), withIntermediateDirectories: true)
+        guard clonefile(f.url(".store/clip.mov").path, f.url("Movies/one.mov").path, 0) == 0,
+              clonefile(f.url(".store/clip.mov").path, f.url("Movies/two.mov").path, 0) == 0
+        else { return }
+        try f.write("Desktop/clip.mov", bytes: 400_000, seed: 13)
+        try f.setCreated("Desktop/clip.mov", daysAgo: 50)
+
+        let report = await scan(f)
+
+        let set = try #require(report.exact.first)
+        let clones = Set(set.copies.filter { $0.cloneID != nil }.map(\.id))
+        #expect(clones.count == 2)
+        #expect(set.keeper(.oldest)?.displayPath == "~/Desktop/clip.mov")
+        // Even with both gone the hidden one holds the blocks.
+        #expect(set.frees(removing: clones) == 0)
+        #expect(set.defaultRemovals(keeping: f.url("Desktop/clip.mov").path).isEmpty)
+        #expect(report.totals.foundBytes == 0)
+    }
+
     // MARK: - Which copy stays
 
     @Test func theSettingPicksTheCopyThatStays() async throws {
@@ -262,8 +286,6 @@ import Testing
 
         let summary = await f.context.engine.run(removal.requests)
         let trashed = await f.context.journal.restorable()
-        // Whatever the checks below say, the fixtures do not stay in the real Trash.
-        defer { for item in trashed { try? FileManager.default.removeItem(atPath: item.trashed) } }
 
         #expect(summary.removedItems == 2)
         #expect(summary.freedBytes == report.totals.foundBytes)
@@ -363,6 +385,23 @@ import Testing
         #expect(FileHasher.edgeDigest(path: f.url("missing.bin").path, size: 300_000) == nil)
         #expect(FileHasher.edgeCoversWholeFile(size: 131_072))
         #expect(!FileHasher.edgeCoversWholeFile(size: 131_073))
+    }
+
+    @Test func readingLeavesTheAccessTimeAlone() throws {
+        let f = try fixture()
+        defer { f.remove() }
+        let file = try f.write("a.bin", bytes: 300_000)
+        // Last read before it was last changed: the case in which macOS notes the next read.
+        f.age("a.bin", openedDaysAgo: 900, changedDaysAgo: 800)
+        func accessed() -> Int {
+            var st = stat()
+            return lstat(file.path, &st) == 0 ? st.st_atimespec.tv_sec : -1
+        }
+        let before = accessed()
+
+        #expect(FileHasher.edgeDigest(path: file.path, size: 300_000) != nil)
+        #expect(FileHasher.fullDigest(path: file.path, size: 300_000) != nil)
+        #expect(accessed() == before)
     }
 
     @Test func aStoppedScanReportsNothing() async throws {

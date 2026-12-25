@@ -50,6 +50,8 @@ public struct LargeFilesScanner: Sendable {
         let env = context.env
         let safety = PathSafety(env: env)
         var files: [LargeFile] = []
+        // Files with several names (hard links) are listed under the first one met.
+        var linked = Set<UInt64>()
 
         progress("Looking for large files")
         let unreadable = FileWalker(context: context).walk(enteringFolder: { progress("Looking in \($0)") }) { entry in
@@ -61,6 +63,7 @@ public struct LargeFilesScanner: Sendable {
             if let added = signals.added(entry.path), added > cutoff { return }
             // Anything the engine would refuse to move is not offered in the first place.
             guard safety.isSafe(url, method: .trash) else { return }
+            if entry.links > 1, !linked.insert(entry.inode).inserted { return }
             files.append(LargeFile(
                 path: entry.path, name: entry.name, folder: env.display(url.deletingLastPathComponent()),
                 kind: .of(entry.name), bytes: entry.bytes, created: entry.created, modified: entry.modified,

@@ -103,6 +103,7 @@ public struct DuplicatesScreen: View {
                         model.setKeepRule(rule)
                     }),
                 label: "Which copy stays")
+                .disabled(model.isCleaning)
             SBButton(model.trashTitle, kind: .primary, size: .large, icon: .trash) {
                 Task { await model.moveSelectedToTrash() }
             }
@@ -124,7 +125,6 @@ public struct DuplicatesScreen: View {
     }
 
     private func table(_ model: DuplicatesModel) -> some View {
-        let plan = model.plan
         let focused = model.focusedSet?.id
         return SBTable(
             columns: [
@@ -153,16 +153,10 @@ public struct DuplicatesScreen: View {
                     Num(set(row).map { ($0.sizesDiffer ? "≤ " : "") + CopySize.string($0.eachBytes, units: app.units) } ?? "")
                 },
                 SBColumn("Frees", width: 0.16, alignment: .trailing) { row in
-                    switch row.content {
-                    case .set(let set):
-                        Num(CopySize.string(plan.potentialFrees(set), units: app.units), strong: set.id == focused)
-                    case .more(let sets):
-                        Num(CopySize.string(sets.reduce(Int64(0)) { $0 + plan.potentialFrees($1) }, units: app.units))
-                    }
+                    FreesCell(model.frees(sets(row)), strong: row.id == focused)
                 },
             ],
-            // 41 points and the hairline below make the design's 42-point rows.
-            rows: model.rows, rowHeight: 41, selection: focused,
+            rows: model.rows, rowHeight: 42, selection: focused,
             onSelect: { row in
                 switch row.content {
                 case .set(let set): model.focus(set)
@@ -174,6 +168,13 @@ public struct DuplicatesScreen: View {
     private func set(_ row: DuplicatesModel.Row) -> DuplicateSet? {
         if case .set(let set) = row.content { return set }
         return nil
+    }
+
+    private func sets(_ row: DuplicatesModel.Row) -> [DuplicateSet] {
+        switch row.content {
+        case .set(let set): [set]
+        case .more(let sets): sets
+        }
     }
 
     private func name(_ row: DuplicatesModel.Row) -> String {
@@ -253,7 +254,8 @@ public struct DuplicatesScreen: View {
         guard copy.id == kept.id else { return "\(created), \(FileDate.apart(copy.created, from: kept.created))" }
         // The kept copy says why it was picked, as long as it is still the rule's choice.
         guard set.keeper(rule)?.id == kept.id else { return created }
-        return "\(created) · \(rule == .oldest ? "oldest" : "newest")"
+        // These spaces do not break, so the date stays whole and no line starts with the dot.
+        return "\(created) ·".replacingOccurrences(of: " ", with: "\u{00A0}") + " \(rule == .oldest ? "oldest" : "newest")"
     }
 
     /// Why removing copies of this set frees less than their size, when it does.
@@ -261,8 +263,8 @@ public struct DuplicatesScreen: View {
         if set.copies.contains(where: { $0.hardLinks > 1 }) {
             return "A copy here has another name elsewhere on the disk (a hard link). Removing it frees nothing while that name stays."
         }
-        if Set(set.copies.compactMap(\.cloneID)).count < set.copies.compactMap(\.cloneID).count {
-            return "Some of these copies share their storage on disk (APFS clones). Removing one of them frees nothing while the other stays."
+        if set.copies.contains(where: { $0.cloneID != nil && $0.privateBytes < $0.bytes }) {
+            return "Some of these copies share their storage with another file (APFS clones). Removing one of them frees little or nothing while the other stays."
         }
         return nil
     }
@@ -282,8 +284,7 @@ private struct CopyRow: View {
         HStack(spacing: 10) {
             SBCheckbox(CheckState(isRemoving), label: "Remove \(copy.displayPath)", action: toggle)
             VStack(alignment: .leading, spacing: 3) {
-                // A path may break after any slash, as in the design.
-                Text(copy.displayPath.replacingOccurrences(of: "/", with: "/\u{200B}"))
+                Text(breakable(copy.displayPath))
                     .font(.sbMono(11)).lineSpacing(2.5).foregroundStyle(t.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(when).font(.sb(11.5)).lineSpacing(1).foregroundStyle(t.ink3)
@@ -303,5 +304,34 @@ private struct CopyRow: View {
             if let reveal { Button("Reveal in Finder", action: reveal) }
         }
         .accessibilityElement(children: .contain)
+    }
+
+    /// A path may break after any slash or hyphen, as in the design.
+    private func breakable(_ path: String) -> String {
+        path.replacingOccurrences(of: "/", with: "/\u{200B}").replacingOccurrences(of: "-", with: "-\u{200B}")
+    }
+}
+
+/// The "Frees" figure of a row: plain for ticked copies, quiet when nothing is ticked and the
+/// figure is only what the row could free.
+private struct FreesCell: View {
+    @Environment(\.theme) private var t
+    @Environment(\.byteUnits) private var units
+    let frees: (bytes: Int64, isOffer: Bool)
+    let strong: Bool
+
+    init(_ frees: (bytes: Int64, isOffer: Bool), strong: Bool) {
+        self.frees = frees
+        self.strong = strong
+    }
+
+    var body: some View {
+        let text = CopySize.string(frees.bytes, units: units)
+        if frees.isOffer {
+            Text(text).font(.sb(12.5, strong ? .semibold : .regular)).foregroundStyle(t.ink3).tabular().lineLimit(1)
+                .help("Nothing is ticked here. This is what removing the spare copies would free.")
+        } else {
+            Num(text, strong: strong)
+        }
     }
 }

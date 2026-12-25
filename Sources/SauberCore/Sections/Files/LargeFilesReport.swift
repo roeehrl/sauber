@@ -35,6 +35,11 @@ public struct LargeFile: Sendable, Codable, Identifiable, Hashable {
         self.downloadedFrom = downloadedFrom
     }
 
+    /// Whether the file on disk is still the one the scan saw.
+    public func isUnchangedOnDisk() -> Bool {
+        FileIdentity.isUnchanged(path: path, modified: modified)
+    }
+
     /// The Kind column: "Disk image", or "XYZ file" for a type Sauber has no name for.
     public var kindTitle: String { FileKind.title(for: name) }
 
@@ -159,6 +164,22 @@ public struct LargeFilesReport: SectionReport {
         totals.items = max(totals.items - gone.count, 0)
         if files.isEmpty { totals = .zero }
         headline = Self.headline(items: totals.items, minimumBytes: minimumBytes, minimumDays: minimumDays)
+    }
+
+    /// The requests that move the chosen files to the Trash, and the names of those left
+    /// alone because they are gone or have changed since the scan.
+    public func removal(of ids: Set<String>) -> (requests: [CleanRequest], changed: [String]) {
+        var requests: [CleanRequest] = []
+        var changed: [String] = []
+        for file in files where ids.contains(file.id) {
+            guard file.isUnchangedOnDisk() else {
+                changed.append(file.name)
+                continue
+            }
+            requests.append(CleanRequest(
+                id: file.id, section: .largeFiles, title: file.name, paths: [file.url], method: .trash))
+        }
+        return (requests, changed)
     }
 
     // MARK: - Sample data

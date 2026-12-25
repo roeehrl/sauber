@@ -14,18 +14,18 @@ enum SimilarPhotos {
     ///
     /// The distance is the straight-line distance between the two prints (revision 2 of the
     /// request, whose prints have length 1, so it runs from 0 to 2). Measured on macOS 27
-    /// with the system's own wallpapers at 3000 pixels wide: the same picture resized to a
-    /// half and a quarter, saved again as JPEG at quality 50 to 90, or converted between
-    /// HEIC and JPEG came out at 0.03 to 0.24. The same design in another colour, and the
-    /// same scene at another time of day, came out at 0.23 to 0.52, and unrelated pictures
-    /// at 0.5 and above (0.75 to 0.93 in the middle). 0.25 takes the first group and leaves
-    /// nearly all of the second. Nothing found this way is selected for the user, so a rare
-    /// near miss costs a look, not a photo.
+    /// with the system's own wallpapers at up to 3000 pixels wide: the same picture resized
+    /// to a half, saved again at lower quality, or converted between HEIC and JPEG came out
+    /// at 0.01 to 0.19, and resized to a quarter at 0.04 to 0.28. The same design in another
+    /// colour came out at 0.20 and up, and unrelated pictures at 0.73 in the middle. 0.25
+    /// takes nearly all of the first group and leaves nearly all of the second. Pictures of
+    /// only a few hundred pixels vary more, so copies of those may be missed. Nothing found
+    /// this way is selected for the user, so a rare near miss costs a look, not a photo.
     static let maximumDistance: Float = 0.25
 
-    /// How many images one scan compares. A feature print takes 25 to 60 ms per image, so
-    /// this keeps the search to about a minute. Above the cap the largest files are taken,
-    /// because that is where the space is.
+    /// How many images one scan compares. A feature print takes from a few hundredths to a
+    /// quarter of a second, four at a time, so this keeps the search to a minute or two at
+    /// most. Above the cap the largest files are taken, because that is where the space is.
     static let maximumPhotos = 1_500
 
     /// Images smaller than this are icons and thumbnails, not photos.
@@ -38,7 +38,14 @@ enum SimilarPhotos {
     /// file's bytes are read here, under the placeholder guard, and handed to Vision, so
     /// Vision itself never opens the file.
     static func featurePrint(path: String, size: Int64) -> [Float]? {
-        guard size <= maximumBytes, let data = contents(path: path, size: size) else { return nil }
+        // Decoding leaves large temporary buffers behind: let go of them after every image.
+        autoreleasepool {
+            guard size <= maximumBytes, let data = contents(path: path, size: size) else { return nil }
+            return featurePrint(of: data)
+        }
+    }
+
+    private static func featurePrint(of data: Data) -> [Float]? {
         let request = VNGenerateImageFeaturePrintRequest()
         request.revision = VNGenerateImageFeaturePrintRequestRevision2
         let handler = VNImageRequestHandler(data: data, options: [:])
@@ -87,13 +94,13 @@ enum SimilarPhotos {
 
     /// The file's contents, read without ever downloading an iCloud placeholder.
     private static func contents(path: String, size: Int64) -> Data? {
-        DatalessGuard.reading {
+        QuietRead.reading {
             let fd = open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
             guard fd >= 0 else { return nil }
             defer { close(fd) }
             var st = stat()
             guard fstat(fd, &st) == 0, (st.st_mode & S_IFMT) == S_IFREG, Int64(st.st_size) == size,
-                  !DatalessGuard.isDataless(st)
+                  !QuietRead.isDataless(st)
             else { return nil }
             var data = Data(count: Int(size))
             let ok = data.withUnsafeMutableBytes { raw -> Bool in

@@ -76,6 +76,9 @@ public enum FileFacts {
         public var privateBytes: Int64
         /// The file system says some of this file's blocks may belong to another file too.
         public var mayShareBlocks: Bool
+        /// How many files on the whole disk are clones of each other in this family, this one
+        /// included. Nil where the volume does not count them.
+        public var familySize: Int?
     }
 
     /// Asks the file system how a file shares its storage. Nil where it cannot say (a volume
@@ -85,7 +88,8 @@ public enum FileFacts {
         request.bitmapcount = UInt16(ATTR_BIT_MAP_COUNT)
         request.commonattr = attrgroup_t(ATTR_CMN_RETURNED_ATTRS)
         // With FSOPT_ATTR_CMN_EXTENDED the fork group carries the "extended common" attributes.
-        request.forkattr = attrgroup_t(ATTR_CMNEXT_PRIVATESIZE | ATTR_CMNEXT_CLONEID | ATTR_CMNEXT_EXT_FLAGS)
+        request.forkattr = attrgroup_t(
+            ATTR_CMNEXT_PRIVATESIZE | ATTR_CMNEXT_CLONEID | ATTR_CMNEXT_EXT_FLAGS | ATTR_CMNEXT_CLONE_REFCNT)
 
         var buffer = [UInt8](repeating: 0, count: 128)
         let options = UInt32(FSOPT_NOFOLLOW | FSOPT_ATTR_CMN_EXTENDED)
@@ -107,24 +111,39 @@ public enum FileFacts {
             var flags: UInt64 = 0
             if returned.forkattr & attrgroup_t(ATTR_CMNEXT_EXT_FLAGS) != 0 {
                 flags = raw.loadUnaligned(fromByteOffset: offset, as: UInt64.self)
+                offset += MemoryLayout<UInt64>.size
             }
-            return Sharing(cloneID: cloneID, privateBytes: max(privateBytes, 0), mayShareBlocks: flags & UInt64(EF_MAY_SHARE_BLOCKS) != 0)
+            var familySize: Int?
+            if returned.forkattr & attrgroup_t(ATTR_CMNEXT_CLONE_REFCNT) != 0 {
+                familySize = Int(raw.loadUnaligned(fromByteOffset: offset, as: UInt32.self))
+            }
+            return Sharing(
+                cloneID: cloneID, privateBytes: max(privateBytes, 0),
+                mayShareBlocks: flags & UInt64(EF_MAY_SHARE_BLOCKS) != 0, familySize: familySize)
         }
     }
 }
 
-/// Keeps a read from downloading an iCloud placeholder.
+/// Lets Sauber read a file's contents without leaving a trace on it.
 ///
-/// The folder walk already passes placeholders over. This closes the gap between the walk
-/// and the read: while `body` runs, macOS fails a read of a file whose contents are in
-/// iCloud instead of fetching them. The setting belongs to the calling thread and is put
-/// back afterwards, so `body` must not suspend.
-enum DatalessGuard {
+/// While `body` runs, macOS does two things differently for this thread:
+/// - A read of a file whose contents are in iCloud fails instead of fetching them. The folder
+///   walk already passes such placeholders over; this closes the gap between the walk and
+///   the read.
+/// - Access times stay as they are. Otherwise looking for duplicates could make an old file
+///   look freshly opened, and Large & Old Files would no longer list it.
+///
+/// Both settings belong to the calling thread and are put back afterwards, so `body` must
+/// not suspend.
+enum QuietRead {
     static func reading<T>(_ body: () throws -> T) rethrows -> T {
         let previous = getiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_THREAD)
+        let previousTimes = getiopolicy_np(IOPOL_TYPE_VFS_ATIME_UPDATES, IOPOL_SCOPE_THREAD)
         _ = setiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_THREAD, IOPOL_MATERIALIZE_DATALESS_FILES_OFF)
+        _ = setiopolicy_np(IOPOL_TYPE_VFS_ATIME_UPDATES, IOPOL_SCOPE_THREAD, IOPOL_ATIME_UPDATES_OFF)
         defer {
             _ = setiopolicy_np(IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, IOPOL_SCOPE_THREAD, max(previous, 0))
+            _ = setiopolicy_np(IOPOL_TYPE_VFS_ATIME_UPDATES, IOPOL_SCOPE_THREAD, max(previousTimes, 0))
         }
         return try body()
     }
@@ -132,5 +151,18 @@ enum DatalessGuard {
     /// Whether a file's contents are in iCloud and not on this Mac.
     static func isDataless(_ st: stat) -> Bool {
         st.st_flags & UInt32(SF_DATALESS) != 0
+    }
+}
+
+/// Tells whether a file is still the one a scan saw. Checked right before a file is moved to
+/// the Trash: what the user ticked is the file that was listed, not whatever is there now.
+enum FileIdentity {
+    /// A plain file, last changed at the moment the scan noted and, if given, just as long.
+    static func isUnchanged(path: String, modified: Date, logicalBytes: Int64? = nil) -> Bool {
+        var st = stat()
+        guard lstat(path, &st) == 0, (st.st_mode & S_IFMT) == S_IFREG else { return false }
+        if let logicalBytes, Int64(st.st_size) != logicalBytes { return false }
+        let changed = Double(st.st_mtimespec.tv_sec) + Double(st.st_mtimespec.tv_nsec) / 1_000_000_000
+        return abs(changed - modified.timeIntervalSince1970) < 0.001
     }
 }

@@ -1,4 +1,3 @@
-import Darwin
 import Foundation
 
 /// One file in a set of duplicates.
@@ -19,6 +18,9 @@ public struct DuplicateCopy: Sendable, Codable, Identifiable, Hashable {
     /// Copies with the same value are APFS clones of each other: one set of blocks on disk.
     /// Nil for a file that shares nothing.
     public var cloneID: UInt64?
+    /// How many files on the disk belong to that clone family, this one included, wherever
+    /// they are. Nil when it is not known.
+    public var cloneFamilySize: Int?
     /// How many names point at this file's data. With more than one, the data stays on
     /// disk when this name is removed.
     public var hardLinks: Int
@@ -29,7 +31,7 @@ public struct DuplicateCopy: Sendable, Codable, Identifiable, Hashable {
 
     public init(
         path: String, displayPath: String, created: Date, modified: Date, logicalBytes: Int64, bytes: Int64,
-        privateBytes: Int64? = nil, cloneID: UInt64? = nil, hardLinks: Int = 1
+        privateBytes: Int64? = nil, cloneID: UInt64? = nil, cloneFamilySize: Int? = nil, hardLinks: Int = 1
     ) {
         self.path = path
         self.displayPath = displayPath
@@ -39,16 +41,14 @@ public struct DuplicateCopy: Sendable, Codable, Identifiable, Hashable {
         self.bytes = bytes
         self.privateBytes = privateBytes ?? bytes
         self.cloneID = cloneID
+        self.cloneFamilySize = cloneFamilySize
         self.hardLinks = hardLinks
     }
 
     /// Whether the file on disk is still the one the scan saw: a plain file of the same
     /// length, last changed at the same moment.
     public func isUnchangedOnDisk() -> Bool {
-        var st = stat()
-        guard lstat(path, &st) == 0, (st.st_mode & S_IFMT) == S_IFREG, Int64(st.st_size) == logicalBytes else { return false }
-        let changed = Double(st.st_mtimespec.tv_sec) + Double(st.st_mtimespec.tv_nsec) / 1_000_000_000
-        return abs(changed - modified.timeIntervalSince1970) < 0.001
+        FileIdentity.isUnchanged(path: path, modified: modified, logicalBytes: logicalBytes)
     }
 }
 
@@ -104,22 +104,28 @@ public struct DuplicateSet: Sendable, Codable, Identifiable, Hashable {
     }
 
     /// The copies selected for the user when `keptID` stays. For identical files: every
-    /// other copy whose removal gives space back. A clone of the kept copy and a file with
-    /// a hard link elsewhere give nothing back, so they are left unticked. For similar
+    /// other copy whose removal gives space back. A clone of the kept copy, a clone of a file
+    /// that is not in the set and a file with a hard link elsewhere give nothing back, so they
+    /// are left unticked. For similar
     /// photos nothing is selected: only the user can tell which picture is the good one.
     public func defaultRemovals(keeping keptID: String) -> Set<String> {
         guard match == .exact, let kept = copies.first(where: { $0.id == keptID }) else { return [] }
-        return Set(copies.filter { copy in
+        let spare = copies.filter { copy in
             copy.id != keptID && copy.hardLinks <= 1 && !(copy.cloneID != nil && copy.cloneID == kept.cloneID)
-        }.map(\.id))
+        }
+        // Clones are judged as a family, because their shared blocks come back only together.
+        let families = Dictionary(grouping: spare.filter { $0.cloneID != nil }, by: \.cloneID)
+        let worthless = families.values.map { Set($0.map(\.id)) }.filter { frees(removing: $0) == 0 }
+        return Set(spare.map(\.id)).subtracting(worthless.joined())
     }
 
     /// What removing the given copies gives back.
     ///
     /// APFS clones share one set of blocks. While one member of a clone family stays,
     /// removing the others returns only what each holds for itself, which for an untouched
-    /// clone is nothing. When the whole family goes, the shared blocks are returned once. A
-    /// file with another hard link returns nothing, because the other name keeps the data.
+    /// clone is nothing. When the whole family goes, the shared blocks are returned once,
+    /// unless the file system counts a member the scan did not see, which keeps them. A file
+    /// with another hard link returns nothing, because the other name keeps the data.
     public func frees(removing ids: Set<String>) -> Int64 {
         var total: Int64 = 0
         var families: [UInt64: [DuplicateCopy]] = [:]
@@ -134,7 +140,8 @@ public struct DuplicateSet: Sendable, Codable, Identifiable, Hashable {
             let going = members.filter { ids.contains($0.id) }
             guard !going.isEmpty else { continue }
             let own = going.reduce(Int64(0)) { $0 + $1.privateBytes }
-            if members.count > 1, going.count == members.count, let largest = members.max(by: { $0.bytes < $1.bytes }) {
+            let familySize = members.compactMap(\.cloneFamilySize).max() ?? members.count
+            if members.count > 1, going.count >= familySize, going.count == members.count, let largest = members.max(by: { $0.bytes < $1.bytes }) {
                 total += max(largest.bytes - largest.privateBytes, 0) + own
             } else {
                 total += own
@@ -353,9 +360,11 @@ public struct DuplicatesReport: SectionReport {
     ) -> DuplicatesReport {
         let plan = DuplicatePlan(sets: exact, keep: keep)
         let (copies, bytes) = plan.selection(in: exact)
+        // The headline counts the sets those copies are in, not sets with nothing to gain.
+        let affected = exact.count { plan.coverage(of: $0) != .none }
         return DuplicatesReport(
             totals: SectionTotals(foundBytes: bytes, safeBytes: 0, reviewBytes: bytes, items: copies),
-            headline: headline(copies: copies, sets: exact.count),
+            headline: headline(copies: copies, sets: copies > 0 ? affected : exact.count),
             exact: exact, similar: similar, keep: keep, unreadable: unreadable, photosSkipped: photosSkipped)
     }
 

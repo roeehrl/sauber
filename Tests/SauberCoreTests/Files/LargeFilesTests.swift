@@ -310,12 +310,12 @@ import Testing
         try old(f, "Downloads/stays.iso")
         let report = await scan(f)
         let file = try #require(report.files.first { $0.name == "old-big.iso" })
-        let request = CleanRequest(id: file.id, section: .largeFiles, title: file.name, paths: [file.url], method: .trash)
+        let removal = report.removal(of: [file.id])
+        #expect(removal.changed.isEmpty)
+        #expect(removal.requests.allSatisfy { $0.method == .trash && $0.section == .largeFiles })
 
-        let summary = await f.context.engine.run([request])
+        let summary = await f.context.engine.run(removal.requests)
         let trashed = await f.context.journal.restorable()
-        // Whatever the checks below say, the fixture does not stay in the real Trash.
-        defer { for item in trashed { try? FileManager.default.removeItem(atPath: item.trashed) } }
 
         #expect(summary.removedItems == 1)
         #expect(summary.freedBytes == file.bytes)
@@ -328,5 +328,42 @@ import Testing
         let item = try #require(trashed.first)
         try await f.context.journal.putBack(item.id)
         #expect(FSScan.exists(file.url))
+    }
+
+    @Test func aFileThatChangedSinceTheScanIsLeftAlone() async throws {
+        let f = try fixture()
+        defer { f.remove() }
+        try old(f, "Downloads/edited.iso")
+        try old(f, "Downloads/gone.iso")
+        try old(f, "Downloads/same.iso")
+        let report = await scan(f)
+
+        try f.write("Downloads/edited.iso", bytes: 300_000, seed: 2)
+        try FileManager.default.removeItem(at: f.url("Downloads/gone.iso"))
+
+        let removal = report.removal(of: Set(report.files.map(\.id)))
+        #expect(removal.requests.map(\.title) == ["same.iso"])
+        #expect(Set(removal.changed) == ["edited.iso", "gone.iso"])
+    }
+
+    @Test func aFileWithTwoNamesIsListedOnce() async throws {
+        let f = try fixture()
+        defer { f.remove() }
+        try old(f, "Movies/film.mov")
+        try FileManager.default.linkItem(at: f.url("Movies/film.mov"), to: f.url("Movies/film again.mov"))
+
+        let report = await scan(f)
+        #expect(report.files.count == 1)
+        #expect(report.totals.foundBytes == report.files.first?.bytes)
+    }
+
+    @Test func exclusionsIgnoreCaseAsTheDiskDoes() async throws {
+        let f = try fixture()
+        defer { f.remove() }
+        f.context.settings.update { $0.exclusions = ["~/documents/archive"] }
+        try old(f, "Documents/Archive/big.zip")
+        try old(f, "Documents/Archive 2/big.zip")
+
+        #expect(await scan(f).files.map(\.folder) == ["~/Documents/Archive 2"])
     }
 }
