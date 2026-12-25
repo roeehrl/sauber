@@ -131,7 +131,7 @@ public final class StatsModel {
             trashProblem = now.isEmpty ? nil : "The Trash has changed. Nothing was deleted"
             return
         }
-        guard let request = TrashStatus.emptyRequest(env) else {
+        guard let request = TrashStatus.emptyRequest(env, seen: now) else {
             // Not a folder Sauber will empty (it is missing, or a link to somewhere else).
             trashProblem = "The Trash is not an ordinary folder"
             return

@@ -144,8 +144,11 @@ public final class SauberHelperClient: PrivilegedHelper {
         connection.resume()
         defer { connection.invalidate() }
 
-        let answer: Data = try await withCheckedThrowingContinuation { continuation in
-            let once = ResumeOnce(continuation)
+        // A task that is cancelled stops waiting. The helper may still finish its job.
+        let once = ResumeOnce<Data>()
+        let answer: Data = try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+            once.set(continuation)
             let proxy = connection.remoteObjectProxyWithErrorHandler { error in
                 once.resume(throwing: HelperError.failed("The helper tool did not answer: \(error.localizedDescription)"))
             }
@@ -160,6 +163,9 @@ public final class SauberHelperClient: PrivilegedHelper {
                 once.resume(throwing: HelperError.failed("The helper tool took too long to answer"))
             }
         }
+        } onCancel: {
+            once.resume(throwing: CancellationError())
+        }
 
         do {
             return try HelperWire.decodeReply(answer)
@@ -171,26 +177,34 @@ public final class SauberHelperClient: PrivilegedHelper {
 
 /// Lets several callbacks race to finish one wait; only the first one counts.
 private final class ResumeOnce<Value: Sendable>: Sendable {
-    private let continuation: Mutex<CheckedContinuation<Value, any Error>?>
-
-    init(_ continuation: CheckedContinuation<Value, any Error>) {
-        self.continuation = Mutex(continuation)
+    private struct State {
+        var waiting: CheckedContinuation<Value, any Error>?
+        /// The first answer. It can come before there is anyone to give it to.
+        var result: Result<Value, any Error>?
     }
 
-    func resume(returning value: Value) {
-        take()?.resume(returning: value)
-    }
+    private let state = Mutex(State())
 
-    func resume(throwing error: any Error) {
-        take()?.resume(throwing: error)
-    }
-
-    private func take() -> CheckedContinuation<Value, any Error>? {
-        continuation.withLock { held in
-            let current = held
-            held = nil
-            return current
+    func set(_ continuation: CheckedContinuation<Value, any Error>) {
+        let early = state.withLock { s in
+            if s.result == nil { s.waiting = continuation }
+            return s.result
         }
+        if let early { continuation.resume(with: early) }
+    }
+
+    func resume(returning value: Value) { finish(.success(value)) }
+
+    func resume(throwing error: any Error) { finish(.failure(error)) }
+
+    private func finish(_ result: Result<Value, any Error>) {
+        let waiting = state.withLock { s -> CheckedContinuation<Value, any Error>? in
+            guard s.result == nil else { return nil }
+            s.result = result
+            defer { s.waiting = nil }
+            return s.waiting
+        }
+        waiting?.resume(with: result)
     }
 }
 

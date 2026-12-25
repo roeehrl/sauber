@@ -93,7 +93,7 @@ public struct DeveloperScreen: View {
         if model.phase.isScanning { return activity(model) }
         if let done = model.lastClean { return cleanResult(done) }
         if let note = report.notes.first { return note }
-        return "Every row shows the folder or the exact command Sauber runs. Nothing here holds your own work."
+        return "Every row shows the folder or the exact command Sauber runs. What holds data is marked and never selected for you."
     }
 
     /// "41.6 GB cleared. 2 things were left alone: Xcode is open."

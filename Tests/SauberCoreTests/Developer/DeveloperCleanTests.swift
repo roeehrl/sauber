@@ -276,7 +276,7 @@ import Testing
           'context inspect'*) echo 'unix:///var/run/docker.sock'; exit 0;;
           'system df --format json') if [ -e '\(pruned.path)' ]; then cat '\(after.path)'; else cat '\(before.path)'; fi; exit 0;;
           'system df -v --format json') if [ -e '\(pruned.path)' ]; then cat '\(detailsAfter.path)'; else cat '\(details.path)'; fi; exit 0;;
-          *prune*) touch '\(pruned.path)'; exit 0;;
+          *prune*|'container rm'*) touch '\(pruned.path)'; exit 0;;
         esac
         exit 64
         """)
@@ -291,11 +291,11 @@ import Testing
 
         let dry = await DeveloperCleaner(context: context).clean(report, selection: selection, dryRun: true)
         #expect(dry.freedBytes == 7_519_000_000 + 1_657_000_000)
-        #expect(!fx.calls("docker").contains { $0.contains("prune") })
+        #expect(!fx.calls("docker").contains { $0.contains("prune") || $0.contains(" rm ") })
 
         let summary = await DeveloperCleaner(context: context).clean(report, selection: selection)
-        let prunes = fx.calls("docker").filter { $0.contains("prune") }
-        #expect(prunes == ["image prune -f", "image prune -a -f", "container prune -f"])
+        let prunes = fx.calls("docker").filter { $0.contains("prune") || $0.contains(" rm ") }
+        #expect(prunes == ["image prune -f", "image prune -a -f", "container rm bb22 cc33"])
         #expect(summary.freedBytes == (7_519_000_000 - 19_000_000) + 1_657_000_000)
         #expect(summary.outcomes.allSatisfy { $0.failures.isEmpty && $0.skipped == nil })
     }
@@ -319,7 +319,7 @@ import Testing
         // shown, so nothing may be run that takes whatever is unused by then.
         _ = await DeveloperCleaner(context: context).clean(
             report, selection: ["containers.stopped": .all, "containers.volumes": .all])
-        #expect(fx.calls("docker") == ["container prune -f", "volume rm 4a5d"])
+        #expect(fx.calls("docker") == ["container rm bb22 cc33", "volume rm 4a5d"])
     }
 
     @Test func uvKeepsItsCacheWhileItRuns() async throws {

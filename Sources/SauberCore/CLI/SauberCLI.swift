@@ -205,7 +205,9 @@ public struct SauberCLI: Sendable {
         let settings = context.settings.value
         var exit = CLIExit.ok
 
-        if settings.afterScheduledScan == .cleanSafe, outcome.hasSomethingToClean, !context.isDemo {
+        // With exclusions that could not be read, nobody knows what has to stay.
+        if settings.afterScheduledScan == .cleanSafe, context.settings.isTrustworthy, outcome.hasSomethingToClean,
+           !context.isDemo {
             let cleaned = await clean(outcome, dryRun: false, logTitle: "Scheduled clean")
             record.cleaned = cleaned
             if cleaned.outcomes.contains(where: { !$0.failures.isEmpty }) { exit = .failed }
@@ -235,6 +237,11 @@ public struct SauberCLI: Sendable {
         if mode == .explain {
             CLIText.cleanExplanation.forEach(io.out)
             return .notConfirmed
+        }
+        guard mode == .dryRun || context.settings.isTrustworthy else {
+            io.err("sauber: the list of excluded paths could not be read, so nothing was removed. "
+                + "Open Sauber, look at Settings, Exclusions, and confirm the list.")
+            return .failed
         }
         let outcome = await scan(context, SectionScan.cleaned, false, progress(unless: json))
         io.progress("")

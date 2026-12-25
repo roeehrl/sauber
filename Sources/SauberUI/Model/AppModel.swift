@@ -181,6 +181,17 @@ public final class AppModel {
             if maintenance.report != nil { await maintenance.refresh() }
         }
         await updates.start(helper: helper)
+        await matchSchedule()
+    }
+
+    /// Puts the weekly scan's launch agent in line with the settings: missing, left over, or
+    /// written by an earlier version that started another program.
+    private func matchSchedule() async {
+        guard context.settings.isTrustworthy else { return }
+        let wanted = settings.value
+        let schedule = MaintenanceScanner(context: context).schedule
+        let matches = await Task.detached { wanted.weeklyScan ? schedule.isInstalled : !schedule.hasAgent }.value
+        if !matches { await maintenance.applySchedule(settings.value) }
     }
 
     /// Registers the helper again if it is not from this version. Right after an update that

@@ -200,7 +200,7 @@ public final class DeveloperModel: CleaningSectionModel {
     /// Removes what is selected. With `dryRun` nothing is changed. In the demo only the
     /// model changes.
     public func cleanSelected(dryRun: Bool) async -> CleanSummary {
-        guard !isCleaning else { return .nothing }
+        guard !isBusy else { return .nothing }
         followSettings()
         guard let report else { return .nothing }
         let chosen = selection

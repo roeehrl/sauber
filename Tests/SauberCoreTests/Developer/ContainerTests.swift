@@ -19,7 +19,7 @@ import Testing
        {"ID":"sha256:c3","Repository":"<none>","Tag":"<none>","Containers":"0","Size":"900MB","UniqueSize":"12MB"},
        {"ID":"sha256:d4","Repository":"<none>","Tag":"<none>","Containers":"1","Size":"800MB","UniqueSize":"700MB"},
        {"ID":"sha256:a1","Repository":"registry.example/shop","Tag":"<none>","Containers":"0","Size":"95.3MB","UniqueSize":"20MB"}],
-     "Containers":[{"State":"running","Size":"81.9kB"},{"State":"exited","Size":"1.2MB"},{"State":"created","Size":"0B"}],
+     "Containers":[{"ID":"aa11","State":"running","Size":"81.9kB"},{"ID":"bb22","State":"exited","Size":"1.2MB"},{"ID":"cc33","State":"created","Size":"0B"},{"ID":"--force","State":"exited","Size":"0B"},{"State":"exited","Size":"0B"}],
      "Volumes":[
        {"Labels":"com.docker.volume.anonymous=","Links":"0","Name":"4a5d","Size":"300MB"},
        {"Labels":"com.docker.volume.anonymous=","Links":"1","Name":"57b2","Size":"2GB"},
@@ -58,7 +58,7 @@ import Testing
         var usage = try #require(DockerUsage.parseSummary(Self.summary))
         usage.addDetails(Data(Self.details.utf8))
         #expect(usage.unusedVolumes == [.init(name: "4a5d", bytes: 300_000_000)])
-        #expect(usage.stoppedContainers == 2)
+        #expect(usage.stoppedContainers == ["bb22", "cc33"])
         #expect(DockerUsage.isPlainName("shop_db-1.old"))
         for name in ["", "-f", "--force", "a b", "a/b", "../x", "a;b", ".x", String(repeating: "a", count: 256)] {
             #expect(!DockerUsage.isPlainName(name), "\(name)")
@@ -80,7 +80,7 @@ import Testing
         let rows = ContainerScanner.rows(for: usage)
         #expect(rows.map(\.title) == ["Unused images", "Unused tagged images", "Stopped containers", "Unused volumes"])
         #expect(rows.map(\.detail) == [
-            "docker image prune -f", "docker image prune -a -f", "docker container prune -f", "docker volume rm <name>",
+            "docker image prune -f", "docker image prune -a -f", "docker container rm <id>", "docker volume rm <name>",
         ])
         // The untagged images are counted once, in their own row.
         #expect(rows.map(\.totalBytes) == [12_000_000, 7_519_000_000 - 12_000_000, 1_657_000_000, 300_000_000])
@@ -105,10 +105,10 @@ import Testing
         #expect(report.removing(partIDs: ["containers.images"]).row("containers.taggedImages") != nil)
     }
 
-    @Test func withoutTheDetailsNoImageIsSelectedAndNoVolumeIsOffered() throws {
+    @Test func withoutTheDetailsNothingThatHoldsDataIsOffered() throws {
         let usage = try #require(DockerUsage.parseSummary(Self.summary))
         let rows = ContainerScanner.rows(for: usage)
-        #expect(rows.map(\.id) == ["containers.taggedImages", "containers.stopped"])
+        #expect(rows.map(\.id) == ["containers.taggedImages"])
         #expect(rows.allSatisfy { $0.defaultSelection(scope: .everything) == DeveloperSelection.nothing })
     }
 
@@ -249,7 +249,8 @@ import Testing
         #expect(group.note == ContainerScanner.elsewhere)
 
         // Connected to the server after the scan: the prune is not run.
-        let usage = try #require(DockerUsage.parseSummary(Self.summary))
+        var usage = try #require(DockerUsage.parseSummary(Self.summary))
+        usage.addDetails(Data(Self.details.utf8))
         let report = DeveloperReport(
             groups: [DeveloperGroup(id: .containers, rows: ContainerScanner.rows(for: usage))], scope: .staleOnly)
         let summary = await DeveloperCleaner(context: context).clean(
@@ -257,7 +258,7 @@ import Testing
         #expect(summary.freedBytes == 0)
         #expect(summary.outcomes.count == 2)
         #expect(summary.outcomes.allSatisfy { $0.skipped == ContainerScanner.elsewhere })
-        #expect(!fx.calls("docker").contains { $0.contains("prune") })
+        #expect(!fx.calls("docker").contains { $0.contains("prune") || $0.contains(" rm ") })
     }
 
     @Test func aProfileThatWasStartedSinceTheScanIsNotDeleted() async throws {

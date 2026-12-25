@@ -6,6 +6,8 @@ struct SettingsExclusionsPane: View {
     @Environment(AppModel.self) private var app
     /// What the last "Add" left out, and why.
     @State private var problem = ""
+    /// The stored list could not be read, and the user has not said yet that this one is right.
+    @State private var isLost = false
 
     /// Paths the demo adds, one per press, in place of a picker.
     private static let demoPaths = [
@@ -15,6 +17,15 @@ struct SettingsExclusionsPane: View {
     var body: some View {
         let paths = app.settings.value.exclusions
         VStack(spacing: 18) {
+            if isLost {
+                SettingsProblemLine(
+                    text: "The settings file was damaged, so paths you had excluded may be missing from this list. The old file is kept beside it as settings.json.broken. Scheduled cleaning is off until the list is right.",
+                    actionTitle: "The List Is Right"
+                ) {
+                    app.context.settings.confirmExclusions()
+                    isLost = false
+                }
+            }
             SettingsGroup(
                 title: "Skipped by every scan",
                 trailing: paths.isEmpty ? "" : Fmt.count(paths.count, "path"),
@@ -30,6 +41,7 @@ struct SettingsExclusionsPane: View {
                     })
             }
         }
+        .onAppear { isLost = app.context.settings.lostExclusions }
     }
 
     private func add() {

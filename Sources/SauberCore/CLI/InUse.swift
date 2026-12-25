@@ -1,10 +1,9 @@
 import Darwin
 import Foundation
 
-/// The last check before the command line removes anything: is a program that is running
-/// right now using it? The app's sections look for this themselves while the user watches.
-/// `sauber clean --yes` and the weekly scan have nobody watching, and a scan can take a
-/// minute, so the running programs are listed again and what they use is left alone.
+/// The last check before System Junk removes anything, in the app and on the command line:
+/// is a program that is running right now using it? A scan can take a minute, so the running
+/// programs are listed again and what they use is left alone.
 public enum InUse {
     /// The command lines of the running programs, with the files they run and the folders
     /// they work in, or nil when they cannot be listed. A stand-in system (tests, the demo)

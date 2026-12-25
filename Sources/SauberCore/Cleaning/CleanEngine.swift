@@ -33,10 +33,13 @@ public struct CleanRequest: Sendable, Identifiable {
     public var method: CleanMethod
     /// Apps that must be closed first, by bundle ID.
     public var requiresClosedApps: [String]
+    /// For `.deleteContents`: remove only the children with these names. What was added to
+    /// the folder since they were listed stays.
+    public var onlyChildren: Set<String>?
 
     public init(
         id: String, section: SectionID, title: String, paths: [URL], method: CleanMethod,
-        requiresClosedApps: [String] = []
+        requiresClosedApps: [String] = [], onlyChildren: Set<String>? = nil
     ) {
         self.id = id
         self.section = section
@@ -44,6 +47,7 @@ public struct CleanRequest: Sendable, Identifiable {
         self.paths = paths
         self.method = method
         self.requiresClosedApps = requiresClosedApps
+        self.onlyChildren = onlyChildren
     }
 }
 
@@ -284,7 +288,9 @@ public struct CleanEngine: Sendable {
                     continue
                 }
                 guard FSScan.exists(url) else { continue }
-                let targets = request.method == .deleteContents ? FSScan.children(url) : [url]
+                let targets = request.method == .deleteContents
+                    ? FSScan.children(url).filter { request.onlyChildren?.contains($0.lastPathComponent) ?? true }
+                    : [url]
                 // Emptying the Trash is the one case that cannot itself go to the Trash.
                 let isTrash = url.standardizedFileURL.path == env.home.appendingPathComponent(".Trash").path
                 let toTrash = request.method == .trash || (!isTrash && cacheRemoval() == .trash)

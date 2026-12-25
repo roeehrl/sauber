@@ -2,6 +2,7 @@ import AppKit
 import SauberCore
 import SauberUI
 import SwiftUI
+import UserNotifications
 
 /// Start-up. `--snapshot <folder> [name …]` draws the screens to PNG files and quits;
 /// `--demo` opens the app on sample data; `--scheduled-scan` is the weekly scan, which the
@@ -78,7 +79,7 @@ enum Main {
 }
 
 /// Owns the model, so that start-up work does not depend on a window being open.
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     let model: AppModel
 
     override init() {
@@ -89,12 +90,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Outside an app bundle there is no Notification Centre to talk to.
+        if !model.context.isDemo, AppInfo.appBundleURL != nil { UNUserNotificationCenter.current().delegate = self }
         Task { await model.start() }
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
         model.becameActive()
     }
+
+    /// macOS keeps quiet about an app that is in front. The weekly scan's notice counts then too.
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter, willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions { [.banner, .list] }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         model.endsWithLastWindow

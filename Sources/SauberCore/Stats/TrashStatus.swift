@@ -8,11 +8,14 @@ public struct TrashStatus: Sendable, Equatable {
     public var items: Int
     /// When the thing that has been there longest was thrown away.
     public var oldest: Date?
+    /// The names of those things, so that emptying the Trash removes them and nothing else.
+    public var names: Set<String>
 
-    public init(bytes: Int64, items: Int, oldest: Date?) {
+    public init(bytes: Int64, items: Int, oldest: Date?, names: Set<String> = []) {
         self.bytes = bytes
         self.items = items
         self.oldest = oldest
+        self.names = names
     }
 
     public var isEmpty: Bool { items == 0 }
@@ -47,7 +50,8 @@ public struct TrashStatus: Sendable, Equatable {
         }
         // Called off while the last thing was being measured: the figure is not whole.
         if Task.isCancelled { return nil }
-        return TrashStatus(bytes: total.bytes, items: children.count, oldest: oldest)
+        return TrashStatus(bytes: total.bytes, items: children.count, oldest: oldest,
+                           names: Set(children.map(\.lastPathComponent)))
     }
 
     /// When something was moved into the Trash: the day it was added to the folder. Falls
@@ -63,11 +67,14 @@ public struct TrashStatus: Sendable, Equatable {
     /// Nil when `~/.Trash` is not a real folder. A Trash that is missing has nothing to
     /// empty, and one that is a link would have its contents deleted wherever the link
     /// leads, so Sauber leaves it alone.
-    public static func emptyRequest(_ env: SystemEnvironment) -> CleanRequest? {
+    ///
+    /// - Parameter seen: What the user agreed to. Things thrown away after that stay.
+    public static func emptyRequest(_ env: SystemEnvironment, seen: TrashStatus? = nil) -> CleanRequest? {
         let trash = location(env)
         // `isFolder` does not follow a link: a link to a folder is not a folder.
         guard FSScan.isFolder(trash) else { return nil }
-        return CleanRequest(id: "trash", section: .systemJunk, title: "Trash", paths: [trash], method: .deleteContents)
+        return CleanRequest(id: "trash", section: .systemJunk, title: "Trash", paths: [trash], method: .deleteContents,
+                            onlyChildren: seen.map { $0.names.union([".DS_Store"]) })
     }
 
     /// The Trash in the mockup: 0.5 GB in 37 items, the oldest from October.

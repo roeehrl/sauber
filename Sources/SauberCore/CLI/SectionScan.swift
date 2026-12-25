@@ -179,8 +179,8 @@ public enum SectionScan {
             let selection = report.defaultSelection()
             guard !report.selectedParts(selection).isEmpty else { return (SectionSummary(report), nil) }
             let cleaner = SectionCleaner { dryRun, logTitle in
-                await cleanDeveloper(
-                    report, selection: selection, context: context, running: running, dryRun: dryRun, logTitle: logTitle)
+                await DeveloperCleaner(context: context, runningCommands: { await running(context.env) })
+                    .clean(report, selection: selection, dryRun: dryRun, logTitle: logTitle)
             }
             return (SectionSummary(report), cleaner)
         case .largeFiles:
@@ -200,41 +200,20 @@ public enum SectionScan {
     /// what a running program uses, and let the helper clear the system's own folders.
     private static func cleanSystemJunk(
         _ rows: [SystemJunkItem], scanner: SystemJunkScanner, context: AppContext,
-        running: @Sendable (SystemEnvironment) async -> [String]?, dryRun: Bool, logTitle: String
+        running: @escaping @Sendable (SystemEnvironment) async -> [String]?, dryRun: Bool, logTitle: String
     ) async -> CleanSummary {
+        var scanner = scanner
+        let env = context.env
+        scanner.runningCommands = { await running(env) }
         let plan = await scanner.cleanRequests(for: rows)
-        let (free, held) = InUse.check(
-            plan.requests, running: await running(context.env), env: context.env)
-        var summary = await context.engine.run(free, dryRun: dryRun, logTitle: logTitle)
-        summary.outcomes += plan.held + held
+        var summary = await context.engine.run(plan.requests, dryRun: dryRun, logTitle: logTitle)
+        summary.outcomes += plan.held
         for row in rows where row.source == .helper {
             if Task.isCancelled { break }
             let outcome = await scanner.cleanSystemFolders(row, dryRun: dryRun)
             summary.freedBytes += outcome.freedBytes
             summary.removedItems += outcome.removedItems
             summary.outcomes.append(outcome)
-        }
-        return summary
-    }
-
-    /// The section's own cleaner, which looks at more than paths before it removes anything.
-    /// It writes its entry in the log under the title the app uses, so it is handed a log in
-    /// memory and the entry is passed on under `logTitle`.
-    private static func cleanDeveloper(
-        _ report: DeveloperReport, selection: [String: DeveloperSelection], context: AppContext,
-        running: @escaping @Sendable (SystemEnvironment) async -> [String]?, dryRun: Bool, logTitle: String
-    ) async -> CleanSummary {
-        let env = context.env
-        let entries = ActivityLog(directory: nil)
-        let own = AppContext(
-            env: env, paths: context.paths, settings: context.settings, log: entries, journal: context.journal,
-            helper: context.helper, moveToTrash: context.engine.moveToTrash)
-        let summary = await DeveloperCleaner(context: own, runningCommands: { await running(env) })
-            .clean(report, selection: selection, dryRun: dryRun)
-        for var entry in await entries.entries() {
-            // Stopping the Gradle daemons has an entry of its own, which says so.
-            if entry.title == "Clean Developer" { entry.title = logTitle }
-            await context.log.record(entry)
         }
         return summary
     }

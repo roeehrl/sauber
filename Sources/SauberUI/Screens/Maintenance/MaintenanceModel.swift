@@ -205,7 +205,8 @@ public final class MaintenanceModel: SectionModel {
     /// If the setting and the launch agent disagree (the app was moved, the file was
     /// removed by hand), puts the launch agent right.
     public func reconcileSchedule(_ settings: SauberSettings) async {
-        guard !context.isDemo, let report, report.scheduleInstalled != settings.weeklyScan else { return }
+        // Settings that could not be read do not say that the user turned the scan off.
+        guard !context.isDemo, context.settings.isTrustworthy, let report, report.scheduleInstalled != settings.weeklyScan else { return }
         await applySchedule(settings)
     }
 }

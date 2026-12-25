@@ -151,6 +151,19 @@ import Testing
         #expect(entry.details.allSatisfy { $0.path.contains("/.Trash/") })
     }
 
+    @Test func whatIsThrownAwayAfterTheQuestionStays() async throws {
+        let fx = try MenuBarTestHome()
+        defer { fx.remove() }
+        try fx.file(".Trash/old-installer.dmg", bytes: 200_000)
+        let context = fx.context
+        let agreed = try #require(await TrashStatus.read(context.env))
+        try fx.file(".Trash/thesis.pages", bytes: 90_000)
+        let request = try #require(TrashStatus.emptyRequest(context.env, seen: agreed))
+        _ = await context.engine.run([request], logTitle: "Empty Trash")
+        #expect(!fx.exists(".Trash/old-installer.dmg"))
+        #expect(fx.exists(".Trash/thesis.pages"))
+    }
+
     @Test func theTrashMayBeEmptiedButNeverRemoved() throws {
         let fx = try MenuBarTestHome()
         defer { fx.remove() }

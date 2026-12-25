@@ -50,6 +50,8 @@ struct SettingsDeveloperPane: View {
                     })
             }
         }
+        // The Overview's figure follows at once, without a new scan.
+        .onChange(of: settings.value.developerScope) { _, scope in app.developer.applyScope(scope) }
     }
 
     private func add() {
