@@ -25,6 +25,12 @@ public enum AppInfo {
     /// The Sauber.app this code runs inside, whether it is the app itself or the command in
     /// its Resources folder. Nil when run from a build folder.
     public static var appBundleURL: URL? {
+        // Another app can be around this code too: Xcode, when it runs the tests.
+        guard let url = enclosingApp, let id = info(of: url)?["CFBundleIdentifier"] as? String, id == bundleID else { return nil }
+        return url
+    }
+
+    private static var enclosingApp: URL? {
         if Bundle.main.bundleURL.pathExtension == "app" { return Bundle.main.bundleURL }
         guard let exe = Bundle.main.executableURL?.resolvingSymlinksInPath() else { return nil }
         var url = exe
@@ -35,8 +41,9 @@ public enum AppInfo {
         return nil
     }
 
-    private static var appInfoDictionary: [String: Any]? {
-        guard let app = appBundleURL else { return nil }
+    private static var appInfoDictionary: [String: Any]? { appBundleURL.flatMap(info(of:)) }
+
+    private static func info(of app: URL) -> [String: Any]? {
         if app == Bundle.main.bundleURL { return Bundle.main.infoDictionary }
         return NSDictionary(contentsOf: app.appendingPathComponent("Contents/Info.plist")) as? [String: Any]
     }

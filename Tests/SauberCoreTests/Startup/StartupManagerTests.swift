@@ -335,7 +335,7 @@ import Testing
             Issue.record("expected a failure, got \(outcome)")
             return
         }
-        #expect(why.contains("excluded in Settings"))
+        #expect(why.contains("Settings excludes"))
         #expect(await launchd.changes.isEmpty)
         #expect(FSScan.exists(URL(fileURLWithPath: try #require(item.path))))
     }

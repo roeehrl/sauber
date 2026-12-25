@@ -154,8 +154,9 @@ import Testing
         // The clean asks again what is running, and takes only the rest.
         let context = fx.context()
         let report = await DeveloperScanner(context: context).scan()
-        _ = await DeveloperCleaner(context: context, runningCommands: { [program] })
+        let summary = await DeveloperCleaner(context: context, runningCommands: { [program] })
             .clean(report, selection: report.defaultSelection())
+        #expect(summary.outcomes.flatMap(\.failures) == [])
         #expect(fx.children("\(versions)/bundles") == ["2.1.352@abc.def", "2.1.357@abc.def", "2.1.358@abc.def"])
         #expect(fx.children(versions) == ["2.1.352", "2.1.357", "2.1.358", "bundles"])
     }

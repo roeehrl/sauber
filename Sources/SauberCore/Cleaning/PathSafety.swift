@@ -52,7 +52,10 @@ public struct PathSafety: Sendable {
         let path = url.path
         guard path.hasPrefix("/") else { throw SafetyError.notAbsolute(path) }
         guard !url.pathComponents.contains("..") else { throw SafetyError.traversal(path) }
-        let std = url.standardizedFileURL
+        guard url.lastPathComponent != "." else { throw SafetyError.traversal(path) }
+        // Foundation tidies "/private/var" to "/var" only for paths that exist, and a link
+        // whose target is gone does not count as existing. Tidy the folder it is in instead.
+        let std = url.deletingLastPathComponent().standardizedFileURL.appendingPathComponent(url.lastPathComponent)
 
         // Emptying a link would empty whatever it points to, wherever that is.
         if method == .deleteContents, FSScan.isSymlink(std) { throw SafetyError.leavesItsFolder(path) }

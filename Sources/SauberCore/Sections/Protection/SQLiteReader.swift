@@ -35,10 +35,12 @@ enum SQLiteReader {
         return hosts
     }
 
-    /// "https://user@www.example.com:8080/path" → "www.example.com". Nil for URLs without a
-    /// host, such as "file:///…" or "about:blank".
+    /// "https://user@www.example.com:8080/path" → "www.example.com". Nil for anything that is
+    /// not a web site: "file:///…", "about:blank", "chrome://settings".
     static func host(of url: String) -> String? {
-        guard let scheme = url.range(of: "://") else { return nil }
+        guard let scheme = url.range(of: "://"),
+              ["http", "https"].contains(url[..<scheme.lowerBound].lowercased())
+        else { return nil }
         var rest = url[scheme.upperBound...]
         if let end = rest.firstIndex(where: { $0 == "/" || $0 == "?" || $0 == "#" }) { rest = rest[..<end] }
         if let at = rest.lastIndex(of: "@") { rest = rest[rest.index(after: at)...] }
