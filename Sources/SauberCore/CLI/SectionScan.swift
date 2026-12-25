@@ -123,8 +123,10 @@ public enum SectionScan {
         }
         // The order asked for, not the order the scanners finished in.
         let ordered = sections.compactMap { found[$0] }
+        // To the millisecond: more than that is noise in the JSON.
+        let seconds = (Date().timeIntervalSince(started) * 1000).rounded() / 1000
         let result = ScanResult(
-            date: context.env.now(), seconds: Date().timeIntervalSince(started),
+            date: context.env.now(), seconds: seconds,
             volume: VolumeInfo.startup(context.env), sections: ordered.map(\.0))
         return ScanOutcome(result: result, cleanRequests: ordered.flatMap(\.1))
     }

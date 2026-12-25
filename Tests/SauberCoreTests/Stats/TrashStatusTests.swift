@@ -91,6 +91,26 @@ import Testing
 
     // MARK: - Emptying
 
+    @Test func aQuestionOnlyHoldsForTheTrashItNamed() async throws {
+        let fx = try MenuBarTestHome()
+        defer { fx.remove() }
+        try fx.file(".Trash/old-installer.dmg", bytes: 200_000)
+        try fx.file(".Trash/notes.txt", bytes: 70_000)
+        let asked = try #require(await TrashStatus.read(fx.context.env))
+        // Looked at again and nothing has changed: the question still stands.
+        #expect(try #require(await TrashStatus.read(fx.context.env)).holdsTheSame(as: asked))
+
+        // Something else is thrown away before the answer comes. What the question named
+        // is no longer what would be deleted.
+        try fx.file(".Trash/thesis.pages", bytes: 90_000)
+        let now = try #require(await TrashStatus.read(fx.context.env))
+        #expect(!now.holdsTheSame(as: asked))
+        // The same number of things with another size is not the same Trash either.
+        #expect(!TrashStatus(bytes: asked.bytes + 1, items: asked.items, oldest: asked.oldest).holdsTheSame(as: asked))
+        // When the oldest thing was thrown away does not matter to what is deleted.
+        #expect(TrashStatus(bytes: asked.bytes, items: asked.items, oldest: nil).holdsTheSame(as: asked))
+    }
+
     @Test func theRequestEmptiesTheTrashAndKeepsTheFolder() async throws {
         let fx = try MenuBarTestHome()
         defer { fx.remove() }

@@ -161,7 +161,10 @@ struct WindowVisibility: NSViewRepresentable {
         private func report(_ visible: Bool) {
             guard lastReported != visible else { return }
             lastReported = visible
-            onChange(visible)
+            // AppKit can say this in the middle of a view update, where changing what a
+            // view shows is not allowed. The news is passed on right after, in order.
+            let onChange = onChange
+            Task { onChange(visible) }
         }
     }
 }

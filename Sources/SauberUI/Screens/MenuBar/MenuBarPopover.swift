@@ -77,7 +77,8 @@ private struct PopoverContent: View {
         .frame(width: MenuBarPopover.width, alignment: .leading)
         .background(WindowVisibility { visible in
             if visible {
-                app.refreshVolume()
+                // The demo's disk is the mockup's: there is nothing to read again.
+                if !app.context.isDemo { app.refreshVolume() }
                 app.stats.start()
             } else {
                 app.stats.stop()
@@ -87,6 +88,10 @@ private struct PopoverContent: View {
         .onAppear { app.stats.start() }
         .onDisappear { app.stats.stop() }
         .onChange(of: app.phase) { asking = nil }
+        // A question names a size. When the size changes under it, the question is taken
+        // back, so that what is agreed to is always what was read.
+        .onChange(of: app.safeBytes) { if asking == .clean { asking = nil } }
+        .onChange(of: app.stats.trash) { if asking == .emptyTrash { asking = nil } }
     }
 
     // MARK: - The disk
@@ -146,6 +151,9 @@ private struct PopoverContent: View {
         }
     }
 
+    /// A tile's side as a share of the distance from one tile to the next.
+    private static let tileRatio: CGFloat = 8.4 / 10.6
+
     private var map: some View {
         let parts = parts
         let total = MenuBarTiles.tiles(totalBytes: app.volume.totalBytes, units: app.units)
@@ -155,14 +163,18 @@ private struct PopoverContent: View {
         // width. Then the map takes the whole width and the tiles shrink.
         let columns = CGFloat(TileLayout.columns(total: total, rows: MenuBarTiles.rows))
         let width = min(columns * 10.6 - 2.2, MenuBarPopover.contentWidth)
+        // The height that goes with that width. It is set, not left to the layout: a map
+        // that may shrink is the first thing squeezed when the popover is short of room.
+        let pitch = width / (columns - (1 - Self.tileRatio))
+        let height = pitch * (CGFloat(MenuBarTiles.rows) - (1 - Self.tileRatio))
         let words = parts.filter { $0.bytes > 0 }
             .map { "\(ByteFormat.wholeGigabytes($0.bytes, units: app.units)) GB \($0.name)" }
             .joined(separator: ", ")
         return VStack(alignment: .leading, spacing: 8) {
             TileMap(
-                segments, rows: MenuBarTiles.rows, tileRatio: 8.4 / 10.6, cornerRatio: 2.2 / 8.4,
+                segments, rows: MenuBarTiles.rows, tileRatio: Self.tileRatio, cornerRatio: 2.2 / 8.4,
                 label: "Disk map of \(app.volume.name), 1 tile is \(tileStep) GB: \(words)")
-                .frame(width: width)
+                .frame(width: width, height: height)
             HStack {
                 Text(scanLine)
                 Spacer(minLength: 0)
@@ -240,6 +252,13 @@ private struct PopoverContent: View {
         }
     }
 
+    /// What a clean does with what it removes, as Settings has it.
+    private var cleanConsequence: String {
+        app.settings.value.cacheRemoval == .trash
+            ? "Caches, build folders and your own files all go to the Trash."
+            : "Caches and build folders are deleted. Your own files go to the Trash."
+    }
+
     /// Asked before anything is removed. It names the size, and the button that removes is
     /// not where the first button was, so a double click cannot confirm by accident.
     private var cleanQuestion: some View {
@@ -247,7 +266,7 @@ private struct PopoverContent: View {
         return VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Clean \(amount)?").font(.sb(13.5, .semibold))
-                Text("Caches and build folders are deleted. Your own files go to the Trash.")
+                Text(cleanConsequence)
                     .font(.sb(12)).foregroundStyle(t.ink2).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 8) {
@@ -347,7 +366,9 @@ private struct PopoverContent: View {
             ) {
                 SBButton("Empty", kind: .danger, size: .small) {
                     asking = nil
-                    Task { await app.stats.emptyTrash() }
+                    // What is deleted is what this question named. If the Trash holds
+                    // something else by now, nothing is deleted and the row says so.
+                    Task { await app.stats.emptyTrash(confirmed: trash) }
                 }
                 SBButton("Cancel", size: .small) { asking = nil }
                     .keyboardShortcut(.cancelAction)
@@ -358,7 +379,10 @@ private struct PopoverContent: View {
                 detail: app.stats.trashProblem ?? trash.detail(now: app.context.env.now())
             ) {
                 if !trash.isEmpty {
+                    // A clean moves the user's own files to the Trash. It is not emptied
+                    // under a clean that is still running.
                     SBButton("Empty", size: .small) { asking = .emptyTrash }
+                        .disabled(app.phase == .cleaning)
                 }
             }
         }
@@ -397,11 +421,12 @@ private struct PopoverContent: View {
         NSApp.activate()
     }
 
-    /// The number in a flag such as "2 new", or nil if the flag says something else.
+    /// The number in a flag such as "2 new" or "2 new items", or nil if the flag says
+    /// something else.
     static func count(in text: String?, of word: String) -> Int? {
         guard let text else { return nil }
         let words = text.split(separator: " ")
-        guard words.count == 2, words[1] == word, let n = Int(words[0]) else { return nil }
+        guard words.count >= 2, words[1].lowercased() == word, let n = Int(words[0]), n >= 0 else { return nil }
         return n
     }
 }

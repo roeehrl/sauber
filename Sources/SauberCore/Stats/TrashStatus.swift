@@ -17,6 +17,12 @@ public struct TrashStatus: Sendable, Equatable {
 
     public var isEmpty: Bool { items == 0 }
 
+    /// Whether another look found what this one found: as many things, taking as much
+    /// space. A question that named one of them is still the right question for the other.
+    public func holdsTheSame(as other: TrashStatus) -> Bool {
+        items == other.items && bytes == other.bytes
+    }
+
     /// The Trash of the home folder. Trashes on other disks are not Sauber's to empty.
     public static func location(_ env: SystemEnvironment) -> URL {
         env.expand("~/.Trash")
@@ -100,7 +106,10 @@ public struct TrashStatus: Sendable, Equatable {
     /// A day as a rough "since when": "today", "this month", "October", "October 2024".
     static func since(_ date: Date?, now: Date) -> String? {
         guard let date else { return nil }
-        let cal = Calendar.current
+        // Month names are the Gregorian ones whatever calendar the Mac is set to. The
+        // user's time zone still decides where a day ends.
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = .current
         if cal.isDate(date, inSameDayAs: now) { return "today" }
         let months = cal.dateComponents([.month], from: startOfMonth(date, cal), to: startOfMonth(now, cal)).month ?? 0
         if months <= 0 { return "this month" }

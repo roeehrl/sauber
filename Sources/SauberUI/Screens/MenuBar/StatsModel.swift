@@ -14,7 +14,7 @@ public final class StatsModel {
     /// look, or nobody has looked yet).
     public private(set) var trash: TrashStatus?
     public private(set) var isEmptyingTrash = false
-    /// Why the Trash could not be emptied completely, if it could not.
+    /// Why the Trash was not emptied, or not completely, if it was not.
     public private(set) var trashProblem: String?
     /// True while the popover is open and the figures are being read.
     public private(set) var isSampling = false
@@ -24,6 +24,8 @@ public final class StatsModel {
 
     @ObservationIgnored private let sampler = StatsSampler()
     @ObservationIgnored private var loop: Task<Void, Never>?
+    /// The look into the Trash that is under way, if one is.
+    @ObservationIgnored private var trashLook: Task<Void, Never>?
     /// The popover is showing. It can say so more than once; only the first time counts.
     @ObservationIgnored private var isOpen = false
 
@@ -44,7 +46,9 @@ public final class StatsModel {
     public func start() {
         guard !context.isDemo, !isOpen else { return }
         isOpen = true
-        Task { await refreshTrash() }
+        // What went wrong the last time the popover was open is old news.
+        if !isEmptyingTrash { trashProblem = nil }
+        lookIntoTrash()
         // Settings, Menu Bar can turn the figures off. Then nothing is sampled at all.
         guard context.settings.value.menuBarLiveFigures else { return }
         isSampling = true
@@ -72,6 +76,9 @@ public final class StatsModel {
         loop?.cancel()
         loop = nil
         isSampling = false
+        // A big Trash takes a while to measure. Nobody is waiting for the answer now.
+        trashLook?.cancel()
+        trashLook = nil
     }
 
     // MARK: - Trash
@@ -79,33 +86,59 @@ public final class StatsModel {
     /// Looks into the Trash again. Reads only.
     public func refreshTrash() async {
         if context.isDemo { return }
-        let env = context.env
-        let status = await TrashStatus.read(env)
-        guard !isEmptyingTrash else { return }
+        let status = await TrashStatus.read(context.env)
+        // A look that was called off says nothing, and one that ran while the Trash was
+        // being emptied saw it half empty.
+        guard !Task.isCancelled, !isEmptyingTrash else { return }
         trash = status
     }
 
-    /// Empties the Trash. The popover asks first. Everything goes through the clean
-    /// engine, which checks the path, deletes and writes the log.
-    public func emptyTrash() async {
-        guard let status = trash, !status.isEmpty, !isEmptyingTrash else { return }
+    /// Starts a look into the Trash in place of the one that may be under way.
+    private func lookIntoTrash() {
+        trashLook?.cancel()
+        trashLook = Task { [weak self] in await self?.refreshTrash() }
+    }
+
+    /// Empties the Trash. The popover asks first and hands over what its question named.
+    /// The Trash is looked into once more before anything is deleted: if it no longer
+    /// holds what the user agreed to delete, nothing is deleted and the popover shows what
+    /// is there now, so the question can be asked again with the right figures.
+    ///
+    /// Everything goes through the clean engine, which checks the path, deletes and writes
+    /// the log.
+    ///
+    /// - Parameter confirmed: What the question named. Nil stands for what is shown now.
+    public func emptyTrash(confirmed: TrashStatus? = nil) async {
+        guard let agreed = confirmed ?? trash, !agreed.isEmpty, !isEmptyingTrash else { return }
         if context.isDemo {
             // The demo only changes what is shown.
             trash = TrashStatus(bytes: 0, items: 0, oldest: nil)
             return
         }
-        guard let request = TrashStatus.emptyRequest(context.env) else {
+        isEmptyingTrash = true
+        defer { isEmptyingTrash = false }
+        trashLook?.cancel()
+        trashProblem = nil
+
+        let env = context.env
+        guard let now = await TrashStatus.read(env) else {
+            // macOS no longer lets Sauber look, or the Trash is not a folder any more.
+            trash = nil
+            return
+        }
+        guard now.holdsTheSame(as: agreed) else {
+            trash = now
+            trashProblem = now.isEmpty ? nil : "The Trash has changed. Nothing was deleted"
+            return
+        }
+        guard let request = TrashStatus.emptyRequest(env) else {
             // Not a folder Sauber will empty (it is missing, or a link to somewhere else).
             trashProblem = "The Trash is not an ordinary folder"
             return
         }
-        isEmptyingTrash = true
         let summary = await context.engine.run([request], logTitle: "Empty Trash")
         let failed = summary.outcomes.reduce(0) { $0 + $1.failures.count }
-        trashProblem = failed > 0
-            ? "\(Fmt.count(failed, "item")) could not be deleted"
-            : nil
-        isEmptyingTrash = false
-        await refreshTrash()
+        trash = await TrashStatus.read(env)
+        trashProblem = failed > 0 ? "\(Fmt.count(failed, "item")) could not be deleted" : nil
     }
 }

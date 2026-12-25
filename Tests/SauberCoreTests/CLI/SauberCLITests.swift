@@ -424,7 +424,10 @@ private func demoResult() -> ScanResult { mockupScanResult() }
         let h = CLIHarness(context: fx.context, outcome: ScanOutcome(result: quiet))
         #expect(await h.run("scan", "--scheduled") == 0)
         #expect(h.notices.all.isEmpty)
-        #expect(ScheduledScanRecord.read(fx.context)?.notice == nil)
+        // The scan is still saved and logged. Only the notification is left out.
+        let record = try #require(ScheduledScanRecord.read(fx.context))
+        #expect(record.notice == nil)
+        #expect(await fx.context.log.entries().map(\.title) == ["Scheduled scan"])
         #expect(h.printed.contains("Nothing to clear."))
     }
 
@@ -438,6 +441,30 @@ private func demoResult() -> ScanResult { mockupScanResult() }
         #expect(ScheduledScanRecord.read(context) == nil)
         #expect(!FileManager.default.fileExists(atPath: ScheduledScanRecord.file(context).path))
         #expect(h.printed.contains("183.3 GB is safe to clear"))
+    }
+
+    @Test func aNotificationCentreThatNeverAnswersDoesNotHoldTheScanUp() async {
+        // Asked for the first time, Notification Centre waits for the user. Nobody is there
+        // when the weekly scan runs.
+        let started = Date()
+        let stuck = await UserNotifier.answer(within: .milliseconds(150), otherwise: false) {
+            try? await Task.sleep(for: .seconds(30))
+            return true
+        }
+        #expect(stuck == false)
+        #expect(Date().timeIntervalSince(started) < 10)
+
+        // An answer that comes in time is the answer.
+        let quick = await UserNotifier.answer(within: .seconds(30), otherwise: false) { true }
+        #expect(quick == true)
+    }
+
+    @Test func theTimeAScanTookIsWrittenToTheMillisecond() async throws {
+        let fx = try MenuBarTestHome()
+        defer { fx.remove() }
+        let seconds = await SectionScan.run(context: fx.context).result.seconds
+        #expect(seconds >= 0)
+        #expect(abs(seconds * 1000 - (seconds * 1000).rounded()) < 1e-6)
     }
 
     @Test func notificationsAreNeverPostedFromAStandInSystem() async throws {

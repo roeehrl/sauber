@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import UserNotifications
 
 /// Posts a notification from the command line.
@@ -34,18 +35,41 @@ public enum UserNotifier {
         return !id.isEmpty && Bundle.main.bundleURL.pathExtension == "app"
     }
 
+    /// How long Notification Centre gets to answer. The first time it is asked it puts a
+    /// question to the user and answers when they do. Nobody may be there, and the weekly
+    /// scan must still end.
+    static let notificationCenterPatience: Duration = .seconds(20)
+
     private static func postThroughNotificationCenter(_ notice: ScheduledNotice) async -> Bool {
-        let center = UNUserNotificationCenter.current()
-        do {
-            guard try await center.requestAuthorization(options: [.alert]) else { return false }
-            let content = UNMutableNotificationContent()
-            content.title = notice.title
-            content.body = notice.body
-            // One identifier: a new weekly notice replaces the one from the week before.
-            try await center.add(UNNotificationRequest(identifier: "scheduled-scan", content: content, trigger: nil))
-            return true
-        } catch {
-            return false
+        await answer(within: notificationCenterPatience, otherwise: false) {
+            let center = UNUserNotificationCenter.current()
+            do {
+                guard try await center.requestAuthorization(options: [.alert]) else { return false }
+                let content = UNMutableNotificationContent()
+                content.title = notice.title
+                content.body = notice.body
+                // One identifier: a new weekly notice replaces the one from the week before.
+                try await center.add(UNNotificationRequest(identifier: "scheduled-scan", content: content, trigger: nil))
+                return true
+            } catch {
+                return false
+            }
+        }
+    }
+
+    /// The result of `work`, or `fallback` if it has not come within `limit`. The work is
+    /// not waited for after that: it may be stuck in a call that never returns.
+    static func answer<Value: Sendable>(
+        within limit: Duration, otherwise fallback: Value, _ work: @escaping @Sendable () async -> Value
+    ) async -> Value {
+        let once = FirstAnswer<Value>()
+        return await withCheckedContinuation { continuation in
+            once.wait(continuation)
+            Task { once.give(await work()) }
+            Task {
+                try? await Task.sleep(for: limit)
+                once.give(fallback)
+            }
         }
     }
 
@@ -66,5 +90,29 @@ public enum UserNotifier {
         } catch {
             return .notPosted("\(error)")
         }
+    }
+}
+
+/// Hands the first value it is given to whoever is waiting, and drops the ones after it.
+private final class FirstAnswer<Value: Sendable>: Sendable {
+    private struct State {
+        var waiting: CheckedContinuation<Value, Never>?
+        var answered = false
+    }
+
+    private let state = Mutex(State())
+
+    func wait(_ continuation: CheckedContinuation<Value, Never>) {
+        state.withLock { $0.waiting = continuation }
+    }
+
+    func give(_ value: Value) {
+        let waiting = state.withLock { s -> CheckedContinuation<Value, Never>? in
+            guard !s.answered else { return nil }
+            s.answered = true
+            defer { s.waiting = nil }
+            return s.waiting
+        }
+        waiting?.resume(returning: value)
     }
 }

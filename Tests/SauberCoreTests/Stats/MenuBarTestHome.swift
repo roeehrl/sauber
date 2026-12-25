@@ -9,15 +9,17 @@ struct MenuBarTestHome {
     let root: URL
     /// The folder that stands in for the user's home.
     let home: URL
+    /// The one context of this home. Its log and settings are kept in memory, so a test
+    /// that asks what was logged must ask the context the work was done with: this one.
+    let context: AppContext
 
     init() throws {
         root = FileManager.default.temporaryDirectory
             .appendingPathComponent("sauber-menubar-tests-\(UUID().uuidString)")
         home = root.appendingPathComponent("Users/tester")
         try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+        context = AppContext.fixture(home: home, root: root)
     }
-
-    var context: AppContext { AppContext.fixture(home: home, root: root) }
 
     func url(_ path: String) -> URL {
         home.appendingPathComponent(path)
