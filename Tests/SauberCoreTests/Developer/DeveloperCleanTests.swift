@@ -1,0 +1,263 @@
+import Foundation
+import Testing
+@testable import SauberCore
+
+/// Cleans on fixtures. Everything removed here is in the test's own temporary folder, and
+/// nothing in these tests is ever moved to the Trash.
+@Suite struct DeveloperCleanTests {
+    /// A home folder with something in most areas: caches, an old and an active project,
+    /// DerivedData and agent sessions.
+    static func fixture() throws -> DeveloperFixture {
+        let fx = try DeveloperFixture()
+        try fx.file(".npm/_cacache/content-v2/aa/one", bytes: 40_000)
+        try fx.file("Library/Caches/ms-playwright/chromium-1140/chrome", bytes: 40_000)
+        try fx.file(".cargo/registry/cache/index/serde.crate", bytes: 40_000)
+        try fx.file(".cargo/bin/rg", bytes: 40_000)
+        try fx.file("Library/Developer/Xcode/DerivedData/App-abcdefghijklmnopqrstuvwxyzab/Build/app", bytes: 40_000)
+
+        try fx.file("git/old/package.json")
+        try fx.file("git/old/src/index.js")
+        try fx.file("git/old/node_modules/dep/index.js", bytes: 40_000)
+        try fx.age("git/old", days: 90)
+        try fx.file("git/active/package.json")
+        try fx.file("git/active/src/index.js")
+        try fx.file("git/active/node_modules/dep/index.js", bytes: 40_000)
+
+        try fx.file(".claude/debug/latest.txt", bytes: 20_000)
+        try fx.file(".claude/projects/-Users-you-git-old/session.jsonl", bytes: 30_000)
+        try fx.file(".cache/huggingface/hub/models--org--name/blobs/abc", bytes: 30_000)
+        return fx
+    }
+
+    @Test func theDefaultSelectionRemovesWhatRebuildsItselfAndNothingElse() async throws {
+        let fx = try Self.fixture()
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        #expect(report.areasWithFindings == 4)
+        #expect(report.totals.safeBytes > 0 && report.totals.reviewBytes > 0)
+
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: report.defaultSelection())
+        #expect(summary.outcomes.allSatisfy { $0.failures.isEmpty && $0.skipped == nil })
+        #expect(summary.freedBytes >= 200_000)
+        #expect(summary.freedBytes == report.totals.safeBytes)
+        #expect(summary.removedItems == report.totals.items)
+
+        // Caches are emptied; their folders stay.
+        #expect(fx.children(".npm/_cacache").isEmpty)
+        #expect(fx.children("Library/Caches/ms-playwright").isEmpty)
+        #expect(fx.children(".cargo/registry/cache").isEmpty)
+        #expect(fx.children("Library/Developer/Xcode/DerivedData").isEmpty)
+        #expect(fx.children(".claude/debug").isEmpty)
+        // The stale build folder is gone, its project is not.
+        #expect(!fx.exists("git/old/node_modules"))
+        #expect(fx.exists("git/old/src/index.js"))
+        #expect(fx.exists("git/old/package.json"))
+        // Left alone: the project in use, installed programs, models, conversations.
+        #expect(fx.exists("git/active/node_modules/dep/index.js"))
+        #expect(fx.exists(".cargo/bin/rg"))
+        #expect(fx.exists(".cache/huggingface/hub/models--org--name/blobs/abc"))
+        #expect(fx.exists(".claude/projects/-Users-you-git-old/session.jsonl"))
+
+        // The clean is in the log, path by path.
+        let entry = try #require(await context.log.entries().first { $0.kind == .clean })
+        #expect(entry.title == "Clean Developer")
+        #expect(entry.details.contains { $0.path == "~/git/old/node_modules" })
+
+        // A scan afterwards finds only what was left on purpose.
+        let after = await DeveloperScanner(context: context).scan()
+        #expect(after.totals.safeBytes == 0)
+        #expect(after.row("build.nodeModules")?.totalBytes ?? 0 >= 40_000)
+    }
+
+    @Test func aDryRunChangesNothingAndSaysWhatItWouldFree() async throws {
+        let fx = try Self.fixture()
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: report.defaultSelection(), dryRun: true)
+        #expect(summary.dryRun)
+        #expect(summary.freedBytes == report.totals.safeBytes)
+        #expect(fx.exists(".npm/_cacache/content-v2/aa/one"))
+        #expect(fx.exists("git/old/node_modules/dep/index.js"))
+        #expect(await context.log.entries().isEmpty)
+    }
+
+    @Test func everythingAlsoTakesTheBuildFoldersOfProjectsInUse() async throws {
+        let fx = try Self.fixture()
+        let context = fx.context { $0.developerScope = .everything }
+        let report = await DeveloperScanner(context: context).scan()
+        #expect(report.scope == .everything)
+        _ = await DeveloperCleaner(context: context).clean(report, selection: report.defaultSelection())
+        #expect(!fx.exists("git/old/node_modules"))
+        #expect(!fx.exists("git/active/node_modules"))
+        #expect(fx.exists("git/active/src/index.js"))
+        // Still not selected, whatever the scope.
+        #expect(fx.exists(".cache/huggingface/hub/models--org--name/blobs/abc"))
+        #expect(fx.exists(".claude/projects/-Users-you-git-old/session.jsonl"))
+    }
+
+    @Test func derivedDataStaysWhileXcodeIsOpen() async throws {
+        let fx = try Self.fixture()
+        // Xcode was closed during the scan and is open by the time of the clean.
+        let report = await DeveloperScanner(context: fx.context()).scan()
+        let open = fx.context(running: ["com.apple.dt.Xcode"])
+        let summary = await DeveloperCleaner(context: open).clean(report, selection: ["xcode.derivedData": .all])
+        #expect(summary.freedBytes == 0)
+        #expect(summary.outcomes.first?.skipped == "Xcode is open")
+        #expect(fx.exists("Library/Developer/Xcode/DerivedData/App-abcdefghijklmnopqrstuvwxyzab/Build/app"))
+    }
+
+    @Test func simulatorsAreRemovedBySimctlAndOnlyTheStaleOnes() async throws {
+        let fx = try XcodeScanTests.simulatorFixture()
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        let devices = "Library/Developer/CoreSimulator/Devices"
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: report.defaultSelection())
+
+        let deletes = fx.calls("xcrun").filter { $0.hasPrefix("simctl delete") }
+        #expect(Set(deletes) == [
+            "simctl delete \(XcodeScanTests.old)", "simctl delete \(XcodeScanTests.unavailable)",
+            "simctl delete \(XcodeScanTests.neverBooted)",
+        ])
+        #expect(!fx.exists("\(devices)/\(XcodeScanTests.old)"))
+        #expect(fx.exists("\(devices)/\(XcodeScanTests.recent)"))
+        #expect(fx.exists("\(devices)/\(XcodeScanTests.booted)"))
+        #expect(summary.freedBytes >= 90_000)
+        #expect(summary.outcomes.count == 3)
+    }
+
+    @Test func aToolCleansItsOwnCache() async throws {
+        let fx = try DeveloperFixture()
+        try fx.file(".npm/_cacache/content-v2/aa/one", bytes: 40_000)
+        try fx.file(".npm/_logs/debug.log", bytes: 4_000)
+        try fx.tool("npm", "echo \"$*\" >> \"$LOG\"\nrm -rf '\(fx.url(".npm/_cacache").path)'/*")
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: report.defaultSelection())
+        #expect(fx.calls("npm") == ["cache clean --force"])
+        #expect(summary.freedBytes >= 40_000)
+        #expect(fx.children(".npm/_cacache").isEmpty)
+        #expect(fx.exists(".npm/_logs/debug.log"))
+    }
+
+    @Test func gradleStaysWhileADaemonRunsThatCannotBeStopped() async throws {
+        let fx = try DeveloperFixture()
+        try fx.file(".gradle/caches/modules-2/files-2.1/a.jar", bytes: 50_000)
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        let daemon = "/usr/bin/java -cp gradle-launcher.jar \(RunningCommands.gradleDaemonMarker) 9.0"
+
+        let cleaner = DeveloperCleaner(context: context, runningCommands: { [daemon] })
+        let summary = await cleaner.clean(report, selection: report.defaultSelection())
+        #expect(summary.freedBytes == 0)
+        #expect(summary.outcomes.first?.skipped?.contains("Gradle daemon") == true)
+        #expect(fx.exists(".gradle/caches/modules-2/files-2.1/a.jar"))
+
+        // Not knowing is treated the same way.
+        let blind = DeveloperCleaner(context: context, runningCommands: { nil })
+        let unknown = await blind.clean(report, selection: report.defaultSelection())
+        #expect(unknown.freedBytes == 0)
+        #expect(fx.exists(".gradle/caches/modules-2/files-2.1/a.jar"))
+    }
+
+    @Test func gradleDaemonsAreStoppedBeforeTheCacheIsEmptied() async throws {
+        let fx = try DeveloperFixture()
+        try fx.file(".gradle/caches/modules-2/files-2.1/a.jar", bytes: 50_000)
+        try fx.tool("gradle", "echo \"$*\" >> \"$LOG\"")
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        let daemon = "/usr/bin/java -cp gradle-launcher.jar \(RunningCommands.gradleDaemonMarker) 9.0"
+
+        // Running at first, gone once `gradle --stop` was called.
+        let answers = Answers<[String]?>([[daemon], []])
+        let cleaner = DeveloperCleaner(context: context, runningCommands: { await answers.next() })
+        let summary = await cleaner.clean(report, selection: report.defaultSelection())
+        #expect(fx.calls("gradle") == ["--stop"])
+        #expect(summary.freedBytes >= 50_000)
+        #expect(fx.children(".gradle/caches").isEmpty)
+
+        // A daemon of another Gradle version does not listen: the cache stays.
+        try fx.file(".gradle/caches/modules-2/files-2.1/b.jar", bytes: 50_000)
+        let again = await DeveloperScanner(context: context).scan()
+        var stubborn = DeveloperCleaner(context: context, runningCommands: { [daemon] })
+        stubborn.daemonWait = .milliseconds(300)
+        let second = await stubborn.clean(again, selection: again.defaultSelection())
+        #expect(second.freedBytes == 0)
+        #expect(second.outcomes.first?.skipped == "A Gradle daemon is still running")
+        #expect(fx.exists(".gradle/caches/modules-2/files-2.1/b.jar"))
+    }
+
+    @Test func gradleStaysWhileAndroidStudioIsOpen() async throws {
+        let fx = try DeveloperFixture()
+        try fx.file(".gradle/caches/modules-2/files-2.1/a.jar", bytes: 50_000)
+        let report = await DeveloperScanner(context: fx.context()).scan()
+        let open = fx.context(running: ["com.google.android.studio"])
+        let summary = await DeveloperCleaner(context: open).clean(report, selection: ["packages.gradle": .all])
+        #expect(summary.freedBytes == 0)
+        #expect(summary.outcomes.first?.skipped == "Android Studio is open")
+        #expect(fx.exists(".gradle/caches/modules-2/files-2.1/a.jar"))
+    }
+
+    @Test func anAgentThatStartedSinceTheScanKeepsItsFiles() async throws {
+        let fx = try DeveloperFixture()
+        try fx.file(".cache/codex-runtimes/codex-primary-runtime/bin/node", bytes: 60_000)
+        try fx.file(".claude/debug/latest.txt", bytes: 20_000)
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        #expect(report.row("ai.caches")?.parts.count == 2)
+
+        let cleaner = DeveloperCleaner(context: context, runningCommands: { ["/usr/local/bin/codex exec"] })
+        let summary = await cleaner.clean(report, selection: report.defaultSelection())
+        #expect(fx.exists(".cache/codex-runtimes/codex-primary-runtime/bin/node"))
+        #expect(fx.children(".claude/debug").isEmpty)
+        #expect(summary.outcomes.contains { $0.skipped == "codex is running" })
+        #expect(summary.freedBytes >= 20_000 && summary.freedBytes < 60_000)
+    }
+
+    @Test func whatDockerFreedIsAskedOfDocker() async throws {
+        let fx = try DeveloperFixture()
+        let before = fx.base.appendingPathComponent("before.json"), after = fx.base.appendingPathComponent("after.json")
+        try Data(ContainerTests.summary.utf8).write(to: before)
+        try Data("""
+        {"Active":"14","Reclaimable":"19MB (1%)","Size":"11.5GB","TotalCount":"15","Type":"Images"}
+        {"Active":"10","Reclaimable":"0B (0%)","Size":"2kB","TotalCount":"10","Type":"Containers"}
+        {"Active":"7","Reclaimable":"1.301GB (6%)","Size":"19.1GB","TotalCount":"29","Type":"Local Volumes"}
+        {"Active":"0","Reclaimable":"0B","Size":"0B","TotalCount":"0","Type":"Build Cache"}
+        """.utf8).write(to: after)
+        // The stand-in answers with the "after" figures once a prune was run.
+        let pruned = fx.base.appendingPathComponent("pruned")
+        try fx.tool("docker", """
+        echo "$*" >> "$LOG"
+        case "$*" in
+          'system df --format json') if [ -e '\(pruned.path)' ]; then cat '\(after.path)'; else cat '\(before.path)'; fi; exit 0;;
+          'system df -v --format json') exit 1;;
+          *prune*) touch '\(pruned.path)'; exit 0;;
+        esac
+        exit 64
+        """)
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        let selection = report.defaultSelection()
+        #expect(selection["containers.images"] == .all)
+        #expect(selection["containers.volumes"] == DeveloperSelection.nothing)
+
+        let dry = await DeveloperCleaner(context: context).clean(report, selection: selection, dryRun: true)
+        #expect(dry.freedBytes == 7_519_000_000 + 1_657_000_000)
+        #expect(!fx.calls("docker").contains { $0.contains("prune") })
+
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: selection)
+        let prunes = fx.calls("docker").filter { $0.contains("prune") }
+        #expect(prunes == ["image prune -a -f", "container prune -f"])
+        #expect(summary.freedBytes == (7_519_000_000 - 19_000_000) + 1_657_000_000)
+        #expect(summary.removedItems == (56 - 1) + 18)
+    }
+
+    @Test func nothingSelectedRemovesNothing() async throws {
+        let fx = try Self.fixture()
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: [:])
+        #expect(summary.outcomes.isEmpty)
+        #expect(fx.exists(".npm/_cacache/content-v2/aa/one"))
+        #expect(await context.log.entries().isEmpty)
+    }
+}
