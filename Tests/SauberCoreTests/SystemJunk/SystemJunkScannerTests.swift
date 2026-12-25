@@ -474,6 +474,7 @@ import Testing
         try fx.file("~/Library/Caches/robot/profiles/work/Local State")
         try fx.file("~/Library/Caches/robot/data.bin", bytes: big)
         try fx.file("~/Library/Caches/fox-driver/x1.default/key4.db")
+        try fx.file("~/Library/Caches/safari-driver/work/Cookies.binarycookies")
         // An updater's folder inside splits the cache into parts; the profile's files are some.
         try fx.file("~/Library/Caches/com.example.kiosk/org.sparkle-project.Sparkle/update.zip")
         try fx.file("~/Library/Caches/com.example.kiosk/Cookies")
@@ -487,7 +488,7 @@ import Testing
         let scanner = SystemJunkScanner(context: fx.context())
         let report = await scanner.scan()
         #expect(report[.appCaches].row("ms-playwright-mcp") == nil)
-        for row in ["robot", "fox-driver", "Vendor", "com.example.kiosk"].map({ report[.appCaches].row($0) }) + [report[.browserCaches].row("Firefox")] {
+        for row in ["robot", "fox-driver", "safari-driver", "Vendor", "com.example.kiosk"].map({ report[.appCaches].row($0) }) + [report[.browserCaches].row("Firefox")] {
             let row = try #require(row)
             #expect(row.blocked == SystemJunkItem.holdsProfile, "\(row.title)")
             #expect(row.isNotJunk && !row.selected && !row.isCleanable, "\(row.title)")

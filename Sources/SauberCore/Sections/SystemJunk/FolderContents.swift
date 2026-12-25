@@ -7,10 +7,11 @@ enum FolderContents {
     /// What version control keeps at the top of a checkout. In a git worktree it is a file.
     private static let repositoryNames: Set<String> = [".git", ".hg", ".svn", ".jj"]
 
-    /// The files a Chromium or Firefox profile keeps sign-ins in. A browser's own cache
-    /// folder has none of them.
+    /// The files a Chromium, Firefox or WebKit profile keeps sign-ins in. A browser's own
+    /// cache folder has none of them.
     private static let profileFiles: Set<String> = [
         "Login Data", "Cookies", "Local State", "logins.json", "key4.db", "cookies.sqlite",
+        "Cookies.binarycookies",
     ]
 
     /// Whether a checkout of a repository is in the folder, at most `depth` levels down.

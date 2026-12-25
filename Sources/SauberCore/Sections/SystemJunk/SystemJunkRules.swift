@@ -45,10 +45,10 @@ public enum SystemJunkRules {
     /// JetBrains and Android Studio keep their local history of your edits there, Poetry the
     /// environments themselves, Deno what programs stored with it, Cypress and the Go driver of
     /// Playwright the programs they run, Playwright's MCP server the browser profiles it is
-    /// signed in with, Bazel its build outputs and server.
+    /// signed in with, rclone the files it has not uploaded yet, Bazel its build outputs and server.
     public static let cachesHoldingMore: Set<String> = [
         "JetBrains", "com.google.android.studio", "pypoetry", "deno", "Cypress", "ms-playwright-go",
-        "ms-playwright-mcp", "bazel",
+        "ms-playwright-mcp", "rclone", "bazel",
     ]
 
     /// The same, for names that carry a version: "Google/AndroidStudio2025.1".

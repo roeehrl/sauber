@@ -258,6 +258,9 @@ public struct DeveloperCleaner: Sendable {
         let path = String(part.id.dropFirst("ai.caches:".count))
         var request = part.request()
 
+        if part.paths.contains(where: FolderContents.holdsBrowserProfile) {
+            return .failure(Reason(text: "it has a browser profile with sign-ins in it"))
+        }
         if let folder = AIToolScanner.cacheFolders.first(where: { $0.path == path }), let program = folder.program {
             if RunningCommands.hasProgram(program, in: running) || RunningCommands.uses(env.expand(folder.path), in: running) {
                 return .failure(Reason(text: "\(program) is running"))

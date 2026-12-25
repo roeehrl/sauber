@@ -98,6 +98,23 @@ import Testing
         #expect(unknown.contains("~/.claude/debug"))
     }
 
+    @Test func aBrowserProfileInAnAgentsCacheKeepsTheFolder() async throws {
+        let fx = try Self.fixture()
+        let context = fx.context()
+        let earlier = await DeveloperScanner(context: context).scan()
+        #expect(earlier.row("ai.caches")?.parts.contains { $0.id == "ai.caches:~/.cache/opencode" } == true)
+
+        try fx.file(".cache/opencode/browser/Default/Login Data")
+        let row = try #require(await AIToolScanner(context: context, running: []).cachesRow())
+        #expect(!row.parts.contains { $0.id == "ai.caches:~/.cache/opencode" })
+
+        // Signed in since the scan.
+        let summary = await DeveloperCleaner(context: context).clean(earlier, selection: ["ai.caches": .all])
+        #expect(summary.outcomes.filter { $0.skipped != nil }.map(\.id) == ["ai.caches:~/.cache/opencode"])
+        #expect(fx.exists(".cache/opencode/browser/Default/Login Data"))
+        #expect(!fx.exists(".claude/debug/latest.txt"))
+    }
+
     @Test func oldVersionsGoButNotTheOneInUseOrTheNewest() async throws {
         let fx = try DeveloperFixture()
         let versions = ".local/share/claude/versions"

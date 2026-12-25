@@ -83,8 +83,9 @@ import Testing
         try fixture.file("Library/Caches/checkout/project/.git/HEAD")
         try fixture.file("Library/Caches/ms-playwright/chromium-1260/program")
         try fixture.file("Library/Caches/plain/cookies/blob")
+        try fixture.file("Library/Caches/rclone/vfs/drive/draft.txt")
         let c = classifier(fixture)
-        for path in profiles + ["ms-playwright", "checkout/project"] {
+        for path in profiles + ["ms-playwright", "checkout/project", "rclone/vfs"] {
             #expect(c.verdict(for: fixture.url("Library/Caches/\(path)"))?.state == .keep, "\(path)")
         }
         for path in ["ms-playwright/chromium-1260", "plain", "plain/cookies"] {

@@ -76,8 +76,9 @@ struct DockerUsage: Sendable, Equatable {
         if let volumes = object["Volumes"] as? [[String: Any]] {
             unusedVolumes = volumes.compactMap { v in
                 let labels = v["Labels"] as? String ?? ""
-                guard let name = v["Name"] as? String, Self.isPlainName(name), let links = v["Links"],
-                      Self.int(links) == 0, (links as? String) != "N/A",
+                guard let name = v["Name"] as? String, Self.isPlainName(name),
+                      // Anything but a plain zero does not say that it is unused.
+                      (v["Links"] as? String) == "0" || (v["Links"] as? Int) == 0,
                       labels.contains("com.docker.volume.anonymous")
                 else { return nil }
                 return Volume(name: name, bytes: (v["Size"] as? String).flatMap(DockerSize.bytes) ?? 0)

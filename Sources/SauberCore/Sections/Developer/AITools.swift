@@ -157,6 +157,8 @@ struct AIToolScanner: Sendable {
         for folder in Self.cacheFolders {
             let url = env.expand(folder.path)
             guard FSScan.isFolder(url), safety.isSafe(url, method: .deleteContents) else { continue }
+            // Agents drive browsers too. A profile one is signed in with is not a download.
+            if FolderContents.holdsBrowserProfile(url) { continue }
             // What a running agent is using is left out of the scan altogether.
             if folder.closed.contains(where: env.isRunning) { continue }
             if let program = folder.program {

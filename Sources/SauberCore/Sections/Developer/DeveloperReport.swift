@@ -306,6 +306,9 @@ public struct DeveloperReport: CleanableReport {
 
     /// The report without the parts that were removed. Rows and areas left with nothing go.
     public func removing(partIDs: Set<String>) -> DeveloperReport {
+        var partIDs = partIDs
+        // `docker image prune -a` takes the untagged images along, selected or not.
+        if partIDs.contains("containers.taggedImages") { partIDs.insert("containers.images") }
         var copy = self
         copy.groups = groups.compactMap { group in
             var g = group

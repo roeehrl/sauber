@@ -25,6 +25,8 @@ import Testing
        {"Labels":"com.docker.volume.anonymous=","Links":"1","Name":"57b2","Size":"2GB"},
        {"Labels":"com.docker.volume.anonymous=","Links":"0","Name":"--force","Size":"1GB"},
        {"Labels":"com.docker.volume.anonymous=","Links":"N/A","Name":"9c1e","Size":"1GB"},
+       {"Labels":"com.docker.volume.anonymous=","Links":"","Name":"77aa","Size":"1GB"},
+       {"Labels":"com.docker.volume.anonymous=","Links":null,"Name":"88bb","Size":"1GB"},
        {"Labels":"com.docker.compose.project=shop","Links":"0","Name":"shop_db","Size":"1GB"}],
      "BuildCache":[]}
     """
@@ -92,6 +94,15 @@ import Testing
         #expect(rows[2].whatHappens.contains("Files written inside them are deleted too"))
         // Docker's data is not in a folder Sauber could remove itself.
         #expect(rows.flatMap(\.parts).allSatisfy { $0.paths.isEmpty })
+    }
+
+    @Test func removingEveryUnusedImageTakesTheUntaggedOnesOutOfTheReportToo() throws {
+        var usage = try #require(DockerUsage.parseSummary(Self.summary))
+        usage.addDetails(Data(Self.details.utf8))
+        let report = DeveloperReport(
+            groups: [DeveloperGroup(id: .containers, rows: ContainerScanner.rows(for: usage))], scope: .staleOnly)
+        #expect(report.removing(partIDs: ["containers.taggedImages"]).rows.map(\.id) == ["containers.stopped", "containers.volumes"])
+        #expect(report.removing(partIDs: ["containers.images"]).row("containers.taggedImages") != nil)
     }
 
     @Test func withoutTheDetailsNoImageIsSelectedAndNoVolumeIsOffered() throws {

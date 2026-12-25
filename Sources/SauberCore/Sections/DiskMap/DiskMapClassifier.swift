@@ -252,7 +252,7 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
     /// that a tool fills and Sauber leaves to that tool.
     private static let kept: [DiskMapPattern] = {
         let system = "A system service keeps working files here, so Sauber leaves it to macOS."
-        let more = "This holds more than a cache, such as local history or installed programs, so Sauber leaves it alone."
+        let more = "This holds more than a cache, such as local history, installed programs or files that still have to be uploaded, so Sauber leaves it alone."
         let tool = "Packages a tool installed for your projects. Sauber leaves them to that tool."
         func keep(_ path: String, _ reason: String) -> DiskMapPattern {
             DiskMapPattern("keep:" + path, .home(path), .always, .keep, nil, reason)
@@ -272,7 +272,7 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
         ].map { keep("Library/Caches/" + $0, system) }
         let holdingMore = [
             "JetBrains", "com.jetbrains.*", "com.google.android.studio", "AndroidStudio*", "Google/AndroidStudio*", "pypoetry",
-            "deno", "Cypress", "ms-playwright-go", "bazel",
+            "deno", "Cypress", "ms-playwright-go", "rclone", "bazel",
         ].map { keep("Library/Caches/" + $0, more) }
         // Playwright keeps the profiles of its command and of its MCP server here. Only the
         // browser builds in "ms-playwright", which have a pattern of their own, can go.
