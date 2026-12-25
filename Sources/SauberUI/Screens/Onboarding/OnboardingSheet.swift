@@ -58,9 +58,12 @@ public struct OnboardingSheet: View {
             promises
             HStack(spacing: 8) {
                 Spacer(minLength: 0)
+                // The sheet answers the keyboard as a dialog does: Esc goes on without the
+                // permission, Return opens System Settings.
                 SBButton("Scan Without It", kind: .ghost, size: .large) {
                     app.finishFirstRun()
                 }
+                .keyboardShortcut(.cancelAction)
                 SBButton("Open Privacy & Security", kind: .primary, size: .large) {
                     if app.context.isDemo {
                         // The demo has no System Settings to open: go on as if access was given.
@@ -69,6 +72,7 @@ public struct OnboardingSheet: View {
                         app.access.open(.privacyAndSecurity)
                     }
                 }
+                .keyboardShortcut(.defaultAction)
             }
             .padding(.top, 4)
         }

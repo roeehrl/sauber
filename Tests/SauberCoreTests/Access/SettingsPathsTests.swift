@@ -78,15 +78,98 @@ import Testing
         let fx = try AccessFixture()
         let projects = try fx.folder("~/Projects")
         let file = try fx.file("~/notes.txt")
-        let link = try fx.link("~/Linked", to: projects)
-        let change = SettingsPaths.adding([file, link, fx.root, projects, fx.home], to: [], purpose: .projectFolders, env: fx.env)
+        let dangling = try fx.link("~/Dangling", to: fx.env.expand("~/Nowhere"))
+        let change = SettingsPaths.adding([file, dangling, fx.root, projects, fx.home], to: [], purpose: .projectFolders, env: fx.env)
         // The home folder is allowed, and takes the place of the folder inside it.
         #expect(change.paths == ["~"])
         #expect(change.notes == [
             "~/notes.txt is not a folder.",
-            "~/Linked is a link, and a scan does not follow links.",
+            "~/Dangling is not a folder.",
             "The whole disk is too much to search for projects. Pick a folder.",
         ])
+    }
+
+    /// A scan never follows a link, so a project folder is stored as the folder it really is.
+    @Test func aLinkedProjectFolderIsStoredAsTheFolderItPointsAt() throws {
+        let fx = try AccessFixture()
+        let work = try fx.folder("/Volumes/Work/Projects")
+        try fx.folder("/Volumes/Work/Projects/atlas")
+        let link = try fx.link("~/Projects", to: work)
+        let change = SettingsPaths.adding([link], to: [], purpose: .projectFolders, env: fx.env)
+        #expect(change.paths == ["/Volumes/Work/Projects"])
+        #expect(change.notes == ["~/Projects is really at /Volumes/Work/Projects, which is what a scan searches."])
+        // Picked again through the link, it is the same folder and is listed once.
+        let again = SettingsPaths.adding(
+            [link.appendingPathComponent("atlas"), link], to: change.paths, purpose: .projectFolders, env: fx.env)
+        #expect(again.paths == ["/Volumes/Work/Projects"])
+    }
+
+    /// An exclusion picked through a link must hold where the files really are, which is
+    /// where a scan meets them.
+    @Test func anExclusionPickedThroughALinkIsListedBothWays() throws {
+        let fx = try AccessFixture()
+        let work = try fx.folder("/Volumes/Work/Projects")
+        let atlas = try fx.folder("/Volumes/Work/Projects/atlas")
+        let link = try fx.link("~/Projects", to: work)
+        let change = SettingsPaths.adding(
+            [link.appendingPathComponent("atlas")], to: [], purpose: .exclusions, env: fx.env)
+        #expect(change.paths == ["~/Projects/atlas", "/Volumes/Work/Projects/atlas"])
+        #expect(change.notes == [
+            "~/Projects/atlas is really at /Volumes/Work/Projects/atlas. Both are listed, so a scan skips it either way.",
+        ])
+        let evaluator = RuleEvaluator(env: fx.env, exclusions: change.paths)
+        #expect(evaluator.isExcluded(atlas.appendingPathComponent("target")))
+        #expect(evaluator.isExcluded(link.appendingPathComponent("atlas/target")))
+        #expect(!evaluator.isExcluded(work.appendingPathComponent("harbor")))
+
+        // The link itself, picked as an exclusion, also excludes what it points at.
+        let whole = SettingsPaths.adding([link], to: change.paths, purpose: .exclusions, env: fx.env)
+        #expect(whole.paths == ["~/Projects", "/Volumes/Work/Projects"])
+    }
+
+    @Test func aFolderThatHoldsTheHomeFolderCannotBeExcluded() throws {
+        let fx = try AccessFixture()
+        let users = fx.home.deletingLastPathComponent()
+        let link = try fx.link("/Volumes/Home", to: fx.home)
+        let change = SettingsPaths.adding([users, link], to: [], purpose: .exclusions, env: fx.env)
+        #expect(change.paths.isEmpty)
+        #expect(change.notes.count == 2)
+    }
+
+    @Test func theRealPlaceOfAPath() throws {
+        let fx = try AccessFixture()
+        let projects = try fx.folder("~/Projects")
+        let link = try fx.link("~/Linked", to: projects)
+        #expect(SettingsPaths.real(projects, env: fx.env).path == projects.path)
+        #expect(SettingsPaths.real(link, env: fx.env).path == projects.path)
+        #expect(SettingsPaths.real(link.appendingPathComponent("../Linked/."), env: fx.env).path == projects.path)
+        #expect(SettingsPaths.real(fx.home, env: fx.env).path == fx.home.path)
+        #expect(SettingsPaths.real(fx.root, env: fx.env).path == fx.root.path)
+        // Nothing there: it comes back as it was given.
+        let gone = fx.env.expand("~/Gone/deeper")
+        #expect(SettingsPaths.real(gone, env: fx.env).path == gone.path)
+    }
+
+    /// What the code that removes things asks: would this reach something excluded?
+    @Test func removingAFolderThatHoldsAnExclusionTouchesIt() throws {
+        let fx = try AccessFixture()
+        let cache = try fx.folder("~/Library/Caches/com.example.app")
+        let kept = try fx.folder("~/Library/Caches/com.example.app/Keep")
+        try fx.folder("~/Library/Caches/com.example.other")
+        let exclusions = SettingsPaths.adding([kept], to: [], purpose: .exclusions, env: fx.env).paths
+        // The excluded folder, what is in it, and every folder that holds it.
+        #expect(SettingsPaths.touchesExclusion(kept, exclusions: exclusions, env: fx.env))
+        #expect(SettingsPaths.touchesExclusion(kept.appendingPathComponent("a/b"), exclusions: exclusions, env: fx.env))
+        #expect(SettingsPaths.touchesExclusion(cache, exclusions: exclusions, env: fx.env))
+        #expect(SettingsPaths.touchesExclusion(fx.env.expand("~/Library/Caches"), exclusions: exclusions, env: fx.env))
+        // Its neighbours are not touched.
+        #expect(!SettingsPaths.touchesExclusion(fx.env.expand("~/Library/Caches/com.example.other"), exclusions: exclusions, env: fx.env))
+        #expect(!SettingsPaths.touchesExclusion(cache.appendingPathComponent("Keep-not"), exclusions: exclusions, env: fx.env))
+        #expect(!SettingsPaths.touchesExclusion(cache, exclusions: [], env: fx.env))
+        // Another spelling of the same place counts, and so does a way in through a link.
+        #expect(SettingsPaths.touchesExclusion(fx.env.expand("~/library/caches/COM.EXAMPLE.APP"), exclusions: exclusions, env: fx.env))
+        let link = try fx.link("~/Shortcut", to: cache)
+        #expect(SettingsPaths.touchesExclusion(link.appendingPathComponent("Keep/file"), exclusions: exclusions, env: fx.env))
     }
 
     @Test func removingTakesOnlyTheNamedPath() {

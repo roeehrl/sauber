@@ -31,10 +31,16 @@ private struct SettingsBody: View {
                 .frame(height: 92)
                 // The window has no title bar, so the strip around the tabs moves it.
                 .background(Color.clear.contentShape(Rectangle()).gesture(WindowDragGesture()))
-            pane
-                .frame(width: SettingsWindow.paneWidth)
-                .padding(.top, 6)
-            Spacer(minLength: 0)
+            // Every pane fits the window. Only a long error line under a group can make one
+            // taller; it then scrolls and nothing is cut off.
+            ScrollView(.vertical) {
+                pane
+                    .frame(width: SettingsWindow.paneWidth)
+                    .padding(.top, 6)
+                    .padding(.bottom, 16)
+                    .frame(maxWidth: .infinity)
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
         .frame(width: SettingsWindow.size.width, height: SettingsWindow.size.height, alignment: .top)
         .background(t.bg)

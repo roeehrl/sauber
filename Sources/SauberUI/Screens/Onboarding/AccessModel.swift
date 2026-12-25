@@ -34,7 +34,9 @@ public final class AccessModel {
     }
 
     /// Looks again at Full Disk Access only: opens the few guarded folders and closes them.
-    /// Cheap enough to repeat while the first-run sheet waits for the grant.
+    /// Four `open` calls that macOS answers at once (well under a millisecond on this Mac),
+    /// so it runs where it is called and the answer is there when it returns; cheap enough
+    /// to repeat while the first-run sheet waits for the grant.
     public func probe() {
         let report = AccessProbe.report(context.env)
         fullDiskAccess = switch report.result {

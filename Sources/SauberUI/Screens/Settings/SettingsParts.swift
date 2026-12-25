@@ -189,9 +189,15 @@ struct SettingsPathRows: View {
 
 /// The folder and file picker of the path lists.
 enum SettingsPicker {
+    /// A panel is up. A second press of an "Add" button must not stack another one on it.
+    private static var isOpen = false
+
     /// Lets the user pick folders (and files, if asked). Returns what was picked, or
-    /// nothing if the panel was cancelled.
+    /// nothing if the panel was cancelled or one is open already.
     static func pick(message: String, prompt: String, files: Bool) async -> [URL] {
+        guard !isOpen else { return [] }
+        isOpen = true
+        defer { isOpen = false }
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = files

@@ -53,8 +53,11 @@ struct SettingsGeneralPane: View {
             syncLoginItem()
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            // The user may have changed Login Items in System Settings meanwhile.
+            // The user may be coming back from System Settings, where Full Disk Access, the
+            // helper tool and the login items are changed. The main window looks again as
+            // well, but it may be closed while Settings is open.
             guard !app.context.isDemo else { return }
+            app.access.refresh()
             syncLoginItem()
         }
     }

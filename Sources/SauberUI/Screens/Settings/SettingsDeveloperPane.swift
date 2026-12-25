@@ -34,7 +34,11 @@ struct SettingsDeveloperPane: View {
             SettingsGroup(
                 title: "Project folders",
                 trailing: folders.isEmpty ? "Whole home folder" : Fmt.count(folders.count, "folder"),
-                note: "Build folders are looked for inside these folders. With none listed, Sauber searches your whole home folder.",
+                // What the last "Add Folder" said takes the place of the explanation, so
+                // the pane keeps fitting the window.
+                note: problem.isEmpty
+                    ? "Build folders are looked for inside these folders. With none listed, Sauber searches your whole home folder."
+                    : "",
                 problem: problem
             ) {
                 SettingsPathRows(
