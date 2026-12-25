@@ -24,11 +24,7 @@ public struct SystemJunkScreen: View {
             }
             .disabled(busy)
         }) {
-            // The mockup's summary line is 62 points high; the shared one comes out a little
-            // shorter, so the difference is made up here.
             SummaryLine(summary.figure, summary.text)
-                .padding(.top, 2)
-                .padding(.bottom, 4)
             HStack(alignment: .top, spacing: 14) {
                 JunkKindsColumn(model: model, units: app.units)
                 JunkItemsPanel(model: model, units: app.units, busy: busy)
@@ -50,7 +46,6 @@ public struct SystemJunkScreen: View {
                     .disabled(busy || model.selectedBytes == 0)
                 }
             }
-            .frame(height: 76)
         }
     }
 
@@ -113,34 +108,42 @@ private struct JunkKindsColumn: View {
 
     var body: some View {
         Panel {
-            VStack(alignment: .leading, spacing: 0) {
-                VStack(spacing: 2) {
-                    ForEach(SystemJunkKindID.allCases) { kind in
-                        row(kind)
-                    }
-                }
-                .padding(8)
-                Spacer(minLength: 0)
-                Hairline()
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Left alone")
-                        .font(.sb(11, .semibold))
-                        .foregroundStyle(t.ink3)
-                        .frame(height: 15)
-                        .padding(.horizontal, 10)
-                        .padding(.top, 8)
-                        .padding(.bottom, 4)
-                        .accessibilityAddTraits(.isHeader)
-                    ForEach(notes) { note in
-                        JunkLeftAloneRow(note: note)
-                    }
-                }
-                .padding(.horizontal, 8)
-                .padding(.top, 6)
-                .padding(.bottom, 12)
+            // In a low window with one more note than usual the column scrolls.
+            ViewThatFits(in: .vertical) {
+                column
+                ScrollView { column }
             }
             .frame(width: 232)
             .frame(maxHeight: .infinity, alignment: .top)
+        }
+    }
+
+    private var column: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(spacing: 2) {
+                ForEach(SystemJunkKindID.allCases) { kind in
+                    row(kind)
+                }
+            }
+            .padding(8)
+            Spacer(minLength: 0)
+            Hairline()
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Left alone")
+                    .font(.sb(11, .semibold))
+                    .foregroundStyle(t.ink3)
+                    .frame(height: 15)
+                    .padding(.horizontal, 10)
+                    .padding(.top, 8)
+                    .padding(.bottom, 4)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(notes) { note in
+                    JunkLeftAloneRow(note: note)
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.top, 6)
+            .padding(.bottom, 12)
         }
     }
 
@@ -190,7 +193,8 @@ private struct JunkKindsColumn: View {
         if let unreadable = model.report?.unreadable, !unreadable.isEmpty {
             out.append(SystemJunkNote(
                 id: "unreadable", title: "Could not be read",
-                detail: "\(Self.list(unreadable.map(\.name))). Full Disk Access may be needed."))
+                detail: "\(Self.list(unreadable.map(\.name)))."
+                    + (unreadable.contains { $0.kind != .thumbnailCaches } ? " Full Disk Access may be needed." : "")))
         }
         return out
     }
@@ -256,8 +260,7 @@ private struct JunkItemsPanel: View {
                 if rows.isEmpty {
                     placeholder
                 } else {
-                    // 46 points a row in the mockup, the hairline between rows included.
-                    SBTable(columns: columns, rows: rows, rowHeight: 45, selection: inspectedID) { row in
+                    SBTable(columns: columns, rows: rows, rowHeight: 46, selection: inspectedID) { row in
                         model.inspectedID = row.id
                     }
                     .padding(.horizontal, 4)
@@ -300,7 +303,7 @@ private struct JunkItemsPanel: View {
                 if let reason = row.item.blocked {
                     JunkHeldName(name: row.item.title, reason: reason)
                 } else {
-                    JunkName(name: row.item.title, path: row.item.evidence)
+                    TwoLine(row.item.title, row.item.evidence, truncation: .tail)
                 }
             },
             SBColumn("Changed", width: 0.21) { row in
@@ -320,6 +323,10 @@ private struct JunkItemsPanel: View {
             let sealed = model.report?.unreadable.filter { $0.kind == kind }.map(\.name) ?? []
             if sealed.isEmpty {
                 JunkPlaceholder(title: "Nothing to clear", detail: emptyText(kind))
+            } else if kind == .thumbnailCaches {
+                JunkPlaceholder(
+                    title: "Could not be read",
+                    detail: "macOS keeps the thumbnail cache closed to other apps, so Sauber cannot measure it. It is left alone.")
             } else {
                 JunkPlaceholder(
                     title: "Could not be read",
@@ -348,22 +355,6 @@ private struct JunkItemsPanel: View {
         case .browserCaches: "No browser caches were found."
         case .thumbnailCaches: "The thumbnail cache is empty."
         }
-    }
-}
-
-/// A name over its path. Like the shared `TwoLine`, but a long path is cut at its end, as
-/// in the mockup, so the folder it starts in stays readable.
-private struct JunkName: View {
-    @Environment(\.theme) private var t
-    let name: String
-    let path: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(name).font(.sb(12.5, .medium)).foregroundStyle(t.ink).lineLimit(1).truncationMode(.tail)
-            Text(path).font(.sbMono(11)).foregroundStyle(t.ink3).lineLimit(1).truncationMode(.tail)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -434,11 +425,15 @@ private struct JunkInspector: View {
                 InspectorHeader(icon(item.kind), name: item.title, kind: item.what, path: path(item))
                 KeyValueList(facts(item))
                 Hairline()
-                if let reason = item.blocked {
-                    NoteBlock("Skipped for now", "\(reason). Sauber leaves it alone until that changes; scan again afterwards.")
+                if item.isNotJunk {
+                    NoteBlock("Left alone", "Someone checked out a source code repository in this folder. It may hold work that exists nowhere else, so Sauber does not remove it.")
+                } else {
+                    if let reason = item.blocked {
+                        NoteBlock("Skipped for now", "\(reason). Sauber leaves it alone until that changes; scan again afterwards.")
+                    }
+                    NoteBlock("Why it is safe", item.why)
+                    NoteBlock("What happens", item.whatHappens(cachesGoTo: settings.value.cacheRemoval))
                 }
-                NoteBlock("Why it is safe", item.why)
-                NoteBlock("What happens", item.whatHappens)
             } else {
                 Text(model.phase == .idle ? "Scan to see what can go." : "Select a row to see why it is safe to clear and what happens to it.")
                     .font(.sb(12.5)).lineSpacing(2.5).foregroundStyle(t.ink3)

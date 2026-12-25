@@ -25,10 +25,19 @@ public struct SystemJunkApps: Sendable {
     public static func installed(_ env: SystemEnvironment) -> SystemJunkApps {
         var apps = SystemJunkApps()
         guard !env.isDemo else { return apps }
+        var suites: [URL] = []
         for folder in appFolders {
-            for app in FSScan.children(env.expand(folder)) where app.pathExtension == "app" {
-                apps.add(app)
+            for child in FSScan.children(env.expand(folder)) {
+                if child.pathExtension == "app" {
+                    apps.add(child)
+                } else if FSScan.isFolder(child) {
+                    suites.append(child)
+                }
             }
+        }
+        // Apps that come in a folder of their own: "/Applications/Setapp/…".
+        for suite in suites {
+            for child in FSScan.children(suite) where child.pathExtension == "app" { apps.add(child) }
         }
         return apps
     }
@@ -74,12 +83,23 @@ public struct SystemJunkApps: Sendable {
         names[bundleID.lowercased()]
     }
 
+    /// Whether one of these is an installed app. A bundle ID that is only a guess from a
+    /// folder's name ("org.swift.swiftpm") may be a tool, which never shows as open.
+    func hasInstalled(_ ids: [String]) -> Bool {
+        ids.contains { installedName($0) != nil }
+    }
+
     /// Apps this section names in its rules, for when they are not in the usual folders.
     static let wellKnown: [String: String] = [
         "com.apple.Safari": "Safari", "com.google.Chrome": "Google Chrome", "org.mozilla.firefox": "Firefox",
+        "org.mozilla.firefoxdeveloperedition": "Firefox Developer Edition", "org.mozilla.nightly": "Firefox Nightly",
         "com.microsoft.edgemac": "Microsoft Edge", "company.thebrowser.Browser": "Arc", "com.brave.Browser": "Brave",
         "us.zoom.xos": "Zoom", "com.microsoft.autoupdate2": "Microsoft AutoUpdate",
     ]
+
+    /// Folders several apps of one maker share, where the maker's bundle IDs do not contain the
+    /// folder's name. Lowercased folder name → how those bundle IDs start.
+    static let vendorFolders: [String: String] = ["bravesoftware": "com.brave."]
 
     /// Whether a name is written like a bundle ID: "com.spotify.client".
     public static func looksLikeBundleID(_ name: String) -> Bool {
@@ -100,7 +120,8 @@ public struct SystemJunkApps: Sendable {
     /// A folder belongs to an app when it is named after the app's bundle ID, after one of
     /// its helpers ("<bundle ID>.helper"), or after the app itself ("Blender"). For an app
     /// that is running the match is looser, to be on the safe side: its bundle ID only has
-    /// to contain the folder's name ("Train at Home" and "com.electron.train-at-home").
+    /// to contain the folder's name ("Train at Home" and "com.electron.train-at-home"), or to
+    /// end in it when the name is short ("Zed" and "dev.zed.Zed").
     public func owners(ofCacheFolder name: String, running: Set<String>) -> [String] {
         let lower = name.lowercased()
         let squashedName = Self.squashed(name)
@@ -114,6 +135,10 @@ public struct SystemJunkApps: Sendable {
             if lower == r || lower.hasPrefix(r + ".") {
                 add(id)
             } else if squashedName.count >= 5, Self.squashed(id).contains(squashedName) {
+                add(id)
+            } else if !squashedName.isEmpty, r.split(separator: ".").last.map({ Self.squashed(String($0)) }) == squashedName {
+                add(id)
+            } else if let maker = Self.vendorFolders[lower], r.hasPrefix(maker) {
                 add(id)
             }
         }

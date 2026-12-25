@@ -48,13 +48,13 @@ import Testing
         #expect(summary.outcomes.allSatisfy { $0.failures.isEmpty && $0.skipped == nil })
         #expect(summary.freed(in: .systemJunk) == summary.freedBytes)
 
-        // Folders are emptied and kept; loose files and staged updates are gone.
+        // Folders are emptied and kept; loose files are gone.
         #expect(fx.contents("~/Library/Logs") == ["Big App"])
         #expect(fx.contents("~/Library/Logs/Big App").isEmpty)
         #expect(fx.contents("~/Library/Caches/com.example.big").isEmpty)
         #expect(fx.contents("~/Library/Caches/Google/Chrome").isEmpty)
         #expect(fx.contents("~/Library/Caches/Homebrew/downloads").isEmpty)
-        #expect(!fx.exists("~/Library/Caches/com.example.app.ShipIt"))
+        #expect(fx.contents("~/Library/Caches/com.example.app.ShipIt").isEmpty)
 
         // Everything that is not junk is where it was.
         for kept in [
@@ -145,6 +145,56 @@ import Testing
         let plan = await SystemJunkScanner(context: fx.context()).cleanRequests(for: [row])
         #expect(plan.requests.isEmpty)
         #expect(plan.held.first?.skipped == "Changed a moment ago. An update may be running")
+    }
+
+    @Test func whatUnpacksWithOldDatesStillCountsAsAnUpdateInFlight() async throws {
+        let fx = try SystemJunkFixture()
+        defer { fx.remove() }
+        let old = try fx.file("~/Library/Caches/com.example.app.ShipIt/update.abc/App.app/Contents/Info.plist", daysOld: 400)
+        // The file keeps the date it had in the archive; the folder it was put in is new.
+        try FileManager.default.setAttributes(
+            [.modificationDate: Date()], ofItemAtPath: old.deletingLastPathComponent().path)
+        let row = try #require(await SystemJunkScanner(context: fx.context()).scan()[.updaterLeftovers].items.first)
+        #expect(row.blocked == "Changed a moment ago. An update may be running")
+    }
+
+    @Test func aFolderThatChangedItsNatureAfterTheScanIsLeftAlone() async throws {
+        let fx = try SystemJunkFixture()
+        defer { fx.remove() }
+        try fx.file("~/Library/Caches/Vendor/data.bin", bytes: big)
+        try fx.file("~/Library/Caches/project/data.bin", bytes: big)
+        try fx.file("~/Documents/thesis.txt")
+        let scanner = SystemJunkScanner(context: fx.context())
+        let rows = await scanner.scan().items
+        #expect(rows.count == 2)
+
+        // One became a link to the user's documents, in the other a repository was checked out.
+        try FileManager.default.removeItem(at: fx.url("~/Library/Caches/Vendor"))
+        try FileManager.default.createSymbolicLink(at: fx.url("~/Library/Caches/Vendor"), withDestinationURL: fx.url("~/Documents"))
+        try fx.file("~/Library/Caches/project/.git/HEAD")
+
+        let plan = await scanner.cleanRequests(for: rows)
+        #expect(plan.requests.isEmpty)
+        #expect(plan.held.count == 2)
+        #expect(plan.held.allSatisfy { $0.skipped != nil })
+        #expect(fx.exists("~/Documents/thesis.txt"))
+    }
+
+    @Test func anOpenAppHoldsBackOnlyItsOwnPartOfAFoldedRow() async throws {
+        let fx = try SystemJunkFixture()
+        defer { fx.remove() }
+        try fx.file("~/Library/Caches/Portable Thing/x")
+        try fx.file("~/Library/Caches/Other Thing/x")
+        let rows = await SystemJunkScanner(context: fx.context()).scan().items
+        #expect(rows.map(\.isFolded) == [true])
+
+        let later = fx.context(running: ["com.example.portable-thing"])
+        let plan = await SystemJunkScanner(context: later).cleanRequests(for: rows)
+        #expect(Set(plan.requests.map(\.id)).count == plan.requests.count)
+        let summary = await later.engine.run(plan.requests)
+        #expect(summary.outcomes.filter { $0.skipped != nil }.count == 1)
+        #expect(fx.exists("~/Library/Caches/Portable Thing/x"))
+        #expect(!fx.exists("~/Library/Caches/Other Thing/x"))
     }
 
     @Test func protectedPlacesAreRefusedEvenIfARowNamedThem() async throws {

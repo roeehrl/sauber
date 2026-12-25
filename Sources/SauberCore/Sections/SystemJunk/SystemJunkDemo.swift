@@ -99,7 +99,7 @@ public extension SystemJunkReport {
 
         func updater(_ rule: Rule, _ title: String, _ path: String, _ mb: Int64, files: Int, changed: Date, oldest: Date, what: String) -> SystemJunkItem {
             row(.updaterLeftovers, rule, title, path, megabytes: mb, files: files, changed: changed, oldest: oldest,
-                what: what, method: .delete)
+                what: what)
         }
         let updaters = [
             row(.updaterLeftovers, SystemJunkRules.homebrewDownloads, "Homebrew downloads",
@@ -119,7 +119,7 @@ public extension SystemJunkReport {
                     changed: daysAgo(20), oldest: date(2026, 9, 30), what: "Sparkle update files"),
             row(.updaterLeftovers, SystemJunkRules.homebrewDownloads, "7 smaller items", "~/Library/Caches",
                 megabytes: 14, files: 19, changed: daysAgo(30), oldest: date(2025, 12, 1),
-                what: "7 small updater folders", entries: 7, folded: true, method: .delete),
+                what: "7 small updater folders", entries: 7, folded: true),
         ]
 
         func browser(_ id: String, _ path: String, _ mb: Int64, files: Int, changed: Date, oldest: Date) -> SystemJunkItem {

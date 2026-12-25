@@ -150,14 +150,14 @@ import Testing
     @Test func browserRulesNameCacheFoldersOnlyAndTheirBrowser() {
         #expect(SystemJunkRules.browsers.map(\.title) == ["Safari", "Google Chrome", "Firefox", "Microsoft Edge", "Arc", "Brave"])
         for rule in SystemJunkRules.browsers {
-            #expect(rule.requiresClosedApps.count == 1, "\(rule.title) must be closed first")
+            #expect(!rule.requiresClosedApps.isEmpty, "\(rule.title) must be closed first")
             #expect(rule.method == .deleteContents)
             for target in rule.targets {
                 guard case .path(let path) = target else {
                     Issue.record("\(rule.id) must name its folders")
                     continue
                 }
-                #expect(path.hasPrefix("~/Library/Caches/") || path.hasSuffix("/Data/Library/Caches"), "\(path) is not a cache folder")
+                #expect(path.hasPrefix("~/Library/Caches/") || path.contains("/Data/Library/Caches/"), "\(path) is not a cache folder")
                 #expect(!path.contains("Application Support"))
                 #expect(!path.contains("Cookies"))
             }
@@ -166,11 +166,11 @@ import Testing
 
     @Test func systemAndDeveloperCachesAreLeftOut() {
         for name in ["com.apple.nsurlsessiond", "com.apple.bird", "com.apple.Safari", "COM.APPLE.akd", "CloudKit",
-                     "GeoServices", "TemporaryItems", "go-build", "CocoaPods", "ms-playwright", "org.swift.swiftpm",
+                     "GeoServices", "TemporaryItems", "go-build", "CocoaPods", "ms-playwright", "Homebrew", "deno", "pypoetry",
                      "com.apple.dt.Xcode", "JetBrains", ".DS_Store", AppInfo.bundleID] {
             #expect(SystemJunkRules.isLeftOutOfAppCaches(name), "\(name) must be left alone")
         }
-        for name in ["com.spotify.client", "com.apple.helpd", "com.apple.python", "Blender", "Google", "Homebrew"] {
+        for name in ["com.spotify.client", "com.apple.helpd", "com.apple.python", "Blender", "Google", "org.swift.swiftpm", "pip"] {
             #expect(!SystemJunkRules.isLeftOutOfAppCaches(name), "\(name) is an ordinary cache")
         }
         // Inside a folder several apps share, only the Developer section's caches are left out.
@@ -202,6 +202,11 @@ import Testing
         // An app that runs from somewhere else is still found by its bundle ID.
         #expect(apps.owners(ofCacheFolder: "com.example.portable.Helper", running: ["com.example.portable"]) == ["com.example.portable"])
 
+        // A short name has to be the end of the bundle ID, not just somewhere in it.
+        #expect(apps.owners(ofCacheFolder: "Zed", running: ["dev.zed.Zed", "com.example.zedboard"]) == ["dev.zed.Zed"])
+        // A maker's shared folder waits for every app of that maker.
+        #expect(apps.owners(ofCacheFolder: "BraveSoftware", running: ["com.brave.Browser.nightly"]) == ["com.brave.Browser.nightly"])
+
         #expect(apps.owners(ofUpdaterFolder: "t3code-updater", running: []) == ["com.t3tools.t3code"])
         #expect(apps.owners(ofUpdaterFolder: "@exampledesktop-updater", running: ["ai.example.desktop", "com.other.app"]) == ["ai.example.desktop"])
         #expect(apps.owners(ofUpdaterFolder: "gone-updater", running: ["com.other.app"]).isEmpty)
@@ -210,6 +215,23 @@ import Testing
         #expect(!SystemJunkApps.looksLikeBundleID("Rowing Trainer"))
         #expect(!SystemJunkApps.looksLikeBundleID("pip"))
         #expect(!SystemJunkApps.looksLikeBundleID("node.gyp"))
+    }
+
+    @Test func appsInASuiteFolderAreFound() throws {
+        let fx = try SystemJunkFixture()
+        defer { fx.remove() }
+        try fx.app("Suite/Nested Example", bundleID: "com.example.nested")
+        let apps = SystemJunkApps.installed(fx.context().env)
+        #expect(apps.owners(ofCacheFolder: "Nested Example", running: []) == ["com.example.nested"])
+    }
+
+    @Test func whatHappensFollowsTheCacheSetting() {
+        let report = SystemJunkReport.demo()
+        let log = report[.logs].items[0], thumbnails = report[.thumbnailCaches].items[0]
+        #expect(log.whatHappens(cachesGoTo: .delete) == "Deleted right away. Logs never go to the Trash.")
+        #expect(log.whatHappens(cachesGoTo: .trash) == SystemJunkRules.trashWhatHappens)
+        // What a tool clears never goes to the Trash.
+        #expect(thumbnails.whatHappens(cachesGoTo: .trash) == thumbnails.whatHappens)
     }
 
     @Test func claimedPlacesAreCutOutOfARow() throws {
@@ -225,6 +247,8 @@ import Testing
         #expect(claims.covers(fx.url("~/Library/Caches/Vendor/Two/deep")))
         #expect(claims.covers(fx.url("~/Library/Caches/Vendor/Two/deep/b")))
         #expect(!claims.covers(fx.url("~/Library/Caches/Vendor/Two/deeper")))
+        // Mac disks ignore case, so an exclusion typed in another case still counts.
+        #expect(claims.covers(fx.url("~/library/caches/vendor/two/DEEP")))
         #expect(claims.reachInto(fx.url("~/Library/Caches/Vendor")))
         #expect(!claims.reachInto(fx.url("~/Library/Caches/Plain")))
 

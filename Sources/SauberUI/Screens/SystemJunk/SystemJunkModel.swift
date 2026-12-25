@@ -213,7 +213,24 @@ public final class SystemJunkModel: CleaningSectionModel {
             summary.removedItems += outcome.removedItems
             summary.outcomes.append(outcome)
         }
+        if !dryRun { forget(rows, after: summary) }
         return summary
+    }
+
+    /// Takes the rows that were cleaned without a hitch out of the list, so nothing that is
+    /// gone is counted or offered until the next scan. What was skipped or failed stays.
+    private func forget(_ rows: [SystemJunkItem], after summary: CleanSummary) {
+        // A clean that was stopped does not say what it did not get to.
+        guard !Task.isCancelled, var new = report else { return }
+        let gone = rows.filter { row in
+            let own = summary.outcomes.filter { $0.id == row.id || $0.id.hasPrefix(row.id + "#") }
+            return !own.isEmpty && own.allSatisfy { $0.skipped == nil && $0.failures.isEmpty }
+        }
+        let ids = Set(gone.map(\.id))
+        for kind in SystemJunkKindID.allCases {
+            new[kind].items.removeAll { ids.contains($0.id) }
+        }
+        show(new, complete: false)
     }
 
     private func noteProgress(_ progress: CleanProgress) {
@@ -284,7 +301,14 @@ public final class SystemJunkModel: CleaningSectionModel {
         var exclusions = settings.value.exclusions
         for path in paths where !exclusions.contains(path) { exclusions.append(path) }
         settings.value.exclusions = exclusions
-        new[item.kind].items.removeAll { $0.id == item.id }
+        // The same folder can hold another row's place: an updater's downloads inside an
+        // app's cache. They are excluded with it.
+        let claims = SystemJunkClaims(item.places)
+        for kind in SystemJunkKindID.allCases {
+            new[kind].items.removeAll { row in
+                row.id == item.id || (!row.isFolded && !row.places.isEmpty && row.places.allSatisfy(claims.covers))
+            }
+        }
         show(new)
     }
 }

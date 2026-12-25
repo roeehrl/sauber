@@ -126,6 +126,19 @@ public struct SystemJunkItem: Sendable, Codable, Identifiable, Hashable {
             selected: parts.allSatisfy(\.selected), blocked: blocked)
     }
 
+    /// What `blocked` says of a folder with a checkout of a repository in it. Someone may have
+    /// put it in a cache folder, but it can hold work that exists nowhere else.
+    public static let holdsRepository = "Holds a source code repository"
+
+    /// It is not held back for now but for good: it holds something that does not rebuild itself.
+    public var isNotJunk: Bool { blocked == Self.holdsRepository }
+
+    /// What happens to the row, given where Settings sends caches. The clean engine follows
+    /// the setting as it is at the time of the clean, so the words do too.
+    public func whatHappens(cachesGoTo removal: SauberSettings.CacheRemoval) -> String {
+        removal == .trash && source == .files ? SystemJunkRules.trashWhatHappens : whatHappens
+    }
+
     /// It can be cleaned now: nothing it belongs to is open.
     public var isCleanable: Bool { blocked == nil }
 

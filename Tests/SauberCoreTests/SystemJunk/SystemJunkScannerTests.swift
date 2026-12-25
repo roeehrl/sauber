@@ -150,6 +150,8 @@ import Testing
         try fx.file("~/Library/Caches/com.google.Chrome/Cache.db")
         try fx.file("~/Library/Caches/Firefox/Profiles/abc.default/cache2/entries/x")
         try fx.file("~/Library/Containers/com.apple.Safari/Data/Library/Caches/com.apple.Safari/WebKitCache/x")
+        // Safari's protection data, not its cache.
+        try fx.file("~/Library/Containers/com.apple.Safari/Data/Library/Caches/com.apple.Safari.SafeBrowsing/x")
         // Profiles: history, cookies, bookmarks. Never listed.
         try fx.file("~/Library/Application Support/Google/Chrome/Default/History")
         try fx.file("~/Library/Application Support/Google/Chrome/Default/Cookies")
@@ -170,7 +172,7 @@ import Testing
         #expect(chrome.selected)
 
         let safari = try #require(browsers.row("Safari"))
-        #expect(safari.shownPaths(context.env) == ["~/Library/Containers/com.apple.Safari/Data/Library/Caches"])
+        #expect(safari.shownPaths(context.env) == ["~/Library/Containers/com.apple.Safari/Data/Library/Caches/com.apple.Safari"])
 
         let firefox = try #require(browsers.row("Firefox"))
         #expect(firefox.blocked == "Firefox is open")
@@ -212,7 +214,7 @@ import Testing
         let squirrel = try #require(updaters.row("Squirrel Example"))
         #expect(squirrel.shownPaths(context.env) == ["~/Library/Caches/com.example.squirrel.ShipIt"])
         #expect(squirrel.requiresClosedApps == ["com.example.squirrel"])
-        #expect(squirrel.parts.map(\.method) == [.delete])
+        #expect(squirrel.parts.map(\.method) == [.deleteContents])
 
         // electron-updater: the app names its download folder in app-update.yml.
         let electron = try #require(updaters.row("T3 Code"))
@@ -228,9 +230,8 @@ import Testing
         #expect(!fresh.selected)
         #expect(!report.defaultCleanRequests().contains { $0.id == fresh.id })
 
-        // The rest of Homebrew's cache is an ordinary app cache; the downloads are not in it.
-        let brewCache = try #require(report[.appCaches].row("Homebrew"))
-        #expect(brewCache.shownPaths(context.env) == ["~/Library/Caches/Homebrew/api"])
+        // The rest of Homebrew's cache is the Developer section's.
+        #expect(report[.appCaches].row("Homebrew") == nil)
         // An app's cache folder that holds nothing but Sparkle's files is no app cache.
         #expect(report[.appCaches].row("com.example.sparkle") == nil)
     }
@@ -427,17 +428,71 @@ import Testing
         let report = await SystemJunkScanner(context: context).scan()
         let row = try #require(report[.logs].row("Big App"))
 
-        // The folder stays; what is in it is moved.
-        #expect(row.parts.map(\.method) == [.trash])
-        #expect(row.shownPaths(context.env) == ["~/Library/Logs/Big App/a.log", "~/Library/Logs/Big App/b.log"])
-        #expect(row.whatHappens == SystemJunkRules.trashWhatHappens)
-        #expect(row.places.map { context.env.display($0) } == ["~/Library/Logs/Big App"])
+        // The request is the same as ever; the clean engine follows the setting.
+        #expect(row.parts.map(\.method) == [.deleteContents])
+        #expect(row.shownPaths(context.env) == ["~/Library/Logs/Big App"])
 
         // A dry run says what would go and changes nothing.
         let summary = await context.engine.run(report.defaultCleanRequests(), dryRun: true)
         #expect(summary.dryRun)
         #expect(summary.freedBytes == row.bytes)
         #expect(fx.exists("~/Library/Logs/Big App/a.log"))
+
+        // The folder stays; what is in it is moved.
+        let moved = await context.engine.run(report.defaultCleanRequests())
+        #expect(moved.freedBytes == row.bytes)
+        #expect(fx.contents("~/Library/Logs/Big App").isEmpty)
+        #expect(fx.contents("~/.Trash") == ["a.log", "b.log"])
+    }
+
+    // MARK: - Things in a cache folder that are not cache
+
+    @Test func aRepositoryInACacheFolderIsNeverOffered() async throws {
+        let fx = try SystemJunkFixture()
+        defer { fx.remove() }
+        try fx.file("~/Library/Caches/my-project/.git/HEAD")
+        try fx.file("~/Library/Caches/my-project/Sources/work.swift", bytes: big)
+        try fx.file("~/Library/Caches/tool/checkouts/lib/.git")
+        try fx.file("~/Library/Caches/plain/x")
+
+        let report = await SystemJunkScanner(context: fx.context()).scan()
+        let caches = report[.appCaches]
+        for name in ["my-project", "tool"] {
+            let row = try #require(caches.row(name))
+            #expect(row.isNotJunk)
+            #expect(row.blocked == SystemJunkItem.holdsRepository)
+            #expect(!row.selected)
+        }
+        #expect(report.defaultCleanRequests().flatMap(\.paths).map(\.lastPathComponent) == ["plain"])
+    }
+
+    @Test func linksAreNeitherListedNorFollowed() async throws {
+        let fx = try SystemJunkFixture()
+        defer { fx.remove() }
+        try fx.file("~/Documents/Chrome/thesis.txt", bytes: big)
+        try fx.folder("~/Library/Caches")
+        try fx.folder("~/Library/Logs")
+        // "Google/Chrome" is a browser cache by its name and the user's folder in truth.
+        for link in ["~/Library/Caches/Google", "~/Library/Caches/Linked", "~/Library/Logs/Linked"] {
+            try FileManager.default.createSymbolicLink(at: fx.url(link), withDestinationURL: fx.url("~/Documents"))
+        }
+        let report = await SystemJunkScanner(context: fx.context()).scan()
+        #expect(report.items.isEmpty)
+    }
+
+    @Test func aCacheNobodyClaimsIsLeftAloneWhileItChanges() async throws {
+        let fx = try SystemJunkFixture()
+        defer { fx.remove() }
+        try fx.app("Closed Example", bundleID: "com.example.closed")
+        try fx.file("~/Library/Caches/some-tool/data.bin", bytes: big, daysOld: 0)
+        try fx.file("~/Library/Caches/org.example.tool/data.bin", bytes: big, daysOld: 0)
+        try fx.file("~/Library/Caches/com.example.closed/data.bin", bytes: big, daysOld: 0)
+
+        let caches = await SystemJunkScanner(context: fx.context()).scan()[.appCaches]
+        // A command-line tool cannot be seen running. An app that is closed can be ruled out.
+        #expect(caches.row("some-tool")?.blocked == "Changed a moment ago. Something may be using it")
+        #expect(caches.row("org.example.tool")?.blocked == "Changed a moment ago. Something may be using it")
+        #expect(caches.row("Closed Example")?.selected == true)
     }
 
     // MARK: - The root helper
@@ -486,6 +541,23 @@ import Testing
         #expect(outcome.failures.isEmpty)
         #expect(await helper.tasks == [.measureSystemJunk, .cleanSystemJunk])
         #expect(await context.log.entries().first?.title == "Clean system logs and caches")
+    }
+
+    @Test func theHelperIsNotAskedToClearAroundAnExclusion() async throws {
+        let fx = try SystemJunkFixture()
+        defer { fx.remove() }
+        let helper = RecordingHelper(measured: 123_000_000, cleared: 120_000_000)
+        let context = fx.context(helper: helper)
+        let scanner = SystemJunkScanner(context: context)
+        let before = await scanner.scan()
+        let system = try #require(before.items.first { $0.source == .helper })
+
+        // The helper cannot be told to spare a folder, so it is not asked at all.
+        context.settings.update { $0.exclusions = ["/Library/Caches/com.example.daemon"] }
+        let outcome = await scanner.cleanSystemFolders(system, dryRun: false)
+        #expect(outcome.skipped == "Excluded in Settings")
+        #expect(await scanner.scan().items.isEmpty)
+        #expect(await helper.tasks == [.measureSystemJunk])
     }
 
     @Test func aHelperThatFailsLeavesTheRowOutOrSaysSo() async throws {

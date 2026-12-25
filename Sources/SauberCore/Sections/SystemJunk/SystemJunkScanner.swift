@@ -2,8 +2,10 @@ import Darwin
 import Foundation
 
 /// Places that are spoken for: by another kind of junk, by another section, or because the
-/// user excluded them. A row never covers a place in here, nor anything below one.
+/// user excluded them. A row never covers a place in here, nor anything below one. Mac disks
+/// ignore case by default, so paths are compared without it.
 public struct SystemJunkClaims: Sendable {
+    /// Lowercased.
     public private(set) var paths: Set<String> = []
 
     public init(_ urls: [URL] = []) {
@@ -11,7 +13,11 @@ public struct SystemJunkClaims: Sendable {
     }
 
     public mutating func add(_ url: URL) {
-        paths.insert(url.standardizedFileURL.path)
+        paths.insert(Self.key(url))
+    }
+
+    private static func key(_ url: URL) -> String {
+        url.standardizedFileURL.path.lowercased()
     }
 
     public func adding(_ urls: [URL]) -> SystemJunkClaims {
@@ -22,13 +28,13 @@ public struct SystemJunkClaims: Sendable {
 
     /// The place itself is claimed, or it lies inside a claimed place.
     public func covers(_ url: URL) -> Bool {
-        let p = url.standardizedFileURL.path
+        let p = Self.key(url)
         return paths.contains { p == $0 || p.hasPrefix($0 + "/") }
     }
 
     /// Something inside the place is claimed.
     public func reachInto(_ url: URL) -> Bool {
-        let p = url.standardizedFileURL.path + "/"
+        let p = Self.key(url) + "/"
         return paths.contains { $0.hasPrefix(p) }
     }
 
@@ -212,7 +218,7 @@ public struct SystemJunkScanner: Sendable {
         case .thumbnailCaches:
             rows = await thumbnailRows(survey)
         }
-        return SystemJunkKind(id: kind, items: rows.map { applyRemovalSetting($0, survey.settings) })
+        return SystemJunkKind(id: kind, items: rows)
     }
 
     /// One row in the making: the rules that measure it and the words it is shown with.
@@ -232,22 +238,45 @@ public struct SystemJunkScanner: Sendable {
     private func rules(
         for url: URL, from rule: Rule, id: String, claims: SystemJunkClaims, owners: [String]? = nil
     ) -> [Rule] {
-        let parts = claims.freeParts(of: url)
-        let whole = parts.count == 1 && parts[0].standardizedFileURL.path == url.standardizedFileURL.path
-        return parts.map { part in
+        guard isWhereItSays(url) else { return [] }
+        return claims.freeParts(of: url).map { part in
             var r = rule
             r.id = id
             r.targets = [.path(env.display(part))]
-            if !rule.method.isCommand {
-                if !FSScan.isFolder(part) {
-                    r.method = .delete
-                } else if !whole || rule.method != .delete {
-                    r.method = .deleteContents
-                }
-            }
+            if !rule.method.isCommand { r.method = FSScan.isFolder(part) ? .deleteContents : .delete }
             if let owners { r.requiresClosedApps = owners }
             return r
         }
+    }
+
+    /// Whether a path below home leads to the place it names: neither it nor a folder on the
+    /// way is a link. A link in a cache folder was put there by someone, and what it leads to
+    /// ("~/Library/Caches/Vendor" → "~/Documents") is not a cache.
+    func isWhereItSays(_ url: URL) -> Bool {
+        let place = url.standardizedFileURL
+        guard !FSScan.isSymlink(place) else { return false }
+        let home = env.home.path
+        guard place.path.hasPrefix(home + "/") else { return true }
+        let below = place.path.dropFirst(home.count).split(separator: "/").dropLast()
+        var folder = env.home
+        for part in below {
+            folder.appendPathComponent(String(part))
+            if FSScan.isSymlink(folder) { return false }
+        }
+        return true
+    }
+
+    /// Whether a checkout of a repository is in the folder, at its top or a few levels down.
+    static func holdsRepository(_ url: URL) -> Bool {
+        var found = false
+        FSScan.walk(url) { entry in
+            if entry.depth > 0, [".git", ".hg", ".svn", ".jj"].contains(entry.name) {
+                found = true
+                return .stop
+            }
+            return entry.kind == .folder && entry.depth >= 4 ? .skipChildren : .proceed
+        }
+        return found
     }
 
     /// Measures the candidates, all at once, and makes a row of each that has something in
@@ -263,6 +292,9 @@ public struct SystemJunkScanner: Sendable {
             if let open = row.requiresClosedApps.first(where: { survey.running.contains($0) }) {
                 row.blocked = "\(appName(open, rowTitle: row.title, survey.apps)) is open"
             }
+            if row.source == .files, kind != .browserCaches, row.paths.contains(where: Self.holdsRepository) {
+                row.blocked = SystemJunkItem.holdsRepository
+            }
             if row.blocked != nil { row.selected = false }
             return row
         }
@@ -277,7 +309,7 @@ public struct SystemJunkScanner: Sendable {
 
     private func visibleChildren(_ folder: URL) -> [URL] {
         FSScan.children(folder)
-            .filter { !$0.lastPathComponent.hasPrefix(".") }
+            .filter { !$0.lastPathComponent.hasPrefix(".") && !FSScan.isSymlink($0) }
             .sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
     }
 
@@ -326,7 +358,11 @@ public struct SystemJunkScanner: Sendable {
                     what: FSScan.isFolder(child) ? "Cache folder" : "Cache file", places: [child], rules: parts))
             }
         }
-        return await rows(.appCaches, candidates, survey)
+        let now = env.now()
+        return await rows(.appCaches, candidates, survey).map { row in
+            !survey.apps.hasInstalled(row.requiresClosedApps) && Self.isFresh(row.modified, now: now)
+                ? held(row, Self.inUseReason) : row
+        }
     }
 
     // MARK: Browser caches
@@ -360,19 +396,37 @@ public struct SystemJunkScanner: Sendable {
         }
         let now = env.now()
         return await rows(.updaterLeftovers, candidates, survey).map { row in
-            var row = row
-            if row.blocked == nil, let reason = Self.updateInFlight(changed: row.modified, now: now) {
-                row.blocked = reason
-                row.selected = false
-            }
-            return row
+            row.paths.contains { Self.isFresh(Self.lastChange(in: $0), now: now) } ? held(row, Self.updatingReason) : row
         }
     }
 
-    /// Why updater files are left alone for now, if they changed a moment ago.
-    static func updateInFlight(changed: Date?, now: Date) -> String? {
-        guard let changed, now.timeIntervalSince(changed) < SystemJunkRules.updaterQuietSeconds else { return nil }
-        return "Changed a moment ago. An update may be running"
+    static let updatingReason = "Changed a moment ago. An update may be running"
+    static let inUseReason = "Changed a moment ago. Something may be using it"
+
+    /// Changed so recently that whoever changed it may not be done.
+    static func isFresh(_ changed: Date?, now: Date) -> Bool {
+        guard let changed else { return false }
+        return now.timeIntervalSince(changed) < SystemJunkRules.quietSeconds
+    }
+
+    /// When anything in the place last changed, folders included: what an updater unpacks
+    /// keeps the dates it had in the archive, but the folders it is put in are touched.
+    static func lastChange(in url: URL) -> Date? {
+        var newest: Date?
+        FSScan.walk(url) { entry in
+            if entry.kind == .file || entry.kind == .folder { newest = max(newest ?? entry.modified, entry.modified) }
+            return .proceed
+        }
+        return newest
+    }
+
+    /// The row, held back for `reason` unless it already is for another.
+    private func held(_ row: SystemJunkItem, _ reason: String) -> SystemJunkItem {
+        guard row.blocked == nil else { return row }
+        var row = row
+        row.blocked = reason
+        row.selected = false
+        return row
     }
 
     // MARK: Thumbnail caches
@@ -397,12 +451,7 @@ public struct SystemJunkScanner: Sendable {
             id: rule.id, title: rule.title, evidence: rule.method.commandLine ?? env.display(folder),
             what: "Quick Look thumbnail cache", places: [folder], rules: [rule])
         return await rows(.thumbnailCaches, [candidate], survey).map { row in
-            var row = row
-            if row.blocked == nil, let reason = missingTool(row) {
-                row.blocked = reason
-                row.selected = false
-            }
-            return row
+            missingTool(row).map { held(row, $0) } ?? row
         }
     }
 
@@ -433,9 +482,9 @@ public struct SystemJunkScanner: Sendable {
         _ rows: [SystemJunkItem], kind: SystemJunkKindID, folder: String, noun: String, things: String
     ) -> [SystemJunkItem] {
         let limit = SystemJunkRules.foldBelowBytes
-        var kept = rows.filter { $0.bytes >= limit }
+        var kept = rows.filter { $0.bytes >= limit || $0.isNotJunk }
         for held in [false, true] {
-            let small = rows.filter { $0.bytes < limit && $0.isCleanable != held }
+            let small = rows.filter { $0.bytes < limit && !$0.isNotJunk && $0.isCleanable != held }
             guard small.count > 1 else {
                 kept += small
                 continue
@@ -481,24 +530,6 @@ public struct SystemJunkScanner: Sendable {
         return order.compactMap { groups[$0] }
     }
 
-    /// Settings can send caches to the Trash instead of deleting them. A folder that was to
-    /// be emptied has its contents moved, so the folder itself stays where apps expect it.
-    private func applyRemovalSetting(_ row: SystemJunkItem, _ settings: SauberSettings) -> SystemJunkItem {
-        guard settings.cacheRemoval == .trash, row.source == .files else { return row }
-        var row = row
-        row.whatHappens = SystemJunkRules.trashWhatHappens
-        row.parts = row.parts.map { part in
-            var part = part
-            if part.method == .deleteContents {
-                part.paths = part.paths.flatMap { FSScan.children($0) }
-            }
-            part.method = .trash
-            part.whatHappens = SystemJunkRules.trashWhatHappens
-            return part
-        }
-        return row
-    }
-
     // MARK: - The report
 
     /// Puts the kinds together with what is left alone: the Trash and its size, places that
@@ -506,7 +537,7 @@ public struct SystemJunkScanner: Sendable {
     /// caches.
     public func report(kinds: [SystemJunkKind], survey: SystemJunkSurvey) async -> SystemJunkReport {
         var kinds = kinds
-        if let system = await systemRow() {
+        if let system = await systemRow(survey.exclusions) {
             if let i = kinds.firstIndex(where: { $0.id == .logs }) {
                 kinds[i].items = Self.ordered(kinds[i].items + [system])
             } else {
@@ -529,7 +560,7 @@ public struct SystemJunkScanner: Sendable {
             if !out.contains(place) { out.append(place) }
         }
         func check(_ url: URL, _ kind: SystemJunkKindID, _ name: String) {
-            if FSScan.isFolder(url), !FSScan.isReadable(url) { note(kind, name) }
+            if Self.isSealed(url) { note(kind, name) }
         }
         check(env.expand("~/Library/Logs"), .logs, "Logs")
         check(env.expand("~/Library/Caches"), .appCaches, "App caches")
@@ -542,10 +573,26 @@ public struct SystemJunkScanner: Sendable {
         return out
     }
 
+    /// Whether a folder, or a folder on the way to it, is there and may not be opened.
+    static func isSealed(_ url: URL) -> Bool {
+        if let dir = opendir(url.path) {
+            closedir(dir)
+            return false
+        }
+        return errno == EPERM || errno == EACCES
+    }
+
+    /// Whether the user excluded something in the folders the root helper clears. The helper
+    /// keeps its own list and cannot be told of exclusions, so it is not asked at all then.
+    private func helperWouldMeet(_ exclusions: SystemJunkClaims) -> Bool {
+        ["/Library/Logs", "/Library/Caches", "/private/var/log", "/var/log"].map { env.expand($0) }
+            .contains { exclusions.covers($0) || exclusions.reachInto($0) }
+    }
+
     /// The system's own logs and caches, measured by the root helper. Nil when the helper
     /// is not installed, does not answer or finds nothing: the row is simply left out.
-    private func systemRow() async -> SystemJunkItem? {
-        guard await context.helper.status() == .installed,
+    private func systemRow(_ exclusions: SystemJunkClaims) async -> SystemJunkItem? {
+        guard !helperWouldMeet(exclusions), await context.helper.status() == .installed,
               let reply = try? await context.helper.run(.measureSystemJunk), reply.ok, reply.bytes > 0
         else { return nil }
         return SystemJunkItem(
@@ -559,8 +606,9 @@ public struct SystemJunkScanner: Sendable {
     // MARK: - Before a clean
 
     /// The requests that clean `rows`, checked against the Mac as it is now rather than as
-    /// it was when scanned: an app that was opened since holds its folders back, and updater
-    /// files that changed a moment ago are left alone. `held` says what was left and why.
+    /// it was when scanned: an app that was opened since holds its folders back, and what
+    /// changed a moment ago, became a link or got a repository in it is left alone. `held`
+    /// says what was left and why.
     ///
     /// Rows the root helper cleans are not in here; see `cleanSystemFolders`.
     public func cleanRequests(for rows: [SystemJunkItem]) async -> (requests: [CleanRequest], held: [CleanOutcome]) {
@@ -568,45 +616,69 @@ public struct SystemJunkScanner: Sendable {
         let apps = SystemJunkApps.installed(env)
         let running = env.runningBundleIDs()
         let appFolders = ["~/Library/Caches", "~/Library/Logs"].map { env.expand($0).standardizedFileURL.path }
+        let exclusions = SystemJunkClaims(context.settings.value.exclusions.map { env.expand($0) })
         let now = env.now()
         var requests: [CleanRequest] = []
         var held: [CleanOutcome] = []
 
         for row in rows where row.source != .helper {
-            func hold(_ reason: String) {
-                held.append(CleanOutcome(id: row.id, section: .systemJunk, title: row.title, skipped: reason))
+            func hold(_ reason: String, _ title: String? = nil) {
+                held.append(CleanOutcome(id: row.id, section: .systemJunk, title: title ?? row.title, skipped: reason))
             }
-            if let reason = row.blocked {
+            if let reason = row.blocked ?? missingTool(row) {
                 hold(reason)
                 continue
             }
-            if let reason = missingTool(row) {
-                hold(reason)
-                continue
-            }
-            if row.kind == .updaterLeftovers {
-                let newest = row.paths.compactMap { FSScan.measure($0).newest }.max()
-                if let reason = Self.updateInFlight(changed: newest, now: now) {
-                    hold(reason)
-                    continue
+            // The engine checks exclusions for what it removes itself, not for what a tool does.
+            if row.source == .command {
+                if row.paths.contains(where: { exclusions.covers($0) || exclusions.reachInto($0) }) {
+                    hold("Excluded in Settings")
+                } else {
+                    requests += row.requests()
                 }
+                continue
             }
-            for var request in row.requests() {
-                // The engine skips a request whose app is open. Add the apps that own the
-                // folders by name, in case one was opened after the scan.
-                var owners = request.requiresClosedApps
+            for request in row.requests() {
+                // The engine skips a request whose app is open. Add the apps that own each
+                // folder by name, in case one was opened after the scan, and keep folders of
+                // different apps in requests of their own, so one app holds back only its own.
+                var order: [[String]] = []
+                var groups: [[String]: [URL]] = [:]
                 for path in request.paths {
-                    guard let name = appFolders.lazy.compactMap({ Self.folderName(of: path, below: $0) }).first else { continue }
-                    let found = name.hasSuffix(SystemJunkRules.electronUpdaterSuffix)
-                        ? apps.owners(ofUpdaterFolder: name, running: running)
-                        : apps.owners(ofCacheFolder: Self.withoutUpdaterSuffix(name), running: running)
-                    for id in found where !owners.contains(id) { owners.append(id) }
+                    var owners = request.requiresClosedApps
+                    if let name = appFolders.lazy.compactMap({ Self.folderName(of: path, below: $0) }).first {
+                        let found = name.hasSuffix(SystemJunkRules.electronUpdaterSuffix)
+                            ? apps.owners(ofUpdaterFolder: name, running: running)
+                            : apps.owners(ofCacheFolder: Self.withoutUpdaterSuffix(name), running: running)
+                        for id in found where !owners.contains(id) { owners.append(id) }
+                    }
+                    if let reason = reasonToHold(path, kind: row.kind, tied: apps.hasInstalled(owners), now: now) {
+                        hold(reason, row.isFolded ? path.lastPathComponent : nil)
+                        continue
+                    }
+                    if groups[owners] == nil { order.append(owners) }
+                    groups[owners, default: []].append(path)
                 }
-                request.requiresClosedApps = owners
-                requests.append(request)
+                for (index, owners) in order.enumerated() {
+                    var part = request
+                    if order.count > 1 { part.id = "\(request.id)#\(index + 1)" }
+                    part.paths = groups[owners] ?? []
+                    part.requiresClosedApps = owners
+                    requests.append(part)
+                }
             }
         }
         return (requests, held)
+    }
+
+    /// Why one place is left alone after all, looking at it just before it is cleaned. `tied`:
+    /// it belongs to an installed app, so the engine can see whether that is open.
+    private func reasonToHold(_ path: URL, kind: SystemJunkKindID, tied: Bool, now: Date) -> String? {
+        if !isWhereItSays(path) { return "It leads through a link to somewhere else" }
+        if kind != .browserCaches, Self.holdsRepository(path) { return SystemJunkItem.holdsRepository }
+        if kind == .updaterLeftovers, Self.isFresh(Self.lastChange(in: path), now: now) { return Self.updatingReason }
+        if kind == .appCaches, !tied, Self.isFresh(FSScan.measure(path).newest, now: now) { return Self.inUseReason }
+        return nil
     }
 
     /// The name of the folder or file directly below `parent` that `path` is or is in.
@@ -631,16 +703,22 @@ public struct SystemJunkScanner: Sendable {
             outcome.removedItems = max(row.entries, 1)
             return outcome
         }
+        guard !helperWouldMeet(SystemJunkClaims(context.settings.value.exclusions.map { env.expand($0) })) else {
+            outcome.skipped = "Excluded in Settings"
+            return outcome
+        }
         do {
             let reply = try await context.helper.run(.cleanSystemJunk)
-            if reply.ok {
+            // What was cleared counts even when the helper could not clear all of it.
+            if reply.ok || reply.bytes > 0 {
                 outcome.freedBytes = reply.bytes
                 outcome.removedItems = max(row.entries, 1)
                 await context.log.record(ActivityEntry(
                     kind: .clean, title: "Clean system logs and caches",
                     result: "\(ByteFormat.string(reply.bytes)) cleared", bytes: reply.bytes, items: outcome.removedItems,
                     details: [ActivityDetail(path: SystemJunkRules.systemEvidence, bytes: reply.bytes)]))
-            } else {
+            }
+            if !reply.ok {
                 outcome.failures.append(reply.output.isEmpty ? "The helper tool could not clear the system folders" : reply.output)
             }
         } catch {

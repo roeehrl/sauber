@@ -11,8 +11,9 @@ public enum SystemJunkRules {
     public static let foldBelowBytes: Int64 = 10 * .megabyte
 
     /// Updater files changed more recently than this are left alone: an update may be
-    /// downloading or installing right now.
-    public static let updaterQuietSeconds: TimeInterval = 600
+    /// downloading or installing right now. The same goes for a cache that cannot be tied to
+    /// an app: a command-line tool that is running does not show up among the open apps.
+    public static let quietSeconds: TimeInterval = 600
 
     // MARK: - Logs
 
@@ -32,20 +33,24 @@ public enum SystemJunkRules {
         whatHappens: "Deleted right away. The app may take a moment longer the first time it opens.",
         foldBelowBytes: foldBelowBytes)
 
-    /// Caches below `~/Library/Caches` that the Developer section lists with its own rules
-    /// (package managers, build tools, Xcode, editors). Left out here so nothing is counted
-    /// twice.
+    /// Caches below `~/Library/Caches` that the Developer section lists with its own rules, or
+    /// may list because the tool says its cache is there (`uv cache dir`). Left out here so
+    /// nothing is counted twice. Of Homebrew only the downloads are listed, as an updater
+    /// leftover.
     public static let developerOwnedCaches: Set<String> = [
-        "go-build", "goimports", "golangci-lint", "gopls", "CocoaPods", "ms-playwright", "ms-playwright-go",
-        "pnpm", "pip", "pipenv", "pypoetry", "uv", "bun", "deno", "Yarn", "yarn", "node-gyp", "typescript",
-        "electron", "electron-builder", "org.swift.swiftpm", "org.carthage.CarthageKit", "com.apple.dt.Xcode",
-        "com.apple.dt.xcodebuild", "com.apple.dt.Instruments", "JetBrains", "cargo-xwin", "sccache", "ccache",
-        "bazel", "gradle", "flutter", "dart", "puppeteer", "Cypress", "pre-commit", "terraform", "turbo",
-        "cursor-compile-cache", "org.webkit.Playwright", "com.google.android.studio",
+        "go-build", "CocoaPods", "ms-playwright", "Homebrew", "Yarn", "yarn", "uv", "bun", "gradle",
+    ]
+
+    /// Folders below `~/Library/Caches` that hold more than a cache, so they are not offered:
+    /// JetBrains and Android Studio keep their local history of your edits there, Poetry the
+    /// environments themselves, Deno what programs stored with it, Cypress and the Go driver of
+    /// Playwright the programs they run, Bazel its build outputs and server.
+    public static let cachesHoldingMore: Set<String> = [
+        "JetBrains", "com.google.android.studio", "pypoetry", "deno", "Cypress", "ms-playwright-go", "bazel",
     ]
 
     /// The same, for names that carry a version: "Google/AndroidStudio2025.1".
-    public static let developerOwnedPrefixes: [String] = ["AndroidStudio", "com.jetbrains.", "com.microsoft.VSCode"]
+    public static let prefixesHoldingMore: [String] = ["AndroidStudio", "com.jetbrains."]
 
     /// Folders below `~/Library/Caches` that belong to macOS itself and are named without
     /// the `com.apple.` prefix. System services keep working files in them (iCloud sync
@@ -69,9 +74,9 @@ public enum SystemJunkRules {
     /// "Google", where only the prefix list applies.
     public static func isLeftOutOfAppCaches(_ name: String, inVendorFolder: Bool = false) -> Bool {
         if name.hasPrefix(".") { return true }
-        if developerOwnedPrefixes.contains(where: { name.hasPrefix($0) }) { return true }
+        if prefixesHoldingMore.contains(where: { name.hasPrefix($0) }) { return true }
         if inVendorFolder { return false }
-        if developerOwnedCaches.contains(name) || systemOwnedCaches.contains(name) { return true }
+        if developerOwnedCaches.contains(name) || cachesHoldingMore.contains(name) || systemOwnedCaches.contains(name) { return true }
         if name.lowercased().hasPrefix("com.apple.") {
             return !appleCachesSafeToEmpty.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
         }
@@ -86,38 +91,41 @@ public enum SystemJunkRules {
     private static let browserWhat =
         "Deleted right away. Sites load from the network once, then are cached again."
 
-    private static func browser(_ key: String, _ title: String, bundleID: String, _ folders: [String]) -> Rule {
+    private static func browser(_ key: String, _ title: String, bundleIDs: [String], _ folders: [String]) -> Rule {
         Rule(
             id: "junk.browser.\(key)", section: .systemJunk, group: SystemJunkKindID.browserCaches.rawValue,
             title: title, targets: folders.map { .path($0) }, method: .deleteContents,
-            why: browserWhy, whatHappens: browserWhat, requiresClosedApps: [bundleID])
+            why: browserWhy, whatHappens: browserWhat, requiresClosedApps: bundleIDs)
     }
+
+    /// Firefox and its Developer Edition and Nightly all cache in the same folder.
+    private static let firefoxes = ["org.mozilla.firefox", "org.mozilla.firefoxdeveloperedition", "org.mozilla.nightly"]
 
     /// One rule per browser. Only folders that hold nothing but cache; profiles, history and
     /// cookies live under Application Support and are not listed. Safari's Safe Browsing
     /// data is left alone as well: it is protection, not cache.
     public static let browsers: [Rule] = [
-        browser("safari", "Safari", bundleID: "com.apple.Safari", [
+        browser("safari", "Safari", bundleIDs: ["com.apple.Safari"], [
             "~/Library/Caches/com.apple.Safari",
-            "~/Library/Containers/com.apple.Safari/Data/Library/Caches",
+            "~/Library/Containers/com.apple.Safari/Data/Library/Caches/com.apple.Safari",
         ]),
-        browser("chrome", "Google Chrome", bundleID: "com.google.Chrome", [
+        browser("chrome", "Google Chrome", bundleIDs: ["com.google.Chrome"], [
             "~/Library/Caches/Google/Chrome",
             "~/Library/Caches/com.google.Chrome",
         ]),
-        browser("firefox", "Firefox", bundleID: "org.mozilla.firefox", [
+        browser("firefox", "Firefox", bundleIDs: firefoxes, [
             "~/Library/Caches/Firefox",
             "~/Library/Caches/org.mozilla.firefox",
         ]),
-        browser("edge", "Microsoft Edge", bundleID: "com.microsoft.edgemac", [
+        browser("edge", "Microsoft Edge", bundleIDs: ["com.microsoft.edgemac"], [
             "~/Library/Caches/Microsoft Edge",
             "~/Library/Caches/com.microsoft.edgemac",
         ]),
-        browser("arc", "Arc", bundleID: "company.thebrowser.Browser", [
+        browser("arc", "Arc", bundleIDs: ["company.thebrowser.Browser"], [
             "~/Library/Caches/Arc",
             "~/Library/Caches/company.thebrowser.Browser",
         ]),
-        browser("brave", "Brave", bundleID: "com.brave.Browser", [
+        browser("brave", "Brave", bundleIDs: ["com.brave.Browser"], [
             "~/Library/Caches/BraveSoftware/Brave-Browser",
             "~/Library/Caches/com.brave.Browser",
         ]),
@@ -142,7 +150,7 @@ public enum SystemJunkRules {
         Rule(
             id: "junk.updater.firefox", section: .systemJunk, group: SystemJunkKindID.updaterLeftovers.rawValue,
             title: "Firefox updates", targets: [.path("~/Library/Caches/Mozilla/updates")], method: .deleteContents,
-            why: updaterWhy, whatHappens: updaterWhat, requiresClosedApps: ["org.mozilla.firefox"]),
+            why: updaterWhy, whatHappens: updaterWhat, requiresClosedApps: firefoxes),
         Rule(
             id: "junk.updater.microsoft", section: .systemJunk, group: SystemJunkKindID.updaterLeftovers.rawValue,
             title: "Microsoft AutoUpdate downloads", targets: [.path("~/Library/Caches/com.microsoft.autoupdate2")],
@@ -165,7 +173,7 @@ public enum SystemJunkRules {
         Rule(
             id: "junk.updater.\(key):\(folder)", section: .systemJunk,
             group: SystemJunkKindID.updaterLeftovers.rawValue, title: "Update files",
-            targets: [.path(folder)], method: .delete, why: updaterWhy, whatHappens: updaterWhat,
+            targets: [.path(folder)], method: .deleteContents, why: updaterWhy, whatHappens: updaterWhat,
             requiresClosedApps: owners)
     }
 
