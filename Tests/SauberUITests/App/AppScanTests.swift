@@ -105,6 +105,19 @@ import Testing
         #expect(await becomes { !app.isBusy })
     }
 
+    @Test func clearingPrivacyTracesCounts() async throws {
+        let h = try AppHome()
+        defer { h.remove() }
+        let history = "Library/Application Support/Google/Chrome/Default/History"
+        try h.file(history, bytes: 60_000)
+        let app = makeApp(h.context())
+        await app.protection.scan()
+        app.protection.toggle(try #require(app.protection.clearableTraces.first { $0.id == "chrome" }))
+        #expect(await happens({ app.updates.isBusy() && !app.canEmptyTrash }) { await app.protection.clearSelectedTraces() })
+        #expect(!h.exists(history))
+        #expect(!app.isBusy)
+    }
+
     @Test func aStartupSwitchCounts() async throws {
         let h = try AppHome()
         defer { h.remove() }
