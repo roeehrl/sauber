@@ -1,17 +1,284 @@
 import Foundation
+import ServiceManagement
+import Synchronization
 
-// PLACEHOLDER: replaced by the real implementations. The names and signatures are the
-// contract Settings relies on.
+/// Why the schedule or the login item could not be changed.
+public enum ScheduleError: Error, Sendable, Equatable, CustomStringConvertible {
+    case notInAppBundle
+    case commandMissing(String)
+    case appWillMove
+    case cannotWrite(String)
+    case cannotRemove(String)
+    case launchctl(String)
+
+    public var description: String {
+        switch self {
+        case .notInAppBundle: "Sauber is not running from its app, so nothing was changed"
+        case .commandMissing(let path): "The scan command is missing from the app: \(path)"
+        case .appWillMove: "macOS is running Sauber from a temporary place. Move it to the Applications folder and open it again, then set the schedule"
+        case .cannotWrite(let why): "The schedule could not be saved: \(why)"
+        case .cannotRemove(let why): "The schedule could not be removed: \(why)"
+        case .launchctl(let why): "macOS did not accept the schedule: \(why)"
+        }
+    }
+}
 
 /// "Open Sauber at login".
 public enum LoginItem {
-    public static var isEnabled: Bool { false }
-    public static func setEnabled(_ on: Bool) throws {}
+    public static var isEnabled: Bool {
+        isTheApp && !SauberBundle.showsSampleData && SMAppService.mainApp.status == .enabled
+    }
+
+    /// Adds Sauber to the user's login items or takes it out. Throws when this is not the
+    /// app itself, or when macOS refuses.
+    public static func setEnabled(_ on: Bool) throws {
+        // Sample data: the switch moves and nothing is registered.
+        guard !SauberBundle.showsSampleData else { return }
+        guard isTheApp else { throw ScheduleError.notInAppBundle }
+        let service = SMAppService.mainApp
+        if on {
+            guard service.status != .enabled else { return }
+            try service.register()
+        } else {
+            guard service.status == .enabled || service.status == .requiresApproval else { return }
+            try service.unregister()
+        }
+    }
+
+    /// Only the app can be a login item: not the command inside it, not a build folder, not
+    /// some other app that runs this code.
+    private static var isTheApp: Bool {
+        Bundle.main.bundleURL.pathExtension == "app" && SauberBundle.url != nil
+    }
 }
 
-/// The weekly scan that runs without the app being open.
+/// The weekly scan that runs without the app being open: a launch agent in
+/// ~/Library/LaunchAgents that starts the `sauber` command inside the app.
 public enum ScheduledScan {
-    public static var isInstalled: Bool { false }
-    /// Installs, changes or removes the schedule so it matches the settings.
-    public static func apply(_ settings: SauberSettings) throws {}
+    /// Whether the launch agent is in place and launchd knows it.
+    public static var isInstalled: Bool {
+        ScheduleInstaller.live().isInstalled
+    }
+
+    /// Installs, changes or removes the schedule so it matches the settings. Throws, and
+    /// changes nothing, when Sauber is not running from its app.
+    public static func apply(_ settings: SauberSettings) throws {
+        try ScheduleInstaller.live().apply(settings)
+    }
+
+    /// "Sundays at 10:00"
+    public static func summary(_ settings: SauberSettings) -> String {
+        let days = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"]
+        let day = days[ScheduleInstaller.launchdWeekday(settings)]
+        return "\(day) at \(String(format: "%02d", ScheduleInstaller.hour(settings))):00"
+    }
+}
+
+/// Writes, loads and removes the weekly scan's launch agent. The work behind
+/// `ScheduledScan`, with the places it touches passed in so tests can point it at fixtures.
+public struct ScheduleInstaller: Sendable {
+    public var env: SystemEnvironment
+    /// The Sauber.app whose command the schedule runs. Nil outside the app.
+    public var appBundle: URL?
+    public var userID: UInt32
+    /// `launchctl`, or nil where launchd must not be touched (tests).
+    public var launchctl: URL?
+
+    public init(env: SystemEnvironment, appBundle: URL?, userID: UInt32, launchctl: URL?) {
+        self.env = env
+        self.appBundle = appBundle
+        self.userID = userID
+        self.launchctl = launchctl
+    }
+
+    /// The real thing: the user's own LaunchAgents folder and launchd. Only Sauber.app
+    /// counts as the app, and a copy started to show sample data changes nothing.
+    public static func live() -> ScheduleInstaller {
+        ScheduleInstaller(
+            env: SauberBundle.showsSampleData ? .demo() : .live(), appBundle: SauberBundle.url, userID: getuid(),
+            launchctl: URL(fileURLWithPath: "/bin/launchctl"))
+    }
+
+    /// The launch agent's file.
+    public var plistURL: URL {
+        env.home.appendingPathComponent("Library/LaunchAgents/\(AppInfo.scheduleLabel).plist")
+    }
+
+    /// The command the schedule runs.
+    public var program: URL? {
+        appBundle?.appendingPathComponent("Contents/Resources/bin/sauber")
+    }
+
+    /// The user's launchd domain and the job in it.
+    private var domain: String { "gui/\(userID)" }
+    private var target: String { "gui/\(userID)/\(AppInfo.scheduleLabel)" }
+
+    /// The settings count Sunday as 1; launchd counts it as 0.
+    public static func launchdWeekday(_ settings: SauberSettings) -> Int {
+        min(max(settings.scheduleWeekday, 1), 7) - 1
+    }
+
+    public static func hour(_ settings: SauberSettings) -> Int {
+        min(max(settings.scheduleHour, 0), 23)
+    }
+
+    /// What the launch agent says: run `sauber scan --scheduled` once a week.
+    public func propertyList(_ settings: SauberSettings, program: URL) -> [String: Any] {
+        [
+            "Label": AppInfo.scheduleLabel,
+            "ProgramArguments": [program.path, "scan", "--scheduled"],
+            "StartCalendarInterval": [
+                "Weekday": Self.launchdWeekday(settings), "Hour": Self.hour(settings), "Minute": 0,
+            ],
+            "RunAtLoad": false,
+            "ProcessType": "Background",
+            // Lets macOS show the job under Sauber's name in Login Items.
+            "AssociatedBundleIdentifiers": [AppInfo.bundleID],
+        ]
+    }
+
+    public func plistData(_ settings: SauberSettings, program: URL) throws -> Data {
+        try PropertyListSerialization.data(
+            fromPropertyList: propertyList(settings, program: program), format: .xml, options: 0)
+    }
+
+    /// True when Sauber's launch agent is in place, the command it runs is still there (the
+    /// app may have been moved since) and, where launchd can be asked, it is loaded.
+    public var isInstalled: Bool {
+        guard !env.isDemo, let agent = installedAgent, agent["Label"] as? String == AppInfo.scheduleLabel,
+              let command = (agent["ProgramArguments"] as? [String])?.first,
+              FileManager.default.isExecutableFile(atPath: command)
+        else { return false }
+        guard launchctl != nil else { return true }
+        return isLoaded
+    }
+
+    /// Makes the launch agent match the settings: installed when the weekly scan is on,
+    /// gone when it is off. Outside the app there is no command to schedule, so nothing is
+    /// changed and the error says so.
+    public func apply(_ settings: SauberSettings) throws {
+        guard !env.isDemo else { return }
+        // One change at a time: two switches flicked quickly, or the same setting changed in
+        // two windows, must not write the file and call launchd across each other.
+        try Self.oneAtATime.withLock { _ in try change(settings) }
+    }
+
+    private static let oneAtATime = Mutex(())
+
+    private func change(_ settings: SauberSettings) throws {
+        guard let program else {
+            if settings.weeklyScan || FSScan.exists(plistURL) { throw ScheduleError.notInAppBundle }
+            return
+        }
+        if settings.weeklyScan {
+            try install(settings, program: program)
+        } else {
+            try remove()
+        }
+    }
+
+    // MARK: - Steps
+
+    private var installedAgent: [String: Any]? {
+        guard let data = try? Data(contentsOf: plistURL),
+              let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
+        else { return nil }
+        return plist
+    }
+
+    private var isLoaded: Bool {
+        run(["print", target])?.ok == true
+    }
+
+    private func install(_ settings: SauberSettings, program: URL) throws {
+        guard FileManager.default.isExecutableFile(atPath: program.path) else {
+            throw ScheduleError.commandMissing(program.path)
+        }
+        // An app opened straight from a download runs from a folder macOS makes up for the
+        // occasion. A schedule that points there would stop working without a word.
+        guard !program.pathComponents.contains("AppTranslocation") else { throw ScheduleError.appWillMove }
+        let data: Data
+        do {
+            data = try plistData(settings, program: program)
+        } catch {
+            throw ScheduleError.cannotWrite(error.localizedDescription)
+        }
+        // Already as it should be: leave launchd alone.
+        if (try? Data(contentsOf: plistURL)) == data, launchctl == nil || isLoaded { return }
+
+        do {
+            try FileManager.default.createDirectory(
+                at: plistURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try data.write(to: plistURL, options: .atomic)
+            // launchd refuses a job file that others can write.
+            try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: plistURL.path)
+        } catch {
+            throw ScheduleError.cannotWrite(error.localizedDescription)
+        }
+
+        guard launchctl != nil else { return }
+        // Unload the old version, if any, then load the new one. launchd can take a moment
+        // to let go of the old job, so loading is tried a few times.
+        _ = run(["bootout", target])
+        _ = run(["enable", target])
+        var said = ""
+        for attempt in 0..<4 {
+            if attempt > 0 { Thread.sleep(forTimeInterval: 0.4) }
+            let result = run(["bootstrap", domain, plistURL.path])
+            if result?.ok == true || isLoaded { return }
+            said = result.map { Self.words($0) } ?? "launchctl could not be started"
+        }
+        throw ScheduleError.launchctl(said)
+    }
+
+    private func remove() throws {
+        if launchctl != nil, isLoaded {
+            let result = run(["bootout", target])
+            if result?.ok != true, isLoaded {
+                throw ScheduleError.launchctl(result.map { Self.words($0) } ?? "launchctl could not be started")
+            }
+        }
+        guard FSScan.exists(plistURL) else { return }
+
+        // The file goes the way everything Sauber removes goes: through the clean engine
+        // and its path checks. The engine is asynchronous and this is not, so wait for it.
+        let env = self.env, url = plistURL
+        let summary = Blocking.wait {
+            await CleanEngine(env: env, journal: TrashJournal(file: nil), log: ActivityLog(directory: nil)).run([
+                CleanRequest(
+                    id: "schedule.launch-agent", section: .maintenance, title: "Weekly scan schedule",
+                    paths: [url], method: .delete),
+            ])
+        }
+        if FSScan.exists(url) {
+            throw ScheduleError.cannotRemove(summary.outcomes.first?.failures.first ?? env.display(url))
+        }
+    }
+
+    private func run(_ arguments: [String]) -> ProcessOutput? {
+        guard let launchctl else { return nil }
+        return try? ProcessRunner.runBlocking(launchctl, arguments, timeout: 20)
+    }
+
+    private static func words(_ output: ProcessOutput) -> String {
+        let text = (output.errorText + output.text).trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? "launchctl ended with status \(output.status)" : text
+    }
+}
+
+/// Waits, on the calling thread, for a piece of asynchronous work that runs elsewhere.
+private final class Blocking<Value: Sendable>: Sendable {
+    private let value = Mutex<Value?>(nil)
+    private let done = DispatchSemaphore(value: 0)
+
+    static func wait(_ work: @escaping @Sendable () async -> Value) -> Value {
+        let box = Blocking()
+        Task.detached {
+            let result = await work()
+            box.value.withLock { $0 = result }
+            box.done.signal()
+        }
+        box.done.wait()
+        return box.value.withLock { $0 }!
+    }
 }
