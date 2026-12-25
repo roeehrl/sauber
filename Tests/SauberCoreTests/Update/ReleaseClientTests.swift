@@ -48,10 +48,16 @@ import Testing
     }
 
     @Test func otherAnswersAreReportedAsTheyAre() async {
-        github.serve(SignedRelease.latest, status: 403)
+        github.serve(SignedRelease.latest, status: 403, Data(#"{"message":"API rate limit exceeded for user."}"#.utf8))
         await #expect(throws: UpdateError.github(403)) { try await client(token: "ghp_token").latest() }
         github.setOffline(true)
         await #expect(throws: UpdateError.self) { try await client(token: "ghp_token").latest() }
+    }
+
+    @Test func aTokenWithoutThePermissionIsNotARateLimit() async {
+        github.serve(SignedRelease.latest, status: 403, Data(#"{"message":"Resource not accessible by personal access token"}"#.utf8))
+        await #expect(throws: UpdateError.tokenCannotSeeRepository) { try await client(token: "github_pat_x").latest() }
+        await #expect(throws: UpdateError.github(403)) { try await client(token: nil).latest() }
     }
 
     @Test func releaseFilesComeThroughTheAPIWithTheToken() async throws {

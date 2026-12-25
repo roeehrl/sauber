@@ -21,7 +21,9 @@ public struct UpdatesPane: View {
             // a clean is running. Whatever the app has not handed over itself is taken here.
             let app = self.app
             app.updates.adopt(settings: app.settings) { [weak app] in
-                app?.phase == .scanning || app?.phase == .cleaning
+                guard let app else { return false }
+                return app.phase == .scanning || app.phase == .cleaning
+                    || SectionID.allCases.contains { app.model(for: $0)?.phase.isScanning == true }
             }
         }
     }
@@ -102,6 +104,8 @@ private struct UpdateHead: View {
         case .installed:
             if m.problem != nil {
                 SBButton("Quit Sauber", kind: .primary) { m.quit() }
+            } else if m.waitsToReopen {
+                SBButton("Reopen now", kind: .primary) { m.reopenNow() }
             } else {
                 Text("Reopening").font(.sb(12.5)).foregroundStyle(t.ink2).lineLimit(1).fixedSize()
             }
@@ -135,7 +139,13 @@ private struct UpdateHead: View {
                 detail = "Sauber reopens by itself when this is done."
             case .installed:
                 title = "Sauber \(newest) is installed"
-                detail = m.problem == nil ? "Sauber reopens by itself in a moment." : "Quit and reopen Sauber to use it."
+                if m.problem != nil {
+                    detail = "Quit and reopen Sauber to use it."
+                } else if m.waitsToReopen {
+                    detail = cleaning ? "Reopens when the clean finishes" : "Reopens when the scan finishes"
+                } else {
+                    detail = "Sauber reopens by itself in a moment."
+                }
             case .waiting:
                 title = "Sauber \(m.currentVersion)"
                 detail = cleaning ? "Installs when the clean finishes" : "Installs when the scan finishes"
@@ -293,6 +303,7 @@ private struct UpdateChecksGroup: View {
     }
 
     private func title(_ m: UpdateModel, done: Bool) -> String {
+        if m.activity == .installed { return "Checked before it was installed" }
         if m.isInstalling { return "Checking the download" }
         return done ? "Checked before it was installed" : "Checked before it installs"
     }
@@ -306,6 +317,8 @@ private struct UpdateChecksGroup: View {
     }
 
     private func foot(_ m: UpdateModel, done: Bool) -> String {
+        // The new version is in place already: nothing left to promise.
+        if m.activity == .installed { return "" }
         guard done else { return "If a check fails, nothing is installed and this version keeps running." }
         if let note = m.afterUpdateNote { return note }
         let access = app.access.fullDiskAccess == .granted
@@ -431,8 +444,8 @@ private struct UpdateTokenGroup: View {
                 }
                 .padding(.horizontal, 11)
                 .frame(width: 190, height: 30)
-                .background(t.glass, in: Capsule())
-                .overlay(Capsule().strokeBorder(t.glassLine, lineWidth: 1))
+                .background(t.glass, in: Capsule(style: .circular))
+                .overlay(Capsule(style: .circular).strokeBorder(t.glassLine, lineWidth: 1))
                 SBButton("Save", kind: .glass, action: save)
                     .disabled(saving || token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }

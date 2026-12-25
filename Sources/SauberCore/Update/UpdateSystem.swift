@@ -83,6 +83,7 @@ public enum DiskImage {
             diskutil, ["image", "attach", "--readOnly", "--nobrowse", "--mountPoint", mountPoint.path, image.path],
             timeout: 120)
         if first?.ok == true { return }
+        try Task.checkCancellation()
         let second: ProcessOutput
         do {
             second = try await ProcessRunner.run(
@@ -134,9 +135,9 @@ public enum DiskImage {
               let disk = DADiskCreateFromVolumePath(kCFAllocatorDefault, session, volume as CFURL),
               let description = DADiskCopyDescription(disk) as? [String: Any]
         else { return false }
-        let model = description[kDADiskDescriptionDeviceModelKey as String] as? String
-        let link = description[kDADiskDescriptionDeviceProtocolKey as String] as? String
-        return model == "Disk Image" || link == "Disk Image" || link == "Virtual Interface"
+        // Only the model tells: the connection of a disk image is "Virtual Interface", and
+        // so may be that of a virtual machine's own startup disk.
+        return description[kDADiskDescriptionDeviceModelKey as String] as? String == "Disk Image"
     }
 }
 

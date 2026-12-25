@@ -12,7 +12,7 @@ import Testing
     }
 
     @Test func refusesWhatIsNotAVersion() {
-        for text in ["", "1.5", "1.5.0.1", "1.x.0", "dev", "1.5.0-", "1.5.0-rc..1", "1.5.0-rc_1", "-1.5.0", "v"] {
+        for text in ["", "1.5", "1.5.0.1", "1.x.0", "dev", "1.5.0-", "1.5.0-rc..1", "1.5.0-rc_1", "-1.5.0", "v", "1.5.0+", "1.5.0+/../../x"] {
             #expect(SemanticVersion(text) == nil, "\(text) is not a version")
         }
     }
@@ -87,6 +87,10 @@ import Testing
         #expect(throws: UpdateError.self) { try Release.decode(Data("<html>Not Found</html>".utf8)) }
         #expect(throws: UpdateError.self) { try Release.decode(Data(#"{"message":"Not Found"}"#.utf8)) }
         #expect(throws: UpdateError.self) { try Release.decode(Data(#"{"tag_name":"nightly"}"#.utf8)) }
+        // A tag ends up in file names: nothing that could lead out of a folder passes.
+        for tag in ["v1.5.0+/../../../Documents/x", "v1.5.0 ", "v1.5.0-../x"] {
+            #expect(throws: UpdateError.self) { try Release.decode(Data(#"{"tag_name":"\#(tag)"}"#.utf8)) }
+        }
         #expect(throws: UpdateError.tooLarge("GitHub's answer")) {
             try Release.decode(Data(count: Release.maximumBytes + 1))
         }

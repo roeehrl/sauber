@@ -23,7 +23,8 @@ public final class UpdateModel {
         /// An install was asked for while a scan or a clean runs: it starts when that ends.
         case waiting
         case installing
-        /// The new version is in place; Sauber is about to reopen.
+        /// The new version is in place; Sauber is about to reopen, or waits to
+        /// (`waitsToReopen`).
         case installed
     }
 
@@ -42,6 +43,9 @@ public final class UpdateModel {
     public private(set) var downloadedBytes: Int64 = 0
     /// How far an install is, 0 to 1.
     public private(set) var progress: Double = 0
+    /// The new version is in place, but a scan or a clean started meanwhile: Sauber
+    /// reopens when that ends, so quitting never cuts a clean short.
+    public private(set) var waitsToReopen = false
     /// What went wrong with the last check or install, in a sentence.
     public private(set) var problem: String?
     /// GitHub wants a token before it shows the releases.
@@ -81,6 +85,9 @@ public final class UpdateModel {
     @ObservationIgnored private var unsavedAnswer: SauberSettings.UpdateCheck?
     @ObservationIgnored private var waitTask: Task<Void, Never>?
     @ObservationIgnored private var installTask: Task<Void, Never>?
+    @ObservationIgnored private var reopenTask: Task<Void, Never>?
+    /// The user chose "Install now" over waiting for the scan or the clean.
+    @ObservationIgnored private var ignoresBusy = false
     @ObservationIgnored private var dailyTask: Task<Void, Never>?
 
     public init(context: AppContext) {
@@ -112,10 +119,11 @@ public final class UpdateModel {
         guard !context.isDemo, !started else { return }
         started = true
         let updater = self.updater
-        await updater.cleanUpLeftovers()
-        blocker = await Self.findBlocker(updater)
+        let found = await Self.lookAround(updater)
+        blocker = found.blocker
+        status = found.status
 
-        if let done = updater.takeUnseenUpdate() {
+        if let done = found.done {
             justUpdated = done
             for step in UpdateCheckStep.allCases { checks[step] = .passed }
             if !done.leftBehind.isEmpty {
@@ -123,7 +131,6 @@ public final class UpdateModel {
             }
             await carryHelperOver()
         }
-        status = updater.cachedStatus()
         syncSettings()
         if dailyCheck == .on { await runDailyCheck() }
         refreshNotice()
@@ -139,9 +146,18 @@ public final class UpdateModel {
         }
     }
 
-    /// Reading the code signature opens files: off the main actor.
-    @concurrent nonisolated private static func findBlocker(_ updater: Updater) async -> InstallBlocker? {
-        updater.installBlocker()
+    /// What start-up reads from the disk (work folders, the code signature, the state
+    /// files): off the main actor.
+    @concurrent nonisolated private static func lookAround(
+        _ updater: Updater
+    ) async -> (blocker: InstallBlocker?, status: UpdateStatus?, done: InstalledUpdate?) {
+        await updater.cleanUpLeftovers()
+        return (updater.installBlocker(), updater.cachedStatus(), updater.takeUnseenUpdate())
+    }
+
+    /// The Keychain may ask the user something before it answers: off the main actor.
+    @concurrent nonisolated private static func store(_ token: String, _ updater: Updater) async throws {
+        try updater.storeToken(token)
     }
 
     /// Takes from the Updates pane what the app did not set itself: the settings to save
@@ -186,7 +202,8 @@ public final class UpdateModel {
     private func runDailyCheck() async {
         guard activity == .idle else { return }
         let result = await updater.dailyCheck()
-        if let found = result.status { status = found }
+        guard activity == .idle else { return }
+        if let found = result.status { take(found) }
         if let problem = result.problem {
             needsToken = problem.wantsToken
         } else if result.fetched {
@@ -205,7 +222,7 @@ public final class UpdateModel {
         activity = .checking
         problem = nil
         do {
-            status = try await updater.checkNow()
+            take(try await updater.checkNow())
             needsToken = false
             if justUpdated == nil { checks = [:] }
         } catch {
@@ -213,6 +230,15 @@ public final class UpdateModel {
         }
         activity = .idle
         refreshNotice()
+    }
+
+    /// Takes a check's answer. Once there is a newer release, the pane is about that one
+    /// and no longer about the update that put this version here.
+    private func take(_ found: UpdateStatus) {
+        status = found
+        guard found.isNewer, justUpdated != nil else { return }
+        justUpdated = nil
+        checks = [:]
     }
 
     private func refreshNotice() {
@@ -239,7 +265,7 @@ public final class UpdateModel {
     /// Stores the GitHub token the user pasted in the Keychain and checks again with it.
     public func saveToken(_ text: String) async {
         do {
-            try updater.storeToken(text)
+            try await Self.store(text, updater)
         } catch {
             problem = UpdateError.text(error)
             return
@@ -259,6 +285,7 @@ public final class UpdateModel {
         }
         guard blocker == nil else { return }
         problem = nil
+        ignoresBusy = false
         guard isBusy() else {
             beginInstall()
             return
@@ -280,6 +307,7 @@ public final class UpdateModel {
     public func installNow() {
         guard activity == .waiting else { return }
         waitTask?.cancel()
+        ignoresBusy = true
         beginInstall()
     }
 
@@ -349,22 +377,49 @@ public final class UpdateModel {
         case .success(let done):
             progress = 1
             activity = .installed
-            do {
-                try updater.relaunch()
-            } catch {
-                problem = "Sauber \(done.to) is installed. Quit and reopen Sauber to use it."
+            guard !ignoresBusy, isBusy() else {
+                reopen(as: done.to)
                 return
             }
-            let quit = self.quit
-            Task {
-                try? await Task.sleep(for: .milliseconds(300))
-                quit()
+            waitsToReopen = true
+            reopenTask = Task { [weak self] in
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    guard let self, self.waitsToReopen else { return }
+                    if !self.isBusy() {
+                        self.reopen(as: done.to)
+                        return
+                    }
+                }
             }
         case .failure(let error):
             activity = .idle
             progress = 0
             show(error)
             refreshNotice()
+        }
+    }
+
+    /// "Reopen now": does not wait for the scan or the clean to finish.
+    public func reopenNow() {
+        guard waitsToReopen else { return }
+        reopenTask?.cancel()
+        reopen(as: release?.version ?? "")
+    }
+
+    /// Opens the new version and quits this one.
+    private func reopen(as version: String) {
+        waitsToReopen = false
+        do {
+            try updater.relaunch()
+        } catch {
+            problem = "Sauber \(version) is installed. Quit and reopen Sauber to use it."
+            return
+        }
+        let quit = self.quit
+        Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            quit()
         }
     }
 
@@ -411,7 +466,7 @@ public final class UpdateModel {
     /// token, and a copy that cannot install updates.
     public enum DemoState: Sendable {
         case question, available, installing, updated
-        case waiting, failed, needsToken, cannotInstall
+        case waiting, waitingToReopen, failed, needsToken, cannotInstall
     }
 
     public func loadDemo(_ state: DemoState = .available) {
@@ -424,6 +479,7 @@ public final class UpdateModel {
         checks = [:]
         downloadedBytes = 0
         progress = 0
+        waitsToReopen = false
         problem = nil
         needsToken = false
         blocker = nil
@@ -448,6 +504,13 @@ public final class UpdateModel {
         case .waiting:
             status = UpdateStatus(release: release, checkedAt: today(9, 41), current: currentVersion)
             activity = .waiting
+        case .waitingToReopen:
+            status = UpdateStatus(release: release, checkedAt: today(9, 41), current: currentVersion)
+            activity = .installed
+            waitsToReopen = true
+            for step in UpdateCheckStep.allCases { checks[step] = .passed }
+            downloadedBytes = 18_000_000
+            progress = 1
         case .failed:
             status = UpdateStatus(release: release, checkedAt: today(9, 41), current: currentVersion)
             let why = UpdateError.checksumMismatch(UpdateAssets.diskImage(version: release.version)).description

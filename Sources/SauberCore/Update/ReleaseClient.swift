@@ -32,6 +32,8 @@ public struct ReleaseClient: Sendable {
             return try Release.decode(response.body)
         case 401:
             throw UpdateError.tokenRefused
+        case 403 where token != nil && !Self.isRateLimit(response.body):
+            throw UpdateError.tokenCannotSeeRepository
         case 404:
             guard let token else { throw UpdateError.needsToken }
             let repo = try await get("/repos/\(repository)", token: token)
@@ -62,6 +64,12 @@ public struct ReleaseClient: Sendable {
         let request = try await request(for: asset, limit: limit, timeout: 600)
         let status = try await transport.download(request, to: file, progress: progress)
         try Self.check(status, token: request.token)
+    }
+
+    /// GitHub answers 403 both for "too many requests" and for a token that lacks the
+    /// permission; only the message tells which.
+    private static func isRateLimit(_ body: Data) -> Bool {
+        String(decoding: body, as: UTF8.self).localizedCaseInsensitiveContains("rate limit")
     }
 
     private func get(_ path: String, token: String?) async throws -> UpdateResponse {

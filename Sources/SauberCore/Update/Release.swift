@@ -85,7 +85,7 @@ public struct Release: Sendable, Codable, Equatable {
         } catch {
             throw UpdateError.unreadableRelease("it is not a release")
         }
-        guard SemanticVersion(wire.tag_name) != nil else {
+        guard SemanticVersion(wire.tag_name) != nil, !wire.tag_name.contains(where: \.isWhitespace) else {
             throw UpdateError.unreadableRelease("\"\(wire.tag_name.prefix(40))\" is not a version")
         }
         return Release(

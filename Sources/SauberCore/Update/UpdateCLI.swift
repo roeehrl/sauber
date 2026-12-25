@@ -71,6 +71,9 @@ public enum UpdateCLI {
             status = try await updater.checkNow()
         } catch {
             console.err("Could not check for updates: \(UpdateError.text(error))")
+            if (error as? UpdateError)?.wantsToken == true {
+                console.err("Store the token in Sauber's Settings, Updates, or sign in with GitHub's own tool: gh auth login")
+            }
             return 1
         }
         let release = status.release

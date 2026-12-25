@@ -25,6 +25,21 @@ extension Updater {
     /// How old a work folder must be before the next start may clear it away. Younger ones
     /// may belong to an update that is running right now.
     static let leftoverAge: TimeInterval = 60 * 60
+    /// The name of the old app inside the work folder once it has been moved aside.
+    static let asideName = "previous.app"
+    /// The start of the name of a holding folder for a work folder on its way out.
+    static let leftoverPrefix = "leftover-"
+
+    /// A name for one install's folders: eight hex digits.
+    static func newFolderID() -> String { UUID().uuidString.prefix(8).lowercased() }
+
+    /// Whether `name` is `prefix` and an ID as `newFolderID` makes them. Nothing with
+    /// another name is ever cleared away.
+    static func isWorkFolderName(_ name: String, prefix: String) -> Bool {
+        guard name.hasPrefix(prefix) else { return false }
+        let id = name.dropFirst(prefix.count)
+        return id.count == 8 && id.allSatisfy { "0123456789abcdef".contains($0) }
+    }
 
     // MARK: - Before anything is downloaded
 
@@ -65,7 +80,7 @@ extension Updater {
             throw UpdateError.alreadyNewest(parts.currentVersion)
         }
 
-        let id = UUID().uuidString.prefix(8).lowercased()
+        let id = Self.newFolderID()
         var folders = WorkFolders(download: updatesFolder.appendingPathComponent(id))
         let outcome: Result<InstalledUpdate, any Error>
         do {
@@ -78,7 +93,7 @@ extension Updater {
         // In a task of its own: an install that was stopped half-way must still be able to
         // eject the disk image and clear its folders away.
         let used = folders
-        let left = await Task { await clearAway(used) }.value
+        let left = await Task { await clearAway(used, installed: bundle) }.value
         var done = try outcome.get()
         if !left.isEmpty {
             done.leftBehind = left
@@ -142,7 +157,8 @@ extension Updater {
         try Task.checkCancellation()
         try FileManager.default.createDirectory(
             at: folders.download, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-        let file = folders.download.appendingPathComponent(imageName)
+        // A fixed name: nothing GitHub says becomes part of a path.
+        let file = folders.download.appendingPathComponent("download.dmg")
         events(.stage(.downloading))
         try await client.download(image, to: file, limit: Self.diskImageLimit) { bytes in
             events(.downloaded(bytes: bytes, of: image.bytes))
@@ -188,7 +204,7 @@ extension Updater {
         try Task.checkCancellation()
         events(.stage(.replacing))
         try BundleSwap.swap(
-            installed: bundle, staged: staged, aside: beside.appendingPathComponent("previous.app"), rename: parts.rename)
+            installed: bundle, staged: staged, aside: beside.appendingPathComponent(Self.asideName), rename: parts.rename)
 
         let done = InstalledUpdate(from: parts.currentVersion, to: release.version, date: context.env.now())
         recordInstalled(done)
@@ -219,22 +235,30 @@ extension Updater {
         let id = info?["CFBundleIdentifier"] as? String
         let found = info?["CFBundleShortVersionString"] as? String
         guard id == AppInfo.bundleID, found == version else {
-            throw UpdateError.imageFailed("it holds \(id ?? "something that is not an app") \(found ?? ""), not Sauber \(version)")
+            let holds = [id ?? "something that is not an app", found].compactMap(\.self).joined(separator: " ")
+            throw UpdateError.wrongApp("\(holds), not Sauber \(version)")
         }
     }
 
     // MARK: - Clearing away
 
-    /// Ejects the disk image and removes an install's folders.
-    private func clearAway(_ folders: WorkFolders) async -> [String] {
+    /// Ejects the disk image and removes an install's folders. Returns what had to stay.
+    private func clearAway(_ folders: WorkFolders, installed: URL) async -> [String] {
         var left: [String] = []
+        var beside = folders.beside
+        if let work = beside, !FSScan.exists(installed) {
+            // Neither the new app nor the old one could be put in place: the work folder
+            // holds the only copy the user has. Never remove it.
+            left.append(context.env.display(work))
+            beside = nil
+        }
         var download: URL? = folders.download
         if let mount = folders.mount, !(await parts.system.detach(mount)) {
             // Still mounted: leave the folder that holds the mount point alone.
             left.append(context.env.display(folders.download))
             download = nil
         }
-        left += await discard(beside: folders.beside, download: download)
+        left += await discard(beside: beside, download: download)
         return left
     }
 
@@ -254,7 +278,7 @@ extension Updater {
             if safety.isSafe(beside, method: .delete) {
                 remove.append(beside)
             } else {
-                let holding = download ?? updatesFolder.appendingPathComponent("leftover-" + UUID().uuidString.prefix(8).lowercased())
+                let holding = download ?? updatesFolder.appendingPathComponent(Self.leftoverPrefix + Self.newFolderID())
                 do {
                     try FileManager.default.createDirectory(at: holding, withIntermediateDirectories: true)
                     try parts.rename(beside, holding.appendingPathComponent(beside.lastPathComponent))
@@ -287,13 +311,18 @@ extension Updater {
             return modified < cutoff
         }
 
-        if let bundle = parts.bundle {
+        // Only while the app is in its place: otherwise a work folder may hold the last copy.
+        if let bundle = parts.bundle, FSScan.exists(bundle) {
             for folder in FSScan.children(bundle.deletingLastPathComponent())
-            where folder.lastPathComponent.hasPrefix(Self.workFolderPrefix) && isOld(folder) {
+            where Self.isWorkFolderName(folder.lastPathComponent, prefix: Self.workFolderPrefix) && isOld(folder) {
                 _ = await discard(beside: folder, download: nil)
             }
         }
+        // A link in place of Sauber's own folder leads to somebody else's files.
+        guard FSScan.isFolder(updatesFolder) else { return }
         for folder in FSScan.children(updatesFolder) where isOld(folder) {
+            let name = folder.lastPathComponent
+            guard Self.isWorkFolderName(name, prefix: "") || Self.isWorkFolderName(name, prefix: Self.leftoverPrefix) else { continue }
             // A disk image may still be mounted inside. If it will not eject, leave it.
             guard await parts.system.detach(folder.appendingPathComponent("mnt")) else { continue }
             _ = await discard(beside: nil, download: folder)

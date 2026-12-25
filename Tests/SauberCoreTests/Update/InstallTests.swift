@@ -265,6 +265,27 @@ import Testing
         #expect(!entries.contains { $0.kind == .update })
     }
 
+    @Test func theOnlyCopyIsNeverClearedAway() async throws {
+        // Both the move in and the move back fail: the old app exists only in the work folder.
+        let calls = Counter()
+        let onlyFirst: BundleSwap.Rename = { from, to in
+            if calls.next() > 1 { throw POSIXError(.EIO) }
+            try BundleSwap.posixRename(from, to)
+        }
+        let updater = updater(rename: onlyFirst)
+        let release = try await latest()
+        await #expect(throws: UpdateError.self) { try await updater.install(release) }
+        #expect(!FSScan.exists(installed))
+        let work = try #require(FSScan.children(installed.deletingLastPathComponent()).first)
+        #expect(appVersion(at: work.appendingPathComponent("previous.app")) == "1.4.2")
+        #expect(downloads.isEmpty, "the download goes all the same")
+
+        // The next start leaves it alone too, however old it is.
+        try age(work, hours: 48)
+        await updater.cleanUpLeftovers()
+        #expect(appVersion(at: work.appendingPathComponent("previous.app")) == "1.4.2")
+    }
+
     @Test func anInstallThatIsStoppedStillClearsUpAfterItself() async throws {
         // Stopped while macOS looks at the new app: nothing is replaced, nothing is left.
         var stopping = system()
@@ -350,15 +371,15 @@ import Testing
 
     @Test func clearsAwayOldWorkFoldersAtTheNextStart() async throws {
         let parent = installed.deletingLastPathComponent()
-        let old = parent.appendingPathComponent(".sauber-update-old00000")
-        let young = parent.appendingPathComponent(".sauber-update-new00000")
+        let old = parent.appendingPathComponent(".sauber-update-01d00000")
+        let young = parent.appendingPathComponent(".sauber-update-0e000000")
         let unrelated = parent.appendingPathComponent(".other-app-update-1")
         for folder in [old, young, unrelated] {
             try makeApp(at: folder.appendingPathComponent("Sauber.app"), version: "1.5.0")
         }
         let updates = context.paths.support.appendingPathComponent("updates")
-        let oldDownload = updates.appendingPathComponent("old00000")
-        let youngDownload = updates.appendingPathComponent("new00000")
+        let oldDownload = updates.appendingPathComponent("01d00000")
+        let youngDownload = updates.appendingPathComponent("0e000000")
         for folder in [oldDownload, youngDownload] {
             try FileManager.default.createDirectory(at: folder.appendingPathComponent("mnt"), withIntermediateDirectories: true)
             try Data("image".utf8).write(to: folder.appendingPathComponent("Sauber-1.5.0.dmg"))
@@ -379,10 +400,41 @@ import Testing
         #expect(appVersion(at: installed) == "1.4.2")
     }
 
+    @Test func clearsAwayOnlyWhatItMade() async throws {
+        let parent = installed.deletingLastPathComponent()
+        let updates = context.paths.support.appendingPathComponent("updates")
+        // Names Sauber never gives, in both places.
+        let strangers = [
+            parent.appendingPathComponent(".sauber-update-"),
+            parent.appendingPathComponent(".sauber-update-my notes"),
+            updates.appendingPathComponent("Documents"),
+            updates.appendingPathComponent("leftover-notes"),
+        ]
+        for folder in strangers {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try age(folder, hours: 48)
+        }
+        await updater().cleanUpLeftovers()
+        for folder in strangers { #expect(FSScan.exists(folder), "\(folder.lastPathComponent)") }
+    }
+
+    @Test func neverClearsAwayThroughALink() async throws {
+        // Sauber's own folder is a link to a folder of the user's.
+        let documents = folder.home.appendingPathComponent("Documents/deadbeef")
+        try FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true)
+        try age(documents, hours: 48)
+        try FileManager.default.createDirectory(at: context.paths.support, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(
+            at: context.paths.support.appendingPathComponent("updates"),
+            withDestinationURL: documents.deletingLastPathComponent())
+        await updater().cleanUpLeftovers()
+        #expect(FSScan.exists(documents))
+    }
+
     @Test func clearsAwayOldWorkFoldersOutsideHome() async throws {
         let app = folder.url.appendingPathComponent("Applications/Sauber.app")
         try makeApp(at: app, version: "1.4.2")
-        let old = app.deletingLastPathComponent().appendingPathComponent(".sauber-update-old00000")
+        let old = app.deletingLastPathComponent().appendingPathComponent(".sauber-update-01d00000")
         try makeApp(at: old.appendingPathComponent("previous.app"), version: "1.4.1")
         try age(old, hours: 3)
         await updater(bundle: app).cleanUpLeftovers()
@@ -392,7 +444,7 @@ import Testing
     }
 
     @Test func leavesAFolderAloneWhileItsDiskImageIsStillMounted() async throws {
-        let stuck = context.paths.support.appendingPathComponent("updates/stuck000")
+        let stuck = context.paths.support.appendingPathComponent("updates/57c00000")
         try FileManager.default.createDirectory(at: stuck.appendingPathComponent("mnt"), withIntermediateDirectories: true)
         try age(stuck, hours: 5)
         var system = system()

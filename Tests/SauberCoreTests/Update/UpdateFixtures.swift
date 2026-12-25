@@ -50,7 +50,7 @@ func fixtureContext(home: URL, clock: TestClock) -> AppContext {
     return AppContext(
         env: env, paths: AppPaths(support: home.appendingPathComponent("Library/Application Support/Sauber")),
         settings: SettingsStore(file: nil), log: ActivityLog(directory: nil), journal: TrashJournal(file: nil),
-        helper: UnavailableHelper())
+        helper: UnavailableHelper(), moveToTrash: CleanEngine.fixtureTrash(home: home))
 }
 
 /// Stands in for GitHub: answers from a table of addresses, and remembers what it was asked.

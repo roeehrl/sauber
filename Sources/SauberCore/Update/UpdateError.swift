@@ -67,6 +67,8 @@ public enum UpdateError: Error, Sendable, Equatable, CustomStringConvertible {
     case alreadyNewest(String)
     case imageFailed(String)
     case noAppInImage
+    /// The disk image holds another app, or another version than the release says.
+    case wrongApp(String)
     case copyFailed(String)
     case cannotReplace(String)
     case swapFailed(String)
@@ -122,6 +124,8 @@ public enum UpdateError: Error, Sendable, Equatable, CustomStringConvertible {
             "The disk image could not be opened: \(why)"
         case .noAppInImage:
             "The disk image has no Sauber.app; not installing."
+        case .wrongApp(let why):
+            "The disk image holds \(why); not installing."
         case .copyFailed(let why):
             "The new app could not be copied: \(why)"
         case .cannotReplace(let why):

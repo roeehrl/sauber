@@ -13,7 +13,12 @@ public struct SemanticVersion: Sendable, Equatable, Comparable, CustomStringConv
     public init?(_ text: String) {
         var s = Substring(text.trimmingCharacters(in: .whitespacesAndNewlines))
         if s.hasPrefix("v") { s = s.dropFirst() }
-        if let plus = s.firstIndex(of: "+") { s = s[..<plus] }
+        if let plus = s.firstIndex(of: "+") {
+            // Ignored when versions are compared, but it must still be build details and
+            // not, say, a path.
+            guard Self.identifiers(s[s.index(after: plus)...]) != nil else { return nil }
+            s = s[..<plus]
+        }
         var pre: Substring?
         if let dash = s.firstIndex(of: "-") {
             pre = s[s.index(after: dash)...]
@@ -28,15 +33,22 @@ public struct SemanticVersion: Sendable, Equatable, Comparable, CustomStringConv
         }
         var identifiers: [String] = []
         if let pre {
-            for id in pre.split(separator: ".", omittingEmptySubsequences: false) {
-                guard !id.isEmpty, id.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }) else { return nil }
-                identifiers.append(String(id))
-            }
+            guard let found = Self.identifiers(pre) else { return nil }
+            identifiers = found
         }
         major = numbers[0]
         minor = numbers[1]
         patch = numbers[2]
         prerelease = identifiers
+    }
+
+    /// "rc.1" → ["rc", "1"]: letters, digits and dashes between dots, or nil.
+    private static func identifiers(_ text: Substring) -> [String]? {
+        let parts = text.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.allSatisfy({ part in
+            !part.isEmpty && part.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
+        }) else { return nil }
+        return parts.map(String.init)
     }
 
     public var description: String {
