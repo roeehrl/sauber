@@ -116,11 +116,13 @@ struct XcodeScanner: Sendable {
 
     // MARK: - DerivedData
 
+    static let usualDerivedData = "~/Library/Developer/Xcode/DerivedData"
+
     /// Where Xcode keeps DerivedData: its usual place, or the folder set in Xcode's
     /// Locations settings when that is a full path below the home folder.
     func derivedDataFolder() -> URL {
         let env = context.env
-        let usual = env.expand("~/Library/Developer/Xcode/DerivedData")
+        let usual = env.expand(Self.usualDerivedData)
         let prefs = env.expand("~/Library/Preferences/com.apple.dt.Xcode.plist")
         guard let data = try? Data(contentsOf: prefs),
               let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
@@ -133,16 +135,34 @@ struct XcodeScanner: Sendable {
     func derivedData(progress: @escaping @Sendable (String) -> Void = { _ in }) async -> DeveloperRow? {
         let env = context.env
         let folder = derivedDataFolder()
-        guard FSScan.isFolder(folder), PathSafety(env: env).isSafe(folder, method: .deleteContents) else { return nil }
+        guard FSScan.isFolder(folder) else { return nil }
         progress(env.display(folder))
         let closed = [DeveloperApps.xcode]
-        guard let part = DeveloperPaths.emptying(
-            folder, id: "xcode.derivedData", title: "DerivedData", exclusions: exclusions, requiresClosedApps: closed)
-        else { return nil }
+        let safety = PathSafety(env: env)
+        let isUsual = folder.path == env.expand(Self.usualDerivedData).standardizedFileURL.path
+        let part: DeveloperPart
+        if isUsual {
+            guard safety.isSafe(folder, method: .deleteContents), let whole = DeveloperPaths.emptying(
+                folder, id: "xcode.derivedData", title: "DerivedData", exclusions: exclusions, requiresClosedApps: closed)
+            else { return nil }
+            part = whole
+        } else {
+            // A folder chosen in Xcode's settings can hold other things too, even the
+            // projects themselves. Only what Xcode put there goes.
+            let own = FSScan.children(folder).filter {
+                Self.isXcodesOwn($0.lastPathComponent) && FSScan.isFolder($0) && !exclusions.touches($0)
+                    && safety.isSafe($0, method: .delete)
+            }
+            let measure = own.reduce(FSMeasure.zero) { var m = $0; m.add(FSScan.measure($1)); return m }
+            guard measure.bytes > 0, measure.files > 0 else { return nil }
+            part = DeveloperPart(
+                id: "xcode.derivedData", title: "DerivedData", paths: own, method: .delete, bytes: measure.bytes,
+                items: measure.files, modified: measure.newest, requiresClosedApps: closed)
+        }
 
         // Every project gets a folder "Name-<hash>"; the rest are caches all projects share.
         let projects = FSScan.children(folder).filter {
-            FSScan.isFolder($0) && !$0.lastPathComponent.hasSuffix(".noindex") && $0.lastPathComponent.contains("-")
+            FSScan.isFolder($0) && Self.isProjectFolder($0.lastPathComponent)
         }.count
         let detail: String = switch projects {
         case 0: "Module and index caches Xcode shares between projects"
@@ -154,7 +174,24 @@ struct XcodeScanner: Sendable {
             layout: .twoLine, parts: [part],
             blocked: DeveloperApps.blocked(closed, env),
             why: "Xcode's build products and indexes. It rebuilds them the next time a project is opened.",
-            whatHappens: "The folder is emptied. Xcode has to be closed.")
+            whatHappens: isUsual
+                ? "The folder is emptied. Xcode has to be closed."
+                : "The folders Xcode made in it are removed, nothing else. Xcode has to be closed.")
+    }
+
+    /// "Kav-ecnkgsqhmomozkhdahfbewbcvpcy": a project's name, a dash and 28 letters.
+    static func isProjectFolder(_ name: String) -> Bool {
+        guard let dash = name.lastIndex(of: "-"), dash > name.startIndex else { return false }
+        let hash = name[name.index(after: dash)...]
+        return hash.count == 28 && hash.allSatisfy { ("a"..."z").contains($0) }
+    }
+
+    /// Whether Xcode itself makes a folder of this name in DerivedData.
+    static func isXcodesOwn(_ name: String) -> Bool {
+        isProjectFolder(name) || [
+            "ModuleCache", "ModuleCache.noindex", "SymbolCache", "SymbolCache.noindex", "SDKStatCaches.noindex",
+            "CompilationCache.noindex", "SDKExplicitPrecompiledModules",
+        ].contains(name)
     }
 
     // MARK: - Simulators
@@ -168,6 +205,12 @@ struct XcodeScanner: Sendable {
             || FSScan.isFolder(env.expand("/Applications/Xcode-beta.app"))
     }
 
+    /// The simulator devices there are right now, or nil when simctl does not say.
+    func listDevices() async -> [SimulatorDevice]? {
+        guard let output = await tools.run("xcrun", ["simctl", "list", "devices", "-j"], timeout: 30) else { return nil }
+        return SimulatorDevice.parse(output.stdout)
+    }
+
     func simulators(progress: @escaping @Sendable (String) -> Void = { _ in }) async -> (row: DeveloperRow?, note: String?) {
         let env = context.env
         let days = context.settings.value.staleSimulatorDays
@@ -176,9 +219,7 @@ struct XcodeScanner: Sendable {
             return (nil, nil)
         }
         progress(env.display(devicesFolder))
-        guard let output = await tools.run("xcrun", ["simctl", "list", "devices", "-j"], timeout: 30),
-              let devices = SimulatorDevice.parse(output.stdout)
-        else {
+        guard let devices = await listDevices() else {
             return (nil, "The simulators could not be listed, so none are offered.")
         }
 

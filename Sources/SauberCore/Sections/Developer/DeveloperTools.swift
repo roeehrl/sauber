@@ -64,21 +64,42 @@ struct DeveloperTools: Sendable {
     }
 }
 
-/// The programs that are running: their command lines and the files they were started from. Used to leave alone what a
-/// running tool is using: a Gradle daemon's cache, the version of an agent that is open.
+/// The programs that are running: their command lines, the files they were started from and
+/// the folders they work in. Used to leave alone what a running tool is using: a Gradle
+/// daemon's cache, the version of an agent that is open, the environment a server runs from.
 enum RunningCommands {
-    /// The command line of every process and the path of the file it runs, or nil when the
-    /// list cannot be read. The path is needed beside the command line because a program
-    /// started by name ("claude") does not say there which of its versions it is. A stand-in
-    /// system for tests has no processes of its own.
+    /// The command line of every process, the path of the file it runs and the folder it
+    /// works in (with a "/" at the end), or nil when the list cannot be read. The path is
+    /// needed beside the command line because a program started by name ("claude") does not
+    /// say there which of its versions it is. A stand-in system for tests has no processes
+    /// of its own.
     static func list(_ env: SystemEnvironment) async -> [String]? {
         guard !env.isDemo else { return [] }
         guard env.isRealRoot else { return [] }
         let ps = URL(fileURLWithPath: "/bin/ps")
-        guard let output = try? await ProcessRunner.run(ps, ["-axww", "-o", "args="], timeout: 30), output.ok else {
+        guard let output = try? await ProcessRunner.run(ps, ["-axww", "-o", "pid=,args="], timeout: 30), output.ok else {
             return nil
         }
-        return output.text.split(whereSeparator: \.isNewline).map(String.init) + programPaths()
+        var found = programPaths()
+        for line in output.text.split(whereSeparator: \.isNewline) {
+            let parts = line.split(separator: " ", maxSplits: 1, omittingEmptySubsequences: true)
+            guard parts.count == 2, let pid = pid_t(parts[0]) else { continue }
+            let arguments = String(parts[1])
+            found.append(arguments)
+            guard let folder = workingFolder(pid), folder != "/" else { continue }
+            found.append(folder + "/")
+            found += relativePaths(in: arguments, folder: folder)
+        }
+        return found
+    }
+
+    /// The full paths of what a command line names relative to the folder it was started in:
+    /// ".venv/bin/python server.py" run in "/p" gives "/p/.venv/bin/python".
+    static func relativePaths(in arguments: String, folder: String) -> [String] {
+        arguments.split(separator: " ", maxSplits: 8).prefix(8).compactMap { word in
+            guard word.contains("/"), !word.hasPrefix("/"), !word.hasPrefix("-"), !word.contains("://") else { return nil }
+            return URL(fileURLWithPath: folder).appendingPathComponent(String(word)).standardizedFileURL.path
+        }
     }
 
     /// The files the running programs were started from, with links followed.
@@ -96,25 +117,121 @@ enum RunningCommands {
         }
     }
 
+    /// The folder a program works in, or nil when macOS does not say (another user's).
+    private static func workingFolder(_ pid: pid_t) -> String? {
+        var info = proc_vnodepathinfo()
+        let size = Int32(MemoryLayout<proc_vnodepathinfo>.size)
+        guard proc_pidinfo(pid, PROC_PIDVNODEPATHINFO, 0, &info, size) == size else { return nil }
+        let path = withUnsafeBytes(of: &info.pvi_cdir.vip_path) { raw in
+            String(decoding: raw.prefix { $0 != 0 }, as: UTF8.self)
+        }
+        return path.hasPrefix("/") ? path : nil
+    }
+
+    /// What background jobs are set up to start, running now or not: the commands and
+    /// folders in the LaunchAgents and LaunchDaemons property lists.
+    static func backgroundJobs(_ env: SystemEnvironment) -> [String] {
+        guard !env.isDemo else { return [] }
+        var out: [String] = []
+        for folder in ["~/Library/LaunchAgents", "/Library/LaunchAgents", "/Library/LaunchDaemons"] {
+            for file in FSScan.children(env.expand(folder)) where file.pathExtension == "plist" {
+                guard let data = try? Data(contentsOf: file),
+                      let job = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
+                else { continue }
+                if let program = job["Program"] as? String { out.append(program) }
+                let arguments = job["ProgramArguments"] as? [String] ?? []
+                if !arguments.isEmpty { out.append(arguments.joined(separator: " ")) }
+                if let folder = job["WorkingDirectory"] as? String {
+                    out.append(folder + "/")
+                    out += relativePaths(in: arguments.joined(separator: " "), folder: folder)
+                }
+            }
+        }
+        return out
+    }
+
     static let gradleDaemonMarker = "org.gradle.launcher.daemon.bootstrap.GradleDaemon"
+    /// What only the command line of a build in progress shows: the program that waits for
+    /// the daemon, or a worker the daemon started. An idle daemon has none of these beside it.
+    private static let gradleBuildMarkers = [
+        "gradle-wrapper.jar", "org.gradle.wrapper.GradleWrapperMain", "org.gradle.launcher.GradleMain",
+        "org.gradle.process.internal.worker.GradleWorkerMain",
+    ]
 
     static func hasGradleDaemon(_ commands: [String]) -> Bool {
         commands.contains { $0.contains(gradleDaemonMarker) }
     }
 
+    static func hasGradleBuild(_ commands: [String]) -> Bool {
+        commands.contains { line in gradleBuildMarkers.contains { line.contains($0) } }
+    }
+
+    /// The running Gradle daemons, one per version: "…/bin/java … GradleDaemon 8.14.9". The
+    /// version becomes part of a path, so only a plain one passes.
+    static func gradleDaemons(_ commands: [String]) -> [(version: String, java: String)] {
+        var found: [(version: String, java: String)] = []
+        for line in commands {
+            guard let marker = line.range(of: gradleDaemonMarker + " ") else { continue }
+            let version = String(line[marker.upperBound...].prefix { $0 != " " })
+            let plain = !version.isEmpty && !version.contains("..")
+                && version.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || "._-+".contains($0)) }
+            guard plain, !found.contains(where: { $0.version == version }) else { continue }
+            let java = line.range(of: "/bin/java ").map { String(line[..<$0.lowerBound]) } ?? ""
+            found.append((version, java))
+        }
+        return found
+    }
+
     /// Whether a running program was started from `folder` or names it in its arguments.
     static func uses(_ folder: URL, in commands: [String]) -> Bool {
-        let prefix = folder.standardizedFileURL.path
-        return commands.contains { $0.contains(prefix + "/") || $0.hasSuffix(prefix) || $0.contains(prefix + " ") }
+        CommandText(commands).names(folder)
     }
 
     /// Whether a program with this name is running, whatever folder it was started from.
     static func hasProgram(_ name: String, in commands: [String]) -> Bool {
         commands.contains { line in
-            let program = line.split(separator: " ", maxSplits: 1).first.map(String.init) ?? line
-            return program == name || program.hasSuffix("/" + name)
+            let words = line.split(separator: " ", maxSplits: 2).prefix(2)
+            // The second word counts too: agents written in JavaScript run as "node
+            // /opt/homebrew/bin/gemini". So does the end of the line, because the path of a
+            // program can have spaces in it.
+            return words.first.map { $0 == name } ?? false
+                || words.contains { $0.hasSuffix("/" + name) } || line.hasSuffix("/" + name)
         }
     }
+}
+
+/// Many command lines as one text, to look hundreds of folders up in thousands of lines
+/// quickly.
+struct CommandText: Sendable {
+    private let bytes: [UInt8]
+
+    init(_ commands: [String]) {
+        bytes = Array(commands.joined(separator: "\n").lowercased().utf8)
+    }
+
+    /// Whether a line names `folder` or something in it. Mac disks ignore case by default,
+    /// so this does too.
+    func names(_ folder: URL) -> Bool {
+        let path = Array(folder.standardizedFileURL.path.lowercased().utf8)
+        guard path.count > 1, bytes.count >= path.count else { return false }
+        return bytes.withUnsafeBytes { text in
+            path.withUnsafeBytes { wanted in
+                guard let start = text.baseAddress, let needle = wanted.baseAddress else { return false }
+                var from = 0
+                while from + path.count <= text.count,
+                      let hit = memmem(start + from, text.count - from, needle, path.count) {
+                    let end = start.distance(to: UnsafeRawPointer(hit)) + path.count
+                    // "/p/app" must not be found in "/p/app-two".
+                    if end == text.count || Self.ends.contains(text[end]) { return true }
+                    from = end
+                }
+                return false
+            }
+        }
+    }
+
+    /// What may follow a path that ends there: / space line break " ' : ; , )
+    private static let ends: Set<UInt8> = [0x2F, 0x20, 0x0A, 0x22, 0x27, 0x3A, 0x3B, 0x2C, 0x29]
 }
 
 /// The names of the apps the Developer rules wait for.

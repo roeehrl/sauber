@@ -248,4 +248,23 @@ import Testing
         try setLocation("DerivedData")
         #expect(XcodeScanner(context: fx.context()).derivedDataFolder().path == fx.url("Library/Developer/Xcode/DerivedData").path)
     }
+
+    @Test func inACustomFolderOnlyWhatXcodeMadeIsOffered() async throws {
+        let fx = try DeveloperFixture()
+        // Xcode was told to build into the folder the projects themselves are in.
+        try fx.file("Work/Projects/App-abcdefghijklmnopqrstuvwxyzab/Build/app", bytes: 40_000)
+        try fx.file("Work/Projects/ModuleCache.noindex/a.pcm", bytes: 40_000)
+        try fx.file("Work/Projects/my-thesis/thesis.tex", bytes: 40_000)
+        try fx.file("Work/Projects/notes.txt", bytes: 4_000)
+        let plist = try PropertyListSerialization.data(
+            fromPropertyList: ["IDECustomDerivedDataLocation": fx.url("Work/Projects").path], format: .binary, options: 0)
+        try plist.write(to: try fx.folder("Library/Preferences").appendingPathComponent("com.apple.dt.Xcode.plist"))
+
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        #expect(report.row("xcode.derivedData")?.detail == "Build products and indexes for 1 project")
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: ["xcode.derivedData": .all])
+        #expect(summary.outcomes.allSatisfy { $0.failures.isEmpty && $0.skipped == nil })
+        #expect(fx.children("Work/Projects") == ["my-thesis", "notes.txt"])
+    }
 }

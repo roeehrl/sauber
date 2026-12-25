@@ -272,6 +272,7 @@ import Testing
         try fx.tool("docker", """
         echo "$*" >> "$LOG"
         case "$*" in
+          'context inspect'*) echo 'unix:///var/run/docker.sock'; exit 0;;
           'system df --format json') if [ -e '\(pruned.path)' ]; then cat '\(after.path)'; else cat '\(before.path)'; fi; exit 0;;
           'system df -v --format json') exit 1;;
           *prune*) touch '\(pruned.path)'; exit 0;;
@@ -303,5 +304,149 @@ import Testing
         #expect(summary.outcomes.isEmpty)
         #expect(fx.exists(".npm/_cacache/content-v2/aa/one"))
         #expect(await context.log.entries().isEmpty)
+    }
+
+    @Test func aSimulatorBootedSinceTheScanIsNotDeleted() async throws {
+        let fx = try XcodeScanTests.simulatorFixture()
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        // The listing now says every device runs.
+        let listing = fx.base.appendingPathComponent("devices.json")
+        let text = try String(contentsOf: listing, encoding: .utf8)
+        try Data(text.replacingOccurrences(of: "\"Shutdown\"", with: "\"Booted\"").utf8).write(to: listing)
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: report.defaultSelection())
+        #expect(summary.outcomes.count == 3)
+        #expect(summary.outcomes.allSatisfy { $0.skipped == "it is running" })
+        #expect(!fx.calls("xcrun").contains { $0.hasPrefix("simctl delete") })
+    }
+
+    @Test func aBuildFolderSomethingRunsFromStays() async throws {
+        let fx = try Self.fixture()
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        let server = "node \(fx.url("git/old/node_modules/.bin/serve").path) --port 80"
+        let busy = await DeveloperCleaner(context: context, runningCommands: { [server] })
+            .clean(report, selection: ["build.nodeModules": .stale])
+        #expect(busy.outcomes.first?.skipped == "a program runs from it")
+        // A program that works in the project folder counts as well.
+        let folder = fx.url("git/old").path + "/"
+        let shell = await DeveloperCleaner(context: context, runningCommands: { [folder] })
+            .clean(report, selection: ["build.nodeModules": .stale])
+        #expect(shell.outcomes.first?.skipped == "its project is in use")
+        // So does not knowing.
+        let blind = await DeveloperCleaner(context: context, runningCommands: { nil })
+            .clean(report, selection: ["build.nodeModules": .stale])
+        #expect(blind.freedBytes == 0)
+        #expect(fx.exists("git/old/node_modules/dep/index.js"))
+    }
+
+    @Test func aProjectWorkedOnSinceTheScanKeepsItsBuildFolder() async throws {
+        let fx = try Self.fixture()
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        try fx.file("git/old/package.json", bytes: 100)
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: ["build.nodeModules": .stale])
+        #expect(summary.outcomes.first?.skipped == "its project changed since the scan")
+        #expect(fx.exists("git/old/node_modules/dep/index.js"))
+    }
+
+    @Test func aCacheARunningProgramUsesStays() async throws {
+        let fx = try Self.fixture()
+        let context = fx.context()
+        let browser = fx.url("Library/Caches/ms-playwright/chromium-1140/chrome").path + " --headless"
+        let report = await DeveloperScanner(context: context, runningCommands: { [browser] }).scan()
+        #expect(report.row("packages.playwright")?.blocked == "In use")
+        #expect(report.defaultSelection()["packages.playwright"] == DeveloperSelection.nothing)
+        #expect(report.row("packages.npm")?.blocked == nil)
+
+        // Started after the scan.
+        let earlier = await DeveloperScanner(context: context).scan()
+        let summary = await DeveloperCleaner(context: context, runningCommands: { [browser] })
+            .clean(earlier, selection: ["packages.playwright": .all])
+        #expect(summary.outcomes.first?.skipped == "a running program uses it")
+        #expect(fx.exists("Library/Caches/ms-playwright/chromium-1140/chrome"))
+    }
+
+    @Test func sessionsStayWhileTheirAgentRuns() async throws {
+        let fx = try Self.fixture()
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        let summary = await DeveloperCleaner(context: context, runningCommands: { ["claude --resume"] })
+            .clean(report, selection: ["ai.sessions": .all])
+        #expect(summary.outcomes.first?.skipped == "claude is running")
+        #expect(fx.exists(".claude/projects/-Users-you-git-old/session.jsonl"))
+    }
+
+    @Test func aFolderExcludedSinceTheScanStopsItsCommand() async throws {
+        let fx = try DeveloperFixture()
+        try fx.file(".cache/uv/wheels-v6/a.whl", bytes: 20_000)
+        try fx.tool("uv", "echo \"$*\" >> \"$LOG\"\nif [ \"$1 $2\" = 'cache dir' ]; then echo '\(fx.url(".cache/uv").path)'; fi")
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        context.settings.update { $0.exclusions = ["~/.cache/uv/wheels-v6"] }
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: report.defaultSelection())
+        #expect(summary.outcomes.first?.skipped == "an exclusion in Settings protects ~/.cache/uv")
+        #expect(!fx.calls("uv").contains("cache clean"))
+    }
+
+    @Test func commandLinesAreSearchedByWholePaths() {
+        let text = CommandText(["node /p/app-two/server.js", "/P/Web/target/release/web"])
+        #expect(!text.names(URL(fileURLWithPath: "/p/app")))
+        #expect(text.names(URL(fileURLWithPath: "/p/app-two")))
+        #expect(text.names(URL(fileURLWithPath: "/p/web/target")))
+        #expect(!CommandText([]).names(URL(fileURLWithPath: "/p")))
+        #expect(RunningCommands.relativePaths(in: ".venv/bin/python -m http.server ./x https://a/b", folder: "/p")
+            == ["/p/.venv/bin/python", "/p/x"])
+        #expect(RunningCommands.hasProgram("gemini", in: ["node /opt/homebrew/bin/gemini --yolo"]))
+        #expect(RunningCommands.hasProgram("codex", in: ["/Users/you/Library/Application Support/Codex/codex"]))
+        #expect(!RunningCommands.hasProgram("codex", in: ["/usr/bin/codexify"]))
+    }
+
+    @Test func aDaemonIsStoppedByTheGradleItsWrapperDownloaded() async throws {
+        let fx = try DeveloperFixture()
+        try fx.file(".gradle/caches/modules-2/files-2.1/a.jar", bytes: 50_000)
+        let log = fx.log("wrapper").path
+        let gradle = try fx.file(
+            ".gradle/wrapper/dists/gradle-8.9-bin/90cnw93/gradle-8.9/bin/gradle", text: "#!/bin/sh\necho \"$*\" >> '\(log)'\n")
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: gradle.path)
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        let daemon = "/usr/bin/java -Xmx1g \(RunningCommands.gradleDaemonMarker) 8.9"
+        let answers = Answers<[String]?>([[daemon], []])
+        let summary = await DeveloperCleaner(context: context, runningCommands: { await answers.next() })
+            .clean(report, selection: report.defaultSelection())
+        #expect(fx.calls("wrapper") == ["--stop"])
+        #expect(summary.freedBytes >= 50_000)
+        #expect(fx.children(".gradle/caches").isEmpty)
+        #expect(fx.exists(".gradle/wrapper/dists/gradle-8.9-bin/90cnw93/gradle-8.9/bin/gradle"))
+
+        #expect(RunningCommands.gradleDaemons([daemon, daemon]).map(\.version) == ["8.9"])
+        #expect(RunningCommands.gradleDaemons(["java \(RunningCommands.gradleDaemonMarker) ../../x"]).isEmpty)
+    }
+
+    @Test func aGradleBuildInProgressIsNotInterrupted() async throws {
+        let fx = try DeveloperFixture()
+        try fx.file(".gradle/caches/modules-2/files-2.1/a.jar", bytes: 50_000)
+        try fx.tool("gradle", "echo \"$*\" >> \"$LOG\"")
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        let running = [
+            "/usr/bin/java -jar /Users/you/git/app/gradle/wrapper/gradle-wrapper.jar assembleDebug",
+            "/usr/bin/java \(RunningCommands.gradleDaemonMarker) 9.0",
+        ]
+        let summary = await DeveloperCleaner(context: context, runningCommands: { running })
+            .clean(report, selection: report.defaultSelection())
+        #expect(summary.outcomes.first?.skipped == "a Gradle build is running")
+        #expect(fx.calls("gradle").isEmpty)
+        #expect(fx.exists(".gradle/caches/modules-2/files-2.1/a.jar"))
+
+        // During the scan it is shown, but not selected.
+        let busy = await DeveloperScanner(context: context, runningCommands: { running }).scan()
+        #expect(busy.row("packages.gradle")?.blocked == "In use")
+        // Kotlin's daemon runs from the cache and may outlive Gradle's.
+        let kotlin = "/usr/bin/java -cp \(fx.url(".gradle/caches").path)/modules-2/kotlin.jar org.jetbrains.kotlin.daemon.KotlinCompileDaemon"
+        let late = await DeveloperCleaner(context: context, runningCommands: { [kotlin] })
+            .clean(report, selection: report.defaultSelection())
+        #expect(late.outcomes.first?.skipped == "a running program uses it")
     }
 }

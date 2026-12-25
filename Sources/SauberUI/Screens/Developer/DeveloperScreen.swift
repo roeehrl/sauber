@@ -101,7 +101,8 @@ public struct DeveloperScreen: View {
         var text = "\(app.size(summary.freedBytes)) cleared."
         let skipped = summary.outcomes.filter { $0.skipped != nil }
         let failed = summary.outcomes.filter { !$0.failures.isEmpty }
-        if let first = skipped.first, let why = first.skipped {
+        // Some reasons are whole sentences that end with a full stop of their own.
+        if let first = skipped.first, let why = first.skipped?.trimmingCharacters(in: ["."]) {
             text += skipped.count == 1
                 ? " \(first.title) was left alone: \(why)."
                 : " \(skipped.count) things were left alone, the first because \(why)."

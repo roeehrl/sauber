@@ -125,6 +125,8 @@ struct ContainerScanner: Sendable {
     let tools: DeveloperTools
 
     static let notRunning = "Docker is not running, so there is nothing to clean here."
+    static let elsewhere = "Docker is connected to another computer, so nothing of it is offered."
+    static let unknownPlace = "Docker did not say which computer it is connected to, so nothing of it is offered."
     static let noAnswer = "Docker did not answer in time, so nothing of it is offered."
 
     init(context: AppContext) {
@@ -141,18 +143,43 @@ struct ContainerScanner: Sendable {
 
     // MARK: - Docker
 
+    /// Why Docker's data may not be offered or cleaned: the `docker` command can be connected
+    /// to a server somewhere else (`docker context use`, DOCKER_HOST), and a prune would then
+    /// remove that computer's images and containers. Nil when it works on this Mac.
+    func dockerProblem() async -> String? {
+        let ask = ["context", "inspect", "--format", "{{.Endpoints.docker.Host}}"]
+        guard let answer = await tools.run("docker", ask, timeout: 15), !answer.trimmed.isEmpty else {
+            return Self.unknownPlace
+        }
+        return Self.isOnThisMac(answer.trimmed) ? nil : Self.elsewhere
+    }
+
+    /// Whether a Docker address is a socket or a port of this Mac.
+    static func isOnThisMac(_ address: String) -> Bool {
+        if address.hasPrefix("unix://") { return true }
+        guard address.hasPrefix("tcp://"), let host = URLComponents(string: address)?.host else { return false }
+        return ["localhost", "127.0.0.1", "::1", "[::1]"].contains(host)
+    }
+
+    /// The Colima profiles there are right now, or nil when Colima does not say.
+    func colimaProfiles() async -> [ColimaProfile]? {
+        guard let listing = await tools.run("colima", ["list", "-j"], timeout: 15) else { return nil }
+        return ColimaProfile.parse(listing.text)
+    }
+
     /// What Docker holds right now, or why that is not known.
     func dockerUsage() async -> (usage: DockerUsage?, note: String?) {
         guard tools.has("docker") else { return (nil, nil) }
+        if let problem = await dockerProblem() { return (nil, problem) }
         // Docker adds up every image and volume to answer, which takes a while on a busy Mac.
         // The rest of the scan goes on in the meantime.
-        guard let summary = await tools.attempt("docker", ["system", "df", "--format", "json"], timeout: 20) else {
+        guard let summary = await tools.attempt("docker", ["system", "df", "--format", "json"], timeout: 45) else {
             return (nil, Self.noAnswer)
         }
         guard summary.ok, var usage = DockerUsage.parseSummary(summary.text) else {
             return (nil, Self.notRunning)
         }
-        if let details = await tools.run("docker", ["system", "df", "-v", "--format", "json"], timeout: 20) {
+        if let details = await tools.run("docker", ["system", "df", "-v", "--format", "json"], timeout: 45) {
             usage.addDetails(details.stdout)
         }
         return (usage, nil)
@@ -223,8 +250,8 @@ struct ContainerScanner: Sendable {
         let exclusions = DeveloperExclusions(env: env, settings: context.settings.value)
         guard tools.has("colima"), let home = colimaHome(), !exclusions.covers(home) else { return nil }
         progress("colima list")
-        guard let listing = await tools.run("colima", ["list", "-j"], timeout: 15) else { return nil }
-        let stopped = ColimaProfile.parse(listing.text).filter { $0.isStopped && $0.hasPlainName }
+        guard let profiles = await colimaProfiles() else { return nil }
+        let stopped = profiles.filter { $0.isStopped && $0.hasPlainName }
         guard !stopped.isEmpty else { return nil }
 
         // Newer Colima keeps a profile's data disk unless it is told to delete it too.

@@ -71,7 +71,11 @@ import Testing
 
     @Test func aDaemonThatIsNotRunningGivesANoteAndNothingToClean() async throws {
         let fx = try DeveloperFixture()
-        try fx.tool("docker", "echo 'Cannot connect to the Docker daemon at unix:///var/run/docker.sock.' >&2\nexit 1")
+        try fx.tool("docker", """
+        if [ "$1" = context ]; then echo 'unix:///var/run/docker.sock'; exit 0; fi
+        echo 'Cannot connect to the Docker daemon at unix:///var/run/docker.sock.' >&2
+        exit 1
+        """)
         let group = await ContainerScanner(context: fx.context()).scan(progress: { _ in })
         #expect(group.rows.isEmpty)
         #expect(group.note == ContainerScanner.notRunning)
@@ -94,6 +98,7 @@ import Testing
         try Data(Self.details.utf8).write(to: details)
         try fx.tool("docker", """
         echo "$*" >> "$LOG"
+        if [ "$1 $2" = 'context inspect' ]; then echo 'unix:///Users/you/.colima/default/docker.sock'; exit 0; fi
         if [ "$*" = 'system df --format json' ]; then cat '\(summary.path)'; exit 0; fi
         if [ "$*" = 'system df -v --format json' ]; then cat '\(details.path)'; exit 0; fi
         exit 64
@@ -101,7 +106,9 @@ import Testing
         let group = await ContainerScanner(context: fx.context()).scan(progress: { _ in })
         #expect(group.note == nil)
         #expect(group.rows.map(\.id) == ["containers.images", "containers.stopped", "containers.volumes"])
-        #expect(fx.calls("docker") == ["system df --format json", "system df -v --format json"])
+        #expect(fx.calls("docker") == [
+            "context inspect --format {{.Endpoints.docker.Host}}", "system df --format json", "system df -v --format json",
+        ])
     }
 
     @Test func colimaProfilesAreReadAndOnlyPlainNamesPass() {
@@ -167,5 +174,55 @@ import Testing
         // The disk it would leave behind is not counted as freed.
         #expect(row.parts.first?.paths.map(\.lastPathComponent) == ["colima-e2e"])
         #expect((row.parts.first?.bytes ?? 0) < 80_000)
+    }
+
+    @Test func dockerOnAnotherComputerIsNeverTouched() async throws {
+        #expect(ContainerScanner.isOnThisMac("unix:///var/run/docker.sock"))
+        #expect(ContainerScanner.isOnThisMac("tcp://127.0.0.1:2375"))
+        #expect(!ContainerScanner.isOnThisMac("ssh://deploy@server"))
+        #expect(!ContainerScanner.isOnThisMac("tcp://10.0.0.4:2376"))
+        #expect(!ContainerScanner.isOnThisMac("tcp://localhost.example.com:2376"))
+        #expect(!ContainerScanner.isOnThisMac(""))
+
+        let fx = try DeveloperFixture()
+        try fx.tool("docker", """
+        echo "$*" >> "$LOG"
+        if [ "$1 $2" = 'context inspect' ]; then echo 'ssh://deploy@server'; exit 0; fi
+        echo '{"Active":"0","Reclaimable":"5GB","Size":"5GB","TotalCount":"9","Type":"Images"}'
+        """)
+        let context = fx.context()
+        let group = await ContainerScanner(context: context).scan(progress: { _ in })
+        #expect(group.rows.isEmpty)
+        #expect(group.note == ContainerScanner.elsewhere)
+
+        // Connected to the server after the scan: the prune is not run.
+        let usage = try #require(DockerUsage.parseSummary(Self.summary))
+        let report = DeveloperReport(
+            groups: [DeveloperGroup(id: .containers, rows: ContainerScanner.rows(for: usage))], scope: .staleOnly)
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: report.defaultSelection())
+        #expect(summary.freedBytes == 0)
+        #expect(summary.outcomes.allSatisfy { $0.skipped == ContainerScanner.elsewhere })
+        #expect(!fx.calls("docker").contains { $0.contains("prune") })
+    }
+
+    @Test func aProfileThatWasStartedSinceTheScanIsNotDeleted() async throws {
+        let fx = try DeveloperFixture()
+        try fx.file(".colima/_lima/colima-build/diffdisk", bytes: 40_000)
+        let started = fx.base.appendingPathComponent("started")
+        try fx.tool("colima", """
+        echo "$*" >> "$LOG"
+        if [ "$*" = 'list -j' ]; then
+          if [ -e '\(started.path)' ]; then echo '{"name":"build","status":"Running"}'
+          else echo '{"name":"build","status":"Stopped"}'; fi
+        fi
+        """)
+        let context = fx.context()
+        let report = await DeveloperScanner(context: context).scan()
+        #expect(report.row("containers.colima") != nil)
+        try Data().write(to: started)
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: ["containers.colima": .all])
+        #expect(summary.outcomes.first?.skipped == "it is running")
+        #expect(!fx.calls("colima").contains { $0.hasPrefix("delete build") })
+        #expect(fx.exists(".colima/_lima/colima-build/diffdisk"))
     }
 }

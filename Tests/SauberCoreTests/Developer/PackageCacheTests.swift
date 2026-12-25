@@ -187,4 +187,35 @@ import Testing
         let found = await rows(fx, fx.context())
         #expect(found.isEmpty)
     }
+
+    @Test func aToolThatNamesAFolderThatIsNoCacheIsNotBelieved() async throws {
+        let fx = try DeveloperFixture()
+        try fx.file("Documents/thesis.tex", bytes: 20_000)
+        // `uv cache clean` removes the whole folder it names.
+        for place in [fx.home.path, fx.root.path, fx.url("Documents").path, fx.url("Library").path] {
+            try fx.folder("Library")
+            try fx.tool("uv", "if [ \"$1 $2\" = 'cache dir' ]; then echo '\(place)'; fi")
+            #expect(await rows(fx, fx.context()).isEmpty, "\(place)")
+        }
+    }
+
+    @Test func homebrewIsNotSelectedWhenItWouldUninstallSomething() async throws {
+        let fx = try DeveloperFixture()
+        try fx.file("Library/Caches/Homebrew/downloads/a.tar.gz", bytes: 20_000)
+        func brew(_ extra: String) throws {
+            try fx.tool("brew", """
+            if [ "$1" = '--cache' ]; then echo '\(fx.url("Library/Caches/Homebrew").path)'; exit 0; fi
+            echo 'Would remove: /opt/homebrew/Cellar/glib/2.80 (501 files, 40.1MB)'
+            \(extra)
+            echo '==> This operation would free approximately 40.1MB of disk space.'
+            """)
+        }
+        try brew(":")
+        let plain = try #require(await rows(fx, fx.context()).first)
+        #expect(plain.defaultSelection(scope: .staleOnly) == .all)
+        try brew("echo '==> Would autoremove 1 unneeded formula:'; echo 'pcre2'")
+        let removes = try #require(await rows(fx, fx.context()).first)
+        #expect(removes.defaultSelection(scope: .everything) == DeveloperSelection.nothing)
+        #expect(removes.whatHappens.contains("uninstalls"))
+    }
 }

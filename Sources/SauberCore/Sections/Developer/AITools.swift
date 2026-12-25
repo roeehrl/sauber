@@ -62,18 +62,19 @@ struct AIToolScanner: Sendable {
     ]
 
     /// Where agents keep transcripts of past sessions and what they changed in them.
-    static let sessionFolders: [(path: String, shown: String)] = [
-        ("~/.claude/projects", "~/.claude"),
-        ("~/.claude/file-history", "~/.claude"),
-        ("~/.claude/todos", "~/.claude"),
-        ("~/.codex/sessions", "~/.codex"),
-        ("~/.codex/archived_sessions", "~/.codex"),
-        ("~/.gemini/tmp", "~/.gemini"),
-        ("~/.gemini/history", "~/.gemini"),
-        ("~/.gemini/antigravity/conversations", "~/.gemini"),
-        ("~/.gemini/antigravity/brain", "~/.gemini"),
-        ("~/.gemini/antigravity-cli/conversations", "~/.gemini"),
-        ("~/.gemini/antigravity-cli/brain", "~/.gemini"),
+    /// The program that writes to a folder must not be running when it goes to the Trash.
+    static let sessionFolders: [(path: String, shown: String, programs: [String])] = [
+        ("~/.claude/projects", "~/.claude", ["claude"]),
+        ("~/.claude/file-history", "~/.claude", ["claude"]),
+        ("~/.claude/todos", "~/.claude", ["claude"]),
+        ("~/.codex/sessions", "~/.codex", ["codex"]),
+        ("~/.codex/archived_sessions", "~/.codex", ["codex"]),
+        ("~/.gemini/tmp", "~/.gemini", ["gemini"]),
+        ("~/.gemini/history", "~/.gemini", ["gemini"]),
+        ("~/.gemini/antigravity/conversations", "~/.gemini", ["agy", "Antigravity"]),
+        ("~/.gemini/antigravity/brain", "~/.gemini", ["agy", "Antigravity"]),
+        ("~/.gemini/antigravity-cli/conversations", "~/.gemini", ["agy", "Antigravity"]),
+        ("~/.gemini/antigravity-cli/brain", "~/.gemini", ["agy", "Antigravity"]),
     ]
 
     init(context: AppContext, running: [String]?) {

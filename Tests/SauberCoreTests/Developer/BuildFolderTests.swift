@@ -289,4 +289,45 @@ import Testing
         let modified = try #require(find(fx)["git/app/node_modules"]?.projectModified)
         #expect(modified > Date().addingTimeInterval(-86_400))
     }
+
+    @Test func aFolderKeptUnderVersionControlIsNotBuildOutput() throws {
+        let fx = try DeveloperFixture()
+        // Looks like Gradle's output, but .gitignore brings it back.
+        try fx.file("git/lib/build.gradle")
+        try fx.file("git/lib/.gitignore", text: "build/*\n!build/libs\n")
+        try fx.file("git/lib/build/libs/shipped.jar")
+        // Finished releases somebody keeps beside an Xcode project.
+        try fx.file("git/mac/App.xcodeproj/project.pbxproj")
+        try fx.file("git/mac/build/Release 1.0/App.dmg")
+        // What xcodebuild itself leaves.
+        try fx.file("git/ios/App.xcodeproj/project.pbxproj")
+        try fx.file("git/ios/build/XCBuildData/build.db")
+        #expect(Set(find(fx).keys) == ["git/ios/build"])
+    }
+
+    @Test func aProjectSomethingRunsFromIsNotStale() async throws {
+        let fx = try DeveloperFixture()
+        for name in ["idle", "served", "scheduled"] {
+            try fx.file("git/\(name)/pyproject.toml")
+            try fx.file("git/\(name)/.venv/pyvenv.cfg")
+            try fx.file("git/\(name)/.venv/bin/python", bytes: 20_000)
+            try fx.age("git/\(name)", days: 90)
+        }
+        // One runs right now, one is started by a background job at night.
+        let job: [String: Any] = [
+            "Label": "nightly", "ProgramArguments": [fx.url("git/scheduled/.venv/bin/python").path, "-m", "job"],
+        ]
+        let plist = try PropertyListSerialization.data(fromPropertyList: job, format: .xml, options: 0)
+        try plist.write(to: try fx.folder("Library/LaunchAgents").appendingPathComponent("nightly.plist"))
+        let context = fx.context()
+
+        func stale(_ running: [String]?) async -> [String] {
+            await BuildFolderScanner(context: context, running: running).scan(progress: { _ in }).rows
+                .flatMap(\.parts).filter(\.stale).flatMap(\.paths).map { context.env.display($0) }.sorted()
+        }
+        #expect(await stale([fx.url("git/served").path + "/"]) == ["~/git/idle/.venv"])
+        #expect(await stale([]) == ["~/git/idle/.venv", "~/git/served/.venv"])
+        // Not knowing what runs is the same as it running.
+        #expect(await stale(nil).isEmpty)
+    }
 }

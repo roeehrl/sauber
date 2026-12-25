@@ -121,13 +121,14 @@ struct PackageCacheScanner: Sendable {
                 usesTool = false
             }
         }
-        guard FSScan.isFolder(folder), !exclusions.covers(folder) else { return nil }
+        guard FSScan.isFolder(folder), !exclusions.covers(folder), isPlausibleCache(folder) else { return nil }
         progress(env.display(folder))
 
         let blocked = rule.requiresClosedApps.first { env.isRunning($0) }.map { "\(DeveloperApps.name($0)) is open" }
 
         // What the clean frees. Most caches go whole; pnpm and Homebrew keep what is in use.
         var measure = FSScan.measure(folder)
+        var uninstalls = false
         switch rule.id {
         case "pnpm":
             measure = Self.unreferenced(in: folder)
@@ -135,6 +136,7 @@ struct PackageCacheScanner: Sendable {
             guard let estimate = await homebrewEstimate() else { return nil }
             measure.bytes = estimate.bytes
             measure.files = estimate.items
+            uninstalls = estimate.uninstalls
         default:
             break
         }
@@ -168,8 +170,29 @@ struct PackageCacheScanner: Sendable {
             evidence = env.display(folder)
         }
         return DeveloperRow(
-            id: "packages." + rule.id, title: rule.title, detail: evidence, parts: [part], blocked: blocked,
-            why: rule.why, whatHappens: usesTool || rule.tool == nil ? rule.whatHappens : "The folder is emptied.")
+            id: "packages." + rule.id, title: rule.title, detail: evidence, parts: [part], safe: !uninstalls,
+            blocked: blocked, why: rule.why,
+            whatHappens: uninstalls
+                ? "Homebrew cleans up after itself. It also uninstalls formulae that nothing else needs, so this is your call."
+                : usesTool || rule.tool == nil ? rule.whatHappens : "The folder is emptied.")
+    }
+
+    /// Whether a folder can be a cache at all. A tool names the folder it was told to use,
+    /// and its clean command removes all of it: with UV_CACHE_DIR set to the home folder,
+    /// `uv cache clean` would empty that.
+    func isPlausibleCache(_ folder: URL) -> Bool {
+        let env = context.env
+        let real = folder.resolvingSymlinksInPath()
+        for url in [folder.standardizedFileURL, real] {
+            for home in [env.home, env.home.resolvingSymlinksInPath()] {
+                if DeveloperPaths.isInside(home, url) { return false }
+            }
+        }
+        if DeveloperPaths.isInside(real, env.home.resolvingSymlinksInPath()) {
+            return PathSafety(env: env).isSafe(folder, method: .deleteContents)
+        }
+        // Elsewhere, such as "/Volumes/Work/uv-cache": never a whole disk or top folder.
+        return real.pathComponents.count >= 4
     }
 
     /// Whether a pnpm store holds packages that projects or global installs link to in
@@ -204,21 +227,28 @@ struct PackageCacheScanner: Sendable {
         return m
     }
 
+    struct HomebrewEstimate: Equatable {
+        var bytes: Int64
+        var items: Int
+        /// It would also uninstall formulae that were only installed for another one.
+        var uninstalls = false
+    }
+
     /// What `brew cleanup -s` would free, asked of Homebrew itself with a dry run. Nil when
     /// it does not answer, in which case the row is left out.
-    private func homebrewEstimate() async -> (bytes: Int64, items: Int)? {
+    private func homebrewEstimate() async -> HomebrewEstimate? {
         guard let output = await tools.run("brew", ["cleanup", "-s", "--dry-run"], timeout: 60) else { return nil }
         return Self.parseHomebrewDryRun(output.text)
     }
 
     /// Reads "==> This operation would free approximately 230.3MB of disk space." Homebrew
     /// counts in 1024s.
-    static func parseHomebrewDryRun(_ text: String) -> (bytes: Int64, items: Int)? {
+    static func parseHomebrewDryRun(_ text: String) -> HomebrewEstimate? {
         let lines = text.split(whereSeparator: \.isNewline).map(String.init)
         let items = lines.filter { $0.hasPrefix("Would remove") }.count
         guard let line = lines.last(where: { $0.contains("would free approximately") }) else {
             // Nothing to remove prints nothing at all.
-            return items == 0 ? (0, 0) : nil
+            return items == 0 ? HomebrewEstimate(bytes: 0, items: 0) : nil
         }
         let words = line.split(separator: " ").map(String.init)
         guard let i = words.firstIndex(of: "approximately"), i + 1 < words.count else { return nil }
@@ -234,6 +264,8 @@ struct PackageCacheScanner: Sendable {
         case "TB": factor = 1024 * 1024 * 1024 * 1024
         default: return nil
         }
-        return (Int64((value * factor).rounded()), max(items, 1))
+        return HomebrewEstimate(
+            bytes: Int64((value * factor).rounded()), items: max(items, 1),
+            uninstalls: lines.contains { $0.contains("Would autoremove") })
     }
 }

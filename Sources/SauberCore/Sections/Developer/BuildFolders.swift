@@ -20,6 +20,8 @@ struct BuildFolder: Sendable, Equatable {
     var language: String
     /// The newest change anywhere in the project it belongs to, build folders aside.
     var projectModified: Date?
+    /// The top folder of that project.
+    var project: URL?
 }
 
 /// The lines of one `.gitignore`, enough of them understood to answer one question: does
@@ -166,9 +168,24 @@ struct BuildFolderFinder: Sendable {
         result.folders = walk.found.map {
             BuildFolder(
                 url: URL(fileURLWithPath: $0.path), kind: $0.kind, language: $0.language,
-                projectModified: walk.projectNewest[$0.project])
+                projectModified: walk.projectNewest[$0.project],
+                project: URL(fileURLWithPath: walk.projectPaths[$0.project]))
         }
         return result
+    }
+
+    /// Whether a project was worked on after `date`, judged by what lies directly in the
+    /// build folder and the files beside it: a build, an install or an edit since the scan.
+    static func changed(_ folder: URL, since date: Date) -> Bool {
+        let limit = date.addingTimeInterval(1)
+        if let activity = Walk.topActivity(folder.path), activity > limit { return true }
+        let parent = folder.deletingLastPathComponent().path
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: parent)) ?? [] where name != ".DS_Store" {
+            var st = stat()
+            guard lstat(parent + "/" + name, &st) == 0, (st.st_mode & S_IFMT) == S_IFREG else { continue }
+            if Walk.modified(st) > limit { return true }
+        }
+        return false
     }
 
     // MARK: - The walk
@@ -208,6 +225,8 @@ struct BuildFolderFinder: Sendable {
         var found: [Found] = []
         /// The newest change in each project, by the project's number.
         var projectNewest: [Date?] = []
+        /// The top folder of each project.
+        var projectPaths: [String] = []
         var unreadable: [String] = []
         var visited = 0
         var examined = 0
@@ -268,6 +287,7 @@ struct BuildFolderFinder: Sendable {
                 && (isRepository || !candidates.isEmpty || Self.hasMarker(files: files, folders: folders))
             if startsProject {
                 projectNewest.append(nil)
+                projectPaths.append(path)
                 project = projectNewest.count - 1
             }
             var ignores = ignores
@@ -318,6 +338,9 @@ struct BuildFolderFinder: Sendable {
         }
 
         private func proves(_ proof: Proof, folder: String, ignores: [GitIgnore]) -> Bool {
+            // A "!" line says the folder, or something in it, is kept under version control.
+            // Then it is not only build output, whatever else speaks for it.
+            if Self.verdict(folder, ignores) == false { return false }
             switch proof {
             case .always:
                 return true
@@ -330,21 +353,27 @@ struct BuildFolderFinder: Sendable {
             case .xcodeBuild:
                 if Self.isIgnored(folder, ignores) { return true }
                 let inside = (try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? []
+                // "Release" alone proves nothing: people keep finished releases in "build".
                 return inside.contains { name in
-                    name == "XCBuildData" || name.hasSuffix(".build") || name.hasPrefix("Debug") || name.hasPrefix("Release")
-                        || name == "Intermediates.noindex"
+                    name == "XCBuildData" || name.hasSuffix(".build") || name == "Intermediates.noindex"
+                        || name.hasPrefix("Debug-iphone") || name.hasPrefix("Release-iphone")
                 }
             }
         }
 
         /// The last word of the .gitignore files from the outermost in: a deeper file
         /// overrules the ones above it.
-        private static func isIgnored(_ folder: String, _ ignores: [GitIgnore]) -> Bool {
-            var verdict = false
+        /// Nil when none of them mentions the folder.
+        private static func verdict(_ folder: String, _ ignores: [GitIgnore]) -> Bool? {
+            var verdict: Bool?
             for ignore in ignores {
                 if let v = ignore.verdict(forFolder: folder) { verdict = v }
             }
             return verdict
+        }
+
+        private static func isIgnored(_ folder: String, _ ignores: [GitIgnore]) -> Bool {
+            verdict(folder, ignores) == true
         }
 
         private static func exists(_ path: String) -> Bool {
@@ -352,12 +381,12 @@ struct BuildFolderFinder: Sendable {
             return lstat(path, &st) == 0
         }
 
-        private static func modified(_ st: stat) -> Date {
+        static func modified(_ st: stat) -> Date {
             Date(timeIntervalSince1970: Double(st.st_mtimespec.tv_sec) + Double(st.st_mtimespec.tv_nsec) / 1_000_000_000)
         }
 
         /// When the folder or anything directly in it last changed.
-        private static func topActivity(_ folder: String) -> Date? {
+        static func topActivity(_ folder: String) -> Date? {
             var newest: Date?
             var st = stat()
             if lstat(folder, &st) == 0 { newest = modified(st) }
@@ -427,9 +456,12 @@ struct BuildFolderFinder: Sendable {
 /// Turns the build folders found into the four rows of the panel.
 struct BuildFolderScanner: Sendable {
     let context: AppContext
+    /// The command lines of running programs, or nil when they cannot be listed.
+    let running: [String]?
 
-    init(context: AppContext) {
+    init(context: AppContext, running: [String]? = []) {
         self.context = context
+        self.running = running
     }
 
     /// Why a folder set in Settings is not searched, or nil when it is. Sauber removes
@@ -469,9 +501,15 @@ struct BuildFolderScanner: Sendable {
         let measures = await FSScan.measure(all: folders.map(\.url))
         let cutoff = env.now().addingTimeInterval(-Double(settings.staleBuildFolderDays) * 86_400)
 
+        // A server can run for months from the environment of a project nobody edits, and a
+        // background job may start from it tonight. Such a project is in use, whatever its
+        // files' dates say. So is every project when the running programs are not known.
+        let inUse = running.map { CommandText($0 + RunningCommands.backgroundJobs(env)) }
+
         var byKind: [BuildFolderKind: [(folder: BuildFolder, part: DeveloperPart)]] = [:]
         for (folder, measure) in zip(folders, measures) where measure.bytes > 0 {
-            let stale = folder.projectModified.map { $0 < cutoff } ?? false
+            let old = folder.projectModified.map { $0 < cutoff } ?? false
+            let stale = old && !(inUse.map { $0.names(folder.project ?? folder.url) } ?? true)
             let name = folder.url.lastPathComponent
             let part = DeveloperPart(
                 id: "build.\(folder.kind.rawValue):" + folder.url.path,
@@ -551,6 +589,6 @@ struct BuildFolderScanner: Sendable {
         case .output: "Build output. The next build makes it again."
         case .venv: "Python environments. They are made again from the project's requirements."
         }
-        return what + " Selected where the project was not touched for \(days) days."
+        return what + " Selected where the project was not touched for \(days) days and nothing runs from it."
     }
 }
