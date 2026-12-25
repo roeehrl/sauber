@@ -45,6 +45,8 @@ public enum CLIExit: Int32, Sendable {
     case usage = 2
     /// `sauber clean` without `--dry-run` or `--yes`: nothing was removed.
     case notConfirmed = 3
+    /// Stopped with Control-C, as shells number it.
+    case interrupted = 130
 }
 
 /// Reads the arguments of the `sauber` command. Anything it does not know is an error:
@@ -163,7 +165,9 @@ public enum CLIHelp {
 
             Removes what a scan selects without being asked in System Junk and Developer:
             data that an app, a build or a download recreates. Nothing that holds data is
-            ever selected. Caches are deleted; every path and size is written to the log.
+            ever selected. Caches are deleted, or moved to the Trash if Settings says so.
+            What an open app or a running program uses is left alone. Every path and size
+            is written to the log.
 
               --dry-run     Show what would be removed and how much it frees. Changes nothing.
               --yes         Remove it.
@@ -179,7 +183,7 @@ public enum CLIHelp {
 
               --check       Only say whether a newer version exists.
               --yes         Install without asking.
-              --json        Print the result as JSON.
+              --json        Print what the check found as JSON. Installs nothing.
             """
         case "version":
             """
@@ -213,6 +217,7 @@ public enum CLIHelp {
               1   something could not be done
               2   the command line was wrong
               3   clean was given neither --dry-run nor --yes, so nothing was removed
+              130 stopped with Control-C
             """
         }
     }

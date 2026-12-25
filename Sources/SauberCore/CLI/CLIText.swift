@@ -2,9 +2,10 @@ import Foundation
 
 /// Rows of text set in columns, for a terminal.
 enum TextTable {
-    /// `rows` all have the same number of cells. Columns in `rightAligned` are set flush
+    /// The rows all have the same number of cells. Columns in `rightAligned` are set flush
     /// right, as figures are. The last column is never padded.
-    static func render(_ rows: [[String]], rightAligned: Set<Int> = [], indent: String = "") -> [String] {
+    static func render(_ cells: [[String]], rightAligned: Set<Int> = [], indent: String = "") -> [String] {
+        let rows = cells.map { $0.map(CLIText.plain) }
         guard let columns = rows.map(\.count).max(), columns > 0 else { return [] }
         var widths = [Int](repeating: 0, count: columns)
         for row in rows {
@@ -41,6 +42,17 @@ public enum CLIText {
         encoder.dateEncodingStrategy = .iso8601
         guard let data = try? encoder.encode(value) else { return "{}" }
         return String(decoding: data, as: UTF8.self)
+    }
+
+    /// Text for one line of a terminal. File names may hold any character, line breaks and
+    /// the codes that move the cursor included; those are shown as "?".
+    static func plain(_ text: String) -> String {
+        guard text.unicodeScalars.contains(where: { $0.properties.generalCategory == .control }) else { return text }
+        var out = String.UnicodeScalarView()
+        for scalar in text.unicodeScalars {
+            out.append(scalar.properties.generalCategory == .control ? "?" : scalar)
+        }
+        return String(out)
     }
 
     /// "38 s", or "0.4 s" for something quick.
@@ -110,7 +122,10 @@ public enum CLIText {
     ]
 
     /// What a clean did, or with a dry run what it would do, one line per thing.
-    public static func clean(_ summary: CleanSummary, units: ByteUnits = .decimal) -> [String] {
+    ///
+    /// - `toTrash`: Settings moves caches to the Trash instead of deleting them. Then the
+    ///   space is not free yet, and the text must not say that it is.
+    public static func clean(_ summary: CleanSummary, units: ByteUnits = .decimal, toTrash: Bool = false) -> [String] {
         func size(_ bytes: Int64) -> String { ByteFormat.string(bytes, units: units) }
         guard !summary.outcomes.isEmpty else {
             return [summary.dryRun ? "Nothing is selected to clean. Nothing has been changed." : "Nothing is selected to clean."]
@@ -131,16 +146,19 @@ public enum CLIText {
         }
         lines += TextTable.render(rows, rightAligned: [2], indent: "  ")
         if summary.dryRun {
-            lines.append("Would free \(size(summary.freedBytes)) in \(items(summary.removedItems)).")
+            lines.append("Would \(toTrash ? "clear" : "free") \(size(summary.freedBytes)) in \(items(summary.removedItems)).")
             if summary.freedBytes > 0 { lines.append("Run \"sauber clean --yes\" to remove it.") }
         } else {
-            lines.append("Freed \(size(summary.freedBytes)), \(items(summary.removedItems)), in \(duration(summary.seconds)).")
+            lines.append("\(toTrash ? "Cleared" : "Freed") \(size(summary.freedBytes)), \(items(summary.removedItems)), in \(duration(summary.seconds)).")
+        }
+        if toTrash, summary.freedBytes > 0 {
+            lines.append("Files go to the Trash, as Settings says. The space is free once the Trash is emptied.")
         }
         return lines
     }
 
     /// One line for each path that could not be removed, for the error output.
     public static func failures(_ summary: CleanSummary) -> [String] {
-        summary.outcomes.flatMap { o in o.failures.map { "\(o.title): \($0)" } }
+        summary.outcomes.flatMap { o in o.failures.map { plain("\(o.title): \($0)") } }
     }
 }

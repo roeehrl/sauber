@@ -21,16 +21,19 @@ public struct ScheduledNotice: Sendable, Codable, Equatable {
         result: ScanResult, cleaned: CleanSummary? = nil, settings: SauberSettings
     ) -> ScheduledNotice? {
         func size(_ bytes: Int64) -> String { ByteFormat.string(bytes, units: settings.units) }
+        // Moved to the Trash is not free yet.
+        let toTrash = settings.cacheRemoval == .trash
         var sentences: [String] = []
 
         if let cleaned, !cleaned.dryRun, cleaned.freedBytes > 0 {
             sentences.append("Sauber cleared \(size(cleaned.freedBytes))")
+            if toTrash { sentences.append("Files went to the Trash") }
         } else if result.safeBytes >= worthMentioningBytes {
             sentences.append("\(size(result.safeBytes)) is safe to clear")
         }
 
-        // After a clean the free space is what the disk says now, not what the scan saw.
-        let free = result.volume.freeBytes + (cleaned.map { $0.dryRun ? 0 : $0.freedBytes } ?? 0)
+        // The scan saw the disk before the clean: add what the clean freed since.
+        let free = result.volume.freeBytes + (cleaned.map { $0.dryRun || toTrash ? 0 : $0.freedBytes } ?? 0)
         if settings.warnWhenSpaceIsLow, result.volume.totalBytes > 0, free < settings.lowSpaceBytes {
             sentences.append("\(result.volume.name) has \(size(free)) free")
         }

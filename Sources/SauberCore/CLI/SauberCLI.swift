@@ -34,7 +34,8 @@ public struct CLIIO: Sendable {
     }
 
     private static func write(_ text: String, to descriptor: Int32) {
-        FileHandle(fileDescriptor: descriptor, closeOnDealloc: false).write(Data(text.utf8))
+        // A full disk or a closed pipe is no reason to crash in the middle of a clean.
+        try? FileHandle(fileDescriptor: descriptor, closeOnDealloc: false).write(contentsOf: Data(text.utf8))
     }
 }
 
@@ -59,8 +60,9 @@ private final class ProgressLine: Sendable {
             s.showing = true
             // Back to the start of the line, clear it, write. No line break: the next
             // report writes over this one.
-            let shown = text.count > 76 ? "…" + text.suffix(75) : text
-            FileHandle.standardError.write(Data("\r\u{1B}[2K\(shown)".utf8))
+            let line = CLIText.plain(text)
+            let shown = line.count > 76 ? "…" + line.suffix(75) : line
+            try? FileHandle.standardError.write(contentsOf: Data("\r\u{1B}[2K\(shown)".utf8))
         }
     }
 
@@ -69,7 +71,7 @@ private final class ProgressLine: Sendable {
         state.withLock { s in
             guard s.showing else { return }
             s.showing = false
-            FileHandle.standardError.write(Data("\r\u{1B}[2K".utf8))
+            try? FileHandle.standardError.write(contentsOf: Data("\r\u{1B}[2K".utf8))
         }
     }
 }
@@ -88,6 +90,8 @@ public struct SauberCLI: Sendable {
     public var notify: @Sendable (ScheduledNotice) async -> Void
     /// `sauber update`.
     public var update: @Sendable ([String], AppContext) async -> Int32
+    /// The command lines of the running programs, or nil when they cannot be listed.
+    public var running: @Sendable (SystemEnvironment) async -> [String]?
 
     public init(
         context: AppContext,
@@ -98,7 +102,8 @@ public struct SauberCLI: Sendable {
         notify: (@Sendable (ScheduledNotice) async -> Void)? = nil,
         update: @escaping @Sendable ([String], AppContext) async -> Int32 = { arguments, context in
             await UpdateCLI.run(arguments: arguments, context: context)
-        }
+        },
+        running: @escaping @Sendable (SystemEnvironment) async -> [String]? = { await InUse.runningCommands($0) }
     ) {
         self.context = context
         self.io = io
@@ -106,6 +111,7 @@ public struct SauberCLI: Sendable {
         let env = context.env
         self.notify = notify ?? { notice in await UserNotifier.post(notice, env: env) }
         self.update = update
+        self.running = running
     }
 
     /// Runs one command. `arguments` are the words after the program's name. Returns the
@@ -142,6 +148,24 @@ public struct SauberCLI: Sendable {
         return io.progress
     }
 
+    /// Removes what the scan selected. Everything goes through the clean engine, which
+    /// checks every path again, skips what belongs to an open app and writes the log. What
+    /// a running program is using is not even handed to it.
+    private func clean(_ requests: [CleanRequest], dryRun: Bool, logTitle: String) async -> CleanSummary {
+        guard !requests.isEmpty else { return CleanSummary(dryRun: dryRun) }
+        let (free, held) = InUse.check(requests, running: await running(context.env), env: context.env)
+        var summary = await context.engine.run(free, dryRun: dryRun, logTitle: logTitle)
+        summary.outcomes += held
+        return summary
+    }
+
+    /// Stopped by the user (Control-C) or by macOS. What was scanned up to then is only a
+    /// part of the disk, so nothing is made of it.
+    private func stopped() -> CLIExit {
+        io.err("sauber: stopped")
+        return .interrupted
+    }
+
     // MARK: - scan
 
     private func runScan(json: Bool, scheduled: Bool) async -> CLIExit {
@@ -149,6 +173,7 @@ public struct SauberCLI: Sendable {
         let quiet = json || scheduled
         let outcome = await scan(context, SectionScan.scanned, progress(unless: quiet))
         io.progress("")
+        if Task.isCancelled { return stopped() }
 
         var record = ScheduledScanRecord(result: outcome.result)
         var exit = CLIExit.ok
@@ -164,7 +189,7 @@ public struct SauberCLI: Sendable {
             CLIText.scan(outcome.result, units: units).forEach(io.out)
             if let cleaned = record.cleaned {
                 io.out("")
-                CLIText.clean(cleaned, units: units).forEach(io.out)
+                CLIText.clean(cleaned, units: units, toTrash: context.settings.value.cacheRemoval == .trash).forEach(io.out)
                 CLIText.failures(cleaned).forEach { io.err("sauber: could not remove \($0)") }
             }
         }
@@ -178,7 +203,7 @@ public struct SauberCLI: Sendable {
         var exit = CLIExit.ok
 
         if settings.afterScheduledScan == .cleanSafe, !outcome.cleanRequests.isEmpty, !context.isDemo {
-            let cleaned = await context.engine.run(outcome.cleanRequests, logTitle: "Scheduled clean")
+            let cleaned = await clean(outcome.cleanRequests, dryRun: false, logTitle: "Scheduled clean")
             record.cleaned = cleaned
             if cleaned.outcomes.contains(where: { !$0.failures.isEmpty }) { exit = .failed }
         }
@@ -210,16 +235,18 @@ public struct SauberCLI: Sendable {
         }
         let outcome = await scan(context, SectionScan.cleaned, progress(unless: json))
         io.progress("")
-        // Everything is removed by the engine, which checks every path again, skips what
-        // belongs to an open app and writes the log.
-        let summary = await context.engine.run(
+        if Task.isCancelled { return stopped() }
+        let summary = await clean(
             outcome.cleanRequests, dryRun: mode == .dryRun, logTitle: "Clean from the command line")
         if json {
             io.out(CLIText.json(summary))
         } else {
-            CLIText.clean(summary, units: context.settings.value.units).forEach(io.out)
+            let settings = context.settings.value
+            CLIText.clean(summary, units: settings.units, toTrash: settings.cacheRemoval == .trash).forEach(io.out)
             CLIText.failures(summary).forEach { io.err("sauber: could not remove \($0)") }
         }
+        // Stopped half way: what was removed up to then is printed and in the log.
+        if Task.isCancelled { return stopped() }
         return summary.outcomes.contains { !$0.failures.isEmpty } ? .failed : .ok
     }
 }

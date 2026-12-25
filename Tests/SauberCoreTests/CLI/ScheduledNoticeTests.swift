@@ -70,6 +70,16 @@ import Testing
         #expect(notice?.body == "2 things could not be removed.")
     }
 
+    @Test func movedToTheTrashIsNotFreeSpace() {
+        var settings = SauberSettings()
+        settings.cacheRemoval = .trash
+        let cleaned = CleanSummary(freedBytes: 41_600_000_000, removedItems: 388)
+        let notice = ScheduledNotice.compose(
+            result: result(safe: 41_600_000_000, free: 12_100_000_000), cleaned: cleaned, settings: settings)
+        #expect(notice?.title == "Sauber cleared 41.6 GB")
+        #expect(notice?.body == "Files went to the Trash. Macintosh HD has 12.1 GB free.")
+    }
+
     @Test func aDryRunOrAnEmptyCleanIsNotReportedAsCleared() {
         let r = result(safe: 41_600_000_000)
         let rehearsal = CleanSummary(freedBytes: 41_600_000_000, removedItems: 388, dryRun: true)
@@ -178,6 +188,22 @@ import Testing
         let lines = CLIText.clean(rehearsal)
         #expect(lines.first == "Would remove (nothing has been changed):")
         #expect(lines.suffix(2) == ["Would free 3.3 GB in 3,752 items.", "Run \"sauber clean --yes\" to remove it."])
+    }
+
+    @Test func aCleanIntoTheTrashDoesNotClaimFreeSpace() {
+        let summary = CleanSummary(freedBytes: 1_200_000_000, removedItems: 340, outcomes: [
+            CleanOutcome(id: "a", section: .systemJunk, title: "User logs", freedBytes: 1_200_000_000, removedItems: 340),
+        ], seconds: 12)
+        #expect(CLIText.clean(summary, toTrash: true).suffix(2) == [
+            "Cleared 1.2 GB, 340 items, in 12 s.",
+            "Files go to the Trash, as Settings says. The space is free once the Trash is emptied.",
+        ])
+    }
+
+    @Test func fileNamesCannotSteerTheTerminal() {
+        #expect(CLIText.plain("a\u{1B}[2Kb\nc") == "a?[2Kb?c")
+        #expect(CLIText.plain("~/Library/Caches/Größe 日本") == "~/Library/Caches/Größe 日本")
+        #expect(TextTable.render([["x\ry", "1"]]) == ["x?y  1"])
     }
 
     @Test func jsonHasSortedKeysAndPlainDates() {

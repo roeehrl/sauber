@@ -14,6 +14,8 @@ private struct CLIHarness {
     /// What the stand-in scan reports. Nil runs the real scanners.
     var outcome: ScanOutcome?
     var updateStatus: Int32 = 0
+    /// The stand-in system's running programs. Nil means they cannot be listed.
+    var running: [String]? = []
 
     init(context: AppContext, outcome: ScanOutcome? = nil) {
         self.context = context
@@ -24,6 +26,7 @@ private struct CLIHarness {
     func run(_ words: String...) async -> Int32 {
         let (out, err, scans, notices, updates) = (self.out, self.err, self.scans, self.notices, self.updates)
         let (outcome, updateStatus) = (self.outcome, self.updateStatus)
+        let running = self.running
         let cli = SauberCLI(
             context: context,
             io: CLIIO(out: { out.add($0) }, err: { err.add($0) }),
@@ -36,7 +39,8 @@ private struct CLIHarness {
             update: { arguments, _ in
                 updates.add(arguments)
                 return updateStatus
-            })
+            },
+            running: { _ in running })
         return await cli.run(words)
     }
 
@@ -320,6 +324,46 @@ private func demoResult() -> ScanResult { mockupScanResult() }
         #expect(fx.exists("Library/Developer/Xcode/DerivedData/App-abc/out.o"))
     }
 
+    @Test func whatARunningProgramUsesIsSkipped() async throws {
+        let fx = try MenuBarTestHome()
+        defer { fx.remove() }
+        let used = try fx.file("Library/Caches/com.example.used/a.bin")
+        let idle = try fx.file("Library/Caches/com.example.idle/a.bin")
+        var h = CLIHarness(context: fx.context, outcome: ScanOutcome(result: demoResult(), cleanRequests: [
+            CleanRequest(id: "u", section: .developer, title: "Used", paths: [used], method: .delete),
+            CleanRequest(id: "i", section: .developer, title: "Idle", paths: [idle], method: .delete),
+        ]))
+        h.running = ["/usr/local/bin/server --cache \(used.path)"]
+        #expect(await h.run("clean", "--yes") == 0)
+        #expect(h.printed.contains("skipped: a running program is using it"))
+        #expect(fx.exists("Library/Caches/com.example.used/a.bin"))
+        #expect(!fx.exists("Library/Caches/com.example.idle/a.bin"))
+    }
+
+    @Test func aCleanThatIsStoppedDuringTheScanRemovesNothing() async throws {
+        let fx = try MenuBarTestHome()
+        defer { fx.remove() }
+        let cache = try fx.file("Library/Caches/com.example.app/a.bin")
+        let outcome = ScanOutcome(result: demoResult(), cleanRequests: [
+            CleanRequest(id: "c", section: .systemJunk, title: "Example cache", paths: [cache], method: .delete),
+        ])
+        let context = fx.context
+        for words in [["clean", "--yes"], ["scan", "--scheduled"]] {
+            context.settings.update { $0.afterScheduledScan = .cleanSafe }
+            let cli = SauberCLI(
+                context: context, io: CLIIO(out: { _ in }, err: { _ in }),
+                scan: { _, _, _ in
+                    // Stopped while it scans, as Control-C does.
+                    withUnsafeCurrentTask { $0?.cancel() }
+                    return outcome
+                }, notify: { _ in })
+            #expect(await Task { await cli.run(words) }.value == CLIExit.interrupted.rawValue)
+        }
+        #expect(fx.exists("Library/Caches/com.example.app/a.bin"))
+        #expect(ScheduledScanRecord.read(context) == nil)
+        #expect(await context.log.entries().isEmpty)
+    }
+
     @Test func cleanAsJSONIsTheSummary() async throws {
         let fx = try MenuBarTestHome()
         defer { fx.remove() }
@@ -473,6 +517,8 @@ private func demoResult() -> ScanResult { mockupScanResult() }
         let notice = ScheduledNotice(title: "Test", body: "This must never appear.")
         #expect(await UserNotifier.post(notice, env: fx.context.env) == .notPosted("not the real system"))
         #expect(await UserNotifier.post(notice, env: .demo()) == .notPosted("the demo posts nothing"))
+        // A title that starts with "-" must not be read as one of osascript's options.
+        #expect(UserNotifier.scriptArguments(notice).suffix(3) == ["--", "Test", "This must never appear."])
         // The script takes the texts as arguments and holds no text of its own.
         #expect(UserNotifier.script.allSatisfy { !$0.contains("Test") && !$0.contains("\"") })
     }

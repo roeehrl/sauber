@@ -20,8 +20,10 @@ public struct MenuBarGlyph: View {
             .accessibilityLabel("Sauber")
     }
 
-    /// The glyph as an image that takes the colour of where it is shown.
-    public static func image(size: CGFloat = 16) -> NSImage {
+    /// The glyph as an image that takes the colour of where it is shown. AppKit calls the
+    /// drawing code whenever it needs the image at a new scale, and does not promise to do
+    /// that on the main thread, so neither may be tied to it.
+    public nonisolated static func image(size: CGFloat = 16) -> NSImage {
         let image = NSImage(size: NSSize(width: size, height: size), flipped: true) { rect in
             let side = min(rect.width, rect.height)
             let gap = side * 0.09

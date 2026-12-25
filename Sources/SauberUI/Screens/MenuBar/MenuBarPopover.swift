@@ -87,7 +87,11 @@ private struct PopoverContent: View {
         })
         .onAppear { app.stats.start() }
         .onDisappear { app.stats.stop() }
-        .onChange(of: app.phase) { asking = nil }
+        .onChange(of: app.phase) {
+            asking = nil
+            // A clean moves the user's own files to the Trash: what it holds has changed.
+            if app.phase == .done { Task { await app.stats.refreshTrash() } }
+        }
         // A question names a size. When the size changes under it, the question is taken
         // back, so that what is agreed to is always what was read.
         .onChange(of: app.safeBytes) { if asking == .clean { asking = nil } }
@@ -347,7 +351,7 @@ private struct PopoverContent: View {
             }
             if let n = updateNotice {
                 NoticeRow(icon: .download, tone: .accent, title: n.title, detail: n.detail) {
-                    SBButton("Update…", size: .small) { app.openSettings(.updates) }
+                    SBButton("Update…", size: .small) { openSettings(.updates) }
                 }
             }
         }
@@ -403,7 +407,7 @@ private struct PopoverContent: View {
             }
             Spacer(minLength: 0)
             SBButton("Open Sauber", kind: .ghost) { open(nil) }
-            SBIconButton(.gear, label: "Settings") { app.openSettings(.general) }
+            SBIconButton(.gear, label: "Settings") { openSettings(.general) }
         }
     }
 
@@ -418,6 +422,17 @@ private struct PopoverContent: View {
     private func open(_ section: SectionID?) {
         if let section { app.selection = section }
         openWindow(id: "main")
+        NSApp.activate()
+    }
+
+    /// Opens the Settings window on a tab. The app hands `app.openSettings` over when its
+    /// main window opens. The popover can be used before that (Sauber opened at login with
+    /// its window closed), so it opens the window itself as well. There is only one
+    /// Settings window: asking for it twice shows it once.
+    private func openSettings(_ tab: SettingsTab) {
+        app.settingsTab = tab
+        app.openSettings(tab)
+        openWindow(id: "settings")
         NSApp.activate()
     }
 

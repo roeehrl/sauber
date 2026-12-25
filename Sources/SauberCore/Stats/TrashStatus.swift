@@ -45,6 +45,8 @@ public struct TrashStatus: Sendable, Equatable {
                 oldest = min(oldest ?? date, date)
             }
         }
+        // Called off while the last thing was being measured: the figure is not whole.
+        if Task.isCancelled { return nil }
         return TrashStatus(bytes: total.bytes, items: children.count, oldest: oldest)
     }
 

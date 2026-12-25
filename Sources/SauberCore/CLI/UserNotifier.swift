@@ -81,9 +81,15 @@ public enum UserNotifier {
         "end run",
     ]
 
+    /// "--" ends osascript's own options, so a title that starts with "-" (a disk can be
+    /// named anything) is not taken for one.
+    static func scriptArguments(_ notice: ScheduledNotice) -> [String] {
+        script.flatMap { ["-e", $0] } + ["--", notice.title, notice.body]
+    }
+
     private static func postThroughScript(_ notice: ScheduledNotice, env: SystemEnvironment) async -> Delivery {
         guard let osascript = env.tool("osascript") else { return .notPosted("osascript is not installed") }
-        let arguments = script.flatMap { ["-e", $0] } + [notice.title, notice.body]
+        let arguments = scriptArguments(notice)
         do {
             let result = try await ProcessRunner.run(osascript, arguments, timeout: 15)
             return result.ok ? .script : .notPosted(result.errorText.trimmingCharacters(in: .whitespacesAndNewlines))

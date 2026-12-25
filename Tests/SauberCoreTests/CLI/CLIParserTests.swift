@@ -114,5 +114,6 @@ import Testing
         #expect(CLIExit.failed.rawValue == 1)
         #expect(CLIExit.usage.rawValue == 2)
         #expect(CLIExit.notConfirmed.rawValue == 3)
+        #expect(CLIExit.interrupted.rawValue == 130)
     }
 }
