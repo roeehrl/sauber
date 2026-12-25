@@ -59,10 +59,10 @@ private struct NavRow: View {
         Button {
             app.selection = section
         } label: {
-            HStack(spacing: 10) {
-                SBIcon(icon, size: 17).foregroundStyle(on ? t.accentText : t.ink3)
+            HStack(spacing: 0) {
+                SBIcon(icon, size: 17).foregroundStyle(on ? t.accentText : t.ink3).padding(.trailing, 10)
                 Text(section.title).font(.sb(13, .medium)).foregroundStyle(on ? t.ink : t.ink2).lineLimit(1).fixedSize().layoutPriority(1)
-                Spacer(minLength: 2)
+                Spacer(minLength: 6)
                 if let badge = app.model(for: section)?.sidebarBadge {
                     Text(badge).font(.sb(11.5)).foregroundStyle(on ? t.ink2 : t.ink3).tabular().lineLimit(1).fixedSize()
                 }
@@ -122,9 +122,9 @@ private struct UpdateSlot: View {
             Text(title).font(.sb(12, .medium)).foregroundStyle(t.ink)
                 .padding(.horizontal, 13)
                 .frame(height: 24)
-                .background(t.glass, in: Capsule())
-                .overlay(Capsule().strokeBorder(t.glassLine, lineWidth: 1))
-                .contentShape(Capsule())
+                .background(t.glass, in: Capsule(style: .circular))
+                .overlay(Capsule(style: .circular).strokeBorder(t.glassLine, lineWidth: 1))
+                .contentShape(Capsule(style: .circular))
         }
         .buttonStyle(.plain)
     }
@@ -171,7 +171,7 @@ private struct DiskMeter: View {
             }
             .frame(height: 5)
             .background(t.free)
-            .clipShape(Capsule())
+            .clipShape(Capsule(style: .circular))
             .accessibilityHidden(true)
             Text("\(Fmt.size(v.freeBytes, app.units)) free of \(Fmt.size(v.totalBytes, app.units))")
                 .font(.sb(11.5)).foregroundStyle(t.ink3).tabular().lineLimit(1)
