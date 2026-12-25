@@ -120,6 +120,9 @@ public struct CleanEngine: Sendable {
     public let env: SystemEnvironment
     public let journal: TrashJournal
     public let log: ActivityLog
+    /// Moves one thing to the Trash and says where it ended up. Tests put a stand-in here
+    /// so nothing lands in the real Trash.
+    public let moveToTrash: @Sendable (URL) throws -> URL
 
     /// The only tools a clean may start. Commands come from Sauber's own rules, never from
     /// anything read off the disk.
@@ -128,10 +131,37 @@ public struct CleanEngine: Sendable {
         "gradle", "pip3", "flutter", "dart", "dotnet", "qlmanage",
     ]
 
-    public init(env: SystemEnvironment, journal: TrashJournal, log: ActivityLog) {
+    public init(
+        env: SystemEnvironment, journal: TrashJournal, log: ActivityLog,
+        moveToTrash: (@Sendable (URL) throws -> URL)? = nil
+    ) {
         self.env = env
         self.journal = journal
         self.log = log
+        self.moveToTrash = moveToTrash ?? Self.systemTrash
+    }
+
+    /// The real Trash, through Finder's own mechanism.
+    public static let systemTrash: @Sendable (URL) throws -> URL = { url in
+        var resulting: NSURL?
+        try FileManager.default.trashItem(at: url, resultingItemURL: &resulting)
+        return (resulting as URL?) ?? url
+    }
+
+    /// A Trash inside a stand-in home folder, for tests.
+    public static func fixtureTrash(home: URL) -> @Sendable (URL) throws -> URL {
+        { url in
+            let trash = home.appendingPathComponent(".Trash")
+            try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+            var target = trash.appendingPathComponent(url.lastPathComponent)
+            var n = 1
+            while FSScan.exists(target) {
+                n += 1
+                target = trash.appendingPathComponent("\(url.lastPathComponent) \(n)")
+            }
+            try FileManager.default.moveItem(at: url, to: target)
+            return target
+        }
     }
 
     /// Runs the requests in order. With `dryRun` nothing is changed and the summary says what
@@ -223,11 +253,8 @@ public struct CleanEngine: Sendable {
                     }
                     do {
                         if request.method == .trash {
-                            var resulting: NSURL?
-                            try FileManager.default.trashItem(at: target, resultingItemURL: &resulting)
-                            if let trashed = resulting as URL? {
-                                await journal.record(original: target, trashed: trashed, bytes: size.bytes)
-                            }
+                            let trashed = try moveToTrash(target)
+                            await journal.record(original: target, trashed: trashed, bytes: size.bytes)
                         } else {
                             try FileManager.default.removeItem(at: target)
                         }
