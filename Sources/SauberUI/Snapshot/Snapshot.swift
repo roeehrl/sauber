@@ -29,6 +29,7 @@ public enum Snapshot {
         func settings(_ name: String, _ tab: SettingsTab, _ state: UpdateModel.DemoState = .available) -> Shot {
             Shot(name: name, size: SettingsWindow.size, dark: true) {
                 let app = demoModel(.results, dark: true)
+                app.settings.value.appearance = .system
                 app.settingsTab = tab
                 app.updates.loadDemo(state)
                 return AnyView(SettingsWindow().environment(app))
@@ -105,7 +106,9 @@ public enum Snapshot {
         }
         hosting.cacheDisplay(in: hosting.bounds, to: rep)
         window.close()
-        guard let data = rep.representation(using: .png, properties: [:]) else { throw SnapshotError.cannotDraw }
+        // The screen's own colour space would make every colour look off in a PNG viewer.
+        let srgb = rep.converting(to: .sRGB, renderingIntent: .relativeColorimetric) ?? rep
+        guard let data = srgb.representation(using: .png, properties: [:]) else { throw SnapshotError.cannotDraw }
         return data
     }
 
@@ -117,11 +120,32 @@ private struct MenuBarStage: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
             LinearGradient(colors: [.hex(0x262B31), .hex(0x14171A), .hex(0x0C0D0F)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            HStack(spacing: 4) {
+                item { SBIcon(.net, size: 15) }
+                item { SBIcon(.search, size: 15) }
+                item(on: true) { MenuBarGlyph(size: 14) }
+                item { SBIcon(.sliders, size: 15) }
+                Text("Fri 25 Dec  09:42").padding(.horizontal, 6).monospacedDigit()
+            }
+            .font(.sb(12.5, .medium))
+            .foregroundStyle(Theme.dark.ink)
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .frame(height: 30)
+            .background(.white.opacity(0.06))
+            .overlay(alignment: .bottom) { Rectangle().fill(.white.opacity(0.06)).frame(height: 1) }
             MenuBarPopover()
                 .background(Color.hex(0x1B1E22, 0.9), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.13), lineWidth: 1))
                 .padding(.top, 38)
                 .padding(.trailing, 12)
         }
+    }
+
+    private func item(on: Bool = false, @ViewBuilder _ content: () -> some View) -> some View {
+        content()
+            .padding(.horizontal, 7)
+            .frame(height: 22)
+            .background(on ? .white.opacity(0.16) : .clear, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
     }
 }
