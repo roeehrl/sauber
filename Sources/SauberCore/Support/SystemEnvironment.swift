@@ -1,4 +1,4 @@
-import AppKit
+import Darwin
 import Foundation
 
 /// Where Sauber is looking: the home folder, the root of the disk, which apps are running,
@@ -15,6 +15,9 @@ public struct SystemEnvironment: Sendable {
     public var toolDirectories: [URL]
     public var runningBundleIDs: @Sendable () -> Set<String>
     public var now: @Sendable () -> Date
+    /// The volume a path is on, given the device number the file system reports for it.
+    /// Tests put a stand-in here, so a folder can pass for a mounted disk.
+    public var volume: @Sendable (_ path: String, _ device: Int32) -> Int32
 
     public init(
         home: URL,
@@ -22,7 +25,8 @@ public struct SystemEnvironment: Sendable {
         isDemo: Bool = false,
         toolDirectories: [URL] = [],
         runningBundleIDs: @escaping @Sendable () -> Set<String> = { [] },
-        now: @escaping @Sendable () -> Date = { Date() }
+        now: @escaping @Sendable () -> Date = { Date() },
+        volume: @escaping @Sendable (_ path: String, _ device: Int32) -> Int32 = { $1 }
     ) {
         self.home = home.standardizedFileURL
         self.root = root.standardizedFileURL
@@ -30,6 +34,7 @@ public struct SystemEnvironment: Sendable {
         self.toolDirectories = toolDirectories
         self.runningBundleIDs = runningBundleIDs
         self.now = now
+        self.volume = volume
     }
 
     /// The Mac Sauber is running on.
@@ -43,7 +48,7 @@ public struct SystemEnvironment: Sendable {
         return SystemEnvironment(
             home: home,
             toolDirectories: dirs,
-            runningBundleIDs: { Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier)) }
+            runningBundleIDs: { RunningApps.bundleIDs() }
         )
     }
 
@@ -83,6 +88,14 @@ public struct SystemEnvironment: Sendable {
         if p.hasPrefix(h + "/") { return "~" + p.dropFirst(h.count) }
         if !isRealRoot, p.hasPrefix(root.path + "/") { return String(p.dropFirst(root.path.count)) }
         return p
+    }
+
+    /// The volume the thing at `url` is on, or nil when nothing is there. For a folder
+    /// another disk is mounted on, that is the other disk. A link is not followed.
+    public func volume(of url: URL) -> Int32? {
+        var st = stat()
+        guard lstat(url.path, &st) == 0 else { return nil }
+        return volume(url.path, Int32(st.st_dev))
     }
 
     /// The path of a command-line tool, if it is installed.

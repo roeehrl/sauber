@@ -235,7 +235,21 @@ public struct CleanEngine: Sendable {
                 outcome.skipped = "Settings excludes something in it"
                 return outcome
             }
-            let before = request.paths.reduce(FSMeasure.zero) { var m = $0; m.add(FSScan.measure($1)); return m }
+            var before = FSMeasure.zero
+            for path in request.paths {
+                let survey = FSScan.survey(path, volume: env.volume)
+                // Nor does it stop at a disk that is mounted in its folder.
+                if (try? safety.checkVolume(path)) == nil || !survey.mounts.isEmpty {
+                    outcome.skipped = "Another disk is mounted in it"
+                    return outcome
+                }
+                before.add(survey.size)
+            }
+            // Stopped while measuring: the sizes are not complete and nothing was started.
+            if Task.isCancelled {
+                outcome.skipped = "Stopped"
+                return outcome
+            }
             if dryRun {
                 outcome.freedBytes = before.bytes
                 outcome.removedItems = max(before.files, 1)
@@ -250,13 +264,19 @@ public struct CleanEngine: Sendable {
             } catch {
                 outcome.failures.append("\(error)")
             }
-            let after = request.paths.reduce(FSMeasure.zero) { var m = $0; m.add(FSScan.measure($1)); return m }
+            // In a task of its own, so that a stop does not cut the measuring short: what is
+            // missing from it would count as removed.
+            let paths = request.paths
+            let after = await Task.detached {
+                paths.reduce(FSMeasure.zero) { var m = $0; m.add(FSScan.measure($1)); return m }
+            }.value
             outcome.freedBytes = max(before.bytes - after.bytes, 0)
             outcome.removedItems = max(before.files - after.files, outcome.failures.isEmpty ? 1 : 0)
             details.append(ActivityDetail(path: ([tool] + arguments).joined(separator: " "), bytes: outcome.freedBytes))
 
         case .delete, .deleteContents, .trash:
             for url in request.paths {
+                if Task.isCancelled { break }
                 do {
                     try safety.check(url, method: request.method)
                 } catch {
@@ -270,9 +290,14 @@ public struct CleanEngine: Sendable {
                 let toTrash = request.method == .trash || (!isTrash && cacheRemoval() == .trash)
                 for target in targets {
                     if Task.isCancelled { break }
-                    if request.method == .deleteContents, !isTrash {
+                    if request.method == .deleteContents {
                         do {
-                            try safety.check(target, method: .delete)
+                            // What is in the Trash may be of any kind, but not another disk.
+                            if isTrash {
+                                try safety.checkVolume(target)
+                            } else {
+                                try safety.check(target, method: .delete)
+                            }
                         } catch {
                             outcome.failures.append("\(error)")
                             continue
@@ -282,8 +307,17 @@ public struct CleanEngine: Sendable {
                         outcome.failures.append("\(env.display(target)): left alone, Settings excludes it or something in it")
                         continue
                     }
-                    let size = FSScan.measure(target)
+                    let survey = FSScan.survey(target, volume: env.volume)
+                    // Stopped while measuring: the size is not complete, and nothing more is
+                    // to be removed.
+                    if Task.isCancelled { break }
+                    let size = survey.size
                     let shown = env.display(target)
+                    if let mount = survey.mounts.first {
+                        let place = env.display(URL(fileURLWithPath: mount))
+                        outcome.failures.append("\(shown): left alone, another disk is mounted in it at \(place)")
+                        continue
+                    }
                     if dryRun {
                         outcome.freedBytes += size.bytes
                         outcome.removedItems += max(size.files, 1)

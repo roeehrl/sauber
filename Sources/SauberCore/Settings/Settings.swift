@@ -64,11 +64,17 @@ public final class SettingsStore: @unchecked Sendable {
     private let file: URL?
     private let lock = NSLock()
     private var current: SauberSettings
+    private var exclusionsAreLost: Bool
+    /// The file holds something that could not be read. It is copied before it is replaced.
+    private var keepsOldFile: Bool
 
     /// `file` nil keeps settings in memory only (tests, the demo).
     public init(file: URL?) {
         self.file = file
-        self.current = Self.read(file)
+        let stored = Self.load(file)
+        self.current = stored.settings
+        self.exclusionsAreLost = stored.lostExclusions
+        self.keepsOldFile = stored.isDamaged
     }
 
     public var value: SauberSettings {
@@ -77,35 +83,143 @@ public final class SettingsStore: @unchecked Sendable {
         return current
     }
 
+    /// The settings file could not be read, or its exclusions could not, so Sauber does not
+    /// know what the user wants left alone. Stays true, also after a restart, until the user
+    /// changes the exclusions or says they are right with `confirmExclusions()`.
+    public var lostExclusions: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return exclusionsAreLost
+    }
+
+    /// Whether Sauber may clean on the strength of these settings alone, with nobody
+    /// watching. A scheduled clean must ask this first.
+    public var isTrustworthy: Bool { !lostExclusions }
+
     /// Changes settings and saves them.
     public func update(_ change: (inout SauberSettings) -> Void) {
         lock.lock()
+        defer { lock.unlock() }
+        let before = current.exclusions
         change(&current)
-        let snapshot = current
-        lock.unlock()
-        Self.write(snapshot, to: file)
+        if current.exclusions != before { exclusionsAreLost = false }
+        save()
     }
 
+    /// The user looked at the exclusions and they are right as they are now.
+    public func confirmExclusions() {
+        lock.lock()
+        defer { lock.unlock() }
+        guard exclusionsAreLost else { return }
+        exclusionsAreLost = false
+        save()
+    }
+
+    /// Call with the lock held.
+    private func save() {
+        guard let file else { return }
+        if keepsOldFile {
+            // Without a copy the old file stays: the new settings then last until Sauber quits.
+            guard Self.setAside(file) else { return }
+            keepsOldFile = false
+        }
+        Self.write(current, to: file, lostExclusions: exclusionsAreLost)
+    }
+
+    // MARK: - The file
+
+    struct Stored {
+        var settings = SauberSettings()
+        var lostExclusions = false
+        /// Part of the file, or all of it, could not be read and is worth keeping.
+        var isDamaged = false
+    }
+
+    /// Written next to the settings while the exclusions are lost, so that saving another
+    /// setting does not make the empty list look like the user's own.
+    private static let lostKey = "exclusionsWereLost"
+
     /// Stored values laid over the defaults, so a missing key is never an error.
-    static func read(_ file: URL?) -> SauberSettings {
-        let defaults = SauberSettings()
-        guard let file, let stored = try? Data(contentsOf: file),
-              let storedObject = try? JSONSerialization.jsonObject(with: stored) as? [String: Any],
-              let defaultData = try? JSONEncoder().encode(defaults),
-              var merged = try? JSONSerialization.jsonObject(with: defaultData) as? [String: Any]
-        else { return defaults }
-        for (k, v) in storedObject where merged[k] != nil { merged[k] = v }
-        guard let data = try? JSONSerialization.data(withJSONObject: merged),
-              let settings = try? JSONDecoder().decode(SauberSettings.self, from: data)
-        else { return defaults }
+    static func read(_ file: URL?) -> SauberSettings { load(file).settings }
+
+    static func load(_ file: URL?) -> Stored {
+        guard let file else { return Stored() }
+        let data: Data
+        do {
+            data = try Data(contentsOf: file)
+        } catch {
+            // No file yet is the normal first start. Anything else is a file that is there
+            // and cannot be read.
+            return FSScan.exists(file) ? unreadable : Stored()
+        }
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return unreadable }
+
+        var stored = Stored()
+        stored.settings = settings(from: object)
+        if let raw = object["exclusions"], !(raw is [String]) {
+            // Whatever can still be read of the list is better than nothing.
+            stored.settings.exclusions = (raw as? [Any])?.compactMap { $0 as? String } ?? []
+            stored.lostExclusions = true
+            stored.isDamaged = true
+        }
+        if object[lostKey] as? Bool == true { stored.lostExclusions = true }
+        // Nothing may be cleaned unattended while it is not known what to leave alone.
+        if stored.lostExclusions { stored.settings.afterScheduledScan = .reportOnly }
+        return stored
+    }
+
+    private static var unreadable: Stored { Stored(lostExclusions: true, isDamaged: true) }
+
+    /// Takes over each stored value on its own, so a bad one only resets that setting.
+    private static func settings(from object: [String: Any]) -> SauberSettings {
+        var settings = SauberSettings()
+        guard let data = try? JSONEncoder().encode(settings),
+              var values = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return settings }
+        for (key, value) in object {
+            guard let standard = values[key] else { continue }
+            values[key] = value
+            if let next = decode(values) {
+                settings = next
+            } else {
+                values[key] = standard
+            }
+        }
         return settings
     }
 
-    static func write(_ settings: SauberSettings, to file: URL?) {
+    private static func decode(_ values: [String: Any]) -> SauberSettings? {
+        guard let data = try? JSONSerialization.data(withJSONObject: values) else { return nil }
+        return try? JSONDecoder().decode(SauberSettings.self, from: data)
+    }
+
+    /// Keeps the file as "settings.json.broken" beside it. A file kept earlier stays: the
+    /// next one is "settings.json.broken-2". False when no copy could be made.
+    private static func setAside(_ file: URL) -> Bool {
+        guard FSScan.exists(file) else { return true }
+        var copy = file.appendingPathExtension("broken")
+        var number = 1
+        while FSScan.exists(copy) {
+            number += 1
+            copy = file.appendingPathExtension("broken-\(number)")
+        }
+        if (try? FileManager.default.copyItem(at: file, to: copy)) != nil { return true }
+        // A file that may not be read cannot be copied, but it can still be renamed.
+        return (try? FileManager.default.moveItem(at: file, to: copy)) != nil
+    }
+
+    static func write(_ settings: SauberSettings, to file: URL?, lostExclusions: Bool = false) {
         guard let file else { return }
         try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         let e = JSONEncoder()
         e.outputFormatting = [.prettyPrinted, .sortedKeys]
-        if let data = try? e.encode(settings) { try? data.write(to: file, options: .atomic) }
+        guard var data = try? e.encode(settings) else { return }
+        if lostExclusions, var values = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            values[lostKey] = true
+            guard let marked = try? JSONSerialization.data(withJSONObject: values, options: [.prettyPrinted, .sortedKeys])
+            else { return }
+            data = marked
+        }
+        try? data.write(to: file, options: .atomic)
     }
 }
