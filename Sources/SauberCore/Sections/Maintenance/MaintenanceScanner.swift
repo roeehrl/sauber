@@ -28,7 +28,7 @@ public struct MaintenanceScanner: Sendable {
         progress("Activity log")
         let entries = await context.log.entries(limit: 200)
         let history = MaintenanceHistory.load(context).merged(with: entries)
-        let volumeName = VolumeInfo.of(env.home).name
+        let volumeName = VolumeInfo.name(of: env.home)
 
         var report = MaintenanceReport(
             tasks: MaintenanceTaskID.allCases.map {

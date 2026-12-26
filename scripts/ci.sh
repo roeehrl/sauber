@@ -10,19 +10,46 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+# Ends tests that have been silent for 40 seconds (all of them together take about ten) and
+# shows where they are stuck. Oarbank restarts a job that is idle for a minute, again and
+# again, so without this a stuck test would never be reported.
+end_stuck_tests() {
+  local log="$1" quiet=0 size=0 now pid
+  while sleep 5; do
+    now="$(stat -f %z "$log")"
+    if [ "$now" != "$size" ]; then size="$now" quiet=0; else quiet=$((quiet + 5)); fi
+    [ "$quiet" -lt 40 ] && continue
+    for pid in $(pgrep -U "$(id -u)" -f "^[^ ]*/swiftpm-testing-helper .*$ROOT/" || true); do
+      echo "error: the tests are stuck: nothing for $quiet seconds" >>"$log.stuck"
+      sample "$pid" 1 -mayDie 2>/dev/null | grep -E "Sauber" | sed -E 's/^[ +!:|]*//' |
+        grep -v "^0x" | awk '!seen[$0]++' | cut -c1-220 | head -40 >>"$log.stuck" || true
+      kill -9 "$pid" 2>/dev/null || true
+    done
+    quiet=0
+  done
+}
+
 run_tests() {
   for f in scripts/*.sh; do bash -n "$f"; done
   swift --version
   swift build --build-tests
-  local log status=0
+  local log watcher status=0
   log="$(mktemp -t sauber-tests)"
+  end_stuck_tests "$log" &
+  watcher=$!
   swift test --skip-build 2>&1 | tee "$log" || status=$?
+  kill "$watcher" 2>/dev/null || true
+  wait "$watcher" 2>/dev/null || true
   # CI shows only the end of a log: repeat what failed there.
   if [ "$status" -ne 0 ]; then
     echo "== what failed"
     grep -E "✘|error:|Fatal error" "$log" | cut -c1-400 | sort -u | tail -60 || true
   fi
-  rm -f "$log"
+  if [ -s "$log.stuck" ]; then
+    cat "$log.stuck"
+    status=1
+  fi
+  rm -f "$log" "$log.stuck"
   return "$status"
 }
 

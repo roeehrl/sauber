@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Testing
 @testable import SauberCore
 
@@ -391,6 +392,37 @@ private final class Temporary: NSObject {
         #expect(ByteFormat.string(v.totalBytes) == "994.7 GB")
         #expect(ByteFormat.string(v.freeBytes) == "194.8 GB")
         #expect(ByteFormat.string(v.usedBytes) == "799.9 GB")
+    }
+
+    @Test func theDiskIsReadWithWhatMacOSCanClear() {
+        let home = FileManager.default.temporaryDirectory
+        let v = VolumeInfo.of(home, clearable: ClearableSpace { _ in 1 << 60 })
+        #expect(v.freeBytes == 1 << 60)
+        #expect(v.totalBytes > 0)
+        #expect(v.name == VolumeInfo.name(of: home))
+    }
+
+    /// An account that never logs in gets no answer, ever. The first question is given up on,
+    /// the next ones are not even asked, and once macOS answers after all they are again.
+    @Test(.timeLimit(.minutes(5))) func aSilentMacOSNeverHoldsTheDiskUp() async throws {
+        let home = FileManager.default.temporaryDirectory
+        let asked = Mutex(0)
+        let release = DispatchSemaphore(value: 0)
+        let silent = ClearableSpace { _ in
+            asked.withLock { $0 += 1 }
+            release.wait()
+            release.signal()
+            return 1 << 60
+        }
+        for _ in 0..<3 {
+            let v = VolumeInfo.of(home, clearable: silent, limit: 0.05)
+            #expect(v.freeBytes > 0 && v.freeBytes < 1 << 60, "what is free right now")
+            #expect(v.totalBytes > 0)
+        }
+        #expect(asked.withLock { $0 } == 1)
+        release.signal()
+        while silent.bytes(on: home, limit: 60) == nil { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(asked.withLock { $0 } == 2)
     }
 
     @Test func aBuildOutsideTheAppHasNoReleaseKey() {

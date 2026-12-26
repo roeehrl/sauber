@@ -34,10 +34,10 @@ public struct LocalSnapshots: Sendable, Codable, Equatable {
 
     /// Free space on a volume and the part macOS can clear on demand.
     public static func volumeSpace(_ url: URL) -> (free: Int64, purgeable: Int64) {
-        let keys: Set<URLResourceKey> = [.volumeAvailableCapacityKey, .volumeAvailableCapacityForImportantUsageKey]
-        guard let values = try? url.resourceValues(forKeys: keys) else { return (0, 0) }
+        let fresh = URL(fileURLWithPath: url.path)
+        guard let values = try? fresh.resourceValues(forKeys: [.volumeAvailableCapacityKey]) else { return (0, 0) }
         let free = Int64(values.volumeAvailableCapacity ?? 0)
-        let withPurgeable = values.volumeAvailableCapacityForImportantUsage ?? 0
+        let withPurgeable = ClearableSpace.shared.bytes(on: url) ?? 0
         return (free, max(withPurgeable - free, 0))
     }
 }

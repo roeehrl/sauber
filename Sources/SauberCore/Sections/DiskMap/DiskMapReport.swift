@@ -66,7 +66,8 @@ public struct DiskMapVolume: Sendable, Codable, Equatable, Hashable, Identifiabl
 
     /// The disk the home folder is on.
     public static func startup(_ env: SystemEnvironment) -> DiskMapVolume {
-        DiskMapVolume(name: VolumeInfo.startup(env).name, root: env.root.path, isStartup: true)
+        DiskMapVolume(
+            name: env.isDemo ? VolumeInfo.demo.name : VolumeInfo.name(of: env.home), root: env.root.path, isStartup: true)
     }
 
     /// The same as `mounted`, off the main actor: a network disk that does not answer can
