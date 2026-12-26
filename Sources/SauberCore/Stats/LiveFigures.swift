@@ -127,8 +127,8 @@ public enum StatsFormat {
 
     /// "88% idle". Rounded so that it adds up to 100 with `percent`.
     public static func idle(_ usage: CPUUsage?) -> String {
-        guard let usage else { return "measuring" }
-        return "\(100 - busyPercent(usage))% idle"
+        guard let usage else { return L("measuring") }
+        return L("\(100 - busyPercent(usage))% idle")
     }
 
     private static func busyPercent(_ usage: CPUUsage) -> Int {
@@ -144,10 +144,10 @@ public enum StatsFormat {
 
     /// "of 64 GB"
     public static func memoryInstalled(_ memory: MemoryUsage?) -> String {
-        guard let memory else { return "not known" }
+        guard let memory else { return L("not known") }
         let gb = Double(max(memory.totalBytes, 0)) / Double(memoryGigabyte)
         let whole = abs(gb - gb.rounded()) < 0.05
-        return "of " + ByteFormat.number(gb, decimals: whole ? 0 : 1) + " GB"
+        return L("of \(ByteFormat.number(gb, decimals: whole ? 0 : 1)) GB")
     }
 
     /// A rate as a number and its unit: ("2.4", "MB/s"). Counted in steps of 1000, as
@@ -170,12 +170,12 @@ public enum StatsFormat {
     /// What goes under the download rate: "down, 0.3 up". The upload is written in the
     /// download's unit when that says something, and with its own unit when it does not.
     public static func networkDetail(_ network: NetworkRate?) -> String {
-        guard let network else { return "measuring" }
+        guard let network else { return L("measuring") }
         let down = rate(network.downBytesPerSecond), up = rate(network.upBytesPerSecond)
-        if down.unit == up.unit { return "down, \(up.value) up" }
+        if down.unit == up.unit { return L("down, \(up.value) up") }
         if down.unit == "MB/s", network.upBytesPerSecond >= 50_000 {
-            return "down, \(ByteFormat.number(network.upBytesPerSecond / 1_000_000, decimals: 1)) up"
+            return L("down, \(ByteFormat.number(network.upBytesPerSecond / 1_000_000, decimals: 1)) up")
         }
-        return "down, \(up.value) \(up.unit) up"
+        return L("down, \(up.value) \(up.unit) up")
     }
 }

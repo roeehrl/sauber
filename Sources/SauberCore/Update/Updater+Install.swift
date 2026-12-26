@@ -211,7 +211,7 @@ extension Updater {
         let done = InstalledUpdate(from: parts.currentVersion, to: release.version, date: context.env.now())
         recordInstalled(done)
         await context.log.record(ActivityEntry(
-            date: done.date, kind: .update, title: "Update Sauber", result: "Updated \(done.from) to \(done.to)"))
+            date: done.date, kind: .update, title: L("Update Sauber"), result: L("Updated \(done.from) to \(done.to)")))
         return done
     }
 
@@ -237,8 +237,8 @@ extension Updater {
         let id = info?["CFBundleIdentifier"] as? String
         let found = info?["CFBundleShortVersionString"] as? String
         guard id == AppInfo.bundleID, found == version else {
-            let holds = [id ?? "something that is not an app", found].compactMap(\.self).joined(separator: " ")
-            throw UpdateError.wrongApp("\(holds), not Sauber \(version)")
+            let holds = [id ?? L("something that is not an app"), found].compactMap(\.self).joined(separator: " ")
+            throw UpdateError.wrongApp(L("\(holds), not Sauber \(version)"))
         }
     }
 
@@ -295,8 +295,8 @@ extension Updater {
 
         let summary = await context.engine.run(
             [CleanRequest(
-                id: "update-leftovers", section: .applications, title: "Update leftovers", paths: remove, method: .delete)],
-            logTitle: "Remove update leftovers")
+                id: "update-leftovers", section: .applications, title: L("Update leftovers"), paths: remove, method: .delete)],
+            logTitle: L("Remove update leftovers"))
         left += summary.outcomes.flatMap(\.failures)
         return left
     }

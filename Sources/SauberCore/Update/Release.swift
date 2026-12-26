@@ -83,10 +83,10 @@ public struct Release: Sendable, Codable, Equatable {
         do {
             wire = try JSONDecoder().decode(Wire.self, from: data)
         } catch {
-            throw UpdateError.unreadableRelease("it is not a release")
+            throw UpdateError.unreadableRelease(L("it is not a release"))
         }
         guard SemanticVersion(wire.tag_name) != nil, !wire.tag_name.contains(where: \.isWhitespace) else {
-            throw UpdateError.unreadableRelease("\"\(wire.tag_name.prefix(40))\" is not a version")
+            throw UpdateError.unreadableRelease(L("\"\(String(wire.tag_name.prefix(40)))\" is not a version"))
         }
         return Release(
             tag: wire.tag_name,

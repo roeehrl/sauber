@@ -41,7 +41,7 @@ public enum AccessProbe {
         GuardedFolder(path: "~/Library/Safari", name: "Safari", showsPartialGrant: true),
         GuardedFolder(path: "~/Library/Messages", name: "Messages", showsPartialGrant: true),
         GuardedFolder(
-            path: "~/Library/Application Support/com.apple.TCC", name: "the permissions database",
+            path: "~/Library/Application Support/com.apple.TCC", name: L("the permissions database"),
             showsPartialGrant: false),
     ]
 
