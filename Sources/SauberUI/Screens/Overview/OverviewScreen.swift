@@ -226,6 +226,7 @@ struct OverviewLayout<Tools: View, Hero: View, Map: View, Left: View, Right: Vie
     @ViewBuilder let tools: Tools
     @ViewBuilder let hero: Hero
     @ViewBuilder let map: Map
+    @Environment(AppModel.self) private var app
     let legend: [LegendItem]
     @ViewBuilder let left: Left
     @ViewBuilder let right: Right
@@ -235,7 +236,7 @@ struct OverviewLayout<Tools: View, Hero: View, Map: View, Left: View, Right: Vie
         ScreenScaffold("Overview", tools: { tools }) {
             hero
             map
-            Legend(legend).padding(.top, 14)
+            Legend(legend, note: app.tileNote).padding(.top, 14)
             LowerPanels(left: { left }, right: { right })
             Spacer(minLength: 0)
             footer
@@ -247,12 +248,38 @@ extension AppModel {
     func gb(_ bytes: Int64) -> String { ByteFormat.gigabytes(bytes, units: units) }
     func size(_ bytes: Int64) -> String { ByteFormat.string(bytes, units: units) }
 
-    /// Whole tiles for the disk, one per gigabyte.
-    var totalTiles: Int { max(ByteFormat.wholeGigabytes(volume.totalBytes, units: units), 1) }
+    private var totalGigabytes: Double { Double(ByteFormat.wholeGigabytes(volume.totalBytes, units: units)) }
+    private var gigabytesPerTile: Double { TileLayout.gigabytesPerTile(totalGigabytes: totalGigabytes) }
+
+    /// What the Developer section holds, for its row.
+    var developerDetail: String {
+        edition.has(.tools) ? "Simulators, package caches, stale build folders" : "Package caches, stale build folders"
+    }
+
+    /// Whole tiles for the disk.
+    var totalTiles: Int { max(Int((totalGigabytes / gigabytesPerTile).rounded()), 1) }
+
+    /// What one tile stands for: "1 tile = 0.5 GB".
+    var tileNote: String { "1 tile = \(gigabytesPerTile.formatted(.number.locale(Locale(identifier: "en_US")).grouping(.never))) GB" }
 
     func tiles(_ parts: [(Int64, TileKind)]) -> [TileSegment] {
         let counts = TileLayout.tiles(for: parts.map { Double($0.0) }, total: totalTiles)
         return zip(counts, parts).map { TileSegment($0, $1.1) }
+    }
+}
+
+/// Duplicates in the "Space to clear" list. Reading every file twice over takes longer than
+/// the rest together, so it is not part of the one scan and has its own.
+struct DuplicatesRow: View {
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        ClearRow(first: false, icon: .copies, tone: .neutral, title: "Duplicates",
+                 detail: "The same file more than once. This has a scan of its own") {
+            StatusDot(.idle)
+        } action: {
+            SBRowLink("Open") { app.selection = .duplicates }
+        }
     }
 }
 
@@ -274,7 +301,7 @@ struct OverviewReady: View {
                     HeroSentence(text: app.scheduledScanNote
                         ?? "\(app.size(v.freeBytes)) is free. A scan shows what is safe to clear and what deserves a look.")
                 } trailing: {
-                    SBButton("Scan \(v.name)", kind: .primary, size: .large) { app.startScan() }
+                    SBButton(app.edition == .appStore ? "Scan your home folder" : "Scan \(v.name)", kind: .primary, size: .large) { app.startScan() }
                 }
             },
             map: {
@@ -284,9 +311,9 @@ struct OverviewReady: View {
             legend: [LegendItem(.keep, "In use", app.size(v.usedBytes)), LegendItem(.free, "Free", app.size(v.freeBytes))],
             left: {
                 SmallPanelHeader("Space to clear")
-                waiting(true, .code, "Developer", "Xcode, simulators, package caches, build folders, containers")
-                waiting(false, .sparkle, "System Junk", "Logs, app caches, browser caches, updater leftovers")
+                waiting(true, .sparkle, "System Junk", "Logs, app caches, browser caches, updater leftovers")
                 waiting(false, .archive, "Large & Old Files", "Big files you have not opened in a long time")
+                DuplicatesRow()
             },
             right: {
                 SmallPanelHeader("Also checked")
@@ -322,12 +349,12 @@ struct OverviewScanning: View {
     var body: some View {
         let v = app.volume
         let demo = app.context.isDemo
-        // In the demo the screen shows the moment the mockup shows.
-        let found: Int64 = demo ? 112_400_000_000 : app.safeBytes
+        let found = app.foundSoFar
         let examined = Int64(Double(v.usedBytes) * app.scanProgress)
         let keptSoFar = max(examined - found, 0)
         let pending = max(v.usedBytes - examined, 0)
-        let left = app.cleaningSections.filter { $0.phase != .ready }.count
+        let areas = app.listedSections
+        let left = demo ? areas.count : areas.filter { $0.phase != .ready }.count
         OverviewLayout(
             tools: {},
             hero: {
@@ -335,7 +362,7 @@ struct OverviewScanning: View {
                     BigFigure(number: app.gb(found), unit: "GB")
                     Tagline(text: "found so far")
                 } sub: {
-                    Text(demo ? "~/Library/Developer/CoreSimulator/Devices/7A030354/data/Library/Caches" : app.currentActivity)
+                    Text(demo ? "~/Library/Caches/com.tidemark.video/offline/previews" : app.currentActivity)
                         .font(.sbMono(12)).foregroundStyle(t.ink3).lineLimit(1).truncationMode(.middle)
                 } trailing: {
                     progress
@@ -351,18 +378,22 @@ struct OverviewScanning: View {
                 LegendItem(.pending, "Still to scan", app.size(pending)), LegendItem(.free, "Free", app.size(v.freeBytes)),
             ],
             left: {
-                SmallPanelHeader("Space to clear", trailing: demo ? "2 of 3 areas left" : "\(left) of 3 areas left")
-                scanRow(true, app.developer, .code, "Developer", busyText: "Measuring simulators and build folders",
-                        demo: (.busy, "93.8 GB so far"))
-                scanRow(false, app.systemJunk, .sparkle, "System Junk", busyText: "Logs, app caches, browser caches, updater leftovers",
-                        demo: (.done, "18.6 GB"))
+                SmallPanelHeader("Space to clear", trailing: "\(left) of \(areas.count) areas left")
+                scanRow(true, app.systemJunk, .sparkle, "System Junk", busyText: "Logs, app caches, browser caches, updater leftovers",
+                        demo: (.busy, "\(app.size(found)) so far"))
                 scanRow(false, app.largeFiles, .archive, "Large & Old Files", busyText: "Waiting for the file index",
                         demo: (.idle, "Queued"))
+                if areas.count > 2 {
+                    scanRow(false, app.developer, .code, "Developer", busyText: "Measuring build folders",
+                            demo: (.idle, "Queued"))
+                } else {
+                    DuplicatesRow()
+                }
             },
             right: {
                 SmallPanelHeader("Also checked")
-                checkRow(true, app.applications, .window, "Applications", demo: (.busy, "64 apps read · checking for updates"))
-                checkRow(false, app.startup, .power, "Startup Items", demo: (.done, "14 items found"))
+                checkRow(true, app.applications, .window, "Applications", demo: (.busy, app.edition.has(.appUpdates) ? "58 apps read · checking for updates" : "58 apps read"))
+                checkRow(false, app.startup, .power, "Startup Items", demo: (.done, app.startup.headline))
                 if app.edition.has(.malwareScan) {
                     checkRow(false, app.protection, .shield, "Protection", demo: (.idle, "Queued"))
                 }
@@ -477,9 +508,11 @@ struct OverviewResults: View {
             ],
             left: {
                 SmallPanelHeader("Space to clear", trailing: "\(app.size(app.safeBytes)) selected")
-                foundRow(true, app.developer, .code, "Developer", "Simulators, package caches, stale build folders")
-                foundRow(false, app.systemJunk, .sparkle, "System Junk", "Logs, app caches, browser caches, updater leftovers")
-                foundRow(false, app.largeFiles, .archive, "Large & Old Files", app.largeFiles.headline)
+                let areas = app.listedSections
+                ForEach(Array(areas.enumerated()), id: \.element.section) { index, m in
+                    foundRow(index == 0, m)
+                }
+                if areas.count < 3 { DuplicatesRow() }
             },
             right: {
                 SmallPanelHeader("Also checked")
@@ -491,7 +524,7 @@ struct OverviewResults: View {
             },
             footer: {
                 FooterBar(footerNote, height: 68) {
-                    SBButton("Review everything", size: .large) { app.selection = .systemJunk }.disabled(cleaning)
+                    SBButton("Review everything", size: .large) { app.selection = app.listedSections.first?.section ?? .systemJunk }.disabled(cleaning)
                     if cleaning {
                         HStack(spacing: 10) { Spinner(size: 16); Text("Cleaning").font(.sb(14, .semibold)) }
                             .padding(.horizontal, 22).frame(height: 40)
@@ -532,7 +565,13 @@ struct OverviewResults: View {
         return app.cleanConsequence
     }
 
-    private func foundRow(_ first: Bool, _ m: any CleaningSectionModel, _ icon: Icon, _ title: String, _ detail: String) -> some View {
+    private func foundRow(_ first: Bool, _ m: any CleaningSectionModel) -> some View {
+        let title = m.section.title
+        let (icon, detail): (Icon, String) = switch m.section {
+        case .developer: (.code, app.developerDetail)
+        case .systemJunk: (.sparkle, "Logs, app caches, browser caches, updater leftovers")
+        default: (.archive, m.headline)
+        }
         let state = m.selectionState
         let found = m.totals.foundBytes
         let sub: String = switch state {
@@ -600,26 +639,41 @@ struct OverviewDone: View {
             ],
             left: {
                 SmallPanelHeader("Cleared", trailing: app.size(freed))
-                cleared(true, .developer, .code, "Developer", "Simulators, Gradle, package caches, stale build folders", s)
-                cleared(false, .systemJunk, .sparkle, "System Junk", "Logs, app caches, browser caches, updater leftovers", s)
-                ClearRow(first: false, icon: .doc, tone: .neutral, title: "Cleaning log",
-                         detail: "Every path removed, with sizes, kept for \(app.settings.value.logRetentionDays) days") {
-                    StatusDot(.idle)
-                } action: {
-                    SBRowLink("Open") { app.selection = .maintenance }
+                // The sections something was cleared in. With none, the one people know.
+                let went = [SectionID.developer, .systemJunk, .largeFiles].filter { s.freed(in: $0) > 0 || s.items(in: $0) > 0 }
+                ForEach(Array((went.isEmpty ? [.systemJunk] : went).enumerated()), id: \.element) { index, section in
+                    cleared(index == 0, section, s)
                 }
+                // There is room for three rows.
+                if went.count < 3 {
+                    ClearRow(first: false, icon: .doc, tone: .neutral, title: "Cleaning log",
+                             detail: "Every path removed, with sizes, kept for \(app.settings.value.logRetentionDays) days") {
+                        StatusDot(.idle)
+                    } action: {
+                        SBRowLink("Open") { app.selection = .maintenance }
+                    }
+                }
+                if went.count < 2 { DuplicatesRow() }
             },
             right: {
                 SmallPanelHeader("Next")
                 let more = max(app.developerFoundBeforeClean - s.freed(in: .developer), 0)
-                HealthRow(first: true, icon: .code, title: "\(app.size(more)) more in Developer",
-                          detail: "Fresh build folders and idle container disks", action: { app.selection = .developer }) {}
-                HealthRow(first: false, icon: .archive, title: "\(app.size(app.largeFiles.totals.foundBytes)) in Large & Old Files",
+                if more > 0 {
+                    HealthRow(first: true, icon: .code, title: "\(app.size(more)) more in Developer",
+                              detail: "Fresh build folders and idle container disks", action: { app.selection = .developer }) {}
+                }
+                HealthRow(first: more <= 0, icon: .archive, title: "\(app.size(app.largeFiles.totals.foundBytes)) in Large & Old Files",
                           detail: "\(Fmt.count(app.largeFiles.totals.items, "file")) waiting for your call",
                           action: { app.selection = .largeFiles }) {}
-                HealthRow(first: false, icon: .calendar, title: "Scan every week", detail: scheduleText,
-                          action: { app.openSettings(.schedule) }) {
-                    Pill(app.settings.value.weeklyScan ? "On" : "Off", tone: app.settings.value.weeklyScan ? .accent : .neutral)
+                if more <= 0 {
+                    HealthRow(first: false, icon: .window, title: "Applications", detail: app.applications.headline,
+                              action: { app.selection = .applications }) {}
+                }
+                if app.edition.has(.weeklyScan) {
+                    HealthRow(first: false, icon: .calendar, title: "Scan every week", detail: scheduleText,
+                              action: { app.openSettings(.schedule) }) {
+                        Pill(app.settings.value.weeklyScan ? "On" : "Off", tone: app.settings.value.weeklyScan ? .accent : .neutral)
+                    }
                 }
             },
             footer: {
@@ -638,9 +692,14 @@ struct OverviewDone: View {
         return "\(day) at \(String(format: "%02d:00", s.scheduleHour)), \(s.afterScheduledScan == .reportOnly ? "report only" : "clears what is safe")"
     }
 
-    private func cleared(_ first: Bool, _ section: SectionID, _ icon: Icon, _ title: String, _ detail: String, _ s: CleanSummary) -> some View {
+    private func cleared(_ first: Bool, _ section: SectionID, _ s: CleanSummary) -> some View {
         let bytes = s.freed(in: section)
-        return ClearRow(first: first, icon: icon, tone: bytes > 0 ? .accent : .neutral, title: title, detail: detail,
+        let (icon, detail): (Icon, String) = switch section {
+        case .developer: (.code, app.developerDetail)
+        case .systemJunk: (.sparkle, "Logs, app caches, browser caches, updater leftovers")
+        default: (.archive, "Moved to the Trash")
+        }
+        return ClearRow(first: first, icon: icon, tone: bytes > 0 ? .accent : .neutral, title: section.title, detail: detail,
                         size: app.size(bytes), sub: Fmt.count(s.items(in: section), "item")) {
             StatusDot(bytes > 0 ? .done : .idle)
         } action: {

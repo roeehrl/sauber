@@ -325,7 +325,10 @@ import Testing
         let folder = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("sb-\(UInt32.random(in: .min ... .max))")
         agent.agents.endpoint = AgentEndpoint(folder: folder)
         agent.agents.requirement = nil
+        // Off until someone turns it on.
         agent.agents.matchSettings()
+        #expect(!agent.agents.isListening)
+        agent.agents.setEnabled(true)
         return folder
     }
 

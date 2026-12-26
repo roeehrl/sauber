@@ -32,7 +32,7 @@ public final class LargeFilesModel: CleaningSectionModel {
     public var isWorking: Bool { isCleaning }
     /// What the last move to the Trash did, for the line at the foot of the screen.
     public private(set) var lastResult: String?
-    /// The sample ticks from the mockup have been applied since the sample data was loaded.
+    /// The sample ticks have been applied since the sample data was loaded.
     private var sampleTicksApplied = false
 
     public init(context: AppContext) {
@@ -112,9 +112,8 @@ public final class LargeFilesModel: CleaningSectionModel {
         sampleTicksApplied = false
     }
 
-    /// Ticks the three rows the mockup shows ticked. The sample data arrives with nothing
-    /// ticked, as a real scan does and as the Overview's mockup shows; the screen calls this
-    /// once when it first appears in the demo, so it looks like its own mockup.
+    /// Ticks three rows. The sample data arrives with nothing ticked, as a real scan does and
+    /// as the Overview shows; the screen calls this once when it first appears in the demo.
     public func applySampleTicks() {
         guard context.isDemo, !sampleTicksApplied, report != nil else { return }
         sampleTicksApplied = true

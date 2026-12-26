@@ -9,7 +9,7 @@ struct SettingsExclusionsPane: View {
 
     /// Paths the demo adds, one per press, in place of a picker.
     private static let demoPaths = [
-        "~/Projects/atlas", "~/Movies/Old recordings", "~/Documents/Archive", "~/.colima", "~/Pictures",
+        "~/Movies/Family Videos", "~/Documents/Archive", "~/Pictures", "~/Music",
     ]
 
     var body: some View {

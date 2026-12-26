@@ -14,8 +14,7 @@ snapshots/
 # Local worktrees used while several parts are built at once
 .worktrees/
 
-# Mockup generator output (regenerate with design/mockups/build.py)
-design/mockups/project/
+# Python
 __pycache__/
 
 # Session scratch copies

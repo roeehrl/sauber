@@ -12,7 +12,7 @@ import Testing
         return Calendar(identifier: .gregorian).date(from: c)!
     }
 
-    @Test func datesReadAsInTheMockup() {
+    @Test func datesReadWell() {
         let now = date(2026, 12, 26)
         #expect(StartupText.added(date(2026, 12, 12), now: now) == "12 Dec")
         #expect(StartupText.added(date(2025, 3, 14), now: now) == "Mar 2025")
@@ -69,16 +69,16 @@ import Testing
 
     @Test func labelsBecomeNames() {
         #expect(StartupText.name(fromLabel: "local.backup-sync") == "backup-sync")
-        #expect(StartupText.name(fromLabel: "com.seatwatch.app") == "seatwatch")
+        #expect(StartupText.name(fromLabel: "com.fieldnotes.app") == "fieldnotes")
         #expect(StartupText.name(fromLabel: "com.tailscale.tailscaled") == "tailscaled")
-        #expect(StartupText.name(fromLabel: "io.github.someone.hopsesh.serve") == "hopsesh serve")
-        #expect(StartupText.name(fromLabel: "dev.codonic.oarbank.oarbankd.update") == "oarbankd update")
+        #expect(StartupText.name(fromLabel: "io.github.someone.lantern.serve") == "lantern serve")
+        #expect(StartupText.name(fromLabel: "dev.example.harbor.harbord.update") == "harbord update")
         #expect(StartupText.name(fromLabel: "plainlabel") == "plainlabel")
     }
 
     @Test func monogramsFollowTheWords() {
         #expect(StartupText.monogram("Stats") == "St")
-        #expect(StartupText.monogram("Seat Planner Helper") == "Sp")
+        #expect(StartupText.monogram("Star Printer Helper") == "Sp")
         #expect(StartupText.monogram("Google Updater") == "Gu")
         #expect(StartupText.monogram("backup-sync") == "bs")
         #expect(StartupText.monogram("WhatsApp") == "Wa")
@@ -111,7 +111,7 @@ import Testing
         return f
     }
 
-    @Test func anUnsignedScriptOnATimerReadsAsInTheMockup() {
+    @Test func anUnsignedScriptOnATimerReadsWell() {
         let text = StartupRead.text(facts(.launchAgent, .unsigned) {
             $0.isScript = true
             $0.hasTimer = true

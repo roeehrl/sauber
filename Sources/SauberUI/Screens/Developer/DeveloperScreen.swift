@@ -16,7 +16,9 @@ public struct DeveloperScreen: View {
             if let report = model.report {
                 SummaryLine(app.size(report.totals.foundBytes), summary(report, model))
                 if report.groups.isEmpty {
-                    DeveloperMessagePanel(icon: .check, text: "Nothing to clear. No package caches, simulators, build folders or containers were found.")
+                    DeveloperMessagePanel(icon: .check, text: app.edition.has(.tools)
+                        ? "Nothing to clear. No package caches, simulators, build folders or containers were found."
+                        : "Nothing to clear. No package caches or build folders were found.")
                 } else {
                     panels(report, model)
                 }
@@ -79,7 +81,7 @@ public struct DeveloperScreen: View {
 
     private func activity(_ model: DeveloperModel) -> String {
         if case .scanning(let what) = model.phase, !what.isEmpty { return "Looking at \(what)" }
-        return "Looking at caches, simulators and build folders"
+        return "Looking at caches and build folders"
     }
 
     private func footerNote(_ report: DeveloperReport, _ model: DeveloperModel) -> String {

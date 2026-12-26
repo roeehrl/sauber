@@ -64,7 +64,7 @@ public struct ProtectionScreen: View {
     /// The sentence beside the big words, with what the Startup Items section knows added.
     private var summaryText: String {
         if app.context.isDemo {
-            return report.summary(startupItems: 14, startupNote: "One unsigned startup script is worth a look.")
+            return report.summary(startupItems: app.startup.totals.items, startupNote: "One unsigned startup script is worth a look.")
         }
         var note: String?
         if app.startup.phase == .ready, let flag = app.startup.attention, flag.tone == .amber || flag.tone == .red {
@@ -159,7 +159,7 @@ public struct ProtectionScreen: View {
     /// The Startup Items section's own words. The row links there.
     private var startup: (detail: String, verdict: Attention?) {
         if app.context.isDemo {
-            return ("13 signed. 1 unsigned script was added on 12 Dec", Attention("Look", tone: .amber))
+            return ("10 signed. 1 unsigned script was added on 12 Dec", Attention("Look", tone: .amber))
         }
         switch app.startup.phase {
         case .idle:
@@ -474,8 +474,8 @@ private struct PlacesSheet: View {
     private func add() {
         if app.context.isDemo {
             // The demo only changes the model: it adds a sample folder.
-            if !app.settings.value.deepScanFolders.contains("~/Projects") {
-                app.settings.value.deepScanFolders.append("~/Projects")
+            if !app.settings.value.deepScanFolders.contains("~/Pictures") {
+                app.settings.value.deepScanFolders.append("~/Pictures")
             }
             return
         }

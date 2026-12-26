@@ -59,8 +59,9 @@ public struct SauberSettings: Codable, Sendable, Equatable {
     public var virusTotalLookups = false
 
     // Agents
-    /// Whether Sauber listens for agents at all. Only the user can change this.
-    public var agentsEnabled = true
+    /// Whether Sauber listens for agents at all. Off until the user asks for it: with the
+    /// switch, or by connecting a client. An agent cannot change this.
+    public var agentsEnabled = false
     public var agentShowing: AgentShowing = .checkpoints
 
     // Other apps

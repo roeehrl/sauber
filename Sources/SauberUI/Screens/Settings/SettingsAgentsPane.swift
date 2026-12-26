@@ -75,7 +75,12 @@ struct SettingsAgentsPane: View {
             } else if state == .connected {
                 SBButton("Remove", size: .small) { Task { await model?.disconnect(client) } }
             } else {
-                SBButton("Connect", size: .small) { Task { await model?.connect(client) } }
+                SBButton("Connect", size: .small) {
+                    Task {
+                        // Asking for a client to be connected is asking for agents.
+                        if await model?.connect(client) == true { app.agents.setEnabled(true) }
+                    }
+                }
             }
         }
     }
@@ -98,7 +103,7 @@ final class AgentSetupModel {
 
     func refresh() async {
         if context.isDemo {
-            states = [.claudeCode: .connected, .claudeDesktop: .notConnected, .codex: .notConnected, .cursor: .missing]
+            states = [.claudeCode: context.settings.value.agentsEnabled ? .connected : .notConnected, .claudeDesktop: .notConnected, .codex: .notConnected, .cursor: .missing]
             return
         }
         let clients = clients
@@ -107,7 +112,12 @@ final class AgentSetupModel {
         }.value
     }
 
-    func connect(_ client: AgentClient) async { await change(client) { try await $0.connect(client) } }
+    /// Whether the client is connected now.
+    @discardableResult
+    func connect(_ client: AgentClient) async -> Bool {
+        await change(client) { try await $0.connect(client) }
+        return problem.isEmpty && states[client] == .connected
+    }
     func disconnect(_ client: AgentClient) async { await change(client) { try await $0.disconnect(client) } }
 
     private func change(_ client: AgentClient, _ work: @Sendable (AgentClients) async throws -> Void) async {

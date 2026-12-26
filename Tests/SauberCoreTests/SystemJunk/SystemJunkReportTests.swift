@@ -3,35 +3,35 @@ import Testing
 @testable import SauberCore
 
 @Suite struct SystemJunkReportTests {
-    // MARK: - The mockup's data
+    // MARK: - The sample data
 
-    @Test func theDemoIsTheMockup() {
+    @Test func theSampleDataAddsUp() {
         let report = SystemJunkReport.demo()
 
         #expect(report.totals == SectionTotals(
-            foundBytes: 18_600_000_000, safeBytes: 18_600_000_000, reviewBytes: 0, items: 2_163))
+            foundBytes: 28_400_000_000, safeBytes: 28_400_000_000, reviewBytes: 0, items: 2_163))
         #expect(report.headline == "Logs, app caches, browser caches, updater leftovers")
         #expect(report.attention == nil)
         #expect(report.kindsFound == 5)
 
         #expect(report.kinds.map(\.title) == ["Logs", "App caches", "Updater leftovers", "Browser caches", "Thumbnail caches"])
-        #expect(report.kinds.map { SystemJunkFormat.size($0.bytes) } == ["8.4 GB", "5.9 GB", "2.2 GB", "1.6 GB", "0.5 GB"])
-        #expect(ByteFormat.string(report.totals.foundBytes) == "18.6 GB")
+        #expect(report.kinds.map { SystemJunkFormat.size($0.bytes) } == ["2.4 GB", "15.4 GB", "5.2 GB", "4.7 GB", "0.7 GB"])
+        #expect(ByteFormat.string(report.totals.foundBytes) == "28.4 GB")
 
         // The Logs table, row by row.
         let logs = report[.logs]
         #expect(logs.entries == 1_902)
         #expect(logs.items.map(\.title) == [
-            "Rowing Trainer", "CoreSimulator", "DiagnosticReports", "Homebrew", "JetBrains", "Google",
-            "Seat Planner", "com.apple.xcode", "1,894 smaller logs",
+            "Cloudkeep", "DiagnosticReports", "Parley", "Pixelbarn", "Tidemark Video", "Google",
+            "Lumen Music", "Free Video Converter", "1,894 smaller logs",
         ])
         #expect(logs.items.map { ByteFormat.string($0.bytes) } == [
-            "7.9 GB", "212 MB", "96 MB", "61 MB", "48 MB", "41 MB", "17 MB", "11 MB", "14 MB",
+            "1.9 GB", "214 MB", "96 MB", "61 MB", "48 MB", "31 MB", "17 MB", "11 MB", "22 MB",
         ])
         #expect(logs.items.map(\.evidence) == [
-            "~/Library/Logs/Rowing Trainer", "~/Library/Logs/CoreSimulator", "~/Library/Logs/DiagnosticReports",
-            "~/Library/Logs/Homebrew", "~/Library/Logs/JetBrains", "~/Library/Logs/Google",
-            "~/Library/Logs/Seat Planner", "~/Library/Logs/com.apple.dt.Xcode", "~/Library/Logs and /Library/Logs",
+            "~/Library/Logs/Cloudkeep", "~/Library/Logs/DiagnosticReports", "~/Library/Logs/Parley",
+            "~/Library/Logs/Pixelbarn", "~/Library/Logs/Tidemark Video", "~/Library/Logs/Google",
+            "~/Library/Logs/Lumen Music", "~/Library/Logs/Free Video Converter", "~/Library/Logs and /Library/Logs",
         ])
 
         // The inspector's row.
@@ -212,7 +212,7 @@ import Testing
         #expect(apps.owners(ofUpdaterFolder: "gone-updater", running: ["com.other.app"]).isEmpty)
 
         #expect(SystemJunkApps.looksLikeBundleID("com.spotify.client"))
-        #expect(!SystemJunkApps.looksLikeBundleID("Rowing Trainer"))
+        #expect(!SystemJunkApps.looksLikeBundleID("Trail Finder"))
         #expect(!SystemJunkApps.looksLikeBundleID("pip"))
         #expect(!SystemJunkApps.looksLikeBundleID("node.gyp"))
     }

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The home folder in the mockups: the same folders, sizes and states, block for block.
+/// The home folder of the sample data: one of an ordinary Mac, and one of a developer's.
 enum DiskMapDemo {
     /// The home folder of `SystemEnvironment.demo()`.
     private static let homePath = "/Users/you"
@@ -16,7 +16,45 @@ enum DiskMapDemo {
     private static let freshEnvironment =
         "The Python environment of a project you worked on in the last 30 days. It can be created again, but that takes a while."
 
+    /// 358.7 GB of photos, films, music and apps' data. What is safe to clear and what is
+    /// worth a look is what System Junk and Large & Old Files find.
     static func tree() -> DiskMapNode {
+        identified(folder("Home", "", [
+            part("Pictures", 118.6, .keep, "Pictures", .folder),
+            folder("Library", "Library", [
+                part("Caches", 25.3, .safe, "Library/Caches", .folder, .systemJunk,
+                     "Caches hold copies of things apps can fetch or work out again. Apps rebuild what they need."),
+                part("Application Support", 22.8, .keep, "Library/Application Support", .folder),
+                part("Containers", 17.9, .keep, "Library/Containers", .folder),
+                part("Mail", 9.6, .keep, "Library/Mail", .folder),
+                part("Messages", 8.1, .keep, "Library/Messages", .folder),
+                part("Logs", 2.4, .safe, "Library/Logs", .folder, .systemJunk,
+                     "Logs record what apps did. Apps start new ones the next time they run."),
+                part("", 3.2, .keep, "Library"),
+            ]),
+            folder("Movies", "Movies", [
+                part("Family Videos", 34.2, .keep, "Movies/Family Videos", .folder),
+                part("", 24.4, .keep, "Movies"),
+                part("Old videos", 13.3, .review, "Movies", .part, .largeFiles,
+                     "Large files you have not opened or changed for a year."),
+            ]),
+            folder("Documents", "Documents", [
+                part("", 27.3, .keep, "Documents"),
+                part("Old files", 6.9, .review, "Documents", .part, .largeFiles,
+                     "Large files you have not opened or changed for a year."),
+            ]),
+            part("Music", 21.5, .keep, "Music", .folder),
+            folder("Downloads", "Downloads", [
+                part("", 9.8, .keep, "Downloads"),
+                part("Old installers", 4.4, .review, "Downloads", .part, .largeFiles,
+                     "Large files you have not opened for a year. Installers can usually be downloaded again."),
+            ]),
+            part("Desktop", 6.4, .keep, "Desktop", .folder),
+            smaller(6, "", [part("", 2.6, .keep, "")]),
+        ]), parent: "")
+    }
+
+    static func developerTree() -> DiskMapNode {
         let projects = "Projects"
         let tree = folder("Home", "", [
             folder("Projects", projects, [
@@ -27,11 +65,11 @@ enum DiskMapDemo {
                 project("harbor-api", 22.0, [
                     part("target", 22.9, .safe, "\(projects)/harbor-api/target", .folder, .developer, staleBuild),
                 ]),
-                project("rowing-trainer", 21.6, [
-                    part("node_modules", 15.6, .safe, "\(projects)/rowing-trainer/node_modules", .folder, .developer, stalePackages),
+                project("trail-finder", 21.6, [
+                    part("node_modules", 15.6, .safe, "\(projects)/trail-finder/node_modules", .folder, .developer, stalePackages),
                 ]),
-                project("seat-planner", 19.0, [
-                    part("build", 10.6, .review, "\(projects)/seat-planner/build", .folder, .developer, freshBuild),
+                project("star-printer", 19.0, [
+                    part("build", 10.6, .review, "\(projects)/star-printer/build", .folder, .developer, freshBuild),
                 ]),
                 project("fieldkit", 12.1, [
                     part("node_modules", 6.8, .safe, "\(projects)/fieldkit/node_modules", .folder, .developer, stalePackages),
@@ -115,9 +153,9 @@ enum DiskMapDemo {
         return identified(tree, parent: "")
     }
 
-    /// The ids of the block the mockup shows selected: Library, then Developer.
-    static var selection: [String] {
-        [absolute("Library"), absolute("Library/Developer")]
+    /// The ids of the block the picture shows selected: in Library, what can be cleared.
+    static func selection(developer: Bool) -> [String] {
+        [absolute("Library"), absolute(developer ? "Library/Developer" : "Library/Caches")]
     }
 
     // MARK: - Building blocks
@@ -126,7 +164,7 @@ enum DiskMapDemo {
         relative.isEmpty ? homePath : homePath + "/" + relative
     }
 
-    /// Sizes in the mockups are gigabytes with one decimal.
+    /// The sizes are gigabytes with one decimal.
     private static func bytes(_ gigabytes: Double) -> Int64 {
         Int64((gigabytes * 10).rounded()) * 100_000_000
     }

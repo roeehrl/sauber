@@ -4,12 +4,12 @@ import Testing
 @testable import SauberUI
 
 @Suite struct DiskMapLayoutTests {
-    /// The treemap's size in the mockup.
+    /// The treemap's size in the window.
     private let size = CGSize(width: 630, height: 564)
     private let home = "/Users/you"
 
     private var drawing: DiskMapDrawing {
-        DiskMapLayout.drawing(of: DiskMapReport.demo().root, in: size)
+        DiskMapLayout.drawing(of: DiskMapReport.demo(developer: true).root, in: size)
     }
 
     private func leaves(_ d: DiskMapDrawing) -> [DiskMapBlock] {
@@ -107,10 +107,10 @@ import Testing
 
     @Test func theSelectedFolderHasAnOutlineAroundAllOfIt() throws {
         let d = drawing
-        let outline = d.outline(of: DiskMapReport.demoSelection)
+        let outline = d.outline(of: DiskMapReport.demoSelection(developer: true))
         #expect(outline.count == 1)
         let area = try #require(outline.first)
-        let inside = leaves(d).filter { Array($0.path.prefix(2)) == DiskMapReport.demoSelection }
+        let inside = leaves(d).filter { Array($0.path.prefix(2)) == DiskMapReport.demoSelection(developer: true) }
         #expect(inside.count == 5)
         for block in inside { #expect(area.rect.contains(block.rect)) }
         #expect(d.outline(of: []).isEmpty)
@@ -156,7 +156,7 @@ import Testing
     @Test func anEmptyFolderDrawsNothing() {
         let empty = DiskMapNode(id: "/h", name: "h", path: "/h")
         #expect(DiskMapLayout.drawing(of: empty, in: size).blocks.isEmpty)
-        #expect(DiskMapLayout.drawing(of: DiskMapReport.demo().root, in: .zero).blocks.isEmpty)
+        #expect(DiskMapLayout.drawing(of: DiskMapReport.demo(developer: true).root, in: .zero).blocks.isEmpty)
     }
 
     @Test func theBarUnderARowSplitsItsLengthByState() {

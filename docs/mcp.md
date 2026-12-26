@@ -49,7 +49,10 @@ version it is in, and the older ones that open with `initialize`.
 
 ## Access
 
-**There are no levels and nothing to approve.** Whoever starts `sauber mcp` can do everything
+**The server is off until the person turns it on**, with the switch in Settings, Agents, or by
+connecting a client there. Most people never need it, so nothing listens for them.
+
+**Once it is on there are no levels and nothing to approve.** Whoever starts `sauber mcp` can do everything
 the server offers. That is the owner's decision, and it has a price worth knowing: any program
 that runs as you can use Sauber, with the access to your disk that you gave Sauber. The secret
 and the signature checks keep out other users, web pages and programs that go around the

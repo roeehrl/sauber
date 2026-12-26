@@ -265,13 +265,13 @@ private struct DiskMapFooter: View {
     var body: some View {
         let path = model.focusPath
         HStack(spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
+            // Under each other: side by side, a long note left no room for the path.
+            VStack(alignment: .leading, spacing: 4) {
                 if !path.isEmpty {
                     Text(path).font(.sbMono(12)).foregroundStyle(t.ink).lineLimit(1).truncationMode(.middle)
                         .textSelection(.enabled)
                 }
                 Text(model.focusNote(units: app.units)).font(.sb(12)).foregroundStyle(t.ink3).lineLimit(2)
-                    .layoutPriority(1)
             }
             Spacer(minLength: 0)
             if model.focus != nil {

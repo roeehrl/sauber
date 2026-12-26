@@ -454,7 +454,7 @@ public final class UpdateModel {
 
     // MARK: - Demo
 
-    /// The states the mockups show, and after them the ones the mockups leave out: an
+    /// The states the pictures show, and after them the rarer ones: an
     /// install that waits for a scan, a check that failed, a repository that wants a
     /// token, and a copy that cannot install updates.
     public enum DemoState: Sendable {
@@ -526,7 +526,7 @@ public final class UpdateModel {
         refreshNotice()
     }
 
-    /// In the demo an install only walks through the states the mockups show.
+    /// In the demo an install only walks through these states.
     private func playDemoInstall() {
         loadDemo(.installing)
         installTask = Task { [weak self] in

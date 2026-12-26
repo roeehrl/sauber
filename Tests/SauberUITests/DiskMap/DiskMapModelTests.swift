@@ -8,17 +8,17 @@ import Testing
     private let home = "/Users/you"
 
     private func demo() -> DiskMapModel {
-        let model = DiskMapModel(context: .demo())
+        let model = DiskMapModel(context: .demo(developer: true))
         model.loadDemo()
         return model
     }
 
-    // MARK: - The demo is the mockup
+    // MARK: - The demo
 
-    @Test func theDemoShowsTheMockupsScreen() {
+    @Test func theDemoFillsTheScreen() {
         let model = demo()
         #expect(model.phase == .ready)
-        #expect(model.totals == DiskMapReport.demo().totals)
+        #expect(model.totals == DiskMapReport.demo(developer: true).totals)
         #expect(model.headline == "706.8 GB in your home folder")
         #expect(model.sidebarBadge == nil)
         #expect(model.volume.name == "Macintosh HD")
@@ -34,8 +34,8 @@ import Testing
         #expect(model.items.count == 14)
         #expect(model.items.first?.title == "Projects")
 
-        // Developer in Library is selected, as in the mockup.
-        #expect(model.selection == DiskMapReport.demoSelection)
+        // Developer in Library is selected.
+        #expect(model.selection == DiskMapReport.demoSelection(developer: true))
         #expect(model.focusPath == "~/Library/Developer")
         #expect(model.focusNote(units: .decimal) == "66.4 GB in 3 folders. 42.7 GB of it is safe to clear.")
         #expect(model.focusSection == .developer)
@@ -121,7 +121,7 @@ import Testing
     @Test func selectingSomethingThatIsNotThereChangesNothing() {
         let model = demo()
         model.select([home + "/Nowhere"])
-        #expect(model.selection == DiskMapReport.demoSelection)
+        #expect(model.selection == DiskMapReport.demoSelection(developer: true))
     }
 
     // MARK: - Going in and out
@@ -178,7 +178,7 @@ import Testing
         model.reveal()
         #expect(model.scope == .home)
         #expect(model.phase == .ready)
-        #expect(model.report == DiskMapReport.demo())
+        #expect(model.report == DiskMapReport.demo(developer: true))
         #expect(!model.isListingDeeper)
     }
 

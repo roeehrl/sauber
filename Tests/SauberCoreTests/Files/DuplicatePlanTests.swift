@@ -276,9 +276,9 @@ import Testing
         #expect(DuplicatesReport.found(exact: [], similar: [], keep: .oldest).headline == "No identical files found")
     }
 
-    // MARK: - The mockup's data
+    // MARK: - The sample data
 
-    @Test func demoIsTheMockup() {
+    @Test func theSampleDataAddsUp() {
         let report = DuplicatesReport.demo()
 
         #expect(report.exact.count == 87)
@@ -290,16 +290,16 @@ import Testing
         #expect(report.totals.reviewBytes == report.totals.foundBytes)
         #expect(report.similar.count == 12)
 
-        // The nine sets the mockup names, in its order, with its figures.
+        // The nine sets the screen lists.
         let plan = DuplicatePlan(sets: report.exact, keep: .oldest)
         let named = report.exact.prefix(9)
         #expect(named.map(\.name) == [
-            "design-review.mov", "dataset-2025.parquet", "node-v24.2.0.pkg", "site-photos-march.zip",
-            "brand-assets.sketch", "quarterly-report.pdf", "onboarding-deck.key", "IMG_4821.HEIC",
-            "invoice-template.docx",
+            "beach-holiday.mov", "choir-concert.mp4", "Pixelbarn 3.2.pkg", "garden-photos-march.zip",
+            "birthday-slideshow.key", "recipe-collection.pdf", "travel-plans.key", "IMG_4821.HEIC",
+            "invitation-template.docx",
         ])
         #expect(named.map(\.kindTitle) == [
-            "Video", "Data", "Installer", "Archive", "Design file", "PDF", "Presentation", "Photo", "Document",
+            "Video", "Video", "Installer", "Archive", "Presentation", "PDF", "Presentation", "Photo", "Document",
         ])
         #expect(named.map(\.copies.count) == [2, 2, 3, 2, 4, 5, 2, 3, 6])
         #expect(named.map(\.eachBytes) == [
@@ -314,10 +314,10 @@ import Testing
         #expect(more.count == 78)
         #expect(more.reduce(Int64(0)) { $0 + plan.potentialFrees($1) } == 1_700_000_000)
 
-        // The set the mockup's inspector shows.
+        // The set the inspector shows.
         let first = report.exact[0]
         #expect(first.detail == "1 min 52 s")
-        #expect(first.copies.map(\.displayPath) == ["~/Documents/Reviews/design-review.mov", "~/Downloads/design-review.mov"])
+        #expect(first.copies.map(\.displayPath) == ["~/Movies/Holidays/beach-holiday.mov", "~/Downloads/beach-holiday.mov"])
         #expect(plan.keptID(in: first) == first.copies[0].id)
         #expect(first.copies[1].created.timeIntervalSince(first.copies[0].created) == 7_200)
 

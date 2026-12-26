@@ -2,46 +2,48 @@ import AppKit
 import SauberCore
 import SwiftUI
 
-/// Draws every screen with the sample data from the mockups and saves each as a PNG, so a
-/// screen can be compared with its mockup without opening the app. Run it with
+/// Draws every screen with the sample data and saves each as a PNG, so a change can be seen
+/// without opening the app. Run it with
 /// `SauberApp --snapshot <folder> [name …]`.
 public enum Snapshot {
     public struct Shot {
-        /// The file name without ".png". The same as the mockup it is compared with.
+        /// The file name without ".png".
         public let name: String
         public let size: CGSize
         public let dark: Bool
         public let view: () -> AnyView
     }
 
-    /// One shot per mockup in `design/mockups/screens`.
+    /// Every screen. `scripts/ci.sh screens` checks that each of these is drawn.
     public static var shots: [Shot] {
         let main = MainWindow.defaultSize
-        func window(_ name: String, _ section: SectionID, phase: AppModel.Phase = .results, dark: Bool = true,
+        func window(_ name: String, _ section: SectionID, phase: AppModel.Phase = .results, dark: Bool = true, developer: Bool = false,
                     _ prepare: @escaping (AppModel) -> Void = { _ in }) -> Shot {
             Shot(name: name, size: main, dark: dark) {
-                let app = demoModel(phase, dark: dark)
+                let app = demoModel(phase, dark: dark, developer: developer)
                 app.selection = section
                 prepare(app)
                 return AnyView(MainWindow().environment(app))
             }
         }
-        func settings(_ name: String, _ tab: SettingsTab, _ state: UpdateModel.DemoState = .available) -> Shot {
+        func settings(_ name: String, _ tab: SettingsTab, _ state: UpdateModel.DemoState = .available,
+                      _ prepare: @escaping (AppModel) -> Void = { _ in }) -> Shot {
             Shot(name: name, size: SettingsWindow.size, dark: true) {
                 let app = demoModel(.results, dark: true)
                 app.settings.value.appearance = .system
                 app.settingsTab = tab
                 app.updates.loadDemo(state)
+                prepare(app)
                 return AnyView(SettingsWindow().environment(app))
             }
         }
         return [
-            window("Main", .overview),
+            window("Main", .overview) { $0.updates.loadDemo(.updated) },
             window("Ready", .overview, phase: .ready) { $0.updates.loadDemo(.question) },
             window("Scanning", .overview, phase: .scanning) { $0.updates.loadDemo(.updated) },
-            window("Done", .overview, phase: .done) { $0.updates.loadDemo(.updated) },
+            window("Done", .overview, phase: .done) { $0.updates.loadDemo(.available) },
             window("SystemJunk", .systemJunk) { $0.updates.loadDemo(.updated) },
-            window("Developer", .developer) { $0.updates.loadDemo(.updated) },
+            window("Developer", .developer, developer: true) { $0.updates.loadDemo(.updated) },
             window("LargeFiles", .largeFiles) { $0.updates.loadDemo(.updated) },
             window("Duplicates", .duplicates) { $0.updates.loadDemo(.updated) },
             window("Applications", .applications) { $0.updates.loadDemo(.updated) },
@@ -53,21 +55,21 @@ public enum Snapshot {
                 $0.updates.loadDemo(.updated)
                 $0.showsOnboarding = true
             },
-            window("Light", .overview, dark: false),
+            window("Light", .overview, dark: false) { $0.updates.loadDemo(.updated) },
             Shot(name: "MenuBar", size: CGSize(width: 440, height: 658), dark: true) {
                 let app = demoModel(.results, dark: true)
                 return AnyView(MenuBarStage().environment(app))
             },
             settings("Settings", .general),
-            settings("Agents", .agents),
+            settings("Agents", .agents) { $0.settings.value.agentsEnabled = true },
             settings("Updates", .updates, .available),
             settings("UpdateInstalling", .updates, .installing),
             settings("UpdateDone", .updates, .updated),
         ]
     }
 
-    static func demoModel(_ phase: AppModel.Phase, dark: Bool) -> AppModel {
-        let app = AppModel(context: .demo())
+    static func demoModel(_ phase: AppModel.Phase, dark: Bool, developer: Bool = false) -> AppModel {
+        let app = AppModel(context: .demo(developer: developer))
         app.settings.value.appearance = dark ? .dark : .light
         app.loadDemo(phase)
         return app
@@ -116,7 +118,7 @@ public enum Snapshot {
     public enum SnapshotError: Error { case cannotDraw }
 }
 
-/// The menu bar popover on a stand-in desktop, as the mockup shows it.
+/// The menu bar popover on a stand-in desktop.
 private struct MenuBarStage: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -126,7 +128,7 @@ private struct MenuBarStage: View {
                 item { SBIcon(.search, size: 15) }
                 item(on: true) { MenuBarGlyph(size: 14) }
                 item { SBIcon(.sliders, size: 15) }
-                Text("Fri 25 Dec  09:42").padding(.horizontal, 6).monospacedDigit()
+                Text("Sat 26 Dec  09:42").padding(.horizontal, 6).monospacedDigit()
             }
             .font(.sb(12.5, .medium))
             .foregroundStyle(Theme.dark.ink)

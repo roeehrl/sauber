@@ -49,9 +49,9 @@ private struct CLIHarness {
     var complaints: String { err.all.joined(separator: "\n") }
 }
 
-/// The scan result the mockups show, written out here so that these tests do not depend on
+/// A sample scan result, written out here so that these tests do not depend on
 /// the words of any section's own sample data.
-func mockupScanResult() -> ScanResult {
+func sampleScanResult() -> ScanResult {
     func section(
         _ id: SectionID, found: Int64 = 0, safe: Int64 = 0, review: Int64 = 0, items: Int, _ headline: String,
         _ attention: Attention? = nil
@@ -62,7 +62,7 @@ func mockupScanResult() -> ScanResult {
             headline: headline, attention: attention)
     }
     return ScanResult(
-        version: "1.4.2", date: Date(timeIntervalSince1970: 1_798_191_720), seconds: 38, volume: .demo,
+        version: "1.4.2", date: Date(timeIntervalSince1970: 1_798_191_720), seconds: 38, volume: .developerDemo,
         sections: [
             section(.systemJunk, found: 18_600_000_000, safe: 18_600_000_000, items: 2_163,
                     "Logs, app caches, browser caches, updater leftovers"),
@@ -77,9 +77,9 @@ func mockupScanResult() -> ScanResult {
         ])
 }
 
-private func demoResult() -> ScanResult { mockupScanResult() }
+private func demoResult() -> ScanResult { sampleScanResult() }
 
-/// The mockup's result with a clean of the test's own making, run by the real engine.
+/// The sample result with a clean of the test's own making, run by the real engine.
 private func outcome(_ context: AppContext, _ requests: [CleanRequest]) -> ScanOutcome {
     ScanOutcome(result: demoResult(), cleaners: [SectionCleaner { dryRun, logTitle in
         await context.engine.run(requests, dryRun: dryRun, logTitle: logTitle)
@@ -235,10 +235,10 @@ private func fillWithJunk(_ fx: MenuBarTestHome) throws {
         #expect(none.result.sections.isEmpty)
     }
 
-    @Test func inTheDemoTheScanIsTheMockups() async {
+    @Test func inTheDemoTheScanIsTheSampleData() async {
         let outcome = await SectionScan.run(context: .demo())
-        #expect(outcome.result.safeBytes == 183_300_000_000)
-        #expect(outcome.result.reviewBytes == 125_500_000_000)
+        #expect(outcome.result.safeBytes == 28_400_000_000)
+        #expect(outcome.result.reviewBytes == 24_600_000_000)
         #expect(outcome.result.volume == .demo)
     }
 
@@ -554,7 +554,7 @@ private func fillWithJunk(_ fx: MenuBarTestHome) throws {
         #expect(await context.log.entries().isEmpty)
         #expect(ScheduledScanRecord.read(context) == nil)
         #expect(!FileManager.default.fileExists(atPath: ScheduledScanRecord.file(context).path))
-        #expect(h.printed.contains("183.3 GB is safe to clear"))
+        #expect(h.printed.contains("28.4 GB is safe to clear"))
     }
 
     @Test(.timeLimit(.minutes(5))) func aNotificationCentreThatNeverAnswersDoesNotHoldTheScanUp() async {

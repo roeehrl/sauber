@@ -43,9 +43,13 @@ public struct VolumeInfo: Sendable, Codable, Equatable {
     private static let unnamed = "Macintosh HD"
 
     public static func startup(_ env: SystemEnvironment) -> VolumeInfo {
-        env.isDemo ? .demo : of(env.home)
+        env.isDemo ? .demo(env) : of(env.home)
     }
 
-    /// The disk in the mockups.
-    public static let demo = VolumeInfo(name: "Macintosh HD", totalBytes: 994_700_000_000, freeBytes: 194_800_000_000)
+    /// The disk of the sample data: a full one, as most people meet Sauber with.
+    public static let demo = VolumeInfo(name: "Macintosh HD", totalBytes: 494_400_000_000, freeBytes: 41_200_000_000)
+    /// The disk of the sample Mac with development tools.
+    public static let developerDemo = VolumeInfo(name: "Macintosh HD", totalBytes: 994_700_000_000, freeBytes: 194_800_000_000)
+
+    static func demo(_ env: SystemEnvironment) -> VolumeInfo { env.isDeveloperDemo ? developerDemo : demo }
 }

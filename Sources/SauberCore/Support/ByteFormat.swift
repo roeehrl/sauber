@@ -32,7 +32,7 @@ public enum ByteFormat {
         return number(Double(max(bytes, 0)) / (step * step * step), decimals: 1)
     }
 
-    /// Whole gigabytes, rounded, for the tile map (1 tile = 1 GB).
+    /// Whole gigabytes, rounded, for the tile map.
     public static func wholeGigabytes(_ bytes: Int64, units: ByteUnits = .decimal) -> Int {
         let step: Double = units == .decimal ? 1000 : 1024
         return Int((Double(max(bytes, 0)) / (step * step * step)).rounded())

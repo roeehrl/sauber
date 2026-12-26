@@ -57,14 +57,19 @@ build_app() {
   scripts/build-app.sh
 }
 
-# There is one screen per mockup, except Identity (the icon and the colours). A picture is
-# good when it has the mockup's shape and is not a flat colour: real ones take 0.1 bytes or
-# more per pixel, a flat one 0.02.
+# Every screen the app draws (Sources/SauberUI/Snapshot). A picture is good when it has the
+# right size and is not a flat colour: real ones take 0.1 bytes or more per pixel, a flat
+# one 0.02.
+SCREENS=(
+  Main Ready Scanning Done SystemJunk Developer LargeFiles Duplicates Applications Startup
+  Maintenance DiskMap Protection Onboarding Light MenuBar Settings Agents Updates
+  UpdateInstalling UpdateDone
+)
+
 check_screens() {
-  local folder="$1" mockup name file width height bytes bad=0 count=0
-  for mockup in design/mockups/screens/*.png; do
-    name="$(basename "$mockup")"
-    [ "$name" = Identity.png ] && continue
+  local folder="$1" screen name file width height bytes bad=0 count=0
+  for screen in "${SCREENS[@]}"; do
+    name="$screen.png"
     file="$folder/$name"
     count=$((count + 1))
     if [ ! -s "$file" ]; then
@@ -79,8 +84,9 @@ check_screens() {
     case "$name:${width}x${height}" in
       MenuBar.png:440x658 | MenuBar.png:880x1316) ;;
       Settings.png:780x664 | Settings.png:1560x1328) ;;
+      Agents.png:780x664 | Agents.png:1560x1328) ;;
       Update*.png:780x664 | Update*.png:1560x1328) ;;
-      MenuBar.png:* | Settings.png:* | Update*.png:*) echo "error: $name has the wrong size"; bad=1 ;;
+      MenuBar.png:* | Settings.png:* | Agents.png:* | Update*.png:*) echo "error: $name has the wrong size"; bad=1 ;;
       *:1280x820 | *:2560x1640) ;;
       *) echo "error: $name has the wrong size"; bad=1 ;;
     esac

@@ -27,8 +27,17 @@ public struct TileSegment: Sendable, Equatable {
     }
 }
 
-/// The disk drawn as tiles, one per gigabyte, filled column by column.
+/// The disk drawn as tiles, filled column by column.
 public nonisolated enum TileLayout {
+    /// How many gigabytes one tile stands for. A 1 TB disk has one tile per gigabyte; smaller
+    /// and larger disks get smaller and larger tiles, so that the map is about as wide on
+    /// every Mac.
+    public static func gigabytesPerTile(totalGigabytes: Double) -> Double {
+        var tile = 0.25
+        while totalGigabytes / tile > 1400 { tile *= 2 }
+        return tile
+    }
+
     /// Rounds four sizes to whole tiles that add up to `total`, giving the rounding
     /// remainder to the largest part so no state disappears or appears from rounding.
     public static func tiles(for parts: [Double], total: Int) -> [Int] {
@@ -214,7 +223,7 @@ public struct Legend: View {
     let items: [LegendItem]
     let note: String
 
-    public init(_ items: [LegendItem], note: String = "1 tile = 1 GB") {
+    public init(_ items: [LegendItem], note: String) {
         self.items = items
         self.note = note
     }

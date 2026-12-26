@@ -10,7 +10,7 @@ public struct UpdatesPane: View {
     public init() {}
 
     public var body: some View {
-        // As the mockups show it, everything fits the Settings window. With an error line
+        // Everything fits the Settings window. With an error line
         // and the token row on top of that it may not: then the pane scrolls.
         ViewThatFits(in: .vertical) {
             content
@@ -334,7 +334,7 @@ private struct UpdateChecksGroup: View {
         return VStack(spacing: 0) {
             if !first { Hairline() }
             HStack(spacing: 10) {
-                // The mockup's key lies on its side, with the bow at the bottom left.
+                // The key lies on its side, with the bow at the bottom left.
                 SBIcon(icon, size: 16).foregroundStyle(t.ink3)
                     .rotationEffect(.degrees(icon == .key ? -135 : 0))
                 Text(UpdateCLI.name(step)).font(.sb(13, .medium)).lineLimit(1)

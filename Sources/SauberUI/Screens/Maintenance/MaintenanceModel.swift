@@ -82,7 +82,7 @@ public final class MaintenanceModel: SectionModel {
     }
 
     public func loadDemo() {
-        report = .demo()
+        report = context.env.isDeveloperDemo ? .demo(safeBytes: 193_100_000_000) : .demo()
         running = []
         problems = [:]
         helperProblem = nil

@@ -20,7 +20,7 @@ public struct DeveloperScanner: Sendable {
     /// Reads the disk and reports. Changes nothing. `progress` is told what is being
     /// looked at, as a path or a command.
     public func scan(progress: @escaping @Sendable (String) -> Void = { _ in }) async -> DeveloperReport {
-        guard !context.isDemo else { return .demo() }
+        guard !context.isDemo else { return context.env.isDeveloperDemo ? .demo() : DeveloperReport(groups: [], scope: .staleOnly) }
         let settings = context.settings.value
         let running = await runningCommands()
 

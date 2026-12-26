@@ -63,7 +63,7 @@ public enum LaunchctlOutput {
     ///     services = {
     ///            79372      -     actions.runner.example
     ///                0      0     com.google.GoogleUpdater.wake
-    ///            40463    -15     com.seatwatch.app
+    ///            40463    -15     com.fieldnotes.app
     ///     }
     ///
     /// The first column is the process (0 when it is not running), the second the status it

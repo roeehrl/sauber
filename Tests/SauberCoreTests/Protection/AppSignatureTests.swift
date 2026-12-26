@@ -31,7 +31,7 @@ import Testing
         #expect(signatures.first { $0.name == "App07" }?.kind == .unsigned)
     }
 
-    @Test func addsUpAsTheMockupSaysIt() {
+    @Test func addsUpInWords() {
         var apps = (1...61).map { AppSignature(path: "/Applications/N\($0).app", name: "N\($0)", kind: $0 % 3 == 0 ? .appStore : .notarized) }
         apps += (1...3).map { AppSignature(path: "/Applications/D\($0).app", name: "D\($0)", kind: .developer) }
         let summary = SignatureSummary.summarize(apps)

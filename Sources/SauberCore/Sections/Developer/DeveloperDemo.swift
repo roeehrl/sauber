@@ -1,7 +1,7 @@
 import Foundation
 
 public extension DeveloperReport {
-    /// The figures in the mockups: 267.8 GB found in five areas, 164.7 GB of it selected,
+    /// The sample figures: 267.8 GB found in five areas, 164.7 GB of it selected,
     /// 961 items.
     static func demo() -> DeveloperReport {
         let home = URL(fileURLWithPath: "/Users/you")

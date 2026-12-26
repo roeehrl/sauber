@@ -1,0 +1,23 @@
+name: Something is wrong
+description: Sauber shows, clears or leaves alone the wrong thing
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: A picture of the window helps. Cover names and folders you do not want to share.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      placeholder: "1. Open Duplicates\n2. Click ..."
+  - type: input
+    id: versions
+    attributes:
+      label: macOS and Sauber versions
+      placeholder: "macOS 27.1, Sauber 0.1.0"
+    validations:
+      required: true

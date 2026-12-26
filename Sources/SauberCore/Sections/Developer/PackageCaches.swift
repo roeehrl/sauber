@@ -22,7 +22,7 @@ struct PackageCacheRule: Sendable {
     var why: String
     var whatHappens: String
 
-    /// The caches Sauber knows, in the order the mockup lists them. The rows end up
+    /// The caches Sauber knows, in the order the screen lists them. The rows end up
     /// biggest first.
     static let all: [PackageCacheRule] = [
         PackageCacheRule(

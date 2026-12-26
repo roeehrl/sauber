@@ -35,7 +35,7 @@ nonisolated enum AppsFormat {
         return f.string(from: date)
     }
 
-    /// The size column: gigabytes with one decimal as the mockup has them ("0.9 GB"), and
+    /// The size column: gigabytes with one decimal in every row ("0.9 GB"), and
     /// megabytes below that, where "0.0 GB" would say nothing.
     static func columnSize(_ bytes: Int64, _ units: ByteUnits) -> String {
         let step: Double = units == .decimal ? 1000 : 1024
