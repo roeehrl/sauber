@@ -41,7 +41,7 @@ else
 fi
 
 if want stills || want cards; then
-  "$SAUBER" --snapshot "$OUT/screens" Main Light Done Why LargeFiles DiskMap Applications Startup Duplicates Developer
+  "$SAUBER" --snapshot "$OUT/screens" Main Light Done Why LargeFiles DiskMap Applications Startup Duplicates Developer AgentAtWork
 fi
 
 if want stills; then
@@ -61,6 +61,7 @@ applications Applications dark
 startup Startup dark
 duplicates Duplicates dark
 developer Developer dark
+agent AgentAtWork dark
 LIST
   # For phones, where the words in a whole window cannot be read.
   "$COMPOSE" crop "$OUT/screens/Main.png" "$OUT/site/overview-close.png" 256 52 1008 470 2016
