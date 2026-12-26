@@ -70,7 +70,7 @@ public final class StartupModel: SectionModel {
     public var newStartupItemNames: [String] { (report?.items ?? []).filter(\.isNew).map(\.name) }
 
     public func scan() async {
-        phase = .scanning("Startup items")
+        phase = .scanning(L("Startup items"))
         let scanner = StartupScanner(context: context)
         let found = await scanner.scan { [weak self] text in
             Task { @MainActor in self?.scanning(text) }
@@ -162,7 +162,7 @@ public final class StartupModel: SectionModel {
         notice = nil
         if context.isDemo {
             report?.remove(item.id)
-            notice = "\(current.name) was stopped and its file moved to the Trash."
+            notice = L("\(current.name) was stopped and its file moved to the Trash.")
             return .removed
         }
         busyID = item.id
@@ -181,7 +181,7 @@ public final class StartupModel: SectionModel {
         case .removed:
             report?.remove(item.id)
             if selectedID == item.id { selectedID = nil }
-            notice = "\(item.name) was stopped and its file moved to the Trash."
+            notice = L("\(item.name) was stopped and its file moved to the Trash.")
         case .needsSystemSettings(let what):
             notice = what
         case .refused(let why), .failed(let why):
@@ -194,7 +194,7 @@ public final class StartupModel: SectionModel {
         guard !context.isDemo, let path = item.path else { return }
         let url = URL(fileURLWithPath: path)
         guard FileManager.default.fileExists(atPath: url.path) else {
-            notice = "\(item.displayPath) is no longer there. Scan again."
+            notice = L("\(item.displayPath) is no longer there. Scan again.")
             return
         }
         NSWorkspace.shared.activateFileViewerSelecting([url])
@@ -274,7 +274,7 @@ public final class StartupModel: SectionModel {
             selectedID = item.id
             notice = nil
         } else {
-            notice = "Nothing with the label \(label) starts on its own here."
+            notice = L("Nothing with the label \(label) starts on its own here.")
         }
     }
 }

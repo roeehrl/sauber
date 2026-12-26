@@ -10,7 +10,7 @@ struct PutBackButton: View {
         let model = app.putBack
         Group {
             if !model.items.isEmpty {
-                SBButton("Put Back…", size: .large, icon: .undo) { model.isShowing = true }
+                SBButton(L("Put Back…"), size: .large, icon: .undo) { model.isShowing = true }
             }
         }
         .task(id: app.busyWork == nil) { await model.refresh() }
@@ -43,11 +43,11 @@ struct PutBackSheet: View {
                     SBTable(
                         columns: [
                             SBColumn("", width: 0.06) { (item: TrashedItem) in
-                                SBCheckbox(CheckState(chosen.contains(item.id)), label: "Put back \(name(item))") { toggle(item) }
+                                SBCheckbox(CheckState(chosen.contains(item.id)), label: L("Put back \(name(item))")) { toggle(item) }
                             },
-                            SBColumn("Name", width: 0.58) { item in TwoLine(name(item), folder(item)) },
-                            SBColumn("Removed", width: 0.2) { item in Num(Fmt.day(item.date)) },
-                            SBColumn("Size", width: 0.16, alignment: .trailing) { item in Num(app.units == .decimal ? Fmt.size(item.bytes) : Fmt.size(item.bytes, .binary)) },
+                            SBColumn(L("Name"), width: 0.58) { item in TwoLine(name(item), folder(item)) },
+                            SBColumn(L("Removed"), width: 0.2) { item in Num(Fmt.day(item.date)) },
+                            SBColumn(L("Size"), width: 0.16, alignment: .trailing) { item in Num(app.units == .decimal ? Fmt.size(item.bytes) : Fmt.size(item.bytes, .binary)) },
                         ],
                         rows: model.items, onSelect: toggle)
                 }
@@ -56,8 +56,8 @@ struct PutBackSheet: View {
             if let problem = model.problem { SettingsProblemLine(text: problem) }
             HStack(spacing: 8) {
                 Spacer(minLength: 0)
-                SBButton("Close") { model.isShowing = false }.keyboardShortcut(.cancelAction)
-                SBButton(chosen.isEmpty ? "Put Back" : "Put Back \(chosen.count)", kind: .primary) {
+                SBButton(L("Close")) { model.isShowing = false }.keyboardShortcut(.cancelAction)
+                SBButton(chosen.isEmpty ? L("Put Back") : L("Put Back \(chosen.count)"), kind: .primary) {
                     Task {
                         await model.putBack(chosen)
                         chosen = []

@@ -17,8 +17,8 @@ public struct LargeFilesScreen: View {
         let model = app.largeFiles
         @Bindable var filters = model
         ScreenScaffold(SectionID.largeFiles.title, tools: {
-            SBSearchField($filters.query, placeholder: "Search files")
-            SBButton("Rescan", icon: .refresh) { Task { await model.scan() } }
+            SBSearchField($filters.query, placeholder: L("Search files"))
+            SBButton(L("Rescan"), icon: .refresh) { Task { await model.scan() } }
                 .disabled(model.phase.isScanning || model.isCleaning)
         }) {
             SummaryLine(model.summaryFigure, model.summaryText)
@@ -45,18 +45,18 @@ public struct LargeFilesScreen: View {
     private func list(_ model: LargeFilesModel) -> some View {
         if model.report == nil {
             if model.phase.isScanning {
-                SectionMessage("Looking for large files", scanningText(model), icon: .archive, busy: true)
+                SectionMessage(L("Looking for large files"), scanningText(model), icon: .archive, busy: true)
             } else {
                 SectionMessage(
-                    "Not scanned yet", "A scan lists big files you have not opened in a long time. It only reads.",
+                    L("Not scanned yet"), L("A scan lists big files you have not opened in a long time. It only reads."),
                     icon: .archive
                 ) {
-                    SBButton("Scan", icon: .search) { Task { await model.scan() } }
+                    SBButton(L("Scan"), icon: .search) { Task { await model.scan() } }
                 }
             }
         } else if model.files.isEmpty {
             VStack(spacing: 0) {
-                SectionMessage("Nothing to list", model.summaryText, icon: .check)
+                SectionMessage(L("Nothing to list"), model.summaryText, icon: .check)
                 UnreadableNote(folders: model.report?.unreadable ?? [])
             }
         } else {
@@ -72,15 +72,15 @@ public struct LargeFilesScreen: View {
 
     private func scanningText(_ model: LargeFilesModel) -> String {
         if case .scanning(let what) = model.phase, !what.isEmpty { return what }
-        return "Sauber only reads during a scan."
+        return L("Sauber only reads during a scan.")
     }
 
     private func filterBar(_ model: LargeFilesModel) -> some View {
         @Bindable var filters = model
         return HStack(spacing: 8) {
-            SBMenuButton(model.sizeOptions, selection: $filters.sizeFloor, label: "Smallest size")
-            SBMenuButton(model.ageOptions, selection: $filters.ageFloorDays, label: "Time since last opened")
-            SBMenuButton(model.kindOptions, selection: $filters.kindFilter, label: "Kind of file")
+            SBMenuButton(model.sizeOptions, selection: $filters.sizeFloor, label: L("Smallest size"))
+            SBMenuButton(model.ageOptions, selection: $filters.ageFloorDays, label: L("Time since last opened"))
+            SBMenuButton(model.kindOptions, selection: $filters.kindFilter, label: L("Kind of file"))
             Spacer(minLength: 0)
             if model.phase.isScanning { Spinner(size: 14) }
             Text(model.countLine).font(.sb(12)).foregroundStyle(t.ink3).tabular().lineLimit(1)
@@ -94,19 +94,19 @@ public struct LargeFilesScreen: View {
         let rows = model.visibleFiles
         let focused = model.focusedFile?.id
         if rows.isEmpty {
-            SectionMessage("No file matches", "Loosen the filters or clear the search to see the rest.", icon: .filter)
+            SectionMessage(L("No file matches"), L("Loosen the filters or clear the search to see the rest."), icon: .filter)
         } else {
             SBTable(
                 columns: [
                     SBColumn("", width: 0.06) { (file: LargeFile) in
-                        SBCheckbox(CheckState(model.isSelected(file)), label: "Select \(file.name)") { model.toggle(file) }
+                        SBCheckbox(CheckState(model.isSelected(file)), label: L("Select \(file.name)")) { model.toggle(file) }
                     },
-                    SBColumn("Name", width: 0.44) { file in TwoLine(file.name, file.folder) },
-                    SBColumn("Kind", width: 0.17) { file in Num(file.kindTitle).minimumScaleFactor(0.75) },
+                    SBColumn(L("Name"), width: 0.44) { file in TwoLine(file.name, file.folder) },
+                    SBColumn(L("Kind"), width: 0.17) { file in Num(file.kindTitle).minimumScaleFactor(0.75) },
                     // In the smallest window a date is a few points wider than its column, and may
                     // use the free space beside the size.
-                    SBColumn("Last opened", width: 0.18) { file in Num(FileDate.day(file.lastOpened)).fixedSize() },
-                    SBColumn("Size", width: 0.15, alignment: .trailing) { file in
+                    SBColumn(L("Last opened"), width: 0.18) { file in Num(FileDate.day(file.lastOpened)).fixedSize() },
+                    SBColumn(L("Size"), width: 0.15, alignment: .trailing) { file in
                         Num(app.size(file.bytes), strong: file.id == focused)
                     },
                 ],
@@ -131,18 +131,18 @@ public struct LargeFilesScreen: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 FactList(facts(file))
                 Hairline()
-                NoteBlock("Sauber's read", file.read)
+                NoteBlock(L("Sauber's read"), file.read)
             } else {
-                FilePreviewWell(kind: .other, caption: "No file selected", url: nil)
+                FilePreviewWell(kind: .other, caption: L("No file selected"), url: nil)
                 Text("Select a file to see what Sauber knows about it.")
                     .font(.sb(12.5)).foregroundStyle(t.ink3).fixedSize(horizontal: false, vertical: true)
             }
         } actions: {
-            FitButton("Quick Look", icon: .eye) {
+            FitButton(L("Quick Look"), icon: .eye) {
                 if live, let file { quickLook = file.url }
             }
             .disabled(file == nil)
-            FitButton("Reveal", icon: .reveal) {
+            FitButton(L("Reveal"), icon: .reveal) {
                 if live, let file { NSWorkspace.shared.activateFileViewerSelecting([file.url]) }
             }
             .disabled(file == nil)
@@ -151,11 +151,11 @@ public struct LargeFilesScreen: View {
 
     private func facts(_ file: LargeFile) -> [(String, String)] {
         var pairs = [
-            ("Size", app.size(file.bytes)),
-            ("Created", FileDate.day(file.created)),
-            ("Last opened", FileDate.day(file.lastOpened)),
+            (L("Size"), app.size(file.bytes)),
+            (L("Created"), FileDate.day(file.created)),
+            (L("Last opened"), FileDate.day(file.lastOpened)),
         ]
-        if let from = file.downloadedFrom { pairs.append(("Downloaded from", from)) }
+        if let from = file.downloadedFrom { pairs.append((L("Downloaded from"), from)) }
         return pairs
     }
 }

@@ -78,14 +78,14 @@ public final class AccessModel {
         guard chosen.standardizedFileURL.path == home.standardizedFileURL.path
             || home.standardizedFileURL.path.hasPrefix(chosen.standardizedFileURL.path == "/" ? "/" : chosen.standardizedFileURL.path + "/")
         else {
-            folderError = "That is not your home folder. Choose \(context.env.display(home)), the folder with your name."
+            folderError = L("That is not your home folder. Choose \(context.env.display(home)), the folder with your name.")
             return
         }
         do {
             try context.folders.grant(chosen)
             folderError = nil
         } catch {
-            folderError = "macOS did not let Sauber into that folder. \(Self.words(error))"
+            folderError = L("macOS did not let Sauber into that folder. \(Self.words(error))")
         }
         probe()
     }
@@ -97,8 +97,8 @@ public final class AccessModel {
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = false
-        panel.prompt = "Let Sauber In"
-        panel.message = "Your home folder is already selected. Click Let Sauber In."
+        panel.prompt = L("Let Sauber In")
+        panel.message = L("Your home folder is already selected. Click Let Sauber In.")
         return panel.runModal() == .OK ? panel.url : nil
     }
 
@@ -126,7 +126,7 @@ public final class AccessModel {
         do {
             try await context.helper.install()
         } catch {
-            helperError = "The helper tool was not installed. \(Self.words(error))"
+            helperError = L("The helper tool was not installed. \(Self.words(error))")
         }
         let status = await context.helper.status()
         helper = status
@@ -149,7 +149,7 @@ public final class AccessModel {
         do {
             try await context.helper.uninstall()
         } catch {
-            helperError = "The helper tool was not removed. \(Self.words(error))"
+            helperError = L("The helper tool was not removed. \(Self.words(error))")
         }
         helper = await context.helper.status()
         helperIsBusy = false

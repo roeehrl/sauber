@@ -22,13 +22,13 @@ public struct MaintenanceScreen: View {
                 // left of this screen is the record of what Sauber removed.
                 let rows = model.report?.activity ?? []
                 SummaryLine(
-                    rows.isEmpty ? "Nothing yet" : Fmt.count(rows.count, "entry", "entries"),
-                    "Everything Sauber removes is written down here, with each path and its size.")
+                    rows.isEmpty ? L("Nothing yet") : L("\(rows.count) entries"),
+                    L("Everything Sauber removes is written down here, with each path and its size."))
                 ActivityPanel(
                     rows: Array(rows.prefix(14)),
                     retentionDays: model.report?.logRetentionDays ?? app.settings.value.logRetentionDays)
                     .frame(maxHeight: .infinity, alignment: .top)
-                FooterBar("What went to the Trash can be put back from Large & Old Files, Duplicates and Applications.")
+                FooterBar(L("What went to the Trash can be put back from Large & Old Files, Duplicates and Applications."))
             } else {
             SummaryLine(model.figure, MaintenanceReport.summaryText)
             HStack(alignment: .top, spacing: 14) {
@@ -178,19 +178,19 @@ private struct TaskRow: View {
     private var noteText: String {
         guard lacksHelper else { return task.meta }
         switch helper {
-        case .notInstalled: return "Needs the helper tool"
-        case .needsApproval: return "Waiting to be allowed"
-        case .unavailable, .installed: return "No helper in this copy"
+        case .notInstalled: return L("Needs the helper tool")
+        case .needsApproval: return L("Waiting to be allowed")
+        case .unavailable, .installed: return L("No helper in this copy")
         }
     }
 
     @ViewBuilder private var button: some View {
         if lacksHelper, helper == .notInstalled {
-            SBButton("Install", icon: .lock, action: getHelper).disabled(!isReady)
+            SBButton(L("Install"), icon: .lock, action: getHelper).disabled(!isReady)
         } else if lacksHelper, helper == .needsApproval {
-            SBButton("Allow", icon: .lock, action: getHelper).disabled(!isReady)
+            SBButton(L("Allow"), icon: .lock, action: getHelper).disabled(!isReady)
         } else {
-            SBButton("Run", kind: task.highlighted && !lacksHelper ? .accentGhost : .glass, icon: .play, action: run)
+            SBButton(L("Run"), kind: task.highlighted && !lacksHelper ? .accentGhost : .glass, icon: .play, action: run)
                 .disabled(lacksHelper || isRunning || !isReady)
                 .accessibilityLabel("Run \(task.title)")
         }
@@ -225,8 +225,8 @@ private struct ActivityPanel: View {
         Panel {
             VStack(spacing: 0) {
                 PanelHeader(
-                    "Recent activity", icon: .doc,
-                    trailing: "Kept for \(retentionDays) \(retentionDays == 1 ? "day" : "days")")
+                    L("Recent activity"), icon: .doc,
+                    trailing: L("Kept for \(retentionDays) days"))
                 Hairline()
                 if rows.isEmpty {
                     Text("Nothing yet. Scans, cleans and maintenance tasks are listed here as they happen.")
@@ -245,9 +245,9 @@ private struct ActivityPanel: View {
 
     private var columns: [SBColumn<MaintenanceActivity>] {
         [
-            SBColumn("When", width: 0.20) { Num($0.when ?? Fmt.dayAndTime($0.date)) },
-            SBColumn("What", width: 0.36) { Text($0.what).font(.sb(12.5, .medium)).lineLimit(1) },
-            SBColumn("Result", width: 0.44, alignment: .trailing) { Num($0.result) },
+            SBColumn(L("When"), width: 0.20) { Num($0.when ?? Fmt.dayAndTime($0.date)) },
+            SBColumn(L("What"), width: 0.36) { Text($0.what).font(.sb(12.5, .medium)).lineLimit(1) },
+            SBColumn(L("Result"), width: 0.44, alignment: .trailing) { Num($0.result) },
         ]
     }
 }
@@ -264,30 +264,30 @@ private struct RoutinePanel: View {
         let settings = app.settings
         Panel {
             VStack(spacing: 0) {
-                PanelHeader("Routine", icon: .calendar)
-                SettingRow("Scan every week", ScheduledScan.summary(settings.value)) {
+                PanelHeader(L("Routine"), icon: .calendar)
+                SettingRow(L("Scan every week"), ScheduledScan.summary(settings.value)) {
                     SBSwitch(
                         Binding(get: { settings.value.weeklyScan }, set: { change(\.weeklyScan, to: $0) }),
-                        label: "Scan every week")
+                        label: L("Scan every week"))
                 }
                 SettingRow(
-                    "After a scheduled scan",
-                    settings.value.afterScheduledScan == .cleanSafe ? "Clears only what is safe to clear" : nil
+                    L("After a scheduled scan"),
+                    settings.value.afterScheduledScan == .cleanSafe ? L("Clears only what is safe to clear") : nil
                 ) {
                     SBMenuButton(
-                        [(id: SauberSettings.AfterScheduledScan.reportOnly, title: "Report only"),
-                         (id: SauberSettings.AfterScheduledScan.cleanSafe, title: "Clean up")],
+                        [(id: SauberSettings.AfterScheduledScan.reportOnly, title: L("Report only")),
+                         (id: SauberSettings.AfterScheduledScan.cleanSafe, title: L("Clean up"))],
                         selection: Binding(
                             get: { settings.value.afterScheduledScan },
                             set: { change(\.afterScheduledScan, to: $0) }),
-                        label: "After a scheduled scan")
+                        label: L("After a scheduled scan"))
                 }
-                SettingRow("Warn when free space is low", lowSpaceNote) {
+                SettingRow(L("Warn when free space is low"), lowSpaceNote) {
                     SBSwitch(
                         Binding(
                             get: { settings.value.warnWhenSpaceIsLow },
                             set: { change(\.warnWhenSpaceIsLow, to: $0) }),
-                        label: "Warn when free space is low")
+                        label: L("Warn when free space is low"))
                 }
                 if let problem = [app.settingsActions.scheduleProblem, app.maintenance.scheduleProblem ?? ""].first(where: { !$0.isEmpty }) {
                     Hairline()
@@ -303,7 +303,7 @@ private struct RoutinePanel: View {
 
     /// The level below which Sauber warns, in words.
     private var lowSpaceNote: String {
-        return "Below \(Fmt.size(app.settings.value.lowSpaceBytes, app.units)) free"
+        return L("Below \(Fmt.size(app.settings.value.lowSpaceBytes, app.units)) free")
     }
 
     private func change<Value: Sendable>(_ setting: WritableKeyPath<SauberSettings, Value> & Sendable, to new: Value) {
@@ -400,35 +400,35 @@ private struct HelperPanel: View {
 
     @ViewBuilder private func pill(_ status: HelperStatus) -> some View {
         switch status {
-        case .installed: Pill("Installed", tone: .accent, icon: .check)
-        case .needsApproval: Pill("Waiting for you", tone: .amber)
-        case .notInstalled: Pill("Not installed")
-        case .unavailable: Pill("Not available")
+        case .installed: Pill(L("Installed"), tone: .accent, icon: .check)
+        case .needsApproval: Pill(L("Waiting for you"), tone: .amber)
+        case .notInstalled: Pill(L("Not installed"))
+        case .unavailable: Pill(L("Not available"))
         }
     }
 
     private func explanation(_ status: HelperStatus) -> String {
         switch status {
         case .installed, .notInstalled:
-            "Tasks marked with a lock change system settings, so they run through a small helper that asks for your password once. It does nothing unless Sauber asks."
+            L("Tasks marked with a lock change system settings, so they run through a small helper that asks for your password once. It does nothing unless Sauber asks.")
         case .needsApproval:
-            "The helper is installed and waits to be allowed. Turn Sauber on under Login Items in System Settings, then come back."
+            L("The helper is installed and waits to be allowed. Turn Sauber on under Login Items in System Settings, then come back.")
         case .unavailable:
-            "Tasks marked with a lock change system settings and need a small helper. This copy of Sauber has none: only a copy signed by its developer can install it."
+            L("Tasks marked with a lock change system settings and need a small helper. This copy of Sauber has none: only a copy signed by its developer can install it.")
         }
     }
 
     @ViewBuilder private func buttons(_ model: MaintenanceModel) -> some View {
         switch model.helper {
         case .installed:
-            SBButton("Remove", kind: .ghost, size: .small) { Task { await model.removeHelper() } }
+            SBButton(L("Remove"), kind: .ghost, size: .small) { Task { await model.removeHelper() } }
                 .accessibilityLabel("Remove the helper tool")
         case .needsApproval:
-            SBButton("Open Login Items", size: .small) { Task { await model.installHelper() } }
-            SBButton("Remove", kind: .ghost, size: .small) { Task { await model.removeHelper() } }
+            SBButton(L("Open Login Items"), size: .small) { Task { await model.installHelper() } }
+            SBButton(L("Remove"), kind: .ghost, size: .small) { Task { await model.removeHelper() } }
                 .accessibilityLabel("Remove the helper tool")
         case .notInstalled:
-            SBButton("Install", size: .small, icon: .lock) { Task { await model.installHelper() } }
+            SBButton(L("Install"), size: .small, icon: .lock) { Task { await model.installHelper() } }
                 .accessibilityLabel("Install the helper tool")
         case .unavailable:
             EmptyView()

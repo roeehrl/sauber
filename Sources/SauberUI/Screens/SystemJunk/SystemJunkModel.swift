@@ -314,10 +314,10 @@ public final class SystemJunkModel: CleaningSectionModel {
         let failed = lastClean.outcomes.filter { !$0.failures.isEmpty }.count
         var parts: [String] = []
         if let first = skipped.first {
-            parts.append(skipped.count == 1 ? "1 item was skipped: \(first)." : "\(ByteFormat.count(skipped.count)) items were skipped: \(first), and more.")
+            parts.append(L("\(skipped.count) items were skipped: \(first), and more."))
         }
         if failed > 0 {
-            parts.append(failed == 1 ? "1 item could not be removed completely." : "\(ByteFormat.count(failed)) items could not be removed completely.")
+            parts.append(L("\(failed) items could not be removed completely."))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
