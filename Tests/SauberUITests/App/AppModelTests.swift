@@ -87,4 +87,11 @@ import Testing
         let app = AppModel(context: .demo())
         #expect(app.sections.map(\.section) == SectionID.allCases.filter { $0 != .overview })
     }
+
+    /// The pictures must look the same on every Mac, and show nobody else's logo.
+    @Test func theSampleAppsHaveLetteredTilesOnly() {
+        let app = AppModel(context: .demo())
+        app.loadDemo(.results)
+        #expect(app.applications.apps.allSatisfy { app.applications.icon(for: $0) == nil })
+    }
 }

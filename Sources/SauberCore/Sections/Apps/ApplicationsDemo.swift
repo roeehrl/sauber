@@ -59,17 +59,17 @@ extension ApplicationsReport {
                 channel: channel, action: action))
         }
 
-        let iMovieParts = [
-            AppPart(id: "bundle", kind: .bundle, title: "iMovie.app", evidence: "/Applications",
-                    paths: [appURL("iMovie")], bytes: 3_800_000_000, selected: true),
-            AppPart(id: "container", kind: .container, title: "App data", evidence: "~/Library/Containers/com.apple.iMovieApp",
-                    paths: [library("Containers/com.apple.iMovieApp")], bytes: 412_000_000, selected: true),
-            AppPart(id: "caches", kind: .caches, title: "Caches", evidence: "~/Library/Caches/com.apple.iMovieApp",
-                    paths: [library("Caches/com.apple.iMovieApp")], bytes: 96_000_000, selected: true),
+        let reelParts = [
+            AppPart(id: "bundle", kind: .bundle, title: "Homereel.app", evidence: "/Applications",
+                    paths: [appURL("Homereel")], bytes: 3_800_000_000, selected: true),
+            AppPart(id: "container", kind: .container, title: "App data", evidence: "~/Library/Containers/com.homereel.mac",
+                    paths: [library("Containers/com.homereel.mac")], bytes: 412_000_000, selected: true),
+            AppPart(id: "caches", kind: .caches, title: "Caches", evidence: "~/Library/Caches/com.homereel.mac",
+                    paths: [library("Caches/com.homereel.mac")], bytes: 96_000_000, selected: true),
             AppPart(id: "preferences", kind: .preferences, title: "Preferences", evidence: "~/Library/Preferences",
-                    paths: [library("Preferences/com.apple.iMovieApp.plist")], bytes: 24_000, selected: true),
-            AppPart(id: "yourFiles:/Users/you/Movies/iMovie Library.imovielibrary", kind: .yourFiles, title: "iMovie Library",
-                    evidence: "~/Movies", paths: [home.appendingPathComponent("Movies/iMovie Library.imovielibrary")],
+                    paths: [library("Preferences/com.homereel.mac.plist")], bytes: 24_000, selected: true),
+            AppPart(id: "yourFiles:/Users/you/Movies/Homereel Library", kind: .yourFiles, title: "Homereel Library",
+                    evidence: "~/Movies", paths: [home.appendingPathComponent("Movies/Homereel Library")],
                     bytes: 2_100_000_000, selected: false),
         ]
 
@@ -78,14 +78,14 @@ extension ApplicationsReport {
             app("Tidemark Video", "com.tidemark.video", "7.2", "Tidemark", .direct, 9_850_000_000,
                 opened: ago(hours: 5), installed: ago(months: 20), letters: "Tv",
                 update: update("Tidemark Video", "com.tidemark.video", "7.2", "7.3", .sparkle)),
-            app("iMovie", "com.apple.iMovieApp", "10.5", "Apple", .appStore, 6_408_024_000,
-                opened: ago(months: 14), installed: ago(months: 27), letters: "iM", unused: true, parts: iMovieParts),
+            app("Homereel", "com.homereel.mac", "4.1", "Homereel", .appStore, 6_408_024_000,
+                opened: ago(months: 14), installed: ago(months: 27), letters: "Hr", unused: true, parts: reelParts),
             app("Orchard Quest", "com.mosswood.orchardquest", "2.4", "Mosswood Games", .direct, 5_940_000_000,
                 opened: ago(months: 13), installed: ago(months: 14), letters: "Oq", unused: true),
             app("Pixelbarn", "com.pixelbarn.photo", "3.4", "Pixelbarn", .direct, 3_349_000_000,
                 opened: ago(days: 1), installed: ago(months: 11), letters: "Pb"),
-            app("GarageBand", "com.apple.garageband10", "10.5", "Apple", .appStore, 1_940_000_000,
-                opened: nil, installed: ago(months: 27), letters: "Gb", unused: true),
+            app("Low String Studio", "com.lowstring.studio", "3.2", "Low String", .appStore, 1_940_000_000,
+                opened: nil, installed: ago(months: 27), letters: "Ls", unused: true),
             app("Google Chrome", "com.google.Chrome", "143.0", "Google", .direct, 1_649_000_000,
                 opened: ago(hours: 1), installed: ago(months: 20), letters: "Ch"),
             app("Keynote", "com.apple.iWork.Keynote", "15.1", "Apple", .appStore, 949_000_000,

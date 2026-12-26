@@ -452,25 +452,25 @@ import Testing
         #expect(r.totals.safeBytes == 0)
         #expect(r.headline == "5 updates · 3 not opened in 6 months")
         #expect(r.attention == Attention("5 updates", tone: .neutral))
-        #expect(r.unusedApps.map(\.name) == ["iMovie", "Orchard Quest", "GarageBand"])
+        #expect(r.unusedApps.map(\.name) == ["Homereel", "Orchard Quest", "Low String Studio"])
         #expect(r.updates.count == 5)
         #expect(r.leftovers.count == 5)
         #expect(r.apps.prefix(9).map(\.name) == [
-            "Tidemark Video", "iMovie", "Orchard Quest", "Pixelbarn", "GarageBand", "Google Chrome", "Keynote", "Parley",
+            "Tidemark Video", "Homereel", "Orchard Quest", "Pixelbarn", "Low String Studio", "Google Chrome", "Keynote", "Parley",
             "Lumen Music",
         ])
         #expect(r.apps.prefix(9).map(\.tone) == [0, 1, 2, 3, 0, 1, 2, 3, 0])
 
-        let iMovie = r.apps[1]
-        #expect(iMovie.source == .appStore)
-        #expect(iMovie.parts.map(\.title) == ["iMovie.app", "App data", "Caches", "Preferences", "iMovie Library"])
-        #expect(iMovie.parts.map(\.evidence) == [
-            "/Applications", "~/Library/Containers/com.apple.iMovieApp", "~/Library/Caches/com.apple.iMovieApp",
+        let reel = r.apps[1]
+        #expect(reel.source == .appStore)
+        #expect(reel.parts.map(\.title) == ["Homereel.app", "App data", "Caches", "Preferences", "Homereel Library"])
+        #expect(reel.parts.map(\.evidence) == [
+            "/Applications", "~/Library/Containers/com.homereel.mac", "~/Library/Caches/com.homereel.mac",
             "~/Library/Preferences", "~/Movies",
         ])
-        #expect(iMovie.parts.map { ByteFormat.string($0.bytes) } == ["3.8 GB", "412 MB", "96 MB", "24 KB", "2.1 GB"])
-        #expect(iMovie.parts.map(\.selected) == [true, true, true, true, false])
-        #expect(iMovie.parts.last?.isYourFiles == true)
+        #expect(reel.parts.map { ByteFormat.string($0.bytes) } == ["3.8 GB", "412 MB", "96 MB", "24 KB", "2.1 GB"])
+        #expect(reel.parts.map(\.selected) == [true, true, true, true, false])
+        #expect(reel.parts.last?.isYourFiles == true)
         // The unused apps, as ticked in the picture.
         #expect(ByteFormat.string(r.unusedApps.reduce(0) { $0 + $1.defaultRemovalBytes }) == "12.2 GB")
         // The list is in the order it claims.
@@ -505,15 +505,15 @@ import Testing
 
     @Test func removingAppsAndPartsKeepsTheTotalsRight() {
         let demo = ApplicationsReport.demo()
-        let iMovie = demo.apps[1]
-        let without = demo.removingApps([iMovie.id])
+        let reel = demo.apps[1]
+        let without = demo.removingApps([reel.id])
         #expect(without.apps.count == 57)
-        #expect(without.totals.foundBytes == demo.totals.foundBytes - iMovie.totalBytes)
+        #expect(without.totals.foundBytes == demo.totals.foundBytes - reel.totalBytes)
         #expect(without.headline == "5 updates · 2 not opened in 6 months")
 
-        let reset = demo.removingParts(["container", "caches", "preferences"], of: iMovie.id)
-        let after = reset.app(iMovie.id)
-        #expect(after?.parts.map(\.title) == ["iMovie.app", "iMovie Library"])
+        let reset = demo.removingParts(["container", "caches", "preferences"], of: reel.id)
+        let after = reset.app(reel.id)
+        #expect(after?.parts.map(\.title) == ["Homereel.app", "Homereel Library"])
         #expect(reset.totals.foundBytes == demo.totals.foundBytes - 412_000_000 - 96_000_000 - 24_000)
         #expect(demo.removingLeftovers(["com.skylark.radio"]).leftovers.count == 4)
     }
