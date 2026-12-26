@@ -8,7 +8,8 @@ public struct KeychainError: Error, Sendable, Equatable, CustomStringConvertible
 
     public var description: String {
         let message = SecCopyErrorMessageString(status, nil) as String?
-        return "The Keychain answered: \(message ?? "error \(status)")"
+        let said = message ?? L("error \(String(status))")
+        return L("The Keychain answered: \(said)")
     }
 }
 

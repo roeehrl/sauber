@@ -110,15 +110,15 @@ public enum CodeSignature {
     /// Throws unless the app at `url` has a valid signature, everything inside it included,
     /// that chains to Apple and was made by `team`.
     public static func verify(_ url: URL, team: String) throws {
-        guard isTeamIdentifier(team) else { throw UpdateError.codeSignatureInvalid("\"\(team)\" is not a developer team") }
+        guard isTeamIdentifier(team) else { throw UpdateError.codeSignatureInvalid(L("\"\(team)\" is not a developer team")) }
         var code: SecStaticCode?
         guard SecStaticCodeCreateWithPath(url as CFURL, SecCSFlags(), &code) == errSecSuccess, let code else {
-            throw UpdateError.codeSignatureInvalid("it cannot be read")
+            throw UpdateError.codeSignatureInvalid(L("it cannot be read"))
         }
         var requirement: SecRequirement?
         let text = "anchor apple generic and certificate leaf[subject.OU] = \"\(team)\""
         guard SecRequirementCreateWithString(text as CFString, SecCSFlags(), &requirement) == errSecSuccess, let requirement else {
-            throw UpdateError.codeSignatureInvalid("the requirement for team \(team) cannot be built")
+            throw UpdateError.codeSignatureInvalid(L("the requirement for team \(team) cannot be built"))
         }
         let flags = SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckNestedCode | kSecCSCheckAllArchitectures)
         var failure: Unmanaged<CFError>?
@@ -126,11 +126,13 @@ public enum CodeSignature {
         let reason = failure?.takeRetainedValue()
         guard status == errSecSuccess else {
             if status == errSecCSReqFailed {
-                let other = teamIdentifier(of: url).map { "team \($0)" } ?? "no developer team"
-                throw UpdateError.codeSignatureInvalid("it is signed by \(other), not by team \(team)")
+                guard let other = teamIdentifier(of: url) else {
+                    throw UpdateError.codeSignatureInvalid(L("it is signed by no developer team, not by team \(team)"))
+                }
+                throw UpdateError.codeSignatureInvalid(L("it is signed by team \(other), not by team \(team)"))
             }
             let message = reason.map { CFErrorCopyDescription($0) as String }
-                ?? (SecCopyErrorMessageString(status, nil) as String?) ?? "error \(status)"
+                ?? (SecCopyErrorMessageString(status, nil) as String?) ?? L("error \(String(status))")
             throw UpdateError.codeSignatureInvalid(message)
         }
     }

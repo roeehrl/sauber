@@ -73,7 +73,7 @@ public struct ReleaseClient: Sendable {
     }
 
     private func get(_ path: String, token: String?) async throws -> UpdateResponse {
-        guard let url = URL(string: Self.api + path) else { throw UpdateError.unreadableRelease("bad address") }
+        guard let url = URL(string: Self.api + path) else { throw UpdateError.unreadableRelease(L("bad address")) }
         return try await transport.fetch(UpdateRequest(
             url: url, accept: "application/vnd.github+json", token: token, limit: Int64(Release.maximumBytes), timeout: 20))
     }

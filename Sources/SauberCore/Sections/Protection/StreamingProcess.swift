@@ -88,7 +88,7 @@ enum StreamingProcess {
             let type = IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES
             let before = getiopolicy_np(type, IOPOL_SCOPE_PROCESS)
             guard before >= 0, setiopolicy_np(type, IOPOL_SCOPE_PROCESS, IOPOL_MATERIALIZE_DATALESS_FILES_OFF) == 0 else {
-                throw ProcessRunnerError.cannotStart("macOS did not let Sauber keep iCloud files from being downloaded")
+                throw ProcessRunnerError.cannotStart(L("macOS did not let Sauber keep iCloud files from being downloaded"))
             }
             defer { _ = setiopolicy_np(type, IOPOL_SCOPE_PROCESS, before) }
             try process.run()

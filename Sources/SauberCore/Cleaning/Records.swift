@@ -172,8 +172,8 @@ public actor TrashJournal {
         case gone, occupied(String)
         public var description: String {
             switch self {
-            case .gone: "It is no longer in the Trash"
-            case .occupied(let p): "Something else is at \(p) now"
+            case .gone: L("It is no longer in the Trash")
+            case .occupied(let p): L("Something else is at \(p) now")
             }
         }
     }

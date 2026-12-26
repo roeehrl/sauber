@@ -24,23 +24,23 @@ public enum FileKind: String, Codable, Sendable, CaseIterable {
     /// The words in the Kind column.
     public var title: String {
         switch self {
-        case .diskImage: "Disk image"
-        case .video: "Video"
-        case .archive: "Archive"
-        case .databaseDump: "Database dump"
-        case .database: "Database"
-        case .installer: "Installer"
-        case .modelWeights: "Model weights"
-        case .data: "Data"
-        case .designFile: "Design file"
+        case .diskImage: L("Disk image")
+        case .video: L("Video")
+        case .archive: L("Archive")
+        case .databaseDump: L("Database dump")
+        case .database: L("Database")
+        case .installer: L("Installer")
+        case .modelWeights: L("Model weights")
+        case .data: L("Data")
+        case .designFile: L("Design file")
         case .pdf: "PDF"
-        case .presentation: "Presentation"
-        case .photo: "Photo"
-        case .document: "Document"
-        case .spreadsheet: "Spreadsheet"
-        case .audio: "Audio"
-        case .log: "Log"
-        case .other: "Other"
+        case .presentation: L("Presentation")
+        case .photo: L("Photo")
+        case .document: L("Document")
+        case .spreadsheet: L("Spreadsheet")
+        case .audio: L("Audio")
+        case .log: L("Log")
+        case .other: L("Other")
         }
     }
 
@@ -56,7 +56,7 @@ public enum FileKind: String, Codable, Sendable, CaseIterable {
         let kind = of(name)
         guard kind == .other else { return kind.title }
         let ext = (name as NSString).pathExtension
-        return ext.isEmpty || ext.count > 8 ? "File" : "\(ext.uppercased()) file"
+        return ext.isEmpty || ext.count > 8 ? L("File") : L("\(ext.uppercased()) file")
     }
 
     /// Disk images that are the disk of a virtual machine rather than something to mount.
@@ -112,20 +112,38 @@ public enum FilePhrases {
     /// A number of days as a length of time: "a year", "6 months", "45 days".
     public static func age(days: Int) -> String {
         let (n, unit) = ageParts(days)
-        if n == 1 { return unit == "year" ? "a year" : unit == "month" ? "a month" : "a day" }
-        return "\(n) \(unit)s"
+        if n == 1 {
+            return switch unit {
+            case .year: L("a year")
+            case .month: L("a month")
+            case .day: L("a day")
+            }
+        }
+        return ageCounted(n, unit)
     }
 
     /// The same with a numeral, for a menu: "1 year", "6 months", "45 days".
     public static func ageCounted(days: Int) -> String {
         let (n, unit) = ageParts(days)
-        return "\(n) \(unit)\(n == 1 ? "" : "s")"
+        return ageCounted(n, unit)
     }
 
-    private static func ageParts(_ days: Int) -> (Int, String) {
+    private enum AgeUnit { case year, month, day }
+
+    /// Each unit is a sentence part of its own, so that a language can use its own forms
+    /// for one and for many.
+    private static func ageCounted(_ n: Int, _ unit: AgeUnit) -> String {
+        switch unit {
+        case .year: L("\(n) years")
+        case .month: L("\(n) months")
+        case .day: L("\(n) days")
+        }
+    }
+
+    private static func ageParts(_ days: Int) -> (Int, AgeUnit) {
         let d = max(days, 0)
-        if d >= 365, d % 365 == 0 { return (d / 365, "year") }
-        if d >= 30, d < 365, d % 30 == 0 { return (d / 30, "month") }
-        return (d, "day")
+        if d >= 365, d % 365 == 0 { return (d / 365, .year) }
+        if d >= 30, d < 365, d % 30 == 0 { return (d / 30, .month) }
+        return (d, .day)
     }
 }

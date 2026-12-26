@@ -1,3 +1,4 @@
+import SauberCore
 import SwiftUI
 
 /// Sauber's capsule button.
@@ -118,7 +119,7 @@ public struct SBRowLink: View {
     let title: String
     let action: () -> Void
 
-    public init(_ title: String = "Review", action: @escaping () -> Void) {
+    public init(_ title: String = L("Review"), action: @escaping () -> Void) {
         self.title = title
         self.action = action
     }

@@ -1,0 +1,17 @@
+{
+  "%lld commits not in %@": "%lld commit not in %@",
+  "%lld commits not in the main branch": "%lld commit not in the main branch",
+  "%lld unsaved files": "%lld unsaved file",
+  "The folder goes, and with it %lld files and folders git ignores there, such as .env.": "The folder goes, and with it %lld file or folder git ignores there, such as .env.",
+  "Sauber selects it once it has not been used for %lld days.": "Sauber selects it once it has not been used for %lld day.",
+  "%lld stopped containers are kept:": "%lld stopped container is kept:",
+  "%lld stopped containers are kept in %@:": "%lld stopped container is kept in %@:",
+  "stopped in the last %lld days, or started again by Docker itself.": "stopped in the last %lld day, or started again by Docker itself.",
+  "They stopped more than %lld days ago and Docker does not start them again by itself. A stopped container keeps the files that were written inside it, and you can start it again.": "They stopped more than %lld day ago and Docker does not start them again by itself. A stopped container keeps the files that were written inside it, and you can start it again.",
+  "%lld projects": "%lld project",
+  "%lld folders": "%lld folder",
+  "%lld environments": "%lld environment",
+  "Selected where the project was not touched for %lld days and nothing runs from it.": "Selected where the project was not touched for %lld day and nothing runs from it.",
+  "Build products and indexes for %lld projects": "Build products and indexes for %lld project",
+  "Simulator devices that nobody booted for %lld days. Xcode creates a new one in seconds.": "Simulator devices that nobody booted for %lld day. Xcode creates a new one in seconds."
+}

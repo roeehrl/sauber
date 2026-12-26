@@ -47,7 +47,7 @@ public final class SettingsActions {
             settings.value.openAtLogin = on
             return nil
         }
-        guard pendingLogin == nil else { return "Another change to the login item is under way." }
+        guard pendingLogin == nil else { return L("Another change to the login item is under way.") }
         pendingLogin = on
         let items = loginItems
         // Off the main actor, since macOS answers from another process.
@@ -62,9 +62,9 @@ public final class SettingsActions {
         settings.value.openAtLogin = registered
         pendingLogin = nil
         if let failure {
-            loginProblem = "Sauber could not \(on ? "be added to" : "be taken off") the login items. \(AccessModel.words(failure))"
+            loginProblem = "\(on ? L("Sauber could not be added to the login items.") : L("Sauber could not be taken off the login items.")) \(AccessModel.words(failure))"
         } else if on, !registered {
-            loginProblem = "macOS has not turned this on yet. Allow Sauber in System Settings, General, Login Items & Extensions."
+            loginProblem = L("macOS has not turned this on yet. Allow Sauber in System Settings, General, Login Items & Extensions.")
         } else {
             loginProblem = ""
         }
@@ -129,7 +129,7 @@ public final class SettingsActions {
                 }
             }.value
             if let failure {
-                scheduleProblem = "The schedule was not changed. \(AccessModel.words(failure))"
+                scheduleProblem = "\(L("The schedule was not changed.")) \(AccessModel.words(failure))"
             } else {
                 saveSchedule(next)
                 scheduleProblem = ""

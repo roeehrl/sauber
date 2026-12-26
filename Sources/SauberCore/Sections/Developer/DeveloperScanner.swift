@@ -34,7 +34,7 @@ public struct DeveloperScanner: Sendable {
         let (p, c, x, b, a) = await (packages, containers, xcode, builds, ai)
         var notes = x.notes + b.notes
         if running == nil {
-            notes.append("The running programs could not be listed, so nothing that one of them may be using is selected.")
+            notes.append(L("The running programs could not be listed, so nothing that one of them may be using is selected."))
         }
         var report = DeveloperReport(
             groups: [
@@ -60,7 +60,7 @@ public struct DeveloperScanner: Sendable {
                   row.parts.contains(where: { DeveloperCleaner.inUse($0, running: running) != nil })
             else { return row }
             var row = row
-            row.blocked = "In use"
+            row.blocked = L("In use")
             return row
         }
     }

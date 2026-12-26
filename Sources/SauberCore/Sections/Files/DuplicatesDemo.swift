@@ -43,7 +43,7 @@ enum DuplicatesDemo {
     /// The nine sets the screen lists.
     static let named: [DuplicateSet] = [
         set("beach-holiday.mov", bytes: 412_000_000, folders: ["~/Movies/Holidays", "~/Downloads"],
-            first: day(2025, 3, 4), detail: "1 min 52 s"),
+            first: day(2025, 3, 4), detail: L("1 min 52 s")),
         set("choir-concert.mp4", bytes: 388_000_000, folders: ["~/Movies/Choir", "~/Downloads"],
             first: day(2025, 5, 19), hoursApart: 26),
         set("Pixelbarn 3.2.pkg", bytes: 82_000_000, folders: ["~/Downloads", "~/Desktop", "~/Documents/Installers"],

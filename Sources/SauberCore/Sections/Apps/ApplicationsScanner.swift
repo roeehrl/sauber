@@ -94,7 +94,7 @@ public struct ApplicationsScanner: Sendable {
         let env = context.env
         let now = env.now()
 
-        progress("Reading the Applications folders")
+        progress(L("Reading the Applications folders"))
         var seen = Set<String>()
         let infos = Self.folders
             .flatMap { AppBundleReader.bundles(in: env.expand($0)) }
@@ -127,7 +127,7 @@ public struct ApplicationsScanner: Sendable {
             }
             for await (i, app) in group {
                 apps[i] = app
-                progress("Measured \(app.name)")
+                progress(L("Measured \(app.name)"))
                 if next < infos.count, !Task.isCancelled {
                     let j = next
                     group.addTask { (j, describe(infos[j], footprint: footprint, checker: checker, running: running, cutoff: cutoff)) }
@@ -145,14 +145,14 @@ public struct ApplicationsScanner: Sendable {
                      paths: footprint.locate(info).filter { $0.kind != .bundle }.flatMap(\.paths))
         })
 
-        progress("Looking for leftovers of removed apps")
+        progress(L("Looking for leftovers of removed apps"))
         let leftovers = Task.isCancelled ? [] : LeftoverFinder(
             env: env, index: index, exclusions: exclusions, readContainers: access != .missing,
             isRegistered: probes.isRegistered
         ).find(installed: (infos + deeper).map(\.bundleID) + AppBundleReader.componentIDs(env), running: running)
 
         if !Task.isCancelled, env.edition.has(.appUpdates), probes.fetch != nil || probes.brewOutdated != nil {
-            progress("\(ByteFormat.count(found.count)) apps read · checking for updates")
+            progress(L("\(found.count) apps read · checking for updates"))
             let byID = Dictionary(infos.map { ($0.url.path, $0) }, uniquingKeysWith: { a, _ in a })
             let subjects = found.filter { $0.protection == nil }.compactMap { app -> AppUpdateChecker.Subject? in
                 guard let info = byID[app.id] else { return nil }
@@ -172,11 +172,11 @@ public struct ApplicationsScanner: Sendable {
         }
 
         let hasAccessToAsk = env.edition.has(.fullDiskAccess)
-        var notes = index.unreadable.map { hasAccessToAsk ? "\($0) could not be read without Full Disk Access." : "\($0) could not be read." }
+        var notes = index.unreadable.map { hasAccessToAsk ? L("\($0) could not be read without Full Disk Access.") : L("\($0) could not be read.") }
         if access == .missing, !hasAccessToAsk {
-            notes.append("macOS keeps other apps' own data in ~/Library/Containers from an app of the App Store, so the sizes here leave it out.")
+            notes.append(L("macOS keeps other apps' own data in ~/Library/Containers from an app of the App Store, so the sizes here leave it out."))
         } else if access == .missing {
-            notes.append("Without Full Disk Access, app data in ~/Library/Containers and files in ~/Documents were not read.")
+            notes.append(L("Without Full Disk Access, app data in ~/Library/Containers and files in ~/Documents were not read."))
         }
         return .build(apps: found, leftovers: leftovers, scanned: now, helperInstalled: helperInstalled, notes: notes)
     }
@@ -218,11 +218,11 @@ public struct ApplicationsScanner: Sendable {
     public static func protection(
         _ info: AppBundleInfo, env: SystemEnvironment, ownBundle: URL? = nil, exclusions: [String] = []
     ) -> String? {
-        if info.bundleID.caseInsensitiveCompare(AppInfo.bundleID) == .orderedSame { return "This is Sauber" }
-        if let ownBundle, ownBundle.standardizedFileURL.path == info.url.standardizedFileURL.path { return "This is Sauber" }
-        if env.isRealRoot, info.url.resolvingSymlinksInPath().path.hasPrefix("/System/") { return "Part of macOS" }
-        if AppBundleReader.isAppleID(info.bundleID), !info.hasStoreReceipt { return "An Apple app from outside the App Store" }
-        if AppFootprint.touchesExclusion(info.url, exclusions, env) { return "Excluded in Settings" }
+        if info.bundleID.caseInsensitiveCompare(AppInfo.bundleID) == .orderedSame { return L("This is Sauber") }
+        if let ownBundle, ownBundle.standardizedFileURL.path == info.url.standardizedFileURL.path { return L("This is Sauber") }
+        if env.isRealRoot, info.url.resolvingSymlinksInPath().path.hasPrefix("/System/") { return L("Part of macOS") }
+        if AppBundleReader.isAppleID(info.bundleID), !info.hasStoreReceipt { return L("An Apple app from outside the App Store") }
+        if AppFootprint.touchesExclusion(info.url, exclusions, env) { return L("Excluded in Settings") }
         return nil
     }
 
@@ -254,7 +254,7 @@ public struct ApplicationsScanner: Sendable {
                 let paths = apps[i].parts[p].paths.map(\.standardizedFileURL.path)
                 let listed = paths.flatMap { owners[$0] ?? [] }.first { $0 != i }.map { apps[$0].url }
                 guard let other = listed ?? paths.lazy.compactMap({ elsewhere[$0] }).first else { continue }
-                apps[i].parts[p].blocked = "Also used by \(other.lastPathComponent) in \(other.deletingLastPathComponent().lastPathComponent)"
+                apps[i].parts[p].blocked = L("Also used by \(other.lastPathComponent) in \(other.deletingLastPathComponent().lastPathComponent)")
                 apps[i].parts[p].selected = false
             }
         }

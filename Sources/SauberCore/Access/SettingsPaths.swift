@@ -100,7 +100,7 @@ public enum SettingsPaths {
                 let name = env.display(entry)
                 if let holder = paths.first(where: { covers(env.expand($0), entry) }) {
                     if env.expand(holder).standardizedFileURL.path != entry.path {
-                        notes.append("\(name) is already inside \(holder).")
+                        notes.append(L("\(name) is already inside \(holder)."))
                     }
                     continue
                 }
@@ -111,9 +111,9 @@ public enum SettingsPaths {
             if added, throughLink {
                 switch purpose {
                 case .projectFolders:
-                    notes.append("\(shown) is really at \(env.display(place)), which is what a scan searches.")
+                    notes.append(L("\(shown) is really at \(env.display(place)), which is what a scan searches."))
                 case .exclusions:
-                    notes.append("\(shown) is really at \(env.display(place)). Both are listed, so a scan skips it either way.")
+                    notes.append(L("\(shown) is really at \(env.display(place)). Both are listed, so a scan skips it either way."))
                 }
             }
         }
@@ -149,17 +149,17 @@ public enum SettingsPaths {
         let isRoot = url.path == env.root.path || place.path == env.root.path
         switch purpose {
         case .exclusions:
-            if isRoot { return "The whole disk cannot be excluded: nothing would be left to scan." }
+            if isRoot { return L("The whole disk cannot be excluded: nothing would be left to scan.") }
             if covers(url, env.home) || covers(place, env.home) {
                 return url.path == env.home.path
-                    ? "Your home folder cannot be excluded: nothing would be left to scan."
-                    : "\(shown) holds your home folder and cannot be excluded: nothing would be left to scan."
+                    ? L("Your home folder cannot be excluded: nothing would be left to scan.")
+                    : L("\(shown) holds your home folder and cannot be excluded: nothing would be left to scan.")
             }
-            if !FSScan.exists(url) { return "\(shown) is not there any more." }
+            if !FSScan.exists(url) { return L("\(shown) is not there any more.") }
             return nil
         case .projectFolders:
-            if isRoot { return "The whole disk is too much to search for projects. Pick a folder." }
-            if !FSScan.isFolder(place) { return "\(shown) is not a folder." }
+            if isRoot { return L("The whole disk is too much to search for projects. Pick a folder.") }
+            if !FSScan.isFolder(place) { return L("\(shown) is not a folder.") }
             return nil
         }
     }

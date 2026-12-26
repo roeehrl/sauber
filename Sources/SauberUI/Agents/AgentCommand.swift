@@ -209,14 +209,15 @@ struct AgentCall {
 
     /// Starts work that takes a while and answers with a job. Work that is done in a moment
     /// is waited for, so its result comes at once.
+    /// - shown: the title in the person's language, for the window. The title itself is for agents.
     func job(
-        _ title: String, exclusive: Bool = true, stop: (@MainActor () -> Void)? = nil,
+        _ title: String, shown: String, exclusive: Bool = true, stop: (@MainActor () -> Void)? = nil,
         _ work: @escaping @MainActor () async throws -> JSON
     ) async throws(AgentRefusal) -> JSON {
         try service.requireNotStopped()
         if exclusive { try requireIdle() }
         let job = service.jobs.start(
-            title, command: command.name, client: client, exclusive: exclusive, hint: command.shows(self), stop: stop, work)
+            title, shown: shown, command: command.name, client: client, exclusive: exclusive, hint: command.shows(self), stop: stop, work)
         await service.jobs.wait(for: job, upTo: .milliseconds(1200))
         return job.json
     }
@@ -244,9 +245,9 @@ struct AgentPlaceHint: Equatable {
         if !params.isEmpty { place["params"] = .object(params.mapValues { .string($0) }) }
         let words: (key: String, shape: String, color: String, text: String?) = switch state {
         case .running: ("while", "pointer", "blue", title)
-        case .done: ("result", "outline", "green", "Done")
-        case .stopped: ("result", "outline", "amber", "Stopped")
-        case .failed: ("result", "outline", "red", "This did not work")
+        case .done: ("result", "outline", "green", L("Done"))
+        case .stopped: ("result", "outline", "amber", L("Stopped"))
+        case .failed: ("result", "outline", "red", L("This did not work"))
         }
         place["mark"] = .fields([
             "shape": .string(words.shape), "color": .string(words.color),

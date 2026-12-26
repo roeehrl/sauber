@@ -1,0 +1,7 @@
+{
+  "no answer after %lld seconds": "no answer after %lld second",
+  "%@ cleared, %lld items": "%@ cleared, %lld item",
+  "%lld items": "%lld item",
+  "%lld items, oldest from %@": "%lld item, from %@",
+  "%lld smaller items": "%lld smaller item"
+}

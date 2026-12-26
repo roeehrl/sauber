@@ -47,7 +47,7 @@ public final class MaintenanceModel: SectionModel {
         if let report { return report.tasks }
         return MaintenanceTaskID.allCases.map {
             var task = MaintenanceText.task(
-                $0, snapshots: nil, lastRun: nil, volumeName: "the startup disk", units: .decimal, now: Date(), userID: 0)
+                $0, snapshots: nil, lastRun: nil, volumeName: L("the startup disk"), units: .decimal, now: Date(), userID: 0)
             task.meta = ""
             return task
         }
@@ -55,7 +55,7 @@ public final class MaintenanceModel: SectionModel {
 
     /// "6 tasks"
     public var figure: String {
-        report?.figure ?? "\(MaintenanceTaskID.allCases.count) tasks"
+        report?.figure ?? L("\(MaintenanceTaskID.allCases.count) tasks")
     }
 
     // MARK: - Reading
@@ -65,7 +65,7 @@ public final class MaintenanceModel: SectionModel {
             loadDemo()
             return
         }
-        phase = .scanning("Maintenance tasks")
+        phase = .scanning(L("Maintenance tasks"))
         if checksHelperVersion {
             checksHelperVersion = false
             if case .failed(let why) = await HelperRefresh.refreshIfOutdated(context.helper) {

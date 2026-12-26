@@ -122,32 +122,36 @@ private struct PopoverContent: View {
         MenuBarTiles.gigabytesPerTile(totalBytes: app.volume.totalBytes, units: app.units)
     }
 
-    /// The disk's parts in the order they are drawn, with the words a screen reader says.
-    private var parts: [(bytes: Int64, kind: TileKind, name: String)] {
+    /// The disk's parts in the order they are drawn, with what a screen reader says for each
+    /// when it is given the part's whole gigabytes.
+    private var parts: [(bytes: Int64, kind: TileKind, said: (String) -> String)] {
         let v = app.volume
         switch app.phase {
         case .ready:
-            return [(v.usedBytes, .keep, "in use"), (v.freeBytes, .free, "free")]
+            return [(v.usedBytes, .keep, { L("\($0) GB in use") }), (v.freeBytes, .free, { L("\($0) GB free") })]
         case .scanning:
             // The same picture as the main window draws while it scans: what has been
             // looked at, what of it can go, and what is still to come.
             let found = app.foundSoFar
             let examined = Int64(Double(v.usedBytes) * app.scanProgress)
             return [
-                (max(examined - found, 0), .keep, "examined"), (found, .safe, "clearable so far"),
-                (max(v.usedBytes - max(examined, found), 0), .pending, "still to scan"), (v.freeBytes, .free, "free"),
+                (max(examined - found, 0), .keep, { L("\($0) GB examined") }), (found, .safe, { L("\($0) GB clearable so far") }),
+                (max(v.usedBytes - max(examined, found), 0), .pending, { L("\($0) GB still to scan") }),
+                (v.freeBytes, .free, { L("\($0) GB free") }),
             ]
         case .results, .cleaning:
             return [
-                (app.keepBytes, .keep, "to keep"), (app.reviewBytes, .review, "worth a look"),
-                (app.safeBytes, .safe, "safe to clear"), (v.freeBytes, .free, "free"),
+                (app.keepBytes, .keep, { L("\($0) GB to keep") }), (app.reviewBytes, .review, { L("\($0) GB worth a look") }),
+                (app.safeBytes, .safe, { L("\($0) GB safe to clear") }), (v.freeBytes, .free, { L("\($0) GB free") }),
             ]
         case .done:
             // What is in the Trash is not free yet, so it is not drawn as cleared space.
             let freed = min(max((app.cleanSummary?.freedBytes ?? 0) - app.trashedBytes, 0), v.freeBytes)
+            let ago = Fmt.ago(app.lastClean)
             return [
-                (max(v.usedBytes - app.reviewBytes, 0), .keep, "to keep"), (app.reviewBytes, .review, "worth a look"),
-                (freed, .freed, "cleared \(Fmt.ago(app.lastClean))"), (v.freeBytes - freed, .free, "free before"),
+                (max(v.usedBytes - app.reviewBytes, 0), .keep, { L("\($0) GB to keep") }),
+                (app.reviewBytes, .review, { L("\($0) GB worth a look") }),
+                (freed, .freed, { L("\($0) GB cleared \(ago)") }), (v.freeBytes - freed, .free, { L("\($0) GB free before") }),
             ]
         }
     }
@@ -169,12 +173,12 @@ private struct PopoverContent: View {
         let pitch = width / (columns - (1 - Self.tileRatio))
         let height = pitch * (CGFloat(MenuBarTiles.rows) - (1 - Self.tileRatio))
         let words = parts.filter { $0.bytes > 0 }
-            .map { "\(ByteFormat.wholeGigabytes($0.bytes, units: app.units)) GB \($0.name)" }
+            .map { $0.said(String(ByteFormat.wholeGigabytes($0.bytes, units: app.units))) }
             .joined(separator: ", ")
         return VStack(alignment: .leading, spacing: 8) {
             TileMap(
                 segments, rows: MenuBarTiles.rows, tileRatio: Self.tileRatio, cornerRatio: 2.2 / 8.4,
-                label: "Disk map of \(app.volume.name), 1 tile is \(tileStep) GB: \(words)")
+                label: L("Disk map of \(app.volume.name), 1 tile is \(tileStep) GB: \(words)"))
                 .frame(width: width, height: height)
             HStack {
                 Text(scanLine)
@@ -188,10 +192,10 @@ private struct PopoverContent: View {
 
     private var scanLine: String {
         switch app.phase {
-        case .ready: app.scheduledScan.map { "Weekly scan \(Fmt.ago($0.result.date))" } ?? "Not scanned yet"
-        case .scanning: "Scanning"
-        case .results, .cleaning: "Scanned \(Fmt.ago(app.lastScan))"
-        case .done: "Cleaned \(Fmt.ago(app.lastClean))"
+        case .ready: app.scheduledScan.map { L("Weekly scan \(Fmt.ago($0.result.date))") } ?? L("Not scanned yet")
+        case .scanning: L("Scanning")
+        case .results, .cleaning: L("Scanned \(Fmt.ago(app.lastScan))")
+        case .done: L("Cleaned \(Fmt.ago(app.lastClean))")
         }
     }
 
@@ -202,7 +206,7 @@ private struct PopoverContent: View {
         case .ready:
             EmptyView()
         case .scanning:
-            figureRow(size(app.foundSoFar), "found so far") {
+            figureRow(size(app.foundSoFar), L("found so far")) {
                 HStack(spacing: 8) {
                     Spinner(size: 16)
                     Text("\(Int((app.scanProgress * 100).rounded()))%").font(.sb(13, .semibold)).tabular()
@@ -215,24 +219,24 @@ private struct PopoverContent: View {
             if asking == .clean {
                 cleanQuestion
             } else if app.safeBytes > 0 {
-                figureRow(size(app.safeBytes), "safe to clear") {
-                    SBButton("Review") { open(.overview) }
-                    SBButton("Clean", kind: .primary) { asking = .clean }
+                figureRow(size(app.safeBytes), L("safe to clear")) {
+                    SBButton(L("Review")) { open(.overview) }
+                    SBButton(L("Clean"), kind: .primary) { asking = .clean }
                         .disabled(!app.canClean)
                 }
             } else {
-                figureRow("Nothing to clear", app.reviewBytes > 0 ? "\(size(app.reviewBytes)) is worth a look" : "This disk is tidy", small: true) {
-                    SBButton("Review") { open(.overview) }
+                figureRow(L("Nothing to clear"), app.reviewBytes > 0 ? L("\(size(app.reviewBytes)) is worth a look") : L("This disk is tidy"), small: true) {
+                    SBButton(L("Review")) { open(.overview) }
                 }
             }
         case .cleaning:
-            figureRow(size(app.safeBytes), "being cleared") {
-                BusyLabel(text: "Cleaning")
+            figureRow(size(app.safeBytes), L("being cleared")) {
+                BusyLabel(text: L("Cleaning"))
             }
         case .done:
             VStack(alignment: .leading, spacing: 6) {
-                figureRow(size(app.cleanSummary?.freedBytes ?? 0), app.trashedBytes > 0 ? "cleared, some of it to the Trash" : "cleared") {
-                    SBButton("Details") { open(.overview) }
+                figureRow(size(app.cleanSummary?.freedBytes ?? 0), app.trashedBytes > 0 ? L("cleared, some of it to the Trash") : L("cleared")) {
+                    SBButton(L("Details")) { open(.overview) }
                 }
                 if let remarks = app.cleanSummary?.remarks {
                     Text(remarks).font(.sb(12)).foregroundStyle(t.ink2).lineLimit(3)
@@ -268,17 +272,17 @@ private struct PopoverContent: View {
         let holdsData = !app.selectedRowsHoldingData.isEmpty
         return VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(holdsData ? AppModel.dataQuestion : "Clean \(amount)?").font(.sb(13.5, .semibold))
+                Text(holdsData ? AppModel.dataQuestion : L("Clean \(amount)?")).font(.sb(13.5, .semibold))
                 Text(holdsData ? app.dataWarning : app.cleanConsequence)
                     .font(.sb(12)).foregroundStyle(t.ink2).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 8) {
-                SBButton("Clean \(amount)", kind: holdsData ? .danger : .primary) {
+                SBButton(L("Clean \(amount)"), kind: holdsData ? .danger : .primary) {
                     asking = nil
                     Task { await app.cleanSelected(includingData: holdsData) }
                 }
                 .disabled(!app.canClean)
-                SBButton("Cancel") { asking = nil }
+                SBButton(L("Cancel")) { asking = nil }
                     .keyboardShortcut(.cancelAction)
                 Spacer(minLength: 0)
             }
@@ -292,13 +296,13 @@ private struct PopoverContent: View {
         let f = app.stats.figures
         return HStack(alignment: .top, spacing: 14) {
             LiveCell(
-                label: "Processor", value: StatsFormat.percent(f.processor), detail: StatsFormat.idle(f.processor),
+                label: L("Processor"), value: StatsFormat.percent(f.processor), detail: StatsFormat.idle(f.processor),
                 fraction: f.processor?.busy ?? 0)
             LiveCell(
-                label: "Memory", value: StatsFormat.memoryUsed(f.memory), detail: StatsFormat.memoryInstalled(f.memory),
+                label: L("Memory"), value: StatsFormat.memoryUsed(f.memory), detail: StatsFormat.memoryInstalled(f.memory),
                 fraction: f.memory?.fraction ?? 0)
             LiveCell(
-                label: "Network", value: StatsFormat.networkValue(f.network), detail: StatsFormat.networkDetail(f.network),
+                label: L("Network"), value: StatsFormat.networkValue(f.network), detail: StatsFormat.networkDetail(f.network),
                 fraction: f.networkFraction)
         }
     }
@@ -316,17 +320,17 @@ private struct PopoverContent: View {
         } else if app.context.isDemo {
             detail = "Free Video Converter, Pixelbarn Helper"
         } else {
-            detail = app.startup.headline.isEmpty ? "Since the last scan" : app.startup.headline
+            detail = app.startup.headline.isEmpty ? L("Since the last scan") : app.startup.headline
         }
-        return ("\(count) new startup \(count == 1 ? "item" : "items")", detail)
+        return (L("\(count) new startup items"), detail)
     }
 
     /// A newer Sauber that is waiting to be installed.
     private var updateNotice: (title: String, detail: String)? {
         guard app.edition.has(.updater), case .available(let version) = app.updates.notice else { return nil }
         let described = ((app.updates as Any) as? any WaitingUpdateDescribing)?.waitingUpdateDetail
-        let detail = described ?? (app.context.isDemo ? "Released 23 Dec, 18 MB" : "Install it from Settings")
-        return ("Sauber \(version) is available", detail)
+        let detail = described ?? (app.context.isDemo ? L("Released 23 Dec, 18 MB") : L("Install it from Settings"))
+        return (L("Sauber \(version) is available"), detail)
     }
 
     /// The Trash, when there is something in it or it could not be emptied.
@@ -343,7 +347,7 @@ private struct PopoverContent: View {
         VStack(alignment: .leading, spacing: 14) {
             if let n = startupNotice {
                 NoticeRow(icon: .power, tone: .amber, title: n.title, detail: n.detail) {
-                    SBButton("Look", size: .small) { open(.startup) }
+                    SBButton(L("Look"), size: .small) { open(.startup) }
                 }
             }
             if let trash = trashNotice {
@@ -351,7 +355,7 @@ private struct PopoverContent: View {
             }
             if let n = updateNotice {
                 NoticeRow(icon: .download, tone: .accent, title: n.title, detail: n.detail) {
-                    SBButton("Update…", size: .small) { openSettings(.updates) }
+                    SBButton(L("Update…"), size: .small) { openSettings(.updates) }
                 }
             }
         }
@@ -359,23 +363,23 @@ private struct PopoverContent: View {
 
     @ViewBuilder private func trashRow(_ trash: TrashStatus) -> some View {
         if app.stats.isEmptyingTrash {
-            NoticeRow(icon: .trash, tone: .neutral, title: trash.title(units: app.units), detail: "Deleting what is in it") {
-                BusyLabel(text: "Emptying")
+            NoticeRow(icon: .trash, tone: .neutral, title: trash.title(units: app.units), detail: L("Deleting what is in it")) {
+                BusyLabel(text: L("Emptying"))
             }
         } else if asking == .emptyTrash {
             // Emptying the Trash cannot be undone, so it asks first and says how much goes.
             NoticeRow(
-                icon: .trash, tone: .red, title: "Delete \(Fmt.count(trash.items, "item"))?",
-                detail: "\(trash.size(units: app.units)), for good"
+                icon: .trash, tone: .red, title: L("Delete \(trash.items) items?"),
+                detail: L("\(trash.size(units: app.units)), for good")
             ) {
-                SBButton("Empty", kind: .danger, size: .small) {
+                SBButton(L("Empty"), kind: .danger, size: .small) {
                     asking = nil
                     // What is deleted is what this question named. If the Trash holds
                     // something else by now, nothing is deleted and the row says so.
                     Task { await app.stats.emptyTrash(confirmed: trash) }
                 }
                 .disabled(!app.canEmptyTrash)
-                SBButton("Cancel", size: .small) { asking = nil }
+                SBButton(L("Cancel"), size: .small) { asking = nil }
                     .keyboardShortcut(.cancelAction)
             }
         } else {
@@ -386,7 +390,7 @@ private struct PopoverContent: View {
                 if !trash.isEmpty {
                     // A clean moves the user's own files to the Trash. It is not emptied
                     // under a clean that is still running.
-                    SBButton("Empty", size: .small) { asking = .emptyTrash }
+                    SBButton(L("Empty"), size: .small) { asking = .emptyTrash }
                         .disabled(!app.canEmptyTrash)
                 }
             }
@@ -398,17 +402,17 @@ private struct PopoverContent: View {
     private var footer: some View {
         HStack(spacing: 8) {
             if app.phase == .scanning {
-                SBButton("Stop", icon: .stop) { app.stopScan() }
+                SBButton(L("Stop"), icon: .stop) { app.stopScan() }
             } else {
-                SBButton("Scan Now", icon: .refresh) {
+                SBButton(L("Scan Now"), icon: .refresh) {
                     asking = nil
                     app.startScan()
                 }
                 .disabled(app.phase == .cleaning)
             }
             Spacer(minLength: 0)
-            SBButton("Open Sauber", kind: .ghost) { open(nil) }
-            SBIconButton(.gear, label: "Settings") { openSettings(.general) }
+            SBButton(L("Open Sauber"), kind: .ghost) { open(nil) }
+            SBIconButton(.gear, label: L("Settings")) { openSettings(.general) }
         }
     }
 
