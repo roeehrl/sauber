@@ -40,7 +40,7 @@ public struct MaintenanceHistory: Sendable, Codable, Equatable {
             guard let entry = entries.filter({ $0.kind == .maintenance && $0.title == id.title }).max(by: { $0.date < $1.date })
             else { continue }
             if let known = merged[id], known.date >= entry.date { continue }
-            merged[id] = MaintenanceRun(date: entry.date, result: entry.result, ok: !entry.result.hasPrefix("Failed"))
+            merged[id] = MaintenanceRun(date: entry.date, result: entry.result, ok: !MaintenanceText.isFailure(entry.result))
         }
         return merged
     }

@@ -43,7 +43,7 @@ public struct MaintenanceRunner: Sendable {
                 // Nothing ran. Say why and leave the log alone.
                 return MaintenanceOutcome(ok: false, result: why, started: false)
             } catch {
-                outcome = MaintenanceOutcome(ok: false, result: "Failed: \(Self.firstLine("\(error)"))")
+                outcome = MaintenanceOutcome(ok: false, result: MaintenanceText.failed(Self.firstLine("\(error)")))
             }
         } else {
             outcome = await resetQuickLook()
@@ -68,10 +68,10 @@ public struct MaintenanceRunner: Sendable {
     public static func quickLookRequests(_ env: SystemEnvironment) -> [CleanRequest] {
         [
             CleanRequest(
-                id: "maintenance.quicklook.cache", section: .maintenance, title: "Quick Look thumbnail cache",
+                id: "maintenance.quicklook.cache", section: .maintenance, title: L("Quick Look thumbnail cache"),
                 paths: quickLookCacheFolders(env), method: .command(tool: "qlmanage", arguments: ["-r", "cache"])),
             CleanRequest(
-                id: "maintenance.quicklook.generators", section: .maintenance, title: "Quick Look generators",
+                id: "maintenance.quicklook.generators", section: .maintenance, title: L("Quick Look generators"),
                 paths: [], method: .command(tool: "qlmanage", arguments: ["-r"])),
         ]
     }
@@ -95,12 +95,12 @@ public struct MaintenanceRunner: Sendable {
         let summary = await context.engine.run(
             Self.quickLookRequests(context.env), logTitle: MaintenanceReport.quickLookEngineTitle)
         if let skipped = summary.outcomes.compactMap(\.skipped).first {
-            return MaintenanceOutcome(ok: false, result: "Not run: \(skipped)", started: false)
+            return MaintenanceOutcome(ok: false, result: L("Not run: \(skipped)"), started: false)
         }
         if let failure = summary.outcomes.flatMap(\.failures).first {
-            return MaintenanceOutcome(ok: false, result: "Failed: \(Self.firstLine(failure))", bytes: summary.freedBytes)
+            return MaintenanceOutcome(ok: false, result: MaintenanceText.failed(Self.firstLine(failure)), bytes: summary.freedBytes)
         }
-        return MaintenanceOutcome(ok: true, result: "Reset", bytes: summary.freedBytes)
+        return MaintenanceOutcome(ok: true, result: L("Reset"), bytes: summary.freedBytes)
     }
 
     // MARK: - Words
@@ -116,32 +116,32 @@ public struct MaintenanceRunner: Sendable {
                 let lines = reply.output.split(whereSeparator: \.isNewline).map(String.init)
                 let error = lines.last { $0.hasPrefix("Error: ") }.map { String($0.dropFirst("Error: ".count)) }
                 let verdict = clip(error ?? lines.last ?? "")
-                return MaintenanceOutcome(ok: false, result: verdict.isEmpty ? "Failed" : "Failed: \(verdict)")
+                return MaintenanceOutcome(ok: false, result: MaintenanceText.failed(verdict))
             }
-            return MaintenanceOutcome(ok: false, result: why.isEmpty ? "Failed" : "Failed: \(why)")
+            return MaintenanceOutcome(ok: false, result: MaintenanceText.failed(why))
         }
         switch id {
         case .thinSnapshots:
             return reply.bytes > 0
-                ? MaintenanceOutcome(ok: true, result: "\(ByteFormat.string(reply.bytes, units: units)) returned", bytes: reply.bytes)
-                : MaintenanceOutcome(ok: true, result: "Nothing to return")
-        case .flushDNS: return MaintenanceOutcome(ok: true, result: "Flushed")
-        case .reindexSpotlight: return MaintenanceOutcome(ok: true, result: "Rebuilding started")
-        case .resetPermissions: return MaintenanceOutcome(ok: true, result: "Reset")
-        case .verifyDisk: return MaintenanceOutcome(ok: true, result: "No errors")
-        case .resetQuickLook: return MaintenanceOutcome(ok: true, result: "Reset")
+                ? MaintenanceOutcome(ok: true, result: L("\(ByteFormat.string(reply.bytes, units: units)) returned"), bytes: reply.bytes)
+                : MaintenanceOutcome(ok: true, result: L("Nothing to return"))
+        case .flushDNS: return MaintenanceOutcome(ok: true, result: L("Flushed"))
+        case .reindexSpotlight: return MaintenanceOutcome(ok: true, result: L("Rebuilding started"))
+        case .resetPermissions: return MaintenanceOutcome(ok: true, result: L("Reset"))
+        case .verifyDisk: return MaintenanceOutcome(ok: true, result: L("No errors"))
+        case .resetQuickLook: return MaintenanceOutcome(ok: true, result: L("Reset"))
         }
     }
 
     /// What a good run says, for the demo.
     public static func sample(_ id: MaintenanceTaskID) -> MaintenanceOutcome {
         switch id {
-        case .thinSnapshots: MaintenanceOutcome(ok: true, result: "6.2 GB returned", bytes: 6_200_000_000)
-        case .flushDNS: MaintenanceOutcome(ok: true, result: "Flushed")
-        case .reindexSpotlight: MaintenanceOutcome(ok: true, result: "Rebuilding started")
-        case .resetPermissions: MaintenanceOutcome(ok: true, result: "Reset")
-        case .verifyDisk: MaintenanceOutcome(ok: true, result: "No errors")
-        case .resetQuickLook: MaintenanceOutcome(ok: true, result: "Reset")
+        case .thinSnapshots: MaintenanceOutcome(ok: true, result: L("6.2 GB returned"), bytes: 6_200_000_000)
+        case .flushDNS: MaintenanceOutcome(ok: true, result: L("Flushed"))
+        case .reindexSpotlight: MaintenanceOutcome(ok: true, result: L("Rebuilding started"))
+        case .resetPermissions: MaintenanceOutcome(ok: true, result: L("Reset"))
+        case .verifyDisk: MaintenanceOutcome(ok: true, result: L("No errors"))
+        case .resetQuickLook: MaintenanceOutcome(ok: true, result: L("Reset"))
         }
     }
 
