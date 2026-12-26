@@ -117,6 +117,24 @@ import Testing
         #expect(app.applications.selectedApps == Set(app.applications.report?.unusedApps.map(\.id) ?? []), "no tick moved")
     }
 
+    /// The first-run sheet covers the window. What a link asked for is there when it closes.
+    @Test func aLinkWaitsForTheFirstRunSheet() throws {
+        let (home, app, _) = try app(installed: true)
+        defer { home.remove() }
+        let item = try job(app)
+        app.showsOnboarding = true
+        var link = URLComponents(string: "sauber://startup")!
+        link.queryItems = [URLQueryItem(name: "label", value: item.label)]
+        app.open(try #require(link.url))
+        #expect(app.selection == .overview, "nothing moves behind the sheet")
+        app.showsOnboarding = false
+        app.heldLink.map { link in
+            app.heldLink = nil
+            app.open(link)
+        }
+        #expect(app.selection == .startup && app.startup.selectedItem?.id == item.id)
+    }
+
     /// An agent gets the same link, and only when LD Manager is there to open it.
     @Test func agentsGetTheLinkToo() async throws {
         for installed in [true, false] {

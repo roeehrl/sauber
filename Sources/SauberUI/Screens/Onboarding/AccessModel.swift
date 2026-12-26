@@ -145,5 +145,9 @@ public extension AppModel {
         showsOnboarding = false
         settings.value.hasFinishedFirstRun = true
         startScan()
+        if let link = heldLink {
+            heldLink = nil
+            open(link)
+        }
     }
 }

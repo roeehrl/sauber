@@ -44,6 +44,8 @@ public final class AppModel {
     public private(set) var freeBeforeClean: Int64 = 0
     /// The first-run sheet that asks for Full Disk Access.
     public var showsOnboarding = false
+    /// A link that came while the first-run sheet was up. It is followed when the sheet closes.
+    @ObservationIgnored var heldLink: URL?
     /// Opens the Settings window on a tab. The app sets this at start-up.
     public var openSettings: (SettingsTab) -> Void = { _ in }
     public var settingsTab: SettingsTab = .general
@@ -262,10 +264,35 @@ public final class AppModel {
     /// Follows one of Sauber's own links, such as `sauber://systemJunk?kind=logs`. A link goes
     /// somewhere and never does anything.
     public func open(_ link: URL) {
-        guard let route = AgentRoute(link), let screen = AgentScreen(name: route.screen), !showsOnboarding else { return }
+        guard let route = AgentRoute(link), let screen = AgentScreen(name: route.screen) else { return }
+        guard !showsOnboarding else {
+            heldLink = link
+            return
+        }
         try? route.go(in: self)
         if case .settings(let tab) = screen { openSettings(tab) }
-        if let row = route.params["row"] { agents.window.main.board.bringIntoSight(row: row) }
+        if let row = route.params["row"] {
+            agents.window.main.board.bringIntoSight(row: row)
+        } else if route.params["label"] != nil || route.params["bundle"] != nil {
+            Task { await bringLinkedRowIntoSight(screen) }
+        }
+    }
+
+    /// Scrolls to the job or the app a link named, once its list is there: a link to a list
+    /// that was not read yet has it read first.
+    private func bringLinkedRowIntoSight(_ screen: AgentScreen) async {
+        guard case .section(let section) = screen, let model = model(for: section) else { return }
+        let limit = ContinuousClock.now + .seconds(120)
+        while model.phase != .ready, ContinuousClock.now < limit { try? await Task.sleep(for: .milliseconds(200)) }
+        guard selection == section else { return }
+        let row: String? = switch section {
+        case .startup: startup.selectedID
+        case .applications: applications.tab == .leftovers ? applications.focusedLeftover : applications.focusedApp
+        default: nil
+        }
+        // After the list has been drawn with the row in it.
+        try? await Task.sleep(for: .milliseconds(150))
+        if let row { agents.window.main.board.bringIntoSight(row: row) }
     }
 
     // MARK: - What the Overview shows
