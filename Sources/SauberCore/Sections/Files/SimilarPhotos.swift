@@ -50,7 +50,11 @@ enum SimilarPhotos {
         }
         thread.name = "similar photos probe"
         thread.start()
-        return done.wait(timeout: .now() + 20) == .success && answered.withLock { $0 }
+        guard done.wait(timeout: .now() + patience) == .success else {
+            gaveUp.withLock { $0 = true }
+            return false
+        }
+        return answered.withLock { $0 }
     }()
 
     /// A small picture with something in it, as PNG.
@@ -76,11 +80,38 @@ enum SimilarPhotos {
     /// file's bytes are read here, under the placeholder guard, and handed to Vision, so
     /// Vision itself never opens the file.
     static func featurePrint(path: String, size: Int64) -> [Float]? {
+        guard !gaveUp.withLock({ $0 }) else { return nil }
         // Decoding leaves large temporary buffers behind: let go of them after every image.
-        autoreleasepool {
+        return autoreleasepool {
             guard let data = FileFacts.contents(path, limit: maximumBytes), Int64(data.count) == size else { return nil }
-            return featurePrint(of: data)
+            return limited(data)
         }
+    }
+
+    /// Vision did not answer for one picture in time. It is not asked again in this run of
+    /// Sauber: on the virtual Macs where that happens it never answers, and each further
+    /// question would wait as long.
+    static let gaveUp = Mutex(false)
+    /// How long one picture may take. A real one takes a quarter of a second at most.
+    static let patience: TimeInterval = 20
+
+    /// A feature print, or nil if Vision does not answer in time. Vision's call cannot be
+    /// stopped, so it runs on a thread of its own that is left behind when it hangs.
+    private static func limited(_ data: Data) -> [Float]? {
+        let done = DispatchSemaphore(value: 0)
+        let result = Mutex<[Float]?>(nil)
+        let thread = Thread {
+            let print = autoreleasepool { featurePrint(of: data) }
+            result.withLock { $0 = print }
+            done.signal()
+        }
+        thread.name = "similar photos"
+        thread.start()
+        guard done.wait(timeout: .now() + patience) == .success else {
+            gaveUp.withLock { $0 = true }
+            return nil
+        }
+        return result.withLock { $0 }
     }
 
     private static func featurePrint(of data: Data) -> [Float]? {
