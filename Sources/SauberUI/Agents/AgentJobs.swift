@@ -9,6 +9,9 @@ final class AgentJob: Identifiable {
 
     let id: String
     let title: String
+    /// The title in the person's language, for the bar in the window and for what is pointed
+    /// out there. Agents read `title`, which is English like the rest of what they are told.
+    let shown: String
     let command: String
     let client: String
     let started = Date()
@@ -25,9 +28,10 @@ final class AgentJob: Identifiable {
     /// What the work is at right now, for whoever follows it.
     @ObservationIgnored var activity: @MainActor () -> String? = { nil }
 
-    fileprivate init(id: String, title: String, command: String, client: String, isExclusive: Bool, hint: AgentPlaceHint?) {
+    fileprivate init(id: String, title: String, shown: String, command: String, client: String, isExclusive: Bool, hint: AgentPlaceHint?) {
         self.id = id
         self.title = title
+        self.shown = shown
         self.command = command
         self.client = client
         self.isExclusive = isExclusive
@@ -40,7 +44,7 @@ final class AgentJob: Identifiable {
             "now": state == .running ? .text(activity()) : nil,
             "seconds": .double((ended ?? Date()).timeIntervalSince(started).rounded()),
             "result": result, "problem": problem?.json,
-            "show": hint.map { $0.json(state: state, title: title) },
+            "show": hint.map { $0.json(state: state, title: shown) },
             "next": state == .running ? "Call sauber_wait with this job to follow it." : nil,
         ])
     }
@@ -60,11 +64,11 @@ final class AgentJobs {
     func find(_ id: String) -> AgentJob? { all.first { $0.id == id } }
 
     func start(
-        _ title: String, command: String, client: String, exclusive: Bool, hint: AgentPlaceHint?, stop: (@MainActor () -> Void)?,
+        _ title: String, shown: String? = nil, command: String, client: String, exclusive: Bool, hint: AgentPlaceHint?, stop: (@MainActor () -> Void)?,
         _ work: @escaping @MainActor () async throws -> JSON
     ) -> AgentJob {
         count += 1
-        let job = AgentJob(id: "job-\(count)", title: title, command: command, client: client, isExclusive: exclusive, hint: hint)
+        let job = AgentJob(id: "job-\(count)", title: title, shown: shown ?? title, command: command, client: client, isExclusive: exclusive, hint: hint)
         job.stop = stop
         job.activity = activity
         all.append(job)

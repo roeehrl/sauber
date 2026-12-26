@@ -245,7 +245,8 @@ struct AgentSetting {
     /// What a value may be, as the end of "must be …".
     let allowed: String
     let screen: AgentScreen
-    /// The title of its row in Settings.
+    /// The title of its row in Settings, in the words the window has: that is how the row is
+    /// found there.
     let row: String?
     let read: @MainActor (AppModel) -> JSON
     /// Nil when the value does not fit.
@@ -302,25 +303,25 @@ struct AgentSetting {
     }
 
     static let all: [AgentSetting] = [
-        word("appearance", "How Sauber looks.", .general, "Appearance", \.appearance),
-        word("units", "Sizes in thousands (decimal, as Finder) or in 1024s (binary).", .general, "Show sizes as", \.units),
+        word("appearance", "How Sauber looks.", .general, L("Appearance"), \.appearance),
+        word("units", "Sizes in thousands (decimal, as Finder) or in 1024s (binary).", .general, L("Show sizes as"), \.units),
         AgentSetting(
-            name: "openAtLogin", what: "Open Sauber when the person logs in.", allowed: "true or false", screen: .settings(.general), row: "Open Sauber at login",
+            name: "openAtLogin", what: "Open Sauber when the person logs in.", allowed: "true or false", screen: .settings(.general), row: L("Open Sauber at login"),
             read: { .bool($0.settingsActions.opensAtLogin) },
             change: { new in new.bool.map { on in apply { app in if let why = await app.settingsActions.setOpensAtLogin(on) { throw AgentRefusal(.failed, why) } } } }),
-        word("cacheRemoval", "What happens to caches and build folders: delete, or move to the Trash. The person's own files always go to the Trash.", .general, "Caches and build folders", \.cacheRemoval),
-        number("logRetentionDays", "How long the activity log is kept.", 1...3650, .general, "Keep the cleaning log for", \.logRetentionDays),
-        bytes("largeFileMinimumBytes", "From which size a file counts as large.", atLeast: 1_000_000, .scanning, "List files over", \.largeFileMinimumBytes),
-        number("oldFileMinimumDays", "After how many days without being opened a file counts as old.", 1...36500, .scanning, "Unopened for at least", \.oldFileMinimumDays),
-        word("keepDuplicate", "Which copy of a duplicate stays.", .scanning, "Copy to keep", \.keepDuplicate, then: { $0.duplicates.setKeepRule($1) }),
-        bytes("duplicateMinimumBytes", "From which size duplicates are looked for.", atLeast: 1, .scanning, "Smallest duplicate worth listing", \.duplicateMinimumBytes),
+        word("cacheRemoval", "What happens to caches and build folders: delete, or move to the Trash. The person's own files always go to the Trash.", .general, L("Caches and build folders"), \.cacheRemoval),
+        number("logRetentionDays", "How long the activity log is kept.", 1...3650, .general, L("Keep the cleaning log for"), \.logRetentionDays),
+        bytes("largeFileMinimumBytes", "From which size a file counts as large.", atLeast: 1_000_000, .scanning, L("List files over"), \.largeFileMinimumBytes),
+        number("oldFileMinimumDays", "After how many days without being opened a file counts as old.", 1...36500, .scanning, L("Unopened for at least"), \.oldFileMinimumDays),
+        word("keepDuplicate", "Which copy of a duplicate stays.", .scanning, L("Copy to keep"), \.keepDuplicate, then: { $0.duplicates.setKeepRule($1) }),
+        bytes("duplicateMinimumBytes", "From which size duplicates are looked for.", atLeast: 1, .scanning, L("Smallest duplicate worth listing"), \.duplicateMinimumBytes),
         AgentSetting(
             name: "developerScope", what: "What Developer selects by itself: only what has not been used for a while, or everything that is rebuilt.",
-            allowed: "one of: " + SauberSettings.DeveloperScope.allCases.map(\.rawValue).joined(separator: ", "), screen: .settings(.developer), row: "What to select",
+            allowed: "one of: " + SauberSettings.DeveloperScope.allCases.map(\.rawValue).joined(separator: ", "), screen: .settings(.developer), row: L("What to select"),
             read: { .string($0.settings.value.developerScope.rawValue) },
             change: { new in new.string.flatMap(SauberSettings.DeveloperScope.init).map { scope in apply { $0.settingsActions.setDeveloperScope(scope) } } }),
-        number("staleBuildFolderDays", "After how many days a build folder counts as old.", 1...3650, .developer, "A build folder is stale when untouched for", \.staleBuildFolderDays),
-        number("staleSimulatorDays", "After how many days a simulator counts as old.", 1...3650, .developer, "A simulator is stale when not booted for", \.staleSimulatorDays),
+        number("staleBuildFolderDays", "After how many days a build folder counts as old.", 1...3650, .developer, L("A build folder is stale when untouched for"), \.staleBuildFolderDays),
+        number("staleSimulatorDays", "After how many days a simulator counts as old.", 1...3650, .developer, L("A simulator is stale when not booted for"), \.staleSimulatorDays),
         AgentSetting(
             name: "projectFolders", what: "The folders searched for projects. An empty list means the whole home folder.", allowed: "a list of full paths",
             screen: .settings(.developer), row: nil, read: { .strings($0.settings.value.projectFolders) },
@@ -334,9 +335,9 @@ struct AgentSetting {
                     }
                 }
             }),
-        flag("showMenuBarItem", "Show Sauber in the menu bar.", .menuBar, "Show Sauber in the menu bar", \.showMenuBarItem),
-        flag("menuBarShowsFreeSpace", "Show the free space beside the menu bar icon.", .menuBar, "Show free space beside the icon", \.menuBarShowsFreeSpace),
-        flag("menuBarLiveFigures", "Show live figures in the menu bar popover.", .menuBar, "Live figures", \.menuBarLiveFigures),
+        flag("showMenuBarItem", "Show Sauber in the menu bar.", .menuBar, L("Show Sauber in the menu bar"), \.showMenuBarItem),
+        flag("menuBarShowsFreeSpace", "Show the free space beside the menu bar icon.", .menuBar, L("Show free space beside the icon"), \.menuBarShowsFreeSpace),
+        flag("menuBarLiveFigures", "Show live figures in the menu bar popover.", .menuBar, L("Live figures"), \.menuBarLiveFigures),
         AgentSetting(
             name: "updateCheck", what: "Ask GitHub once a day for a newer version of Sauber.", allowed: "\"on\" or \"off\"", screen: .settings(.updates),
             row: nil, read: { .string($0.updates.dailyCheck.rawValue) },
@@ -356,6 +357,6 @@ struct AgentSetting {
                     }
                 }
             }),
-        word("agentShowing", "How much of its work an agent shows in the window.", .agents, "Show the work", \.agentShowing),
+        word("agentShowing", "How much of its work an agent shows in the window.", .agents, L("Show the work"), \.agentShowing),
     ]
 }

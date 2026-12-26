@@ -42,7 +42,7 @@ public struct SBCheckbox: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
-        .accessibilityValue(state == .on ? "selected" : state == .mixed ? "partly selected" : "not selected")
+        .accessibilityValue(state == .on ? L("selected") : state == .mixed ? L("partly selected") : L("not selected"))
         .accessibilityAddTraits(.isToggle)
     }
 }
@@ -77,7 +77,7 @@ public struct SBSwitch: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
-        .accessibilityValue(isOn ? "on" : "off")
+        .accessibilityValue(isOn ? L("on") : L("off"))
         .accessibilityAddTraits(.isToggle)
         .agentPlace(.button, label, value: isOn ? "on" : "off")
     }
@@ -104,7 +104,7 @@ public struct SBSegmented<ID: Hashable>: View {
     @Binding var selection: ID
     let label: String
 
-    public init(_ segments: [SBSegment<ID>], selection: Binding<ID>, label: String = "View") {
+    public init(_ segments: [SBSegment<ID>], selection: Binding<ID>, label: String = L("View")) {
         self.segments = segments
         self._selection = selection
         self.label = label
@@ -152,7 +152,7 @@ public struct SBSearchField: View {
     let placeholder: String
     let width: CGFloat
 
-    public init(_ text: Binding<String>, placeholder: String = "Search", width: CGFloat = 190) {
+    public init(_ text: Binding<String>, placeholder: String = L("Search"), width: CGFloat = 190) {
         self._text = text
         self.placeholder = placeholder
         self.width = width

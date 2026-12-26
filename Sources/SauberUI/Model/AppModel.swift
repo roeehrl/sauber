@@ -154,7 +154,7 @@ public final class AppModel {
     /// What a section is called. In the App Store edition Maintenance has no tasks left, only
     /// the record of what Sauber removed, and is named after that.
     public func title(of section: SectionID) -> String {
-        section == .maintenance && !edition.has(.maintenance) ? "Activity" : section.title
+        section == .maintenance && !edition.has(.maintenance) ? L("Activity") : section.title
     }
     /// The panes of Settings this edition has.
     public var visibleSettingsTabs: [SettingsTab] {
@@ -476,8 +476,8 @@ public final class AppModel {
             self.scanProgress = 1
             self.phase = .results
             await self.context.log.record(ActivityEntry(
-                kind: .scan, title: "Scan",
-                result: "\(ByteFormat.string(self.safeBytes, units: self.units)) safe to clear",
+                kind: .scan, title: L("Scan"),
+                result: L("\(ByteFormat.string(self.safeBytes, units: self.units)) safe to clear"),
                 bytes: self.safeBytes))
         }
     }
@@ -529,7 +529,7 @@ public final class AppModel {
             work.removeAll { $0.section == .developer }
             summary.outcomes.append(CleanOutcome(
                 id: "developer.data", section: .developer, title: SectionID.developer.title,
-                skipped: "rows that hold data are selected"))
+                skipped: L("rows that hold data are selected")))
         }
         for (i, m) in work.enumerated() {
             cleanProgress = CleanProgress(done: i, total: work.count, title: m.section.title, freedBytes: summary.freedBytes)
@@ -537,7 +537,7 @@ public final class AppModel {
                 // Started on the section's own screen while the sections before it were cleaned.
                 summary.outcomes.append(CleanOutcome(
                     id: "\(m.section.rawValue).busy", section: m.section, title: m.section.title,
-                    skipped: "it was being scanned or cleaned on its own screen"))
+                    skipped: L("it was being scanned or cleaned on its own screen")))
                 continue
             }
             summary.merge(await m.cleanSelected(dryRun: false))
@@ -662,7 +662,7 @@ public final class AppModel {
         guard s.warnWhenSpaceIsLow, free < s.lowSpaceBytes, !hasWarnedOfLowSpace, !isWarning else { return nil }
         isWarning = true
         let notice = ScheduledNotice(
-            title: "\(volume.name) has \(size(free)) free", body: "Open Sauber to see what is safe to clear.")
+            title: L("\(volume.name) has \(size(free)) free"), body: L("Open Sauber to see what is safe to clear."))
         // The first notice may have to wait until the user has answered macOS's question.
         return Task {
             let posted = await notifier.post(notice)
