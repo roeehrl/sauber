@@ -2070,6 +2070,50 @@
         }
       }
     },
+    "%lld items\nfound." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item\nfound."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items\nfound."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld items\nstart on their own." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item\nstarts on its own."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items\nstart on their own."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld items back where they were" : {
       "localizations" : {
         "en" : {
@@ -2500,7 +2544,28 @@
     },
     "%lld more" : {},
     "%lld more below" : {},
-    "%lld more sets" : {},
+    "%lld more sets" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more set"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more sets"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld new" : {},
     "%lld new startup items" : {
       "localizations" : {
@@ -3897,6 +3962,7 @@
     "Clean %@" : {},
     "Clean %@?" : {},
     "Clean Developer" : {},
+    "Clean System Junk" : {},
     "Clean system logs and caches" : {},
     "Clean up" : {},
     "Clean what is safe" : {},
@@ -4193,6 +4259,7 @@
     "Earlier versions of files an AI coding tool changed. Only you can tell whether you still need them." : {},
     "Edit this job, read its log and see why it fails" : {},
     "Empty" : {},
+    "Empty Trash" : {},
     "Emptying" : {},
     "Emptying the Trash" : {},
     "Encryption in progress" : {},
@@ -4725,8 +4792,13 @@
     "Measured by" : {},
     "Measuring %@" : {},
     "Measuring again" : {},
+    "Measuring app caches" : {},
+    "Measuring browser caches" : {},
     "Measuring build folders" : {},
     "Measuring each app with its data and asking for updates." : {},
+    "Measuring logs" : {},
+    "Measuring thumbnail caches" : {},
+    "Measuring updater leftovers" : {},
     "Measuring. This only reads; it changes nothing." : {},
     "Memory" : {},
     "Menu Bar" : {},
@@ -4975,7 +5047,28 @@
     "No local Time Machine snapshots right now. macOS drops them within a day of making them." : {},
     "No login item matches the search." : {},
     "No logs in ~/Library/Logs." : {},
-    "No look-alikes among the largest photos in Pictures, Desktop, Downloads and Documents. %lld smaller ones were not compared." : {},
+    "No look-alikes among the largest photos in Pictures, Desktop, Downloads and Documents. %lld smaller ones were not compared." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No look-alikes among the largest photos in Pictures, Desktop, Downloads and Documents. %lld smaller one was not compared."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No look-alikes among the largest photos in Pictures, Desktop, Downloads and Documents. %lld smaller ones were not compared."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "No matches" : {},
     "No one" : {},
     "No one (signed locally)" : {},
@@ -6431,7 +6524,6 @@
     },
     "found so far" : {},
     "found so far. Scanning only reads; it changes nothing." : {},
-    "found." : {},
     "found. There is nothing to clear here." : {},
     "four days ago" : {},
     "four months ago" : {},
@@ -6742,8 +6834,6 @@
     "six months ago" : {},
     "six years ago" : {},
     "something that is not an app" : {},
-    "start on their own." : {},
-    "starts on its own." : {},
     "status %@" : {},
     "status %lld" : {},
     "stopped in the last %lld days, or started again by Docker itself." : {
