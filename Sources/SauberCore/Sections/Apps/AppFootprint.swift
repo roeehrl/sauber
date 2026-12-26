@@ -289,32 +289,32 @@ public struct AppFootprint: Sendable {
         if kind != .system {
             let safety = PathSafety(env: env)
             if paths.contains(where: { Self.touchesExclusion($0, exclusions, env) }) {
-                blocked = "Excluded in Settings"
+                blocked = L("Excluded in Settings")
             } else if paths.contains(where: { !safety.isSafe($0, method: .trash) }) {
-                blocked = "Protected. Sauber never removes it"
+                blocked = L("Protected. Sauber never removes it")
             } else if let inside = contents?.protected {
-                blocked = "Holds \(inside), which Sauber never removes"
+                blocked = L("Holds \(inside), which Sauber never removes")
             }
         }
         // An app's data that could be read only in part may hold anything: it stays.
         let wasRead = mayRead && (measure.unreadable == 0 || (measure.files > 0 && contents == nil))
         if blocked == nil, !wasRead {
-            blocked = "Needs Full Disk Access to be read"
+            blocked = L("Needs Full Disk Access to be read")
         }
 
         let title: String = switch kind {
         case .bundle: app.url.lastPathComponent
-        case .container: "App data"
-        case .support: "Support files"
-        case .profile: "Profile"
-        case .caches: "Caches"
-        case .preferences: "Preferences"
-        case .savedState: "Saved state"
-        case .webData: "Web data"
-        case .logs: "Logs"
-        case .scripts: "Scripts"
-        case .launchAgents: "Launch agents"
-        case .system: "System files"
+        case .container: L("App data")
+        case .support: L("Support files")
+        case .profile: L("Profile")
+        case .caches: L("Caches")
+        case .preferences: L("Preferences")
+        case .savedState: L("Saved state")
+        case .webData: L("Web data")
+        case .logs: L("Logs")
+        case .scripts: L("Scripts")
+        case .launchAgents: L("Launch agents")
+        case .system: L("System files")
         case .yourFiles: first.deletingPathExtension().lastPathComponent
         }
 
@@ -333,7 +333,7 @@ public struct AppFootprint: Sendable {
                 let parents = Set(paths.map { $0.deletingLastPathComponent().path })
                 evidence = parents.count == 1
                     ? env.display(first.deletingLastPathComponent())
-                    : "\(env.display(first)) and \(paths.count - 1) more"
+                    : L("\(env.display(first)) and \(paths.count - 1) more")
             }
         }
 

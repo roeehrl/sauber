@@ -80,7 +80,12 @@ public enum StartupSignature {
             }
             if !name.isEmpty { return name }
         }
-        if let team, !team.isEmpty { return "Team \(team)" }
-        return summary.isEmpty ? "A developer" : summary
+        if let team, !team.isEmpty { return unnamed(team: team) }
+        return summary.isEmpty ? L("A developer") : summary
+    }
+
+    /// What a developer is called when only the team ID is known: "Team 57T9237FN3".
+    static func unnamed(team: String) -> String {
+        L("Team \(team)")
     }
 }

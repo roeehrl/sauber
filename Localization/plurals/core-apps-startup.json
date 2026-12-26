@@ -1,0 +1,21 @@
+{
+  "%lld updates": "%lld update",
+  "%lld apps, all in use": "%lld app, all in use",
+  "%lld apps read · checking for updates": "%lld app read · checking for updates",
+  "%@ cleared, %lld items": "%@ cleared, %lld item",
+  "%lld items": "%lld item",
+  "%lld open at login": "%lld opens at login",
+  "%lld run in the background": "%lld runs in the background",
+  "%lld are new since the last scan": "%lld is new since the last scan",
+  "%lld items run without asking": "%lld item runs without asking",
+  "Login items: %lld more entries could not be understood.": "Login items: %lld more entry could not be understood.",
+  "%lld minutes ago": "%lld minute ago",
+  "%lld hours ago": "%lld hour ago",
+  "%lld days ago": "%lld day ago",
+  "%lld years ago": "%lld year ago",
+  "Every %lld days": "Every day",
+  "Every %lld hours": "Every hour",
+  "Every %lld minutes": "Every minute",
+  "Every %lld seconds": "Every second",
+  "%@ and %lld more times": "%@ and %lld more time"
+}
