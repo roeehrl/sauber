@@ -171,8 +171,11 @@ public struct ApplicationsScanner: Sendable {
             }
         }
 
-        var notes = index.unreadable.map { "\($0) could not be read without Full Disk Access." }
-        if access == .missing {
+        let hasAccessToAsk = env.edition.has(.fullDiskAccess)
+        var notes = index.unreadable.map { hasAccessToAsk ? "\($0) could not be read without Full Disk Access." : "\($0) could not be read." }
+        if access == .missing, !hasAccessToAsk {
+            notes.append("macOS keeps other apps' own data in ~/Library/Containers from an app of the App Store, so the sizes here leave it out.")
+        } else if access == .missing {
             notes.append("Without Full Disk Access, app data in ~/Library/Containers and files in ~/Documents were not read.")
         }
         return .build(apps: found, leftovers: leftovers, scanned: now, helperInstalled: helperInstalled, notes: notes)

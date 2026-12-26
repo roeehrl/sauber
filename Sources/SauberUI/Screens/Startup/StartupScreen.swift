@@ -152,6 +152,8 @@ private struct StartupLists: View {
             placeholder("No login item matches the search.")
         } else if report.loginItemsRead {
             placeholder("Nothing opens at login.")
+        } else if !model.canChange {
+            placeholder("macOS keeps the list of login items from apps of the App Store. Launch agents and daemons are below.")
         } else {
             HStack(spacing: 8) {
                 Text("Login items could not be read. Sauber's helper tool reads them; it is installed in Maintenance.")

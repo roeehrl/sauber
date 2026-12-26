@@ -39,9 +39,10 @@ would ask a tool behaves as it does on a Mac where the tool is not installed.
 
 ## Not done yet
 
-- **Nobody has clicked through the open panel in the sandboxed build.** It starts, keeps its
-  data in its container and shows the first-run sheet. Scanning and moving to the Trash after
-  the grant were tested with stand-in folders only.
+- **Tried once on a real Mac, 26 December 2026**: the open panel came up with the home folder
+  selected, "Let Sauber In" granted it, the bookmark was saved in the container, and the first
+  scan read the home folder (System Junk, Developer, 28 apps, 16 launch agents). Not tried: a
+  clean or a move to the Trash from the sandbox, and a second start that restores the bookmark.
 - **Removing apps** needs the Applications folder to be chosen as well. Apps installed from
   the App Store belong to root and cannot be removed by a sandboxed app at all.
 - **Submitting**: an Apple Developer Program membership, a distribution certificate and
