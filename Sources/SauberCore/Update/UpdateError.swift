@@ -89,17 +89,17 @@ public enum UpdateError: Error, Sendable, Equatable, CustomStringConvertible {
         case .noReleases:
             "No Sauber release is published yet."
         case .offline(let why):
-            "GitHub could not be reached: \(why)"
+            "The list of versions could not be reached: \(why)"
         case .github(let status):
             status == 403 || status == 429
-                ? "GitHub answered \(status): too many requests for now. Try again later."
-                : "GitHub answered \(status)."
+                ? "Too many checks for now (the server answered \(status)). Try again later."
+                : "The check for new versions failed: the server answered \(status)."
         case .notHTTPS(let url):
             "Refusing a download that is not HTTPS: \(url)"
         case .tooLarge(let what):
             "\(what) is larger than a release file should be; not installing."
         case .unreadableRelease(let why):
-            "GitHub's answer could not be read: \(why)"
+            "The list of versions could not be read: \(why)"
         case .missingAsset(let tag, let name):
             "Release \(tag) has no \(name); not installing."
         case .unsigned(let tag):

@@ -560,8 +560,8 @@ def updates(state="available"):
         + checkrow(False, "shieldcheck", "Notarization", "Accepted by macOS as checked by Apple", marks[3])
     ), chk_right, chk_foot)
     opts = set_group("Checking for new versions", setrow(
-        True, "Check GitHub once a day for new versions", "Only the release list is fetched; nothing about you is sent.",
-        switch(True, "Check GitHub once a day for new versions"),
+        True, "Check once a day for new versions", "Only the release list is fetched; nothing about you is sent.",
+        switch(True, "Check once a day for new versions"),
     ), checked)
     return set_page("Updates", panel(head + bar + notes, extra="overflow:hidden") + checks + opts)
 

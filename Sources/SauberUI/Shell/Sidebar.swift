@@ -105,7 +105,7 @@ private struct UpdateSlot: View {
             .padding(.bottom, 8)
         case .ask:
             VStack(alignment: .leading, spacing: 8) {
-                Text("Check GitHub daily for new versions?").font(.sb(12)).foregroundStyle(t.ink2)
+                Text("Check daily for new versions?").font(.sb(12)).foregroundStyle(t.ink2)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
                     smallButton("Yes") { app.updates.answer(true) }
