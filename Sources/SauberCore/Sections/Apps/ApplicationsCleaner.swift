@@ -67,7 +67,7 @@ public struct ApplicationsCleaner: Sendable {
         let request = CleanRequest(
             id: app.id + "#bundle", section: .applications, title: app.name, paths: [app.url], method: .trash,
             requiresClosedApps: [app.bundleID])
-        let first = await context.engine.run([request], dryRun: dryRun, logTitle: "Uninstall \(app.name)")
+        let first = await context.engine.run([request], dryRun: dryRun, logTitle: L("Uninstall \(app.name)"))
         result.summary.merge(first)
         let outcome = first.outcomes.first
         let clean = outcome.map { $0.skipped == nil && $0.failures.isEmpty } ?? false
@@ -79,7 +79,7 @@ public struct ApplicationsCleaner: Sendable {
         result.removedParts[app.id, default: []].formUnion(app.parts.filter { $0.kind == .bundle }.map(\.id))
 
         let data = app.parts.filter { selected.contains($0.id) && $0.kind != .bundle }
-        await remove(data, of: app, owned: owned, logTitle: "Uninstall \(app.name): its data", dryRun: dryRun, into: &result)
+        await remove(data, of: app, owned: owned, logTitle: L("Uninstall \(app.name): its data"), dryRun: dryRun, into: &result)
 
         // Best effort: if it fails, the permissions simply stay listed in System Settings.
         if !dryRun, !app.hasOtherCopy, Self.isPlainBundleID(app.bundleID) {
@@ -97,7 +97,7 @@ public struct ApplicationsCleaner: Sendable {
         guard !context.isDemo else { return result }
         guard let now = recheck(app, into: &result) else { return result }
         let data = app.parts.filter { selected.contains($0.id) && $0.isAppData }
-        await remove(data, of: app, owned: owned(by: now, parts: data), logTitle: "Reset \(app.name)", dryRun: dryRun, into: &result)
+        await remove(data, of: app, owned: owned(by: now, parts: data), logTitle: L("Reset \(app.name)"), dryRun: dryRun, into: &result)
         return result
     }
 
@@ -107,19 +107,19 @@ public struct ApplicationsCleaner: Sendable {
     /// left alone. The scan may be hours old: nothing it said is taken on trust.
     private func recheck(_ app: InstalledApp, into result: inout AppActionResult) -> AppBundleInfo? {
         func refuse(_ why: String) {
-            result.problems.append("\(app.name) was left alone: \(why.prefix(1).lowercased() + why.dropFirst()).")
+            result.problems.append(L("\(app.name) was left alone: \(Self.afterColon(why))."))
         }
         if let why = app.protection {
             refuse(why)
             return nil
         }
         if isOpen(app.bundleID) {
-            result.problems.append("\(app.name) is open. Quit it, then try again.")
+            result.problems.append(L("\(app.name) is open. Quit it, then try again."))
             return nil
         }
         // What is at the path must still be the app that was scanned.
         guard let now = AppBundleReader.info(app.url), now.bundleID == app.bundleID else {
-            result.problems.append("\(app.name) has changed since the scan. Scan again before removing it.")
+            result.problems.append(L("\(app.name) has changed since the scan. Scan again before removing it."))
             return nil
         }
         if let why = ApplicationsScanner.protection(
@@ -128,6 +128,12 @@ public struct ApplicationsCleaner: Sendable {
             return nil
         }
         return now
+    }
+
+    /// A reason as it reads after "was left alone: ". English starts it with a small letter;
+    /// other languages keep it as it is written, since a capital there may belong to a noun.
+    private static func afterColon(_ why: String) -> String {
+        Localization.language == "en" ? why.prefix(1).lowercased() + why.dropFirst() : why
     }
 
     private func isOpen(_ bundleID: String) -> Bool {
@@ -155,12 +161,12 @@ public struct ApplicationsCleaner: Sendable {
     /// Why a part must stay after all, or nil when it may go.
     private func changed(_ part: AppPart, owned: Set<String>) -> String? {
         guard part.paths.allSatisfy({ owned.contains($0.standardizedFileURL.path) || !FSScan.exists($0) }) else {
-            return "it is no longer only this app's"
+            return L("it is no longer only this app's")
         }
         guard part.kind == .container || part.kind == .support else { return nil }
         let contents = AppFootprint.look(into: part.paths)
-        if let inside = contents.protected { return "it holds \(inside), which Sauber never removes" }
-        if contents.documents, !part.hasDocuments { return "it holds data that was not there at the scan" }
+        if let inside = contents.protected { return L("it holds \(inside), which Sauber never removes") }
+        if contents.documents, !part.hasDocuments { return L("it holds data that was not there at the scan") }
         return nil
     }
 
@@ -188,7 +194,7 @@ public struct ApplicationsCleaner: Sendable {
                 found.contains($0.url.standardizedFileURL.path) || !FSScan.exists($0.url)
             }
             if !same {
-                result.problems.append("\(leftover.id) was left alone: it has changed or is in use again since the scan. Scan again.")
+                result.problems.append(L("\(leftover.id) was left alone: it has changed or is in use again since the scan. Scan again."))
             }
             return same
         }
@@ -196,16 +202,16 @@ public struct ApplicationsCleaner: Sendable {
 
         let requests = leftovers.map { leftover in
             CleanRequest(
-                id: "leftover:" + leftover.id, section: .applications, title: "Leftovers of \(leftover.id)",
+                id: "leftover:" + leftover.id, section: .applications, title: L("Leftovers of \(leftover.id)"),
                 paths: leftover.places.map(\.url), method: .trash, requiresClosedApps: [leftover.id])
         }
-        let summary = await context.engine.run(requests, dryRun: dryRun, logTitle: "Remove leftovers")
+        let summary = await context.engine.run(requests, dryRun: dryRun, logTitle: L("Remove leftovers"))
         result.summary.merge(summary)
         for (leftover, outcome) in zip(leftovers, summary.outcomes) {
             if let skipped = outcome.skipped {
-                result.problems.append("\(leftover.id) was left alone: \(skipped).")
+                result.problems.append(L("\(leftover.id) was left alone: \(skipped)."))
             } else if let failure = outcome.failures.first {
-                result.problems.append("\(leftover.id) could not be moved to the Trash: \(failure)")
+                result.problems.append(L("\(leftover.id) could not be moved to the Trash: \(failure)"))
             }
             let gone = dryRun
                 ? outcome.skipped == nil && outcome.failures.isEmpty
@@ -226,7 +232,7 @@ public struct ApplicationsCleaner: Sendable {
         let allowed = parts.filter { part in
             guard part.blocked == nil else { return false }
             guard let why = changed(part, owned: owned) else { return true }
-            result.problems.append("\(part.title) of \(app.name) stayed: \(why).")
+            result.problems.append(L("\(part.title) of \(app.name) stayed: \(why)."))
             return false
         }
         let own = allowed.filter { !$0.needsHelper }
@@ -242,9 +248,9 @@ public struct ApplicationsCleaner: Sendable {
             result.summary.merge(summary)
             for (part, outcome) in zip(own, summary.outcomes) {
                 if let skipped = outcome.skipped {
-                    result.problems.append("\(part.title) of \(app.name) stayed: \(skipped).")
+                    result.problems.append(L("\(part.title) of \(app.name) stayed: \(skipped)."))
                 } else if let failure = outcome.failures.first {
-                    result.problems.append("\(part.title) of \(app.name) could not be moved to the Trash: \(failure)")
+                    result.problems.append(L("\(part.title) of \(app.name) could not be moved to the Trash: \(failure)"))
                 }
                 let gone = dryRun
                     ? outcome.skipped == nil && outcome.failures.isEmpty
@@ -277,14 +283,14 @@ public struct ApplicationsCleaner: Sendable {
                     }
                 }
                 if let failure = outcome.failures.first {
-                    result.problems.append("System files of \(app.name) stayed: \(failure)")
+                    result.problems.append(L("System files of \(app.name) stayed: \(failure)"))
                 } else {
                     result.removedParts[app.id, default: []].insert(part.id)
                 }
                 if !details.isEmpty {
                     await context.log.record(ActivityEntry(
-                        kind: .uninstall, title: "\(logTitle): system files",
-                        result: "\(ByteFormat.string(outcome.freedBytes)) cleared, \(ByteFormat.count(outcome.removedItems)) items",
+                        kind: .uninstall, title: L("\(logTitle): system files"),
+                        result: L("\(ByteFormat.string(outcome.freedBytes)) cleared, \(outcome.removedItems) items"),
                         bytes: outcome.freedBytes, items: outcome.removedItems, details: details))
                 }
             }
@@ -296,19 +302,18 @@ public struct ApplicationsCleaner: Sendable {
 
     /// Why an app stayed, in words that say what to do next.
     static func explain(_ outcome: CleanOutcome?, app: InstalledApp) -> String {
-        if let skipped = outcome?.skipped { return "\(app.name) was not moved: \(skipped)." }
+        if let skipped = outcome?.skipped { return L("\(app.name) was not moved: \(skipped).") }
         // Apps the App Store or an installer put in /Applications belong to the system
         // administrator. Finder asks for a password to move them; Sauber cannot.
         if access(app.url.path, W_OK) != 0 {
-            return "\(app.name) belongs to the administrator of this Mac, so Sauber could not move it. "
-                + "Drag it to the Trash in Finder, which asks for your password. Nothing of it was removed."
+            return L("\(app.name) belongs to the administrator of this Mac, so Sauber could not move it. Drag it to the Trash in Finder, which asks for your password. Nothing of it was removed.")
         }
         if let failure = outcome?.failures.first {
             let hint = failure.localizedCaseInsensitiveContains("permission")
-                ? " Allow Sauber in System Settings, Privacy & Security, App Management, then try again." : ""
-            return "\(app.name) could not be moved to the Trash: \(failure)\(hint)"
+                ? " " + L("Allow Sauber in System Settings, Privacy & Security, App Management, then try again.") : ""
+            return L("\(app.name) could not be moved to the Trash: \(failure)") + hint
         }
-        return "\(app.name) could not be moved to the Trash."
+        return L("\(app.name) could not be moved to the Trash.")
     }
 
     /// A bundle ID made only of letters, digits, dots, hyphens and underscores: the only

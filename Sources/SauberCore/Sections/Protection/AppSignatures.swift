@@ -71,35 +71,35 @@ public struct SignatureSummary: Sendable, Codable, Equatable {
         guard !apps.isEmpty else {
             return SignatureSummary(
                 checked: 0, trusted: 0, developerSigned: 0, failing: [],
-                detail: "No apps were found in the Applications folders",
-                verdict: Attention("Nothing to check", tone: .neutral))
+                detail: L("No apps were found in the Applications folders"),
+                verdict: Attention(L("Nothing to check"), tone: .neutral))
         }
         guard !failing.isEmpty else {
             var parts: [String] = []
-            if trusted > 0 { parts.append("\(ProtectionFormat.plural(trusted, "app")) notarised or from the App Store") }
+            if trusted > 0 { parts.append(L("\(trusted) apps notarised or from the App Store")) }
             if developer > 0 {
                 parts.append(trusted > 0
-                    ? "\(ByteFormat.count(developer)) signed by their developer"
-                    : "\(ProtectionFormat.plural(developer, "app")) signed by their developer")
+                    ? L("\(developer) signed by their developer")
+                    : L("\(developer) apps signed by their developer"))
             }
             return SignatureSummary(
                 checked: apps.count, trusted: trusted, developerSigned: developer, failing: [],
-                detail: parts.joined(separator: ", "), verdict: Attention("Valid", tone: .accent))
+                detail: parts.joined(separator: ", "), verdict: Attention(L("Valid"), tone: .accent))
         }
 
         let names = ProtectionFormat.list(failing.map(\.name))
         let label: String
         if failing.allSatisfy({ $0.kind == .broken }) {
-            label = "\(failing.count) damaged"
+            label = L("\(failing.count) damaged")
         } else if failing.allSatisfy({ $0.kind != .broken }) {
-            label = "\(failing.count) unsigned"
+            label = L("\(failing.count) unsigned")
         } else {
-            label = "\(failing.count) to check"
+            label = L("\(failing.count) to check")
         }
         let others = apps.count - failing.count
-        var detail = "\(names) \(failing.count == 1 ? "has" : "have") no valid signature"
-        if others == 1 { detail += "; the other app is signed" }
-        if others > 1 { detail += "; the other \(ByteFormat.count(others)) apps are signed" }
+        // No number is shown, so one name or several is all a language has to tell apart.
+        var detail = failing.count == 1 ? L("\(names) has no valid signature") : L("\(names) have no valid signature")
+        if others > 0 { detail += "; " + L("the other \(others) apps are signed") }
         return SignatureSummary(
             checked: apps.count, trusted: trusted, developerSigned: developer, failing: failing,
             detail: detail, verdict: Attention(label, tone: .amber))
@@ -134,18 +134,18 @@ public struct SecurityCodeSignatureChecker: CodeSignatureChecking {
         var created: SecStaticCode?
         let createStatus = SecStaticCodeCreateWithPath(Self.signedBundle(of: app) as CFURL, [], &created)
         guard createStatus == errSecSuccess, let code = created else {
-            result.problem = "macOS could not read this app’s signature: \(Self.message(createStatus))"
+            result.problem = L("macOS could not read this app’s signature: \(Self.message(createStatus))")
             return result
         }
 
         let status = SecStaticCodeCheckValidity(code, Self.flags, nil)
         if status == errSecCSUnsigned {
             result.kind = .unsigned
-            result.problem = "This app is not signed, so nothing says who made it or whether it was changed"
+            result.problem = L("This app is not signed, so nothing says who made it or whether it was changed")
             return result
         }
         guard status == errSecSuccess else {
-            result.problem = "The signature does not match the app: \(Self.message(status))"
+            result.problem = L("The signature does not match the app: \(Self.message(status))")
             return result
         }
 
@@ -157,7 +157,7 @@ public struct SecurityCodeSignatureChecker: CodeSignatureChecking {
 
         if signatureFlags & Self.adHocFlag != 0 {
             result.kind = .adHoc
-            result.problem = "This app is signed without an identity, so nothing says who made it"
+            result.problem = L("This app is signed without an identity, so nothing says who made it")
         } else if satisfies(code, "anchor apple") {
             result.kind = .apple
         } else if satisfies(code, Self.appStoreRequirement) {
@@ -186,7 +186,7 @@ public struct SecurityCodeSignatureChecker: CodeSignatureChecking {
     }
 
     private static func message(_ status: OSStatus) -> String {
-        (SecCopyErrorMessageString(status, nil) as String?) ?? "error \(status)"
+        (SecCopyErrorMessageString(status, nil) as String?) ?? L("error \(String(status))")
     }
 }
 
@@ -242,7 +242,7 @@ public struct AppSignatureScanner: Sendable {
             for await (i, signature) in group {
                 results[i] = signature
                 guard !Task.isCancelled, let (next, url) = waiting.next() else { continue }
-                progress("Checking the signature of \(url.deletingPathExtension().lastPathComponent)")
+                progress(L("Checking the signature of \(url.deletingPathExtension().lastPathComponent)"))
                 group.addTask { (next, checker.check(url)) }
             }
             return results.compactMap { $0 }

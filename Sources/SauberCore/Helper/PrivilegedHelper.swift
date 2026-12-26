@@ -76,9 +76,9 @@ public struct UnavailableHelper: PrivilegedHelper {
     public init() {}
     public func status() async -> HelperStatus { .unavailable }
     public func version() async -> String? { nil }
-    public func install() async throws { throw HelperError.unavailable("This copy of Sauber has no helper tool") }
+    public func install() async throws { throw HelperError.unavailable(L("This copy of Sauber has no helper tool")) }
     public func uninstall() async throws {}
     public func run(_ task: HelperTask) async throws -> HelperReply {
-        throw HelperError.unavailable("The helper tool is not installed")
+        throw HelperError.unavailable(L("The helper tool is not installed"))
     }
 }

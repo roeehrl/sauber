@@ -250,7 +250,7 @@ enum DeveloperApps {
 
     /// "Xcode is open" for the first of `bundleIDs` that is running, or nil.
     static func blocked(_ bundleIDs: [String], _ env: SystemEnvironment) -> String? {
-        bundleIDs.first { env.isRunning($0) }.map { "\(name($0)) is open" }
+        bundleIDs.first { env.isRunning($0) }.map { L("\(name($0)) is open") }
     }
 }
 

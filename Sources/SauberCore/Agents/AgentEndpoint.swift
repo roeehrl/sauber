@@ -50,7 +50,7 @@ public struct AgentEndpoint: Sendable {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         var info = stat()
         guard lstat(folder.path, &info) == 0, info.st_mode & S_IFMT == S_IFDIR, info.st_uid == getuid() else {
-            throw AgentLinkError("The folder for agents at \(folder.path) is not yours")
+            throw AgentLinkError(L("The folder for agents at \(folder.path) is not yours"))
         }
         if info.st_mode & 0o077 != 0 { chmod(folder.path, 0o700) }
     }
@@ -61,12 +61,12 @@ public struct AgentEndpoint: Sendable {
         let staged = folder.appendingPathComponent("endpoint-\(note.pid).tmp")
         unlink(staged.path)
         let file = open(staged.path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600)
-        guard file >= 0 else { throw AgentLinkError("The note for agents could not be written: \(errnoText())") }
+        guard file >= 0 else { throw AgentLinkError(L("The note for agents could not be written: \(errnoText())")) }
         let handle = FileHandle(fileDescriptor: file, closeOnDealloc: true)
         try handle.write(contentsOf: data)
         try handle.close()
         guard rename(staged.path, noteFile.path) == 0 else {
-            throw AgentLinkError("The note for agents could not be written: \(errnoText())")
+            throw AgentLinkError(L("The note for agents could not be written: \(errnoText())"))
         }
     }
 
@@ -107,7 +107,7 @@ public struct AgentEndpoint: Sendable {
     public static func newSecret() throws -> String {
         var bytes = [UInt8](repeating: 0, count: 32)
         guard SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes) == errSecSuccess else {
-            throw AgentLinkError("macOS gave no random numbers for the secret")
+            throw AgentLinkError(L("macOS gave no random numbers for the secret"))
         }
         return bytes.map { String(format: "%02x", $0) }.joined()
     }

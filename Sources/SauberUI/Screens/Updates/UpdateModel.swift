@@ -132,7 +132,7 @@ public final class UpdateModel {
             justUpdated = done
             for step in UpdateCheckStep.allCases { checks[step] = .passed }
             if !done.leftBehind.isEmpty {
-                problem = "The update could not clear away: \(done.leftBehind.joined(separator: ", "))"
+                problem = L("The update could not clear away: \(done.leftBehind.joined(separator: ", "))")
             }
             await noteHelper(helper)
         }
@@ -411,7 +411,7 @@ public final class UpdateModel {
         do {
             try updater.relaunch()
         } catch {
-            problem = "Sauber \(version) is installed. Quit and reopen Sauber to use it."
+            problem = L("Sauber \(version) is installed. Quit and reopen Sauber to use it.")
             return
         }
         let quit = self.quit
@@ -521,7 +521,7 @@ public final class UpdateModel {
             status = UpdateStatus(release: release, checkedAt: today(9, 44), current: currentVersion)
             justUpdated = InstalledUpdate(from: "1.4.2", to: "1.5.0", date: today(9, 44), seen: true)
             for step in UpdateCheckStep.allCases { checks[step] = .passed }
-            afterUpdateNote = "Full Disk Access and the helper tool carried over to this version."
+            afterUpdateNote = L("Full Disk Access and the helper tool carried over to this version.")
         }
         refreshNotice()
     }

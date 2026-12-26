@@ -28,21 +28,21 @@ public struct SystemProtection: Sendable, Codable, Equatable, Identifiable {
     public var title: String {
         switch kind {
         case .gatekeeper: "Gatekeeper"
-        case .systemIntegrity: "System Integrity Protection"
+        case .systemIntegrity: L("System Integrity Protection")
         case .fileVault: "FileVault"
-        case .securityUpdates: "Security updates"
-        case .firewall: "Firewall"
+        case .securityUpdates: L("Security updates")
+        case .firewall: L("Firewall")
         }
     }
 
     /// What it does, for the row's tooltip.
     public var explanation: String {
         switch kind {
-        case .gatekeeper: "Lets only apps from the App Store and known developers open without asking."
-        case .systemIntegrity: "Stops anything, even an administrator, from changing macOS itself. It can only be changed from macOS Recovery."
-        case .fileVault: "Encrypts the startup disk, so its contents cannot be read without your password."
-        case .securityUpdates: "Installs Apple’s security responses and malware rules as soon as they are released."
-        case .firewall: "Blocks incoming connections that apps on this Mac did not ask for."
+        case .gatekeeper: L("Lets only apps from the App Store and known developers open without asking.")
+        case .systemIntegrity: L("Stops anything, even an administrator, from changing macOS itself. It can only be changed from macOS Recovery.")
+        case .fileVault: L("Encrypts the startup disk, so its contents cannot be read without your password.")
+        case .securityUpdates: L("Installs Apple’s security responses and malware rules as soon as they are released.")
+        case .firewall: L("Blocks incoming connections that apps on this Mac did not ask for.")
         }
     }
 
@@ -86,7 +86,7 @@ public enum SystemProtectionParser {
             return (.unknown, nil)
         }
         let text = line.lowercased()
-        if text.contains("custom configuration") { return (.off, "Custom configuration") }
+        if text.contains("custom configuration") { return (.off, L("Custom configuration")) }
         if text.contains("status: enabled") { return (.on, nil) }
         if text.contains("status: disabled") { return (.off, nil) }
         return (.unknown, nil)
@@ -96,8 +96,8 @@ public enum SystemProtectionParser {
     /// while the disk is being encrypted or decrypted.
     public static func fileVault(_ output: String) -> (state: SystemProtection.State, note: String?) {
         let text = output.lowercased()
-        if text.contains("decryption in progress") { return (.off, "Decryption in progress") }
-        if text.contains("encryption in progress") { return (.on, "Encryption in progress") }
+        if text.contains("decryption in progress") { return (.off, L("Decryption in progress")) }
+        if text.contains("encryption in progress") { return (.on, L("Encryption in progress")) }
         if text.contains("filevault is on") { return (.on, nil) }
         if text.contains("filevault is off") { return (.off, nil) }
         return (.unknown, nil)

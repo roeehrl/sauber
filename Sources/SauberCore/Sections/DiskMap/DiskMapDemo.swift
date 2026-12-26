@@ -5,49 +5,49 @@ enum DiskMapDemo {
     /// The home folder of `SystemEnvironment.demo()`.
     private static let homePath = "/Users/you"
 
-    private static let staleBuild = "A build folder in a project that has not changed for 30 days. The next build makes it again."
+    private static let staleBuild = L("A build folder in a project that has not changed for \(30) days. The next build makes it again.")
     private static let freshBuild =
-        "A build folder in a project you worked on in the last 30 days. It can be rebuilt, but the next build takes longer."
-    private static let stalePackages = "Packages of a project that has not changed for 30 days. The next install downloads them again."
+        L("A build folder in a project you worked on in the last \(30) days. It can be rebuilt, but the next build takes longer.")
+    private static let stalePackages = L("Packages of a project that has not changed for \(30) days. The next install downloads them again.")
     private static let freshPackages =
-        "Packages of a project you worked on in the last 30 days. They can be installed again, but that takes a while."
+        L("Packages of a project you worked on in the last \(30) days. They can be installed again, but that takes a while.")
     private static let staleEnvironment =
-        "The Python environment of a project that has not changed for 30 days. It can be created again from the project's requirements."
+        L("The Python environment of a project that has not changed for \(30) days. It can be created again from the project's requirements.")
     private static let freshEnvironment =
-        "The Python environment of a project you worked on in the last 30 days. It can be created again, but that takes a while."
+        L("The Python environment of a project you worked on in the last \(30) days. It can be created again, but that takes a while.")
 
     /// 358.7 GB of photos, films, music and apps' data. What is safe to clear and what is
     /// worth a look is what System Junk and Large & Old Files find.
     static func tree() -> DiskMapNode {
-        identified(folder("Home", "", [
+        identified(folder(L("Home"), "", [
             part("Pictures", 118.6, .keep, "Pictures", .folder),
             folder("Library", "Library", [
                 part("Caches", 25.3, .safe, "Library/Caches", .folder, .systemJunk,
-                     "Caches hold copies of things apps can fetch or work out again. Apps rebuild what they need."),
+                     L("Caches hold copies of things apps can fetch or work out again. Apps rebuild what they need.")),
                 part("Application Support", 22.8, .keep, "Library/Application Support", .folder),
                 part("Containers", 17.9, .keep, "Library/Containers", .folder),
                 part("Mail", 9.6, .keep, "Library/Mail", .folder),
                 part("Messages", 8.1, .keep, "Library/Messages", .folder),
                 part("Logs", 2.4, .safe, "Library/Logs", .folder, .systemJunk,
-                     "Logs record what apps did. Apps start new ones the next time they run."),
+                     L("Logs record what apps did. Apps start new ones the next time they run.")),
                 part("", 3.2, .keep, "Library"),
             ]),
             folder("Movies", "Movies", [
                 part("Family Videos", 34.2, .keep, "Movies/Family Videos", .folder),
                 part("", 24.4, .keep, "Movies"),
-                part("Old videos", 13.3, .review, "Movies", .part, .largeFiles,
-                     "Large files you have not opened or changed for a year."),
+                part(L("Old videos"), 13.3, .review, "Movies", .part, .largeFiles,
+                     L("Large files you have not opened or changed for a year.")),
             ]),
             folder("Documents", "Documents", [
                 part("", 27.3, .keep, "Documents"),
-                part("Old files", 6.9, .review, "Documents", .part, .largeFiles,
-                     "Large files you have not opened or changed for a year."),
+                part(L("Old files"), 6.9, .review, "Documents", .part, .largeFiles,
+                     L("Large files you have not opened or changed for a year.")),
             ]),
             part("Music", 21.5, .keep, "Music", .folder),
             folder("Downloads", "Downloads", [
                 part("", 9.8, .keep, "Downloads"),
-                part("Old installers", 4.4, .review, "Downloads", .part, .largeFiles,
-                     "Large files you have not opened for a year. Installers can usually be downloaded again."),
+                part(L("Old installers"), 4.4, .review, "Downloads", .part, .largeFiles,
+                     L("Large files you have not opened for a year. Installers can usually be downloaded again.")),
             ]),
             part("Desktop", 6.4, .keep, "Desktop", .folder),
             smaller(6, "", [part("", 2.6, .keep, "")]),
@@ -56,7 +56,7 @@ enum DiskMapDemo {
 
     static func developerTree() -> DiskMapNode {
         let projects = "Projects"
-        let tree = folder("Home", "", [
+        let tree = folder(L("Home"), "", [
             folder("Projects", projects, [
                 project("atlas", 27.6, [
                     part("target", 16.7, .review, "\(projects)/atlas/target", .folder, .developer, freshBuild),
@@ -80,68 +80,68 @@ enum DiskMapDemo {
                 ]),
                 part("tidewater", 14.1, .keep, "\(projects)/tidewater", .folder),
                 smaller(34, projects, [
-                    part("34 smaller", 17.5, .keep, projects),
+                    part(L("\(34) smaller"), 17.5, .keep, projects),
                     part("build", 7.8, .safe, projects, .part, .developer, staleBuild),
                 ]),
             ]),
             folder("Library", "Library", [
                 folder("Developer", "Library/Developer", folders: 3, [
-                    part("Old simulators", 28.9, .safe, "Library/Developer/CoreSimulator/Devices", .part, .developer,
-                         "Simulators that have not been started for 60 days. Xcode can create them again."),
-                    part("Simulators", 17.3, .keep, "Library/Developer/CoreSimulator/Devices"),
+                    part(L("Old simulators"), 28.9, .safe, "Library/Developer/CoreSimulator/Devices", .part, .developer,
+                         L("Simulators that have not been started for \(60) days. Xcode can create them again.")),
+                    part(L("Simulators"), 17.3, .keep, "Library/Developer/CoreSimulator/Devices"),
                     part("DerivedData", 7.4, .safe, "Library/Developer/Xcode/DerivedData", .folder, .developer,
-                         "Build products and indexes. Xcode makes them again when you open a project."),
-                    part("Old device support", 6.4, .safe, "Library/Developer/Xcode/iOS DeviceSupport", .part, .developer,
-                         "Symbols for an older system version. Xcode copies them again when a device with that version is connected."),
-                    part("Device support", 6.4, .keep, "Library/Developer/Xcode/iOS DeviceSupport"),
+                         L("Build products and indexes. Xcode makes them again when you open a project.")),
+                    part(L("Old device support"), 6.4, .safe, "Library/Developer/Xcode/iOS DeviceSupport", .part, .developer,
+                         L("Symbols for an older system version. Xcode copies them again when a device with that version is connected.")),
+                    part(L("Device support"), 6.4, .keep, "Library/Developer/Xcode/iOS DeviceSupport"),
                 ]),
                 part("Application Support", 28.7, .keep, "Library/Application Support", .folder),
                 part("Caches", 22.3, .safe, "Library/Caches", .folder, .systemJunk,
-                     "Caches hold copies of things apps can fetch or work out again. Apps rebuild what they need."),
+                     L("Caches hold copies of things apps can fetch or work out again. Apps rebuild what they need.")),
                 part("Containers", 14.2, .keep, "Library/Containers", .folder),
                 part("Logs", 8.4, .safe, "Library/Logs", .folder, .systemJunk,
-                     "Logs record what apps did. Apps start new ones the next time they run."),
+                     L("Logs record what apps did. Apps start new ones the next time they run.")),
                 part("Mail", 6.1, .keep, "Library/Mail", .folder),
                 part("", 2.8, .keep, "Library"),
             ]),
             folder(".colima", ".colima", [
-                part("Running profiles", 45.9, .keep, ".colima/_lima"),
-                part("Stopped profiles", 15.9, .review, ".colima/_lima", .part, .developer,
-                     "Colima profiles that are not running. Their disks hold those profiles' images, containers and volumes."),
+                part(L("Running profiles"), 45.9, .keep, ".colima/_lima"),
+                part(L("Stopped profiles"), 15.9, .review, ".colima/_lima", .part, .developer,
+                     L("Colima profiles that are not running. Their disks hold those profiles' images, containers and volumes.")),
             ]),
             folder("Movies", "Movies", [
                 part("", 39.2, .keep, "Movies"),
-                part("Old recordings", 9.1, .review, "Movies", .part, .largeFiles,
-                     "Large files you have not opened or changed for a year."),
+                part(L("Old recordings"), 9.1, .review, "Movies", .part, .largeFiles,
+                     L("Large files you have not opened or changed for a year.")),
             ]),
             folder("Documents", "Documents", [
                 part("", 39.6, .keep, "Documents"),
-                part("", 2.1, .review, "Documents", .part, .largeFiles, "Large files you have not opened or changed for a year."),
+                part("", 2.1, .review, "Documents", .part, .largeFiles, L("Large files you have not opened or changed for a year.")),
             ]),
             part("Pictures", 38.2, .keep, "Pictures", .folder),
             folder(".gradle", ".gradle", [
                 part("caches", 25.8, .safe, ".gradle/caches", .folder, .developer,
-                     "Packages Gradle downloaded. The next build downloads them again."),
+                     L("Packages Gradle downloaded. The next build downloads them again.")),
                 part("", 0.6, .keep, ".gradle"),
             ]),
             folder("Downloads", "Downloads", [
                 part("", 13.7, .keep, "Downloads"),
-                part("Old installers", 11.2, .review, "Downloads", .part, .largeFiles,
-                     "Installers you have not opened for 30 days. They can usually be downloaded again."),
+                part(L("Old installers"), 11.2, .review, "Downloads", .part, .largeFiles,
+                     L("Installers you have not opened for \(30) days. They can usually be downloaded again.")),
             ]),
             part(".android", 16.2, .keep, ".android", .folder),
             part("Music", 14.6, .keep, "Music", .folder),
             folder(".cache", ".cache", [
                 part("uv", 9.4, .safe, ".cache/uv", .folder, .developer,
-                     "Packages uv downloaded. uv fetches them again when a project asks for them."),
+                     L("Packages uv downloaded. uv fetches them again when a project asks for them.")),
                 part("", 1.6, .review, ".cache/huggingface", .folder, .developer,
-                     "Models you downloaded. They can be downloaded again, but that takes a while."),
+                     L("Models you downloaded. They can be downloaded again, but that takes a while.")),
                 part("", 1.3, .keep, ".cache"),
             ]),
             folder(".claude", ".claude", [
                 part("", 8.4, .review, ".claude/projects", .folder, .developer,
-                     "The history of your sessions with an AI coding tool. Only you can tell whether you still need it."),
-                part("", 1.2, .safe, ".claude", .part, .developer, "Caches and logs of an AI coding tool. The tool rebuilds what it needs."),
+                     L("The history of your sessions with an AI coding tool. Only you can tell whether you still need it.")),
+                part("", 1.2, .safe, ".claude", .part, .developer, L("Caches and logs of an AI coding tool. The tool rebuilds what it needs.")),
             ]),
             smaller(20, "", [
                 part("", 2.2, .keep, ""),

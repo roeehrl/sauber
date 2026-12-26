@@ -29,12 +29,12 @@ public final class PutBackModel {
     /// Moves these back to where they were. What is in the way of one does not stop the others.
     @discardableResult
     public func putBack(_ ids: Set<UUID>) async -> (restored: [String], problems: [String]) {
-        guard !isWorking else { return ([], ["Something else is being put back."]) }
+        guard !isWorking else { return ([], [L("Something else is being put back.")]) }
         isWorking = true
         problem = nil
         defer { isWorking = false }
         var restored: [TrashedItem] = [], problems: [String] = []
-        for id in ids.subtracting(items.map(\.id)) { problems.append("\(id.uuidString): it is no longer in the Trash") }
+        for id in ids.subtracting(items.map(\.id)) { problems.append(L("\(id.uuidString): it is no longer in the Trash")) }
         for item in items where ids.contains(item.id) {
             do {
                 try await context.journal.putBack(item.id)
@@ -46,7 +46,7 @@ public final class PutBackModel {
         if !restored.isEmpty {
             let bytes = restored.reduce(Int64(0)) { $0 + $1.bytes }
             await context.log.record(ActivityEntry(
-                kind: .clean, title: "Put Back", result: "\(Fmt.count(restored.count, "item")) back where they were", bytes: bytes,
+                kind: .clean, title: L("Put Back"), result: L("\(restored.count) items back where they were"), bytes: bytes,
                 items: restored.count, details: restored.map { ActivityDetail(path: $0.original, bytes: $0.bytes) }))
         }
         await refresh()

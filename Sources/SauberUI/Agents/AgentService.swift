@@ -95,7 +95,7 @@ public final class AgentService {
                 }
             }
         } catch {
-            problem = "Agents cannot connect. \(error)"
+            problem = L("Agents cannot connect. \(String(describing: error))")
         }
     }
 
@@ -207,14 +207,20 @@ public final class AgentService {
     }
 
     /// What a scan or a clean is at right now.
-    var activity: String? {
-        if let progress = app.systemJunk.cleanProgress ?? app.developer.cleanProgress { return "Clearing \(progress.title)" }
+    var activity: String? { activity(forPerson: false) }
+
+    /// - forPerson: in the person's language, for the bar in the window. Agents are told in English.
+    func activity(forPerson: Bool) -> String? {
+        if let progress = app.systemJunk.cleanProgress ?? app.developer.cleanProgress {
+            return forPerson ? L("Clearing \(progress.title)") : "Clearing \(progress.title)"
+        }
         if app.phase == .scanning {
-            let what = app.currentActivity
-            return "\(Int(app.scanProgress * 100))%" + (what.isEmpty ? "" : ", looking at \(what)")
+            let what = app.currentActivity, share = "\(Int(app.scanProgress * 100))%"
+            if what.isEmpty { return share }
+            return forPerson ? L("\(share), looking at \(what)") : "\(share), looking at \(what)"
         }
         for model in app.sections {
-            if case .scanning(let what) = model.phase, !what.isEmpty { return "Looking at \(what)" }
+            if case .scanning(let what) = model.phase, !what.isEmpty { return forPerson ? L("Looking at \(what)") : "Looking at \(what)" }
         }
         return nil
     }
@@ -269,7 +275,7 @@ public final class AgentService {
 final class AgentSession: Identifiable {
     let id = UUID()
     /// As it introduced itself: "Claude Code".
-    var name = "An agent"
+    var name = L("An agent")
     let since = Date()
     private(set) var lastSeen = Date()
     /// The last command it ran.

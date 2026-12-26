@@ -17,16 +17,16 @@ public enum SectionID: String, Codable, Sendable, CaseIterable, Identifiable {
 
     public var title: String {
         switch self {
-        case .overview: "Overview"
-        case .systemJunk: "System Junk"
-        case .developer: "Developer"
-        case .largeFiles: "Large & Old Files"
-        case .duplicates: "Duplicates"
-        case .applications: "Applications"
-        case .startup: "Startup Items"
-        case .maintenance: "Maintenance"
-        case .diskMap: "Disk Map"
-        case .protection: "Protection"
+        case .overview: L("Overview")
+        case .systemJunk: L("System Junk")
+        case .developer: L("Developer")
+        case .largeFiles: L("Large & Old Files")
+        case .duplicates: L("Duplicates")
+        case .applications: L("Applications")
+        case .startup: L("Startup Items")
+        case .maintenance: L("Maintenance")
+        case .diskMap: L("Disk Map")
+        case .protection: L("Protection")
         }
     }
 }

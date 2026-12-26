@@ -24,7 +24,7 @@ public struct VirusTotalVerdict: Sendable, Codable, Equatable {
 
     /// VirusTotal turned the key down, so asking again with it is pointless.
     public var keyRefused: Bool { kind == .failed && note == Self.keyRefusedNote }
-    static let keyRefusedNote = "VirusTotal did not accept the API key"
+    static let keyRefusedNote = L("VirusTotal did not accept the API key")
 
     public init(kind: Kind, malicious: Int = 0, suspicious: Int = 0, engines: Int = 0, note: String) {
         self.kind = kind
@@ -108,22 +108,22 @@ public actor VirusTotalClient {
     /// The verdict for a file: hashes it here, then asks about the hash.
     public nonisolated func lookup(file: URL) async -> VirusTotalVerdict {
         guard let hash = try? FileHash.sha256(of: file) else {
-            return VirusTotalVerdict(kind: .failed, note: "Sauber could not read the file to hash it")
+            return VirusTotalVerdict(kind: .failed, note: L("Sauber could not read the file to hash it"))
         }
         return await lookup(sha256: hash)
     }
 
     public func lookup(sha256: String) async -> VirusTotalVerdict {
         let hash = sha256.lowercased()
-        guard Self.isSHA256(hash) else { return VirusTotalVerdict(kind: .failed, note: "That is not a SHA-256 hash") }
+        guard Self.isSHA256(hash) else { return VirusTotalVerdict(kind: .failed, note: L("That is not a SHA-256 hash")) }
         if let verdict = known[hash] { return verdict }
         await waitForTurn()
-        if Task.isCancelled { return VirusTotalVerdict(kind: .failed, note: "The lookup was stopped") }
+        if Task.isCancelled { return VirusTotalVerdict(kind: .failed, note: L("The lookup was stopped")) }
         let verdict: VirusTotalVerdict
         do {
             verdict = Self.verdict(from: try await fetcher.report(sha256: hash, apiKey: apiKey))
         } catch {
-            verdict = VirusTotalVerdict(kind: .failed, note: "VirusTotal could not be reached")
+            verdict = VirusTotalVerdict(kind: .failed, note: L("VirusTotal could not be reached"))
         }
         if verdict.kind != .failed { known[hash] = verdict }
         return verdict
@@ -154,29 +154,29 @@ public actor VirusTotalClient {
                   let data = root["data"] as? [String: Any],
                   let attributes = data["attributes"] as? [String: Any],
                   let stats = attributes["last_analysis_stats"] as? [String: Any]
-            else { return VirusTotalVerdict(kind: .failed, note: "VirusTotal’s answer could not be read") }
+            else { return VirusTotalVerdict(kind: .failed, note: L("VirusTotal’s answer could not be read")) }
             func count(_ key: String) -> Int { (stats[key] as? NSNumber)?.intValue ?? 0 }
             let malicious = count("malicious"), suspicious = count("suspicious")
             let engines = malicious + suspicious + count("undetected") + count("harmless")
             if malicious > 0 {
                 return VirusTotalVerdict(
                     kind: .malicious, malicious: malicious, suspicious: suspicious, engines: engines,
-                    note: "Flagged as malicious by \(malicious) of \(engines) scanners on VirusTotal")
+                    note: L("Flagged as malicious by \(String(malicious)) of \(engines) scanners on VirusTotal"))
             }
             if suspicious > 0 {
                 return VirusTotalVerdict(
                     kind: .suspicious, suspicious: suspicious, engines: engines,
-                    note: "Marked suspicious by \(suspicious) of \(engines) scanners on VirusTotal")
+                    note: L("Marked suspicious by \(String(suspicious)) of \(engines) scanners on VirusTotal"))
             }
-            return VirusTotalVerdict(kind: .clean, engines: engines, note: "Not flagged by any of \(engines) scanners on VirusTotal")
+            return VirusTotalVerdict(kind: .clean, engines: engines, note: L("Not flagged by any of \(engines) scanners on VirusTotal"))
         case 404:
-            return VirusTotalVerdict(kind: .unknown, note: "VirusTotal has never seen this file")
+            return VirusTotalVerdict(kind: .unknown, note: L("VirusTotal has never seen this file"))
         case 401, 403:
             return VirusTotalVerdict(kind: .failed, note: VirusTotalVerdict.keyRefusedNote)
         case 429:
-            return VirusTotalVerdict(kind: .failed, note: "VirusTotal’s limit for this key was reached. Try again later")
+            return VirusTotalVerdict(kind: .failed, note: L("VirusTotal’s limit for this key was reached. Try again later"))
         default:
-            return VirusTotalVerdict(kind: .failed, note: "VirusTotal answered with status \(response.status)")
+            return VirusTotalVerdict(kind: .failed, note: L("VirusTotal answered with status \(String(response.status))"))
         }
     }
 }
@@ -211,7 +211,7 @@ public enum SecretError: Error, Sendable, CustomStringConvertible {
     public var description: String {
         switch self {
         case .keychain(let status):
-            "The Keychain said: " + ((SecCopyErrorMessageString(status, nil) as String?) ?? "error \(status)")
+            L("The Keychain said: \((SecCopyErrorMessageString(status, nil) as String?) ?? L("error \(String(status))"))")
         }
     }
 }

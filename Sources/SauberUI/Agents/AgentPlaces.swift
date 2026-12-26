@@ -85,7 +85,7 @@ extension DuplicatesModel.Row: AgentNamed {
     var agentName: String {
         switch content {
         case .set(let set): set.name
-        case .more(let sets): "\(sets.count) more"
+        case .more(let sets): L("\(sets.count) more")
         }
     }
 }

@@ -15,16 +15,16 @@ struct ManagedPlaces {
         self.home = env.home.path
     }
 
-    static let project = "a code project"
+    static let project = L("a code project")
 
     /// Folders below home whose files belong to an app, lower case, by their path from home.
     static let libraries: [String: String] = [
-        "music/music": "the Music library",
-        "music/itunes": "the iTunes library",
-        "music/audio music apps": "the Logic and GarageBand library",
-        "movies/tv": "the TV library",
-        "calibre library": "the Calibre library",
-        "zotero": "the Zotero library",
+        "music/music": L("the Music library"),
+        "music/itunes": L("the iTunes library"),
+        "music/audio music apps": L("the Logic and GarageBand library"),
+        "movies/tv": L("the TV library"),
+        "calibre library": L("the Calibre library"),
+        "zotero": L("the Zotero library"),
     ]
 
     /// Names that mark a folder as the top of a code project.
@@ -35,7 +35,7 @@ struct ManagedPlaces {
     ]
     static let projectExtensions: Set<String> = ["xcodeproj", "xcworkspace", "sln", "uproject"]
 
-    /// What the file is part of, as it reads in a sentence: "a code project". Nil for a file
+    /// What the file is part of, as it reads in a sentence: L("a code project"). Nil for a file
     /// that stands on its own.
     mutating func owner(ofFile path: String) -> String? {
         owner(ofFolder: (path as NSString).deletingLastPathComponent)

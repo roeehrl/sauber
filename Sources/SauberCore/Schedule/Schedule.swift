@@ -13,12 +13,12 @@ public enum ScheduleError: Error, Sendable, Equatable, CustomStringConvertible {
 
     public var description: String {
         switch self {
-        case .notInAppBundle: "Sauber is not running from its app, so nothing was changed"
-        case .commandMissing(let path): "The scan command is missing from the app: \(path)"
-        case .appWillMove: "macOS is running Sauber from a temporary place. Move it to the Applications folder and open it again, then set the schedule"
-        case .cannotWrite(let why): "The schedule could not be saved: \(why)"
-        case .cannotRemove(let why): "The schedule could not be removed: \(why)"
-        case .launchctl(let why): "macOS did not accept the schedule: \(why)"
+        case .notInAppBundle: L("Sauber is not running from its app, so nothing was changed")
+        case .commandMissing(let path): L("The scan command is missing from the app: \(path)")
+        case .appWillMove: L("macOS is running Sauber from a temporary place. Move it to the Applications folder and open it again, then set the schedule")
+        case .cannotWrite(let why): L("The schedule could not be saved: \(why)")
+        case .cannotRemove(let why): L("The schedule could not be removed: \(why)")
+        case .launchctl(let why): L("macOS did not accept the schedule: \(why)")
         }
     }
 }
@@ -75,9 +75,10 @@ public enum ScheduledScan {
 
     /// "Sundays at 10:00"
     public static func summary(_ settings: SauberSettings) -> String {
-        let days = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"]
+        let days = [L("Sundays"), L("Mondays"), L("Tuesdays"), L("Wednesdays"), L("Thursdays"), L("Fridays"), L("Saturdays")]
         let day = days[ScheduleInstaller.launchdWeekday(settings)]
-        return "\(day) at \(String(format: "%02d", ScheduleInstaller.hour(settings))):00"
+        let time = String(format: "%02d", ScheduleInstaller.hour(settings)) + ":00"
+        return L("\(day) at \(time)")
     }
 }
 
@@ -247,7 +248,7 @@ public struct ScheduleInstaller: Sendable {
             if attempt > 0 { Thread.sleep(forTimeInterval: 0.4) }
             let result = run(["bootstrap", domain, plistURL.path])
             if result?.ok == true || isLoaded { return }
-            said = result.map { Self.words($0) } ?? "launchctl could not be started"
+            said = result.map { Self.words($0) } ?? L("launchctl could not be started")
         }
         throw ScheduleError.launchctl(said)
     }
@@ -256,7 +257,7 @@ public struct ScheduleInstaller: Sendable {
         if launchctl != nil, isLoaded {
             let result = run(["bootout", target])
             if result?.ok != true, isLoaded {
-                throw ScheduleError.launchctl(result.map { Self.words($0) } ?? "launchctl could not be started")
+                throw ScheduleError.launchctl(result.map { Self.words($0) } ?? L("launchctl could not be started"))
             }
         }
         guard FSScan.exists(plistURL) else { return }
@@ -269,7 +270,7 @@ public struct ScheduleInstaller: Sendable {
         let summary = Blocking.wait {
             await CleanEngine(env: env, journal: TrashJournal(file: nil), log: ActivityLog(directory: nil)).run([
                 CleanRequest(
-                    id: "schedule.launch-agent", section: .maintenance, title: "Weekly scan schedule",
+                    id: "schedule.launch-agent", section: .maintenance, title: L("Weekly scan schedule"),
                     paths: [url], method: .delete),
             ])
         }
@@ -285,7 +286,7 @@ public struct ScheduleInstaller: Sendable {
 
     private static func words(_ output: ProcessOutput) -> String {
         let text = (output.errorText + output.text).trimmingCharacters(in: .whitespacesAndNewlines)
-        return text.isEmpty ? "launchctl ended with status \(output.status)" : text
+        return text.isEmpty ? L("launchctl ended with status \(String(output.status))") : text
     }
 }
 

@@ -15,37 +15,37 @@ struct SettingsAgentsPane: View {
         let isOn = settings.value.agentsEnabled && !agents.isForbidden
         VStack(spacing: 18) {
             SettingsGroup(
-                title: "Agents",
-                note: "A connected agent can do everything you can do in Sauber, removing things included, and is not asked again. So can any program that runs as you and starts the sauber command.",
+                title: L("Agents"),
+                note: L("A connected agent can do everything you can do in Sauber, removing things included, and is not asked again. So can any program that runs as you and starts the sauber command."),
                 problem: agents.problem ?? ""
             ) {
                 SettingsRow(
-                    first: true, title: "Let agents use Sauber",
-                    detail: agents.isForbidden ? "Turned off by the organisation that manages this Mac" : "Claude Code, Codex and other programs that speak MCP"
+                    first: true, title: L("Let agents use Sauber"),
+                    detail: agents.isForbidden ? L("Turned off by the organisation that manages this Mac") : L("Claude Code, Codex and other programs that speak MCP")
                 ) {
-                    SBSwitch(Binding(get: { isOn }, set: { agents.setEnabled($0) }), label: "Let agents use Sauber")
+                    SBSwitch(Binding(get: { isOn }, set: { agents.setEnabled($0) }), label: L("Let agents use Sauber"))
                         .disabled(agents.isForbidden)
                         .opacity(agents.isForbidden ? 0.45 : 1)
                 }
-                SettingsRow(title: "Show the work", detail: "What an agent brings up in Sauber's window while it works", dimmed: !isOn) {
+                SettingsRow(title: L("Show the work"), detail: L("What an agent brings up in Sauber's window while it works"), dimmed: !isOn) {
                     SBMenuButton(
                         SauberSettings.AgentShowing.allCases.map { (id: $0, title: AgentWords.title($0)) },
-                        selection: $settings.value.agentShowing, label: "Show the work")
+                        selection: $settings.value.agentShowing, label: L("Show the work"))
                 }
             }
-            SettingsGroup(title: "Connect", problem: model?.problem ?? "") {
+            SettingsGroup(title: L("Connect"), problem: model?.problem ?? "") {
                 ForEach(Array(AgentClient.allCases.enumerated()), id: \.element) { index, client in
                     clientRow(client, first: index == 0)
                 }
-                SettingsRow(title: "Another client", detail: "Copies the lines most of them take in their list of servers") {
-                    SBButton(model?.hasCopied == true ? "Copied" : "Copy", size: .small) { model?.copySnippet() }
+                SettingsRow(title: L("Another client"), detail: L("Copies the lines most of them take in their list of servers")) {
+                    SBButton(model?.hasCopied == true ? L("Copied") : L("Copy"), size: .small) { model?.copySnippet() }
                 }
             }
             if isOn, !agents.sessions.isEmpty {
-                SettingsGroup(title: "Connected now") {
+                SettingsGroup(title: L("Connected now")) {
                     ForEach(Array(agents.sessions.enumerated()), id: \.element.id) { index, session in
                         SettingsRow(first: index == 0, title: session.name, detail: said(session)) {
-                            SBButton("Disconnect", size: .small) { agents.disconnect(session) }
+                            SBButton(L("Disconnect"), size: .small) { agents.disconnect(session) }
                         }
                     }
                 }
@@ -58,24 +58,24 @@ struct SettingsAgentsPane: View {
     }
 
     private func said(_ session: AgentSession) -> String {
-        "\(session.lastCommand.map(AgentWords.done) ?? "Has not done anything yet"), \(Fmt.ago(session.lastSeen))"
+        "\(session.lastCommand.map(AgentWords.done) ?? L("Has not done anything yet")), \(Fmt.ago(session.lastSeen))"
     }
 
     private func clientRow(_ client: AgentClient, first: Bool) -> some View {
         let state = model?.states[client] ?? .missing
         let detail = switch state {
-        case .missing: "Not found on this Mac"
-        case .notConnected: "Not connected"
-        case .connected: "Connected. Takes effect the next time it starts"
-        case .elsewhere: "Connected to a Sauber in another place"
+        case .missing: L("Not found on this Mac")
+        case .notConnected: L("Not connected")
+        case .connected: L("Connected. Takes effect the next time it starts")
+        case .elsewhere: L("Connected to a Sauber in another place")
         }
         return SettingsRow(first: first, title: client.title, detail: detail, dimmed: state == .missing) {
             if model?.busy == client {
                 Spinner(size: 16)
             } else if state == .connected {
-                SBButton("Remove", size: .small) { Task { await model?.disconnect(client) } }
+                SBButton(L("Remove"), size: .small) { Task { await model?.disconnect(client) } }
             } else {
-                SBButton("Connect", size: .small) {
+                SBButton(L("Connect"), size: .small) {
                     Task {
                         // Asking for a client to be connected is asking for agents.
                         if await model?.connect(client) == true { app.agents.setEnabled(true) }
@@ -127,7 +127,7 @@ final class AgentSetupModel {
         do {
             try await work(clients)
         } catch {
-            problem = "\(client.title) was not changed. \(error)"
+            problem = L("\(client.title) was not changed.") + " \(error)"
         }
         await refresh()
         busy = nil

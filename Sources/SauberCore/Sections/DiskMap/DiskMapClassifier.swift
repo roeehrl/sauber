@@ -102,110 +102,137 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
         self.freshReason = freshReason
     }
 
-    /// The table. In the reasons, {buildDays}, {simulatorDays}, {installerDays} and {fileAge}
-    /// are filled in from Settings. Where two patterns match the same folder, the one for the
-    /// deeper path wins, and of two for the same path the one that names it in full, then the
-    /// earlier one.
-    public static let all: [DiskMapPattern] = [
+    /// The numbers of days the reasons speak of. They come from Settings.
+    public struct Days: Sendable, Equatable {
+        /// A project left alone this long has stale build folders.
+        public var build: Int
+        /// A simulator not started for this long is old.
+        public var simulator: Int
+        /// An installer not opened for this long is worth a look.
+        public var installer: Int
+        /// A large file not opened or changed for this long is old.
+        public var oldFile: Int
+
+        public init(build: Int, simulator: Int, installer: Int, oldFile: Int) {
+            self.build = build
+            self.simulator = simulator
+            self.installer = installer
+            self.oldFile = oldFile
+        }
+
+        public init(_ settings: SauberSettings) {
+            self.init(
+                build: settings.staleBuildFolderDays, simulator: settings.staleSimulatorDays,
+                installer: DiskMapClassifier.installerAgeDays, oldFile: settings.oldFileMinimumDays)
+        }
+    }
+
+    /// The table as it reads with the settings nobody has changed.
+    public static let all: [DiskMapPattern] = table(Days(SauberSettings()))
+
+    /// The table. The reasons name the days from Settings. Where two patterns match the same
+    /// folder, the one for the deeper path wins, and of two for the same path the one that
+    /// names it in full, then the earlier one.
+    public static func table(_ days: Days) -> [DiskMapPattern] { [
         // System Junk: what apps write and rebuild on their own.
         DiskMapPattern(
             "logs", .home("Library/Logs"), .always, .safe, .systemJunk,
-            "Logs record what apps did. Apps start new ones the next time they run."),
+            L("Logs record what apps did. Apps start new ones the next time they run.")),
         DiskMapPattern(
             "caches", .home("Library/Caches"), .always, .safe, .systemJunk,
-            "Caches hold copies of things apps can fetch or work out again. Apps rebuild what they need."),
+            L("Caches hold copies of things apps can fetch or work out again. Apps rebuild what they need.")),
         DiskMapPattern(
             "safari-cache", .home("Library/Containers/com.apple.Safari/Data/Library/Caches/com.apple.Safari"), .always, .safe,
-            .systemJunk, "Copies of pages Safari kept to load sites faster. Sites load from the network once, then are cached again."),
+            .systemJunk, L("Copies of pages Safari kept to load sites faster. Sites load from the network once, then are cached again.")),
         DiskMapPattern(
             "zoom-updates", .home("Library/Application Support/zoom.us/AutoUpdater"), .always, .safe, .systemJunk,
-            "Files Zoom downloaded to update itself. It downloads them again if it needs them."),
+            L("Files Zoom downloaded to update itself. It downloads them again if it needs them.")),
 
         // Developer: package caches. Each tool downloads its packages again.
         DiskMapPattern(
             "gradle-caches", .home(".gradle/caches"), .always, .safe, .developer,
-            "Packages Gradle downloaded. The next build downloads them again."),
+            L("Packages Gradle downloaded. The next build downloads them again.")),
         DiskMapPattern(
             "uv-cache", .home(".cache/uv"), .always, .safe, .developer,
-            "Packages uv downloaded. uv fetches them again when a project asks for them."),
+            L("Packages uv downloaded. uv fetches them again when a project asks for them.")),
         DiskMapPattern(
             "go-build-cache", .home("Library/Caches/go-build"), .always, .safe, .developer,
-            "Go's build cache. The next build fills it again."),
+            L("Go's build cache. The next build fills it again.")),
         DiskMapPattern(
             "cocoapods-cache", .home("Library/Caches/CocoaPods"), .always, .safe, .developer,
-            "Pods CocoaPods downloaded. The next install downloads them again."),
+            L("Pods CocoaPods downloaded. The next install downloads them again.")),
         DiskMapPattern(
             DiskMapClassifier.pnpmStore, .home("Library/pnpm/store"), .always, .safe, .developer,
-            "Packages pnpm downloaded that no project links to. pnpm downloads them again if one does."),
+            L("Packages pnpm downloaded that no project links to. pnpm downloads them again if one does.")),
         DiskMapPattern(
             "playwright-browsers", .home("Library/Caches/ms-playwright/*"), .playwrightBuild, .safe, .developer,
-            "Browsers Playwright downloaded for tests. It downloads them again when a test needs them."),
+            L("Browsers Playwright downloaded for tests. It downloads them again when a test needs them.")),
         DiskMapPattern(
             "npm-cache", .home(".npm/_cacache"), .always, .safe, .developer,
-            "Packages npm downloaded. The next install downloads them again."),
+            L("Packages npm downloaded. The next install downloads them again.")),
         DiskMapPattern(
             "yarn-cache", .home("Library/Caches/Yarn"), .always, .safe, .developer,
-            "Packages Yarn downloaded. The next install downloads them again."),
+            L("Packages Yarn downloaded. The next install downloads them again.")),
         DiskMapPattern(
             "bun-cache", .home(".bun/install/cache"), .always, .safe, .developer,
-            "Packages Bun downloaded. The next install downloads them again."),
+            L("Packages Bun downloaded. The next install downloads them again.")),
         DiskMapPattern(
             "cargo-registry", .home(".cargo/registry/cache"), .always, .safe, .developer,
-            "Crates Cargo downloaded. The next build downloads them again."),
+            L("Crates Cargo downloaded. The next build downloads them again.")),
 
         // Developer: Xcode.
         DiskMapPattern(
             "derived-data", .home("Library/Developer/Xcode/DerivedData"), .always, .safe, .developer,
-            "Build products and indexes. Xcode makes them again when you open a project."),
+            L("Build products and indexes. Xcode makes them again when you open a project.")),
         DiskMapPattern(
             "old-simulators", .home("Library/Developer/CoreSimulator/Devices/*"), .simulatorUnused, .safe, .developer,
-            "A simulator that has not been started for {simulatorDays} days. Xcode can create it again."),
+            L("A simulator that has not been started for \(days.simulator) days. Xcode can create it again.")),
         DiskMapPattern(
             "old-device-support", .home("Library/Developer/Xcode/* DeviceSupport/*"), .olderVersion, .safe, .developer,
-            "Symbols for an older system version. Xcode copies them again when a device with that version is connected."),
+            L("Symbols for an older system version. Xcode copies them again when a device with that version is connected.")),
 
         // Developer: build folders, by how long the project has been left alone.
         buildFolder("build-target", ["target"], beside: ["Cargo.toml"],
-                    .holds(["CACHEDIR.TAG", ".rustc_info.json", "debug", "release"])),
+                    .holds(["CACHEDIR.TAG", ".rustc_info.json", "debug", "release"]), days),
         buildFolder("build-maven", ["target"], beside: ["pom.xml"],
-                    .ignoredOrHolds(["classes", "maven-status", "generated-sources", "test-classes", "maven-archiver"])),
+                    .ignoredOrHolds(["classes", "maven-status", "generated-sources", "test-classes", "maven-archiver"]), days),
         DiskMapPattern(
             "build-node-modules", .projectFolder(names: ["node_modules"], beside: ["package.json"], proof: .name),
             .projectUntouched, .safe, .developer,
-            "Packages of a project that has not changed for {buildDays} days. The next install downloads them again.",
-            freshReason: "Packages of a project you worked on in the last {buildDays} days. They can be installed again, but that takes a while."),
-        buildFolder("build-web", [".next", ".nuxt"], beside: ["package.json"], .name),
+            L("Packages of a project that has not changed for \(days.build) days. The next install downloads them again."),
+            freshReason: L("Packages of a project you worked on in the last \(days.build) days. They can be installed again, but that takes a while.")),
+        buildFolder("build-web", [".next", ".nuxt"], beside: ["package.json"], .name, days),
         // Beside a package.json, "build" and "dist" are as often source as output.
-        buildFolder("build-output", ["build", "dist"], beside: ["package.json"], .ignored),
+        buildFolder("build-output", ["build", "dist"], beside: ["package.json"], .ignored, days),
         buildFolder("build-gradle", ["build"], beside: ["build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts"],
-                    .ignoredOrHolds(["intermediates", "outputs", "tmp", "generated", "classes", "libs", "kotlin", "reports", "test-results"])),
+                    .ignoredOrHolds(["intermediates", "outputs", "tmp", "generated", "classes", "libs", "kotlin", "reports", "test-results"]), days),
         buildFolder("build-gradle-state", [".gradle"],
-                    beside: ["build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts"], .name),
-        buildFolder("build-swift", [".build"], beside: ["Package.swift"], .name),
-        buildFolder("build-xcode", ["build"], beside: ["*.xcodeproj"], .ignoredOrHolds(["XCBuildData", "Intermediates.noindex"])),
-        buildFolder("build-cmake", ["build"], beside: ["CMakeLists.txt"], .holds(["CMakeCache.txt"])),
+                    beside: ["build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts"], .name, days),
+        buildFolder("build-swift", [".build"], beside: ["Package.swift"], .name, days),
+        buildFolder("build-xcode", ["build"], beside: ["*.xcodeproj"], .ignoredOrHolds(["XCBuildData", "Intermediates.noindex"]), days),
+        buildFolder("build-cmake", ["build"], beside: ["CMakeLists.txt"], .holds(["CMakeCache.txt"]), days),
         // Without a list of what was in it, an environment cannot be made again.
         DiskMapPattern(
             "build-venv",
             .projectFolder(names: [".venv", "venv"], beside: ["pyproject.toml", "requirements.txt"], proof: .holds(["pyvenv.cfg"])),
             .projectUntouched, .safe, .developer,
-            "The Python environment of a project that has not changed for {buildDays} days. It can be created again from the project's requirements.",
-            freshReason: "The Python environment of a project you worked on in the last {buildDays} days. It can be created again, but that takes a while."),
+            L("The Python environment of a project that has not changed for \(days.build) days. It can be created again from the project's requirements."),
+            freshReason: L("The Python environment of a project you worked on in the last \(days.build) days. It can be created again, but that takes a while.")),
 
         // Developer: containers. A stopped profile's disk holds its images and volumes.
         DiskMapPattern(
             "colima-stopped", .home(".colima/_lima/colima*"), .colimaStopped, .review, .developer,
-            "A Colima profile that is not running. Its disk holds that profile's images, containers and volumes."),
+            L("A Colima profile that is not running. Its disk holds that profile's images, containers and volumes.")),
         DiskMapPattern(
             "colima-disk", .home(".colima/_lima/_disks/*"), .colimaDiskDetached, .review, .developer,
-            "The data disk of a Colima profile that is not running. It holds that profile's images, containers and volumes."),
+            L("The data disk of a Colima profile that is not running. It holds that profile's images, containers and volumes.")),
         // Where newer setups keep the same folders.
         DiskMapPattern(
             "colima-stopped-config", .home(".config/colima/_lima/colima*"), .colimaStopped, .review, .developer,
-            "A Colima profile that is not running. Its disk holds that profile's images, containers and volumes."),
+            L("A Colima profile that is not running. Its disk holds that profile's images, containers and volumes.")),
         DiskMapPattern(
             "colima-disk-config", .home(".config/colima/_lima/_disks/*"), .colimaDiskDetached, .review, .developer,
-            "The data disk of a Colima profile that is not running. It holds that profile's images, containers and volumes."),
+            L("The data disk of a Colima profile that is not running. It holds that profile's images, containers and volumes.")),
 
         // Developer: AI tools. Only folders without conversations, settings or sign-ins are
         // safe; the tokens beside the models are kept.
@@ -216,7 +243,7 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
         sessions("claude-sessions", ".claude/projects"),
         DiskMapPattern(
             "claude-file-history", .home(".claude/file-history"), .always, .review, .developer,
-            "Earlier versions of files an AI coding tool changed. Only you can tell whether you still need them."),
+            L("Earlier versions of files an AI coding tool changed. Only you can tell whether you still need them.")),
         sessions("claude-todos", ".claude/todos"),
         sessions("codex-sessions", ".codex/sessions"),
         sessions("codex-archived-sessions", ".codex/archived_sessions"),
@@ -239,11 +266,18 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
         DiskMapPattern(
             "old-installers", .downloadedFile(extensions: ["dmg", "pkg", "mpkg", "iso", "xip", "ipsw"]),
             .installerUnused, .review, .largeFiles,
-            "An installer you have not opened for {installerDays} days. It can usually be downloaded again."),
+            L("An installer you have not opened for \(days.installer) days. It can usually be downloaded again.")),
         DiskMapPattern(
             "large-old-files", .largeFile, .fileUnused, .review, .largeFiles,
-            "A large file you have not opened or changed for {fileAge}."),
-    ] + kept
+            largeFileReason(days.oldFile)),
+    ] + kept }
+
+    /// A whole number of years reads as years, anything else as days.
+    private static func largeFileReason(_ days: Int) -> String {
+        if days == 365 { return L("A large file you have not opened or changed for a year.") }
+        if days >= 365, days % 365 == 0 { return L("A large file you have not opened or changed for \(days / 365) years.") }
+        return L("A large file you have not opened or changed for \(days) days.")
+    }
 
     // MARK: Kept inside places that are otherwise safe
 
@@ -251,9 +285,9 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
     /// a cache or belong to a system service that may be using them, and folders below home
     /// that a tool fills and Sauber leaves to that tool.
     private static let kept: [DiskMapPattern] = {
-        let system = "A system service keeps working files here, so Sauber leaves it to macOS."
-        let more = "This holds more than a cache, such as local history, installed programs or files that still have to be uploaded, so Sauber leaves it alone."
-        let tool = "Packages a tool installed for your projects. Sauber leaves them to that tool."
+        let system = L("A system service keeps working files here, so Sauber leaves it to macOS.")
+        let more = L("This holds more than a cache, such as local history, installed programs or files that still have to be uploaded, so Sauber leaves it alone.")
+        let tool = L("Packages a tool installed for your projects. Sauber leaves them to that tool.")
         func keep(_ path: String, _ reason: String) -> DiskMapPattern {
             DiskMapPattern("keep:" + path, .home(path), .always, .keep, nil, reason)
         }
@@ -264,7 +298,7 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
         ].map {
             DiskMapPattern(
                 "caches:" + $0, .home("Library/Caches/" + $0), .always, .safe, .systemJunk,
-                "The cache of an app that came with your Mac. The app rebuilds what it needs.")
+                L("The cache of an app that came with your Mac. The app rebuilds what it needs."))
         }
         let services = [
             "com.apple.*", "CloudKit", "FamilyCircle", "familycircled", "GameKit", "GeoServices", "PassKit", "TemporaryItems",
@@ -276,48 +310,48 @@ public struct DiskMapPattern: Sendable, Identifiable, Equatable {
         ].map { keep("Library/Caches/" + $0, more) }
         // Playwright keeps the profiles of its command and of its MCP server here. Only the
         // browser builds in "ms-playwright", which have a pattern of their own, can go.
-        let profiles = "Playwright keeps browser profiles with sign-ins here. Nothing brings those back, so Sauber leaves them alone."
+        let profiles = L("Playwright keeps browser profiles with sign-ins here. Nothing brings those back, so Sauber leaves them alone.")
         let playwright = ["ms-playwright", "ms-playwright-mcp"].map { keep("Library/Caches/" + $0, profiles) }
         // Last, so that it only speaks of folders nothing else names.
         let ownThings = DiskMapPattern(
             "keep:own-things", .home("Library/Caches/*"), .holdsOwnThings, .keep, nil,
-            "This holds a source code repository or a browser profile with sign-ins, so Sauber leaves it alone.")
-        let own = [keep("Library/Caches/" + AppInfo.bundleID, "Sauber's own files."), keep("Library/Caches/" + AppInfo.name, "Sauber's own files.")]
+            L("This holds a source code repository or a browser profile with sign-ins, so Sauber leaves it alone."))
+        let own = [keep("Library/Caches/" + AppInfo.bundleID, L("Sauber's own files.")), keep("Library/Caches/" + AppInfo.name, L("Sauber's own files."))]
         let tools = ["go/pkg", "miniconda3", "anaconda3", "miniforge3", "mambaforge"].map { keep($0, tool) }
         return appleApps + services + holdingMore + playwright + own + tools + [ownThings]
     }()
 
     // MARK: Lines that differ in one word
 
-    private static func buildFolder(_ id: String, _ names: [String], beside: [String], _ proof: Proof) -> DiskMapPattern {
+    private static func buildFolder(_ id: String, _ names: [String], beside: [String], _ proof: Proof, _ days: Days) -> DiskMapPattern {
         DiskMapPattern(
             id, .projectFolder(names: names, beside: beside, proof: proof), .projectUntouched, .safe, .developer,
-            "A build folder in a project that has not changed for {buildDays} days. The next build makes it again.",
-            freshReason: "A build folder in a project you worked on in the last {buildDays} days. It can be rebuilt, but the next build takes longer.")
+            L("A build folder in a project that has not changed for \(days.build) days. The next build makes it again."),
+            freshReason: L("A build folder in a project you worked on in the last \(days.build) days. It can be rebuilt, but the next build takes longer."))
     }
 
     private static func models(_ id: String, _ path: String) -> DiskMapPattern {
         DiskMapPattern(
             id, .home(path), .always, .review, .developer,
-            "Models you downloaded, made or imported. Only the downloaded ones can be fetched again, and that takes a while.")
+            L("Models you downloaded, made or imported. Only the downloaded ones can be fetched again, and that takes a while."))
     }
 
     private static func sessions(_ id: String, _ path: String) -> DiskMapPattern {
         DiskMapPattern(
             id, .home(path), .always, .review, .developer,
-            "The history of your sessions with an AI coding tool. Only you can tell whether you still need it.")
+            L("The history of your sessions with an AI coding tool. Only you can tell whether you still need it."))
     }
 
     private static func agentLogs(_ id: String, _ path: String) -> DiskMapPattern {
         DiskMapPattern(
             id, .home(path), .always, .safe, .developer,
-            "Logs of an AI coding tool. It starts new ones the next time it runs.")
+            L("Logs of an AI coding tool. It starts new ones the next time it runs."))
     }
 
     private static func agentDownloads(_ id: String, _ path: String) -> DiskMapPattern {
         DiskMapPattern(
             id, .home(path), .always, .safe, .developer,
-            "Files an AI coding tool downloaded for itself. It downloads them again when it needs them.")
+            L("Files an AI coding tool downloaded for itself. It downloads them again when it needs them."))
     }
 }
 
@@ -455,23 +489,7 @@ public struct DiskMapClassifier: Sendable {
         self.installerCutoff = now.addingTimeInterval(-Double(Self.installerAgeDays) * day)
         self.oldFileCutoff = now.addingTimeInterval(-Double(settings.oldFileMinimumDays) * day)
 
-        let fileAge: String = {
-            let days = settings.oldFileMinimumDays
-            if days >= 365, days % 365 == 0 { return days == 365 ? "a year" : "\(days / 365) years" }
-            return "\(days) days"
-        }()
-        func filled(_ text: String) -> String {
-            text.replacingOccurrences(of: "{buildDays}", with: String(settings.staleBuildFolderDays))
-                .replacingOccurrences(of: "{simulatorDays}", with: String(settings.staleSimulatorDays))
-                .replacingOccurrences(of: "{installerDays}", with: String(Self.installerAgeDays))
-                .replacingOccurrences(of: "{fileAge}", with: fileAge)
-        }
-        let patterns = DiskMapPattern.all.map { p in
-            var p = p
-            p.reason = filled(p.reason)
-            p.freshReason = p.freshReason.map(filled)
-            return p
-        }
+        let patterns = DiskMapPattern.table(DiskMapPattern.Days(settings))
         self.patterns = patterns
 
         // Mac disks ignore case by default, so names are compared in lower case: a folder
@@ -663,13 +681,13 @@ public struct DiskMapClassifier: Sendable {
             guard safety.isSafe(URL(fileURLWithPath: path), method: .deleteContents) else { return nil }
             if BuildFolderFinder.holdsRepository(URL(fileURLWithPath: path)) {
                 return .fixed(DiskMapVerdict(
-                    state: .keep, section: nil, reason: "A source code repository is checked out in this build folder, so Sauber leaves it alone.",
+                    state: .keep, section: nil, reason: L("A source code repository is checked out in this build folder, so Sauber leaves it alone."),
                     pattern: p.id))
             }
             // "Everything" in the Developer settings selects build folders whatever their age.
             if settings.developerScope == .everything {
                 return .fixed(DiskMapVerdict(
-                    state: p.state, section: p.section, reason: "A build folder. The next build makes it again.", pattern: p.id))
+                    state: p.state, section: p.section, reason: L("A build folder. The next build makes it again."), pattern: p.id))
             }
             return .byProjectAge(DiskMapWaiting(project: project(around: parent), pattern: p.id, section: p.section))
         }

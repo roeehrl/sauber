@@ -167,57 +167,70 @@ public struct LaunchdJob: Sendable, Equatable {
 
     /// When the job runs: "Every 30 minutes", "At login, and kept running".
     public func when(kind: StartupKind) -> String {
-        let start = kind == .launchDaemon ? "At startup" : "At login"
+        let daemon = kind == .launchDaemon
         var parts: [String] = []
 
         switch keepAlive {
-        case .always: parts.append("\(start), and kept running")
-        case .afterFailure: parts.append("\(start), and restarted if it fails")
-        case .conditional: parts.append("\(start), and kept running while it is needed")
+        case .always: parts.append(daemon ? L("At startup, and kept running") : L("At login, and kept running"))
+        case .afterFailure: parts.append(daemon ? L("At startup, and restarted if it fails") : L("At login, and restarted if it fails"))
+        case .conditional:
+            parts.append(daemon ? L("At startup, and kept running while it is needed") : L("At login, and kept running while it is needed"))
         case .no:
-            if runAtLoad { parts.append(start) }
+            if runAtLoad { parts.append(daemon ? L("At startup") : L("At login")) }
         }
         if let startInterval { parts.append(Self.every(startInterval)) }
         if let first = calendar.first {
             let more = calendar.count - 1
-            parts.append(more > 0 ? "\(Self.describe(first)) and \(more) more \(more == 1 ? "time" : "times")" : Self.describe(first))
+            parts.append(more > 0 ? L("\(Self.describe(first)) and \(more) more times") : Self.describe(first))
         }
-        if watchesPaths { parts.append("When a watched file changes") }
-        if parts.isEmpty { return onDemand ? "When another program asks for it" : "Only when it is started by hand" }
+        if watchesPaths { parts.append(L("When a watched file changes")) }
+        guard var text = parts.first else {
+            return onDemand ? L("When another program asks for it") : L("Only when it is started by hand")
+        }
 
         // "At startup, then every 2 minutes": the first part keeps its capital, the rest lose theirs.
-        return parts.enumerated().map { i, part in
-            i == 0 ? part : (i == 1 ? ", then " : " and ") + part.prefix(1).lowercased() + part.dropFirst()
-        }.joined()
+        for (i, part) in parts.enumerated().dropFirst() {
+            let next = part.prefix(1).lowercased() + part.dropFirst()
+            text = i == 1 ? L("\(text), then \(next)") : L("\(text) and \(next)")
+        }
+        return text
     }
 
     /// "Every 30 minutes", "Every hour", "Every 45 seconds".
     public static func every(_ seconds: Int) -> String {
-        func unit(_ n: Int, _ name: String) -> String { n == 1 ? "Every \(name)" : "Every \(n) \(name)s" }
-        if seconds % 86_400 == 0 { return unit(seconds / 86_400, "day") }
-        if seconds % 3600 == 0 { return unit(seconds / 3600, "hour") }
-        if seconds % 60 == 0 { return unit(seconds / 60, "minute") }
-        if seconds < 120 { return unit(seconds, "second") }
-        return "About every \(Int((Double(seconds) / 60).rounded())) minutes"
+        if seconds % 86_400 == 0 { return L("Every \(seconds / 86_400) days") }
+        if seconds % 3600 == 0 { return L("Every \(seconds / 3600) hours") }
+        if seconds % 60 == 0 { return L("Every \(seconds / 60) minutes") }
+        if seconds < 120 { return L("Every \(seconds) seconds") }
+        return L("About every \(Int((Double(seconds) / 60).rounded())) minutes")
     }
 
-    private static let weekdays = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"]
-    private static let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    private static let weekdays = [
+        L("Sundays"), L("Mondays"), L("Tuesdays"), L("Wednesdays"), L("Thursdays"), L("Fridays"), L("Saturdays"),
+    ]
+    private static let months = [
+        L("Jan"), L("Feb"), L("Mar"), L("Apr"), L("May"), L("Jun"), L("Jul"), L("Aug"), L("Sep"), L("Oct"), L("Nov"), L("Dec"),
+    ]
 
     /// "Daily at 09:00", "Sundays at 10:00", "Monthly on day 1 at 03:00".
     public static func describe(_ t: CalendarTime) -> String {
         let clock: String? = t.hour.map { String(format: "%02d:%02d", $0, t.minute ?? 0) }
-        let at = clock.map { " at \($0)" } ?? (t.minute.map { " at \($0) past each hour" } ?? "")
+        /// The days it runs on, with the time of day after them.
+        func timed(_ days: String) -> String {
+            if let clock { return L("\(days) at \(clock)") }
+            if let minute = t.minute { return L("\(days) at \(minute) past each hour") }
+            return days
+        }
         if let weekday = t.weekday {
-            return weekdays[((weekday % 7) + 7) % 7] + at
+            return timed(weekdays[((weekday % 7) + 7) % 7])
         }
         if let day = t.day {
-            if let month = t.month, (1...12).contains(month) { return "Yearly on \(day) \(months[month - 1])" + at }
-            return "Monthly on day \(day)" + at
+            if let month = t.month, (1...12).contains(month) { return timed(L("Yearly on \(day) \(months[month - 1])")) }
+            return timed(L("Monthly on day \(day)"))
         }
-        if let month = t.month, (1...12).contains(month) { return "Daily in \(months[month - 1])" + at }
-        if let clock { return "Daily at \(clock)" }
-        if let minute = t.minute { return "Every hour at \(minute) past" }
-        return "Every minute"
+        if let month = t.month, (1...12).contains(month) { return timed(L("Daily in \(months[month - 1])")) }
+        if let clock { return L("Daily at \(clock)") }
+        if let minute = t.minute { return L("Every hour at \(minute) past") }
+        return L("Every minute")
     }
 }

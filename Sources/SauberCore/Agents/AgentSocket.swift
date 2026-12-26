@@ -184,7 +184,7 @@ public final class AgentListener: Sendable {
         guard bound == 0, chmod(url.path, 0o600) == 0, listen(descriptor, 16) == 0 else {
             let why = errnoText()
             Darwin.close(descriptor)
-            throw AgentLinkError("Sauber cannot listen at \(url.path): \(why)")
+            throw AgentLinkError(L("Sauber cannot listen at \(url.path): \(why)"))
         }
         _ = fcntl(descriptor, F_SETFL, O_NONBLOCK)
         let (stream, feed) = AsyncStream.makeStream(of: AgentConnection.self)
@@ -236,7 +236,7 @@ public final class AgentListener: Sendable {
         let path = Array(url.path.utf8)
         let room = MemoryLayout.size(ofValue: address.sun_path)
         guard path.count < room else {
-            throw AgentLinkError("The path of the agents' folder is too long for a socket: \(url.path)")
+            throw AgentLinkError(L("The path of the agents' folder is too long for a socket: \(url.path)"))
         }
         withUnsafeMutableBytes(of: &address.sun_path) { $0.copyBytes(from: path) }
         return address

@@ -182,7 +182,7 @@ struct SauberApplication: App {
             CommandGroup(replacing: .newItem) {}
             if model.edition.has(.agents) {
                 CommandMenu("Agents") {
-                    Button(model.agents.isStopped ? "Let Agents Resume" : "Stop Agents") {
+                    Button(model.agents.isStopped ? L("Let Agents Resume") : L("Stop Agents")) {
                         if model.agents.isStopped { model.agents.resume() } else { model.agents.stop() }
                     }
                     Button("Clear Marks") { model.agents.window.clearMarks() }

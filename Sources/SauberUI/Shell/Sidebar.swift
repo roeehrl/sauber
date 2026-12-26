@@ -12,9 +12,9 @@ public struct Sidebar: View {
 
     private static let groups: [(String?, [(SectionID, Icon)])] = [
         (nil, [(.overview, .tiles)]),
-        ("Clean", [(.systemJunk, .sparkle), (.developer, .code), (.largeFiles, .archive), (.duplicates, .copies)]),
-        ("Manage", [(.applications, .window), (.startup, .power), (.maintenance, .sliders)]),
-        ("Inspect", [(.diskMap, .treemap), (.protection, .shield)]),
+        (L("Clean"), [(.systemJunk, .sparkle), (.developer, .code), (.largeFiles, .archive), (.duplicates, .copies)]),
+        (L("Manage"), [(.applications, .window), (.startup, .power), (.maintenance, .sliders)]),
+        (L("Inspect"), [(.diskMap, .treemap), (.protection, .shield)]),
     ]
 
     public var body: some View {
@@ -108,8 +108,8 @@ private struct UpdateSlot: View {
                 Text("Check daily for new versions?").font(.sb(12)).foregroundStyle(t.ink2)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
-                    smallButton("Yes") { app.updates.answer(true) }
-                    smallButton("No") { app.updates.answer(false) }
+                    smallButton(L("Yes")) { app.updates.answer(true) }
+                    smallButton(L("No")) { app.updates.answer(false) }
                 }
             }
             .padding(.horizontal, 10)

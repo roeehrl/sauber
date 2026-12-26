@@ -28,12 +28,12 @@ public enum BundleSwap {
             // Not on this volume. Nothing has changed: go the long way.
         } catch {
             throw UpdateError.cannotReplace(
-                "\(installed.path) could not be exchanged for the new version (\(UpdateError.text(error)))")
+                L("\(installed.path) could not be exchanged for the new version (\(UpdateError.text(error)))"))
         }
         do {
             try rename(installed, aside)
         } catch {
-            throw UpdateError.cannotReplace("\(installed.path) could not be moved aside (\(UpdateError.text(error)))")
+            throw UpdateError.cannotReplace(L("\(installed.path) could not be moved aside (\(UpdateError.text(error)))"))
         }
         do {
             try rename(staged, installed)
@@ -43,8 +43,7 @@ public enum BundleSwap {
                 try rename(aside, installed)
             } catch {
                 throw UpdateError.cannotReplace(
-                    "the new app could not be put in place (\(why)) and the old one could not be moved back "
-                        + "(\(UpdateError.text(error))); it is at \(aside.path)")
+                    L("the new app could not be put in place (\(why)) and the old one could not be moved back (\(UpdateError.text(error))); it is at \(aside.path)"))
             }
             throw UpdateError.swapFailed(why)
         }

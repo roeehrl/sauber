@@ -43,8 +43,8 @@ public struct LeftoverFinder: Sendable {
 
     /// The folders that are searched, and what a row calls each.
     static let places: [(folder: LibraryIndex.Folder, title: String)] = [
-        (.support, "App data"), (.caches, "Caches"), (.containers, "App data"),
-        (.preferences, "Preferences"), (.savedState, "Saved state"), (.logs, "Logs"),
+        (.support, L("App data")), (.caches, L("Caches")), (.containers, L("App data")),
+        (.preferences, L("Preferences")), (.savedState, L("Saved state")), (.logs, L("Logs")),
     ]
 
     /// - Parameters:

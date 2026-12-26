@@ -98,27 +98,27 @@ struct WorktreeScanner: Sendable {
             // What Sauber selects by itself: merged, nothing unsaved, left alone for a while.
             let stale = tree.isMerged == true && clean && old && !busy && !tree.isLocked && tree.operation == nil && !tree.looseCommits
             let blocked: String? = if tree.unsavedFiles == nil {
-                "git could not read it"
+                L("git could not read it")
             } else if !clean {
-                "Unsaved work"
+                L("Unsaved work")
             } else if let operation = tree.operation {
-                "\(operation) in progress"
+                L("\(operation) in progress")
             } else if tree.looseCommits {
-                "Commits on no branch"
+                L("Commits on no branch")
             } else if tree.isLocked {
-                "Locked in git"
+                L("Locked in git")
             } else if busy {
-                "In use"
+                L("In use")
             } else {
                 nil
             }
             let part = DeveloperPart(
-                id: Self.rowPrefix + tree.folder.path, title: "Worktree \(env.display(tree.folder))", paths: [tree.folder],
+                id: Self.rowPrefix + tree.folder.path, title: L("Worktree \(env.display(tree.folder))"), paths: [tree.folder],
                 method: .command(tool: "git", arguments: Self.removal(of: tree.folder, in: tree.repository)),
                 bytes: size.bytes, items: max(size.files, 1), stale: stale, modified: tree.lastUsed)
             return DeveloperRow(
                 id: Self.rowPrefix + tree.folder.path,
-                title: "\(tree.repository.lastPathComponent) · \(tree.branch ?? "no branch")",
+                title: "\(tree.repository.lastPathComponent) · \(tree.branch ?? L("no branch"))",
                 detail: Self.detail(tree, now: env.now()), evidence: env.display(tree.folder), layout: .twoLine, parts: [part],
                 blocked: blocked, why: Self.why(tree, days: settings.staleBuildFolderDays),
                 whatHappens: Self.whatHappens(tree))
@@ -135,76 +135,76 @@ struct WorktreeScanner: Sendable {
     // MARK: - Words
 
     static func whatHappens(_ tree: Worktree) -> String {
-        let ignored = switch tree.ignoredFiles {
-        case 0: "The folder goes, and with it files git ignores there, such as .env."
-        case 1: "The folder goes, and with it 1 file or folder git ignores there, such as .env."
-        default: "The folder goes, and with it \(ByteFormat.count(tree.ignoredFiles)) files and folders git ignores there, such as .env."
-        }
+        let ignored = tree.ignoredFiles == 0
+            ? L("The folder goes, and with it files git ignores there, such as .env.")
+            : L("The folder goes, and with it \(tree.ignoredFiles) files and folders git ignores there, such as .env.")
         let stays = tree.branch == nil
-            ? "It is on no branch; its commits are on another branch and stay in the repository."
-            : "The branch and its commits stay in the repository."
-        return "Sauber runs git worktree remove. \(ignored) \(stays) git refuses if something in it changed since this scan."
+            ? L("It is on no branch; its commits are on another branch and stay in the repository.")
+            : L("The branch and its commits stay in the repository.")
+        return [
+            L("Sauber runs git worktree remove."), ignored, stays, L("git refuses if something in it changed since this scan."),
+        ].joined(separator: " ")
     }
 
     /// "Merged into main · nothing unsaved · used 3 months ago"
     static func detail(_ tree: Worktree, now: Date) -> String {
         let main = tree.mainBranch.map { $0.hasPrefix("origin/") ? String($0.dropFirst(7)) : $0 }
-        let name = main ?? "the main branch"
+        // A repository that shows no main branch gets sentences of its own: the name is not
+        // put into one sentence in pieces.
         var merged: String = switch (tree.landed, tree.isMerged) {
-        case (.squashed?, _): "merged into \(name) by squash"
-        case (.contained?, _): "\(name) already has everything in it"
-        case (.noChanges?, _): "no changes of its own"
-        case (.undone?, _): "merged by squash, changed in \(name) since"
-        case (_, true?): "merged into \(name)"
-        case (_, false?): "\(ByteFormat.count(tree.commitsAhead)) \(tree.commitsAhead == 1 ? "commit" : "commits") not in \(name)"
-        case (_, nil): "not known whether merged"
+        case (.squashed?, _): main.map { L("merged into \($0) by squash") } ?? L("merged into the main branch by squash")
+        case (.contained?, _): main.map { L("\($0) already has everything in it") } ?? L("the main branch already has everything in it")
+        case (.noChanges?, _): L("no changes of its own")
+        case (.undone?, _): main.map { L("merged by squash, changed in \($0) since") } ?? L("merged by squash, changed in the main branch since")
+        case (_, true?): main.map { L("merged into \($0)") } ?? L("merged into the main branch")
+        case (_, false?):
+            main.map { L("\(tree.commitsAhead) commits not in \($0)") } ?? L("\(tree.commitsAhead) commits not in the main branch")
+        case (_, nil): L("not known whether merged")
         }
-        if tree.isMerged == false, tree.landed == nil, tree.upstreamGone { merged += ", remote branch deleted" }
+        if tree.isMerged == false, tree.landed == nil, tree.upstreamGone { merged += ", " + L("remote branch deleted") }
         let unsaved: String = switch tree.unsavedFiles {
-        case 0?: "nothing unsaved"
-        case let n?: "\(ByteFormat.count(n)) unsaved \(n == 1 ? "file" : "files")"
-        case nil: "unsaved work not known"
+        case 0?: L("nothing unsaved")
+        case let n?: L("\(n) unsaved files")
+        case nil: L("unsaved work not known")
         }
-        let used = tree.lastUsed.map { "used \(MaintenanceText.ago($0, now: now))" } ?? "last use not known"
+        let used = tree.lastUsed.map { L("used \(MaintenanceText.ago($0, now: now))") } ?? L("last use not known")
         // What keeps it from being removed comes first, where a narrow row still shows it.
         var parts = tree.unsavedFiles == 0 ? [merged, unsaved, used] : [unsaved, merged, used]
-        if tree.unsavedFiles == 0, let operation = tree.operation { parts.insert(operation.lowercased() + " in progress", at: 0) }
-        if tree.unsavedFiles == 0, tree.operation == nil, tree.looseCommits { parts[0] = "its commits are on no branch" }
+        if tree.unsavedFiles == 0, let operation = tree.operation { parts.insert(L("\(operation) in progress"), at: 0) }
+        if tree.unsavedFiles == 0, tree.operation == nil, tree.looseCommits { parts[0] = L("its commits are on no branch") }
         let line = parts.joined(separator: " · ")
         return line.prefix(1).uppercased() + line.dropFirst()
     }
 
     static func why(_ tree: Worktree, days: Int) -> String {
         if tree.unsavedFiles != 0 {
-            return "It has changes that are in no commit. Removing it would lose them, so Sauber leaves it alone. Commit or discard them first."
+            return L("It has changes that are in no commit. Removing it would lose them, so Sauber leaves it alone. Commit or discard them first.")
         }
         if let operation = tree.operation {
-            return "\(operation) was started there and never finished. Removing the folder would throw that away, so Sauber leaves it alone. Finish or abort it first."
+            return L("\(operation) was started there and never finished. Removing the folder would throw that away, so Sauber leaves it alone. Finish or abort it first.")
         }
         if tree.looseCommits {
-            return "It is on no branch, and its last commit is on no branch either. Removing the folder would leave that commit where git deletes it in time, "
-                + "so Sauber leaves it alone. Put a branch on it first."
+            return L("It is on no branch, and its last commit is on no branch either. Removing the folder would leave that commit where git deletes it in time, so Sauber leaves it alone. Put a branch on it first.")
         }
-        let select = "Sauber selects it once it has not been used for \(days) days."
+        let select = L("Sauber selects it once it has not been used for \(days) days.")
         switch tree.landed {
         case .squashed?:
-            return "The main branch has one commit with exactly the changes of this branch: it was merged by squash. Nothing in it is unsaved. \(select)"
+            return L("The main branch has one commit with exactly the changes of this branch: it was merged by squash. Nothing in it is unsaved.") + " " + select
         case .contained?:
-            return "Merging this branch into the main branch would change nothing there: the main branch already has everything in it. Nothing in it is unsaved. \(select)"
+            return L("Merging this branch into the main branch would change nothing there: the main branch already has everything in it. Nothing in it is unsaved.") + " " + select
         case .noChanges?:
-            return "Its commits add up to no change at all, and nothing in it is unsaved. \(select)"
+            return L("Its commits add up to no change at all, and nothing in it is unsaved.") + " " + select
         case .undone?:
-            return "It was merged by squash, but the main branch has since taken that back or changed it, so the branch still differs. "
-                + "Its commits stay in the repository when the folder goes. Sauber does not select it for you."
+            return L("It was merged by squash, but the main branch has since taken that back or changed it, so the branch still differs. Its commits stay in the repository when the folder goes. Sauber does not select it for you.")
         case .merged?, .rebased?, nil:
             break
         }
         if tree.isMerged == true {
-            return "Everything in its branch is in the main branch already and nothing in it is unsaved. \(select)"
+            return L("Everything in its branch is in the main branch already and nothing in it is unsaved.") + " " + select
         }
-        let gone = tree.upstreamGone ? " Its branch on the remote was deleted, which often means it was merged or given up, but git cannot tell which." : ""
-        return "Nothing in it is unsaved, and its commits stay in the repository when the folder goes. "
-            + "The branch is not merged, so Sauber does not select it for you." + gone
+        let gone = tree.upstreamGone
+            ? " " + L("Its branch on the remote was deleted, which often means it was merged or given up, but git cannot tell which.") : ""
+        return L("Nothing in it is unsaved, and its commits stay in the repository when the folder goes. The branch is not merged, so Sauber does not select it for you.") + gone
     }
 
     // MARK: - Finding
@@ -323,8 +323,8 @@ struct WorktreeScanner: Sendable {
     static func operation(in folder: URL) -> String? {
         guard let admin = adminFolder(folder) else { return nil }
         let marks = [
-            ("rebase-merge", "A rebase"), ("rebase-apply", "A rebase"), ("MERGE_HEAD", "A merge"),
-            ("CHERRY_PICK_HEAD", "A cherry-pick"), ("REVERT_HEAD", "A revert"), ("BISECT_LOG", "A bisect"),
+            ("rebase-merge", L("A rebase")), ("rebase-apply", L("A rebase")), ("MERGE_HEAD", L("A merge")),
+            ("CHERRY_PICK_HEAD", L("A cherry-pick")), ("REVERT_HEAD", L("A revert")), ("BISECT_LOG", L("A bisect")),
         ]
         return marks.first { FSScan.exists(admin.appendingPathComponent($0.0)) }?.1
     }

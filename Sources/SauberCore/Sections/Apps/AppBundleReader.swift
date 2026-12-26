@@ -169,7 +169,7 @@ public enum AppBundleReader {
         if let org = signature?.organization, !org.isEmpty, !isAppleSigner(org) { return shortCompany(org) }
         if let summary = signature?.summary, let name = developerName(inSummary: summary) { return shortCompany(name) }
         if hasStoreReceipt { return "Mac App Store" }
-        return signature == nil ? "Unsigned" : "Unknown developer"
+        return signature == nil ? L("Unsigned") : L("Unknown developer")
     }
 
     static func isAppleID(_ bundleID: String) -> Bool {

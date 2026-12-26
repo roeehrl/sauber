@@ -123,7 +123,7 @@ public struct SystemJunkScanner: Sendable {
         case .browserCaches: "~/Library/Caches/com.apple.Safari"
         case .thumbnailCaches:
             survey.userCacheDirectory.map { env.display($0.appendingPathComponent(SystemJunkRules.thumbnailCacheFolders[0])) }
-                ?? "Quick Look thumbnails"
+                ?? L("Quick Look thumbnails")
         }
     }
 
@@ -170,7 +170,7 @@ public struct SystemJunkScanner: Sendable {
                 guard !owner.isEmpty else { continue }
                 out.append(.init(
                     rule: SystemJunkRules.squirrel(folder: env.display(child), owners: [apps.bundleIDs[owner.lowercased()] ?? owner]),
-                    title: apps.name(owner), what: "Staged update"))
+                    title: apps.name(owner), what: L("Staged update")))
                 continue
             }
             if name.hasSuffix(SystemJunkRules.electronUpdaterSuffix) {
@@ -179,14 +179,14 @@ public struct SystemJunkScanner: Sendable {
                     .trimmingCharacters(in: CharacterSet(charactersIn: "@"))
                 out.append(.init(
                     rule: SystemJunkRules.electronUpdater(folder: env.display(child), owners: owners),
-                    title: owners.first.map(apps.name) ?? (stem.isEmpty ? name : stem), what: "Downloaded update"))
+                    title: owners.first.map(apps.name) ?? (stem.isEmpty ? name : stem), what: L("Downloaded update")))
                 continue
             }
             let sparkle = child.appendingPathComponent(SystemJunkRules.sparkleFolderName)
             if FSScan.isFolder(sparkle) {
                 out.append(.init(
                     rule: SystemJunkRules.sparkle(folder: env.display(sparkle), owners: apps.owners(ofCacheFolder: name, running: running)),
-                    title: apps.installedName(name) ?? name, what: "Sparkle update files"))
+                    title: apps.installedName(name) ?? name, what: L("Sparkle update files")))
             }
         }
         return out
@@ -211,11 +211,11 @@ public struct SystemJunkScanner: Sendable {
         let rows: [SystemJunkItem]
         switch kind {
         case .logs:
-            rows = fold(await logRows(survey), kind: .logs, folder: "~/Library/Logs", noun: "logs", things: "log files and folders")
+            rows = fold(await logRows(survey), kind: .logs, folder: "~/Library/Logs")
         case .appCaches:
-            rows = fold(await appCacheRows(survey), kind: .appCaches, folder: "~/Library/Caches", noun: "caches", things: "cache folders and files")
+            rows = fold(await appCacheRows(survey), kind: .appCaches, folder: "~/Library/Caches")
         case .updaterLeftovers:
-            rows = fold(await updaterRows(survey), kind: .updaterLeftovers, folder: "~/Library/Caches", noun: "items", things: "updater folders")
+            rows = fold(await updaterRows(survey), kind: .updaterLeftovers, folder: "~/Library/Caches")
         case .browserCaches:
             rows = Self.ordered(await browserRows(survey))
         case .thumbnailCaches:
@@ -288,7 +288,7 @@ public struct SystemJunkScanner: Sendable {
             var row = SystemJunkItem(
                 id: c.id, kind: kind, title: c.title, evidence: c.evidence, what: c.what, places: c.places, parts: parts)
             if let open = row.requiresClosedApps.first(where: { survey.running.contains($0) }) {
-                row.blocked = "\(appName(open, rowTitle: row.title, survey.apps)) is open"
+                row.blocked = L("\(appName(open, rowTitle: row.title, survey.apps)) is open")
             }
             // The whole place is looked at, not only the parts of it that are free to remove.
             if row.source == .files, let reason = c.places.lazy.compactMap({ Self.reasonToKeep($0, kind: kind) }).first {
@@ -323,7 +323,7 @@ public struct SystemJunkScanner: Sendable {
                 let id = "\(rule.id):\(name)"
                 candidates.append(Candidate(
                     id: id, title: name, evidence: env.display(child),
-                    what: FSScan.isFolder(child) ? "Folder of log files" : "Log file", places: [child],
+                    what: FSScan.isFolder(child) ? L("Folder of log files") : L("Log file"), places: [child],
                     // Logs of an app that is open are held back like its cache.
                     rules: rules(
                         for: child, from: rule, id: id, claims: survey.exclusions,
@@ -354,7 +354,7 @@ public struct SystemJunkScanner: Sendable {
                 }
                 candidates.append(Candidate(
                     id: id, title: survey.apps.installedName(name) ?? name, evidence: env.display(child),
-                    what: FSScan.isFolder(child) ? "Cache folder" : "Cache file", places: [child], rules: parts))
+                    what: FSScan.isFolder(child) ? L("Cache folder") : L("Cache file"), places: [child], rules: parts))
             }
         }
         let now = env.now()
@@ -370,7 +370,7 @@ public struct SystemJunkScanner: Sendable {
         let candidates = SystemJunkRules.browsers.map { rule in
             let places = folders(of: rule).filter { FSScan.exists($0) }
             return Candidate(
-                id: rule.id, title: rule.title, evidence: places.first.map(env.display) ?? "", what: "Browser cache",
+                id: rule.id, title: rule.title, evidence: places.first.map(env.display) ?? "", what: L("Browser cache"),
                 places: places, rules: places.flatMap { rules(for: $0, from: rule, id: rule.id, claims: survey.exclusions) })
         }
         return await rows(.browserCaches, candidates, survey)
@@ -384,7 +384,7 @@ public struct SystemJunkScanner: Sendable {
             let places = folders(of: rule).filter { FSScan.exists($0) }
             candidates.append(Candidate(
                 id: rule.id, title: rule.title, evidence: places.first.map(env.display) ?? "",
-                what: rule.id == SystemJunkRules.homebrewDownloads.id ? "Downloaded package archives" : "Downloaded update",
+                what: rule.id == SystemJunkRules.homebrewDownloads.id ? L("Downloaded package archives") : L("Downloaded update"),
                 places: places, rules: places.flatMap { rules(for: $0, from: rule, id: rule.id, claims: survey.exclusions) }))
         }
         for found in survey.updaters {
@@ -399,8 +399,8 @@ public struct SystemJunkScanner: Sendable {
         }
     }
 
-    static let updatingReason = "Changed a moment ago. An update may be running"
-    static let inUseReason = "Changed a moment ago. Something may be using it"
+    static let updatingReason = L("Changed a moment ago. An update may be running")
+    static let inUseReason = L("Changed a moment ago. Something may be using it")
 
     /// Changed so recently that whoever changed it may not be done.
     static func isFresh(_ changed: Date?, now: Date) -> Bool {
@@ -448,7 +448,7 @@ public struct SystemJunkScanner: Sendable {
         let rule = SystemJunkRules.thumbnails(path: env.display(folder))
         let candidate = Candidate(
             id: rule.id, title: rule.title, evidence: rule.method.commandLine ?? env.display(folder),
-            what: "Quick Look thumbnail cache", places: [folder], rules: [rule])
+            what: L("Quick Look thumbnail cache"), places: [folder], rules: [rule])
         return await rows(.thumbnailCaches, [candidate], survey).map { row in
             missingTool(row).map { held(row, $0) } ?? row
         }
@@ -458,7 +458,7 @@ public struct SystemJunkScanner: Sendable {
     private func missingTool(_ row: SystemJunkItem) -> String? {
         for part in row.parts {
             guard case .command(let tool, _) = part.method else { continue }
-            if !CleanEngine.allowedTools.contains(tool) || env.tool(tool) == nil { return "\(tool) was not found" }
+            if !CleanEngine.allowedTools.contains(tool) || env.tool(tool) == nil { return L("\(tool) was not found") }
         }
         return nil
     }
@@ -478,7 +478,7 @@ public struct SystemJunkScanner: Sendable {
     /// Folds the rows below the rule's size into one "N smaller logs" row, and the small
     /// ones that are held back into another, so the list stays readable.
     private func fold(
-        _ rows: [SystemJunkItem], kind: SystemJunkKindID, folder: String, noun: String, things: String
+        _ rows: [SystemJunkItem], kind: SystemJunkKindID, folder: String
     ) -> [SystemJunkItem] {
         let limit = SystemJunkRules.foldBelowBytes
         var kept = rows.filter { $0.bytes >= limit || $0.isNotJunk }
@@ -489,12 +489,11 @@ public struct SystemJunkScanner: Sendable {
                 continue
             }
             let id = "junk.\(kind.rawValue):smaller" + (held ? "-held" : "")
-            let count = ByteFormat.count(small.count)
-            let title = held ? "\(count) smaller \(noun) in use" : "\(count) smaller \(noun)"
+            let title = SystemJunkRules.smaller(kind, count: small.count, held: held)
             kept.append(SystemJunkItem(
                 id: id, kind: kind, title: title, evidence: folder,
-                what: "\(count) small \(things)", places: [env.expand(folder)], parts: Self.merged(small.flatMap(\.parts), id: id, title: title),
-                entries: small.count, isFolded: true, blocked: held ? "In use right now" : nil))
+                what: SystemJunkRules.smallThings(kind, count: small.count), places: [env.expand(folder)], parts: Self.merged(small.flatMap(\.parts), id: id, title: title),
+                entries: small.count, isFolded: true, blocked: held ? L("In use right now") : nil))
         }
         return Self.ordered(kept)
     }
@@ -561,13 +560,13 @@ public struct SystemJunkScanner: Sendable {
         func check(_ url: URL, _ kind: SystemJunkKindID, _ name: String) {
             if Self.isSealed(url) { note(kind, name) }
         }
-        check(env.expand("~/Library/Logs"), .logs, "Logs")
-        check(env.expand("~/Library/Caches"), .appCaches, "App caches")
+        check(env.expand("~/Library/Logs"), .logs, L("Logs"))
+        check(env.expand("~/Library/Caches"), .appCaches, L("App caches"))
         for rule in SystemJunkRules.browsers {
-            for folder in folders(of: rule) { check(folder, .browserCaches, "\(rule.title) cache") }
+            for folder in folders(of: rule) { check(folder, .browserCaches, L("\(rule.title) cache")) }
         }
         if let thumbnails = thumbnailCache(survey), !FSScan.isReadable(thumbnails), !survey.exclusions.covers(thumbnails) {
-            note(.thumbnailCaches, "Quick Look thumbnails")
+            note(.thumbnailCaches, L("Quick Look thumbnails"))
         }
         return out
     }
@@ -595,8 +594,8 @@ public struct SystemJunkScanner: Sendable {
               let reply = try? await context.helper.run(.measureSystemJunk), reply.ok, reply.bytes > 0
         else { return nil }
         return SystemJunkItem(
-            id: Self.systemRowID, kind: .logs, title: "System logs and caches",
-            evidence: SystemJunkRules.systemEvidence, what: "Folders only the helper tool can reach",
+            id: Self.systemRowID, kind: .logs, title: L("System logs and caches"),
+            evidence: SystemJunkRules.systemEvidence, what: L("Folders only the helper tool can reach"),
             places: [env.expand("/Library/Logs")], source: .helper, bytes: reply.bytes, why: SystemJunkRules.systemWhy, whatHappens: SystemJunkRules.systemWhat)
     }
 
@@ -637,7 +636,7 @@ public struct SystemJunkScanner: Sendable {
             // The engine checks exclusions for what it removes itself, not for what a tool does.
             if row.source == .command {
                 if row.paths.contains(where: { exclusions.covers($0) || exclusions.reachInto($0) }) {
-                    hold("Excluded in Settings")
+                    hold(L("Excluded in Settings"))
                 } else {
                     requests += row.requests()
                 }
@@ -682,7 +681,7 @@ public struct SystemJunkScanner: Sendable {
     /// Why one place is left alone after all, looking at it just before it is cleaned. `tied`:
     /// it belongs to an installed app, so the engine can see whether that is open.
     private func reasonToHold(_ path: URL, kind: SystemJunkKindID, tied: Bool, now: Date) -> String? {
-        if !isWhereItSays(path) { return "It leads through a link to somewhere else" }
+        if !isWhereItSays(path) { return L("It leads through a link to somewhere else") }
         if let reason = Self.reasonToKeep(path, kind: kind) { return reason }
         if kind == .updaterLeftovers, Self.isFresh(Self.lastChange(in: path), now: now) { return Self.updatingReason }
         if kind == .appCaches, !tied, Self.isFresh(FSScan.measure(path).newest, now: now) { return Self.inUseReason }
@@ -712,7 +711,7 @@ public struct SystemJunkScanner: Sendable {
             return outcome
         }
         guard !helperWouldMeet(SystemJunkClaims(context.settings.value.exclusions.map { env.expand($0) })) else {
-            outcome.skipped = "Excluded in Settings"
+            outcome.skipped = L("Excluded in Settings")
             return outcome
         }
         do {
@@ -722,12 +721,12 @@ public struct SystemJunkScanner: Sendable {
                 outcome.freedBytes = reply.bytes
                 outcome.removedItems = max(row.entries, 1)
                 await context.log.record(ActivityEntry(
-                    kind: .clean, title: "Clean system logs and caches",
-                    result: "\(ByteFormat.string(reply.bytes)) cleared", bytes: reply.bytes, items: outcome.removedItems,
+                    kind: .clean, title: L("Clean system logs and caches"),
+                    result: L("\(ByteFormat.string(reply.bytes)) cleared"), bytes: reply.bytes, items: outcome.removedItems,
                     details: [ActivityDetail(path: SystemJunkRules.systemEvidence, bytes: reply.bytes)]))
             }
             if !reply.ok {
-                outcome.failures.append(reply.output.isEmpty ? "The helper tool could not clear the system folders" : reply.output)
+                outcome.failures.append(reply.output.isEmpty ? L("The helper tool could not clear the system folders") : reply.output)
             }
         } catch {
             outcome.skipped = "\(error)"
