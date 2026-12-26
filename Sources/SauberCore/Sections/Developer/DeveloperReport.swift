@@ -13,12 +13,12 @@ public enum DeveloperGroupID: String, Codable, Sendable, CaseIterable, Identifia
 
     public var title: String {
         switch self {
-        case .packageCaches: "Package caches"
-        case .containers: "Containers"
+        case .packageCaches: L("Package caches")
+        case .containers: L("Containers")
         case .xcode: "Xcode"
-        case .buildFolders: "Build folders"
-        case .worktrees: "Git worktrees"
-        case .aiTools: "AI tools"
+        case .buildFolders: L("Build folders")
+        case .worktrees: L("Git worktrees")
+        case .aiTools: L("AI tools")
         }
     }
 }
@@ -225,8 +225,8 @@ public struct DeveloperReport: CleanableReport {
     /// so `defaultCleanRequests()` leaves these out.
     public var partsInUse: Set<String> = []
 
-    public static let foundHeadline = "Simulators, package caches, stale build folders"
-    public static let emptyHeadline = "No developer caches or build folders found"
+    public static let foundHeadline = L("Simulators, package caches, stale build folders")
+    public static let emptyHeadline = L("No developer caches or build folders found")
 
     public init(totals: SectionTotals = .zero, headline: String = "", attention: Attention? = nil) {
         self.totals = totals
