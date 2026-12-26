@@ -258,7 +258,7 @@ import Testing
         try Data(Self.inspected.utf8).write(to: inspected)
         // Stand-ins for sockets: "default" leads to the current one's, "old" has none any more.
         let one = fx.base.appendingPathComponent("one.sock"), two = fx.base.appendingPathComponent("two.sock")
-        let same = fx.base.appendingPathComponent("same.sock")
+        let same = fx.base.appendingPathComponent("same.sock"), recent = fx.base.appendingPathComponent("recent.json")
         try Data().write(to: one)
         try Data().write(to: two)
         try FileManager.default.createSymbolicLink(at: same, withDestinationURL: one)
@@ -280,7 +280,7 @@ import Testing
           'context inspect'*) echo 'unix://\(one.path)'; exit 0;;
           'system df --format json') cat '\(summary.path)'; exit 0;;
           'system df -v --format json') cat '\(details.path)'; exit 0;;
-          'container inspect aa11 bb22 cc33') cat '\(inspected.path)'; exit 0;;
+          'container inspect aa11 bb22 cc33') if [ -e '\(recent.path)' ]; then cat '\(recent.path)'; else cat '\(inspected.path)'; fi; exit 0;;
         esac
         exit 64
         """)
@@ -288,6 +288,13 @@ import Testing
         let here = ["images", "taggedImages", "neverStarted", "old", "volumes", "namedVolumes"].map { "containers." + $0 }
         #expect(group.rows.map(\.id) == here + here.map { $0 + "@two" })
         #expect(group.note == nil)
+
+        // What is kept is said for each Docker, with the other one's name.
+        try Data(Self.inspected.replacingOccurrences(of: "2020-03-01T10:05:00.608801966Z", with: "2999-01-01T00:00:00Z").utf8).write(to: recent)
+        let again = await ContainerScanner(context: fx.context()).scan(progress: { _ in })
+        #expect(again.rows.map(\.id) == (here + here.map { $0 + "@two" }).filter { !$0.contains(".old") })
+        #expect(again.note == "1 stopped container is kept: stopped in the last 30 days, or started again by Docker itself. "
+            + "1 stopped container is kept in two: stopped in the last 30 days, or started again by Docker itself.")
         let calls = fx.calls("docker")
         #expect(calls.filter { $0.hasPrefix("--context") }.allSatisfy { $0.hasPrefix("--context two ") })
         #expect(calls.contains("--context two container inspect aa11 bb22 cc33"))
