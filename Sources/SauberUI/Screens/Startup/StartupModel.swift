@@ -221,6 +221,10 @@ public final class StartupModel: SectionModel {
         notice = nil
     }
 
+    /// Whether this edition can turn items on and off and remove them. The App Store's
+    /// cannot: that takes launchctl.
+    public var canChange: Bool { context.env.edition.has(.startupControl) }
+
     // MARK: - LD Manager
 
     /// Whether the line that suggests LD Manager belongs under this item: it is a launchd

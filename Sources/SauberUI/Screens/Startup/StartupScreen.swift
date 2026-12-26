@@ -152,6 +152,8 @@ private struct StartupLists: View {
             placeholder("No login item matches the search.")
         } else if report.loginItemsRead {
             placeholder("Nothing opens at login.")
+        } else if !model.canChange {
+            placeholder("macOS keeps the list of login items from apps of the App Store. Launch agents and daemons are below.")
         } else {
             HStack(spacing: 8) {
                 Text("Login items could not be read. Sauber's helper tool reads them; it is installed in Maintenance.")
@@ -215,11 +217,11 @@ private struct StartupSwitch: View {
     let item: StartupItem
 
     var body: some View {
-        if item.control == .locked {
+        if item.control == .locked || !model.canChange {
             SBIcon(.lock, size: 15)
                 .foregroundStyle(t.ink3)
                 .frame(width: 36, height: 22)
-                .help("Sauber leaves this item alone")
+                .help(model.canChange ? "Sauber leaves this item alone" : "The App Store edition of Sauber shows startup items and cannot change them")
                 .accessibilityLabel("\(item.name) cannot be changed")
         } else {
             SBSwitch(
@@ -302,10 +304,10 @@ private struct StartupInspector: View {
                 }
             } actions: {
                 SBButton("Reveal", kind: .glass, icon: .reveal, expands: true) { model.reveal(item) }
-                if item.canRemove {
+                if item.canRemove, model.canChange {
                     SBButton("Remove", kind: .danger, icon: .trash, expands: true) { model.askToRemove(item) }
                         .disabled(model.busyID != nil)
-                } else if item.control == .systemSettings {
+                } else if item.control == .systemSettings || !model.canChange {
                     SBButton("Login Items", kind: .glass, icon: .gear, expands: true) { model.openLoginItemsSettings() }
                 }
             }

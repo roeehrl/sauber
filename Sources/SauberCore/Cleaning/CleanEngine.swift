@@ -143,8 +143,16 @@ public struct CleanEngine: Sendable {
     /// anything read off the disk.
     public static let allowedTools: Set<String> = [
         "xcrun", "go", "uv", "pnpm", "npm", "yarn", "bun", "pod", "brew", "docker", "colima", "cargo",
-        "gradle", "pip3", "flutter", "dart", "dotnet", "qlmanage",
+        "gradle", "pip3", "flutter", "dart", "dotnet", "qlmanage", "git",
     ]
+
+    /// git can do anything to a repository, so a clean may give it one command only:
+    /// `git -C <repository> worktree remove <folder>`, without `--force`, for the folder the
+    /// request names. git itself then refuses a worktree with unsaved work.
+    static func isAllowedGit(_ arguments: [String], paths: [URL]) -> Bool {
+        arguments.count == 5 && arguments[0] == "-C" && arguments[2] == "worktree" && arguments[3] == "remove"
+            && paths.count == 1 && paths[0].path == arguments[4] && !arguments[1].hasPrefix("-") && arguments[4].hasPrefix("/")
+    }
 
     public init(
         env: SystemEnvironment, journal: TrashJournal, log: ActivityLog,
@@ -232,6 +240,10 @@ public struct CleanEngine: Sendable {
         case .command(let tool, let arguments):
             guard Self.allowedTools.contains(tool), let exe = env.tool(tool) else {
                 outcome.skipped = "\(tool) is not installed"
+                return outcome
+            }
+            if tool == "git", !Self.isAllowedGit(arguments, paths: request.paths) {
+                outcome.skipped = "Sauber does not run that git command"
                 return outcome
             }
             // The tool knows nothing about exclusions, so it may not run on a folder with one.

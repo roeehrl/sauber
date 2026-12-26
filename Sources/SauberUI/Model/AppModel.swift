@@ -137,6 +137,30 @@ public final class AppModel {
     /// The sections in the order of the sidebar.
     public var sections: [any SectionModel] { SectionID.allCases.compactMap(model(for:)) }
 
+    /// Which Sauber this is. See `Edition`.
+    public var edition: Edition { context.env.edition }
+    /// The sections this edition has. The App Store's has no Protection: nearly every check
+    /// there asks a system tool, and it starts none.
+    public var visibleSections: [SectionID] {
+        SectionID.allCases.filter { $0 != .protection || edition.has(.malwareScan) }
+    }
+
+    /// What a section is called. In the App Store edition Maintenance has no tasks left, only
+    /// the record of what Sauber removed, and is named after that.
+    public func title(of section: SectionID) -> String {
+        section == .maintenance && !edition.has(.maintenance) ? "Activity" : section.title
+    }
+    /// The panes of Settings this edition has.
+    public var visibleSettingsTabs: [SettingsTab] {
+        SettingsTab.allCases.filter { tab in
+            switch tab {
+            case .updates: edition.has(.updater)
+            case .agents: edition.has(.agents)
+            default: true
+            }
+        }
+    }
+
     /// Something is being scanned, removed or changed. An update waits for it, and closing
     /// the last window does not end the app. An update itself does not count: it would wait
     /// for itself.
@@ -192,8 +216,8 @@ public final class AppModel {
             await access.refreshHelper()
             if maintenance.report != nil { await maintenance.refresh() }
         }
-        await updates.start(helper: helper)
-        await matchSchedule()
+        if edition.has(.updater) { await updates.start(helper: helper) }
+        if edition.has(.weeklyScan) { await matchSchedule() }
     }
 
     /// Puts the weekly scan's launch agent in line with the settings: missing, left over, or
@@ -269,6 +293,8 @@ public final class AppModel {
             heldLink = link
             return
         }
+        if case .section(let section) = screen, !visibleSections.contains(section) { return }
+        if case .settings(let tab) = screen, !visibleSettingsTabs.contains(tab) { return }
         try? route.go(in: self)
         if case .settings(let tab) = screen { openSettings(tab) }
         if let row = route.params["row"] {
@@ -300,7 +326,7 @@ public final class AppModel {
     /// The sections whose findings the Overview offers to clean, in the order it lists them.
     public var cleaningSections: [any CleaningSectionModel] { [developer, systemJunk, largeFiles] }
     /// The sections the Overview only reports on.
-    public var checkedSections: [any SectionModel] { [applications, startup, protection] }
+    public var checkedSections: [any SectionModel] { edition.has(.malwareScan) ? [applications, startup, protection] : [applications, startup] }
     /// Everything one scan looks at.
     public var scannedSections: [any SectionModel] { cleaningSections + checkedSections }
 

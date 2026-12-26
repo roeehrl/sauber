@@ -14,7 +14,7 @@ struct SettingsSchedulePane: View {
         let s = actions.schedule
         let weekly = s.weeklyScan
         VStack(spacing: 18) {
-            SettingsGroup(
+            if app.edition.has(.weeklyScan) { SettingsGroup(
                 title: "Weekly scan",
                 trailing: weekly ? "\(SettingsChoices.weekday(s.scheduleWeekday))s at \(SettingsChoices.hour(s.scheduleHour))" : "Off",
                 note: "The scan runs in the background and tells you what it found with a notification."
@@ -43,7 +43,7 @@ struct SettingsSchedulePane: View {
                         [(id: SauberSettings.AfterScheduledScan.reportOnly, title: "Report only"), (id: .cleanSafe, title: "Clean what is safe")],
                         selection: setting(\.afterScheduledScan), label: "After a scheduled scan")
                 }
-            }
+            } }
             SettingsGroup(title: "Free space") {
                 SettingsRow(first: true, title: "Warn when free space is low", detail: "A notification when \(app.volume.name) runs short") {
                     SBSwitch(setting(\.warnWhenSpaceIsLow), label: "Warn when free space is low")

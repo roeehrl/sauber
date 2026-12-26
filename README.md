@@ -13,7 +13,7 @@ shows the folder or the exact command Sauber runs.
 |---|---|
 | Overview | One scan of the disk and one button that clears what is safe |
 | System Junk | Logs, app caches, browser caches, updater leftovers |
-| Developer | Package caches, Xcode data, stale build folders, containers, AI tool caches |
+| Developer | Package caches, Xcode data, stale build folders, containers, AI tool caches, git worktrees that are merged and left behind |
 | Large & Old Files | Big files you have not opened in a long time; they go to the Trash |
 | Duplicates | Identical files and near-identical photos; one copy always stays |
 | Applications | Uninstall with everything an app left behind, reset, leftovers, updates |
@@ -91,6 +91,13 @@ for what a removed app left behind. The two only open each other at the right pl
 sauber://startup?label=com.example.report
 sauber://applications?bundle=com.example.app
 ```
+
+## The Mac App Store edition
+
+`EDITION=appstore scripts/build-app.sh` builds a sandboxed Sauber that follows Apple's rules
+for the Mac App Store: it asks for your home folder once, starts no other program, and has no
+helper tool, updater, Protection or maintenance tasks. [docs/app-store.md](docs/app-store.md)
+says what differs and what is left to do before it can be submitted.
 
 ## Safety
 

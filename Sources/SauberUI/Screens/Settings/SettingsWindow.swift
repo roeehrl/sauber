@@ -76,7 +76,7 @@ private struct SettingsTabBar: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            ForEach(SettingsTab.allCases) { tab in
+            ForEach(app.visibleSettingsTabs) { tab in
                 let on = app.settingsTab == tab
                 Button {
                     app.settingsTab = tab

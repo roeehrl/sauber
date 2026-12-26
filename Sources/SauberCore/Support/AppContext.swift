@@ -64,6 +64,8 @@ public struct AppPaths: Sendable {
     public var settings: URL { support.appendingPathComponent("settings.json") }
     public var log: URL { support.appendingPathComponent("log") }
     public var trashJournal: URL { support.appendingPathComponent("trash-journal.json") }
+    /// The folders the person let the App Store edition into.
+    public var grantedFolders: URL { support.appendingPathComponent("folders.json") }
     /// Small files that remember things between runs: the last scan, the last update check.
     public var state: URL { support.appendingPathComponent("state") }
 }
@@ -78,11 +80,15 @@ public final class AppContext: Sendable {
     public let journal: TrashJournal
     public let engine: CleanEngine
     public let helper: any PrivilegedHelper
+    /// The folders the person let Sauber into. Only the App Store edition asks.
+    public let folders: GrantedFolders
 
     public init(
         env: SystemEnvironment, paths: AppPaths, settings: SettingsStore, log: ActivityLog,
-        journal: TrashJournal, helper: any PrivilegedHelper, moveToTrash: (@Sendable (URL) throws -> URL)? = nil
+        journal: TrashJournal, helper: any PrivilegedHelper, moveToTrash: (@Sendable (URL) throws -> URL)? = nil,
+        folders: GrantedFolders = GrantedFolders(file: nil, scoped: false)
     ) {
+        self.folders = folders
         self.env = env
         self.paths = paths
         self.settings = settings
@@ -99,10 +105,16 @@ public final class AppContext: Sendable {
     /// The real thing.
     public static func live(helper: any PrivilegedHelper = UnavailableHelper()) -> AppContext {
         let env = SystemEnvironment.live()
-        let paths = AppPaths.live(home: env.home)
+        // Sauber's own data is in its container when it runs in the sandbox: that is where
+        // this question leads there, while `env.home` is the person's home folder.
+        let paths = AppPaths.live(home: FileManager.default.homeDirectoryForCurrentUser)
+        let folders = GrantedFolders(file: paths.grantedFolders)
+        if env.edition == .appStore { folders.restore() }
         return AppContext(
             env: env, paths: paths, settings: SettingsStore(file: paths.settings),
-            log: ActivityLog(directory: paths.log), journal: TrashJournal(file: paths.trashJournal), helper: helper)
+            log: ActivityLog(directory: paths.log), journal: TrashJournal(file: paths.trashJournal),
+            // No root helper in the App Store, whatever the bundle holds.
+            helper: env.edition.has(.helper) ? helper : UnavailableHelper(), folders: folders)
     }
 
     /// Sample data: nothing is read from or written to the disk.

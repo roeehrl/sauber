@@ -42,16 +42,20 @@ public struct OnboardingSheet: View {
         }
     }
 
+    private var isAppStore: Bool { app.edition == .appStore }
+
     private var sheet: some View {
         VStack(alignment: .leading, spacing: 18) {
             AppMark(size: 60)
             VStack(alignment: .leading, spacing: 8) {
-                Text("Let Sauber see the whole disk")
+                Text(isAppStore ? "Let Sauber into your home folder" : "Let Sauber see the whole disk")
                     .font(.sb(23, .semibold)).kerning(-0.46)
                     .lineHeight(.exact(points: 31))
                     .offset(y: Self.titleDrop)
                     .accessibilityAddTraits(.isHeader)
-                Text("macOS keeps every app out of Mail, Messages, Safari and other apps\u{2019} data until you allow it. Without that, a scan misses most caches and cannot say what is filling your disk.")
+                Text(isAppStore
+                    ? "An app from the App Store sees only the folders you choose for it. Sauber needs your home folder: that is where caches, downloads and old files are."
+                    : "macOS keeps every app out of Mail, Messages, Safari and other apps\u{2019} data until you allow it. Without that, a scan misses most caches and cannot say what is filling your disk.")
                     .font(.sb(13.5)).foregroundStyle(t.ink2)
                     .lineHeight(.exact(points: 20.25))
                     .fixedSize(horizontal: false, vertical: true)
@@ -63,12 +67,16 @@ public struct OnboardingSheet: View {
                 Spacer(minLength: 0)
                 // The sheet answers the keyboard as a dialog does: Esc goes on without the
                 // permission, Return opens System Settings.
-                SBButton("Scan Without It", kind: .ghost, size: .large) {
-                    app.finishFirstRun()
+                if !isAppStore {
+                    SBButton("Scan Without It", kind: .ghost, size: .large) {
+                        app.finishFirstRun()
+                    }
+                    .keyboardShortcut(.cancelAction)
                 }
-                .keyboardShortcut(.cancelAction)
-                SBButton("Open Privacy & Security", kind: .primary, size: .large) {
-                    if app.context.isDemo {
+                SBButton(isAppStore ? "Choose Home Folder…" : "Open Privacy & Security", kind: .primary, size: .large) {
+                    if isAppStore {
+                        app.access.chooseHomeFolder()
+                    } else if app.context.isDemo {
                         // The demo has no System Settings to open: go on as if access was given.
                         app.finishFirstRun()
                     } else {
@@ -89,16 +97,22 @@ public struct OnboardingSheet: View {
         }
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(t.line2, lineWidth: 1))
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Full Disk Access")
+        .accessibilityLabel(isAppStore ? "Home folder" : "Full Disk Access")
         .accessibilityAddTraits(.isModal)
     }
 
     /// What the user does in System Settings on macOS 27, in order.
     private var steps: some View {
         VStack(alignment: .leading, spacing: 2) {
-            step(1, "Open Privacy & Security and choose Full Disk Access.")
-            step(2, "Click +, pick Sauber, and confirm the warnings macOS shows.")
-            step(3, "Quit and reopen Sauber. The first scan starts on its own.")
+            if isAppStore {
+                step(1, "Click Choose Home Folder. It opens with your home folder selected.")
+                step(2, "Click Let Sauber In, without choosing another folder.")
+                step(3, "The first scan starts on its own. Sauber asks only once.")
+            } else {
+                step(1, "Open Privacy & Security and choose Full Disk Access.")
+                step(2, "Click +, pick Sauber, and confirm the warnings macOS shows.")
+                step(3, "Quit and reopen Sauber. The first scan starts on its own.")
+            }
         }
         .padding(.horizontal, 15)
         .padding(.vertical, 9)

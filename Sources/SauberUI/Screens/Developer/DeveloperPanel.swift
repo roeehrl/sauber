@@ -45,6 +45,7 @@ struct DeveloperPanel: View {
         case .containers: .layers
         case .xcode: .hammer
         case .buildFolders: .folder
+        case .worktrees: .copies
         case .aiTools: .chip
         }
     }
