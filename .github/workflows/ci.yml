@@ -1,8 +1,11 @@
 name: ci
 
-# CI runs on the Oarbank fleet: see .oarbank/ci.toml. This is the same work on GitHub's own
-# Macs, started by hand, for when a second opinion or the pictures themselves are wanted.
+# The commands are in scripts/ci.sh, so the same checks run on any Mac. Jobs get no secrets:
+# the app is signed ad hoc, and releases are made on the maintainer's Mac.
 on:
+  pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -13,28 +16,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-test:
-    name: Build, test and draw the screens
+  test:
+    name: test
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
       - name: Select Xcode 27.2
-        run: |
-          sudo xcode-select -s /Applications/Xcode_27.2.app
-          swift --version
-
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
       - name: Build everything and run the tests
         run: scripts/ci.sh test
 
+  screens:
+    name: screens
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Select Xcode 27.2
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
       - name: Build the app
         run: scripts/ci.sh app
-
-      - name: Draw every screen with the sample data
-        run: dist/Sauber.app/Contents/MacOS/Sauber --snapshot snapshots
-
-      - name: Keep the screens
+      - name: Draw every screen with the sample data and check the pictures
+        run: scripts/ci.sh screens snapshots
+      - name: Keep the pictures
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: screens
