@@ -130,6 +130,7 @@ if want films; then
       "fps=10,scale=880:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" \
       "$OUT/films/hero-$look.gif"
   done
+  film hero-wide dark "$OUT/films/hero-wide.mp4"
   film story dark "$OUT/films/story.mp4"
 fi
 

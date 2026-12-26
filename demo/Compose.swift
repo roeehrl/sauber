@@ -4,7 +4,7 @@
 //   Compose still <in.png> <out.png> <width> dark|light       one framed window, transparent around it
 //   Compose crop <in.png> <out.png> <x> <y> <w> <h> <width>   a part of a window, in points
 //   Compose card <in.png> <icon.png> <out.png> <w> <h>        the picture that links show
-//   Compose film hero|story|story-voice <frames> <icon.png> dark|light <size|frame>
+//   Compose film hero|hero-wide|story|story-voice <frames> <icon.png> dark|light <size|frame>
 //
 // A film goes to standard output as raw BGRA pictures for ffmpeg. With `size` it only says how
 // big they are. demo/make.sh runs all of it.
@@ -249,9 +249,11 @@ func cleaning(_ t: Double) -> String { String(format: "cleaning-%03d", Int(t * 3
 func done(_ t: Double) -> String { String(format: "done-%03d", min(Int(t * 30 + 0.01), 27)) }
 func still(_ name: String) -> (Double) -> String { { _ in name } }
 
-/// 15 seconds for the top of the README and of the site.
-func hero() -> Film {
-    var f = Film(size: CGSize(width: 1360, height: 972), scale: 1760 / 1360, windowScale: 1, strip: 104, textSize: 36, seconds: 15)
+/// 15 seconds for the top of the README, and in the 16:10 of the site's pictures.
+func hero(wide: Bool = false) -> Film {
+    var f = wide
+        ? Film(size: CGSize(width: 1600, height: 1000), scale: 1, windowScale: 1.02, strip: 116, textSize: 39, seconds: 15)
+        : Film(size: CGSize(width: 1360, height: 972), scale: 1760 / 1360, windowScale: 1, strip: 104, textSize: 36, seconds: 15)
     let near = View(x: 945, y: 352, zoom: 1.8)
     f.screens = [
         (0, still("ready")), (2.3, scan(3.7)), (6.0, still("results")), (8.5, still("logs")), (9.05, still("why")),
@@ -362,6 +364,7 @@ case "card" where args.count == 6:
 case "film" where args.count >= 5:
     let film: Film = switch args[1] {
     case "hero": hero()
+    case "hero-wide": hero(wide: true)
     case "story": story(voice: false)
     case "story-voice": story(voice: true)
     default: fail("no film \(args[1])")
