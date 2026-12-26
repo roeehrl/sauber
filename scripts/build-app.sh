@@ -45,6 +45,14 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/SauberApp" "$APP/Contents/MacOS/Sauber"
 cp packaging/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# The translations: one folder per language, compiled by scripts/strings.sh.
+LANGUAGES=""
+for lproj in Localization/compiled/*.lproj; do
+  [ -d "$lproj" ] || continue
+  cp -R "$lproj" "$APP/Contents/Resources/"
+  LANGUAGES="$LANGUAGES		<string>$(basename "$lproj" .lproj)</string>
+"
+done
 EDITION_KEYS=""
 if [ "$EDITION" = appstore ]; then
   # One program and nothing beside it: no root helper, no command, no launch daemon.
@@ -74,6 +82,9 @@ cat > "$APP/Contents/Info.plist" <<EOF
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+$LANGUAGES	</array>
 	<key>CFBundleExecutable</key>
 	<string>Sauber</string>
 	<key>CFBundleIconFile</key>
