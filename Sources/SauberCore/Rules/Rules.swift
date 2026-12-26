@@ -157,7 +157,7 @@ public struct RuleEvaluator: Sendable {
     public func evaluate(_ rule: Rule) -> [CleanItem] {
         let safety = PathSafety(env: env)
         let open = rule.requiresClosedApps.first { env.isRunning($0) }
-        let blocked = open.map { "\(Self.shortName($0)) is open" }
+        let blocked = open.map { L("\(Self.shortName($0)) is open") }
         var out: [CleanItem] = []
 
         for target in rule.targets {
@@ -197,7 +197,7 @@ public struct RuleEvaluator: Sendable {
                 }
                 rows.sort { $0.bytes > $1.bytes }
                 if !smallPaths.isEmpty {
-                    rows.append(item(rule, id: rule.id + ":smaller", title: "\(ByteFormat.count(smallPaths.count)) smaller items",
+                    rows.append(item(rule, id: rule.id + ":smaller", title: L("\(smallPaths.count) smaller items"),
                                      subtitle: rule.subtitle, paths: smallPaths, measure: small, blocked: blocked,
                                      method: childMethod, evidence: env.display(folder)))
                 }

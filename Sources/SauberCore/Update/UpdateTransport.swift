@@ -81,7 +81,7 @@ public struct URLSessionTransport: UpdateTransport {
             guard response.statusCode == 200 else { return response.statusCode }
             guard response.expectedContentLength <= request.limit else { throw UpdateError.tooLarge(name(request)) }
             guard FileManager.default.createFile(atPath: file.path, contents: nil, attributes: [.posixPermissions: 0o600]) else {
-                throw UpdateError.copyFailed("cannot write \(file.lastPathComponent)")
+                throw UpdateError.copyFailed(L("cannot write \(file.lastPathComponent)"))
             }
             let handle = try FileHandle(forWritingTo: file)
             defer { try? handle.close() }
@@ -108,7 +108,7 @@ public struct URLSessionTransport: UpdateTransport {
     private static let chunkBytes = 64 << 10
 
     private func name(_ request: UpdateRequest) -> String {
-        request.url.lastPathComponent.isEmpty ? "The download" : request.url.lastPathComponent
+        request.url.lastPathComponent.isEmpty ? L("The download") : request.url.lastPathComponent
     }
 
     /// Starts the request and returns its headers and a stream of its body.
@@ -127,7 +127,7 @@ public struct URLSessionTransport: UpdateTransport {
         do {
             let (bytes, response) = try await session.bytes(for: r, delegate: RedirectGuard())
             guard let http = response as? HTTPURLResponse else {
-                throw UpdateError.unreadableRelease("the answer is not HTTP")
+                throw UpdateError.unreadableRelease(L("the answer is not HTTP"))
             }
             return (bytes, http)
         } catch let error as URLError {
@@ -153,7 +153,7 @@ public struct URLSessionTransport: UpdateTransport {
             }
             group.addTask {
                 try await Task.sleep(for: .seconds(request.timeout))
-                throw UpdateError.offline("no answer after \(Int(request.timeout)) seconds")
+                throw UpdateError.offline(L("no answer after \(Int(request.timeout)) seconds"))
             }
             defer { group.cancelAll() }
             guard let first = try await group.next() else { throw CancellationError() }

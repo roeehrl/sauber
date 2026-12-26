@@ -199,7 +199,7 @@ public struct CleanEngine: Sendable {
     public func run(
         _ requests: [CleanRequest],
         dryRun: Bool = false,
-        logTitle: String = "Clean",
+        logTitle: String = L("Clean"),
         progress: (@Sendable (CleanProgress) -> Void)? = nil
     ) async -> CleanSummary {
         let start = Date()
@@ -221,7 +221,7 @@ public struct CleanEngine: Sendable {
         if !dryRun, !requests.isEmpty {
             await log.record(ActivityEntry(
                 kind: .clean, title: logTitle,
-                result: "\(ByteFormat.string(summary.freedBytes)) cleared, \(ByteFormat.count(summary.removedItems)) items",
+                result: L("\(ByteFormat.string(summary.freedBytes)) cleared, \(summary.removedItems) items"),
                 bytes: summary.freedBytes, items: summary.removedItems, details: details))
         }
         return summary
@@ -234,7 +234,7 @@ public struct CleanEngine: Sendable {
 
         let open = request.requiresClosedApps.filter { env.isRunning($0) }
         if let first = open.first {
-            outcome.skipped = "\(appName(first)) is open"
+            outcome.skipped = L("\(appName(first)) is open")
             return outcome
         }
 
@@ -242,16 +242,16 @@ public struct CleanEngine: Sendable {
         switch request.method {
         case .command(let tool, let arguments):
             guard Self.allowedTools.contains(tool), let exe = env.tool(tool) else {
-                outcome.skipped = "\(tool) is not installed"
+                outcome.skipped = L("\(tool) is not installed")
                 return outcome
             }
             if tool == "git", !Self.isAllowedGit(arguments, paths: request.paths) {
-                outcome.skipped = "Sauber does not run that git command"
+                outcome.skipped = L("Sauber does not run that git command")
                 return outcome
             }
             // The tool knows nothing about exclusions, so it may not run on a folder with one.
             if request.paths.contains(where: { SettingsPaths.touchesExclusion($0, exclusions: exclusions(), env: env) }) {
-                outcome.skipped = "Settings excludes something in it"
+                outcome.skipped = L("Settings excludes something in it")
                 return outcome
             }
             var before = FSMeasure.zero
@@ -259,14 +259,14 @@ public struct CleanEngine: Sendable {
                 let survey = FSScan.survey(path, volume: env.volume)
                 // Nor does it stop at a disk that is mounted in its folder.
                 if (try? safety.checkVolume(path)) == nil || !survey.mounts.isEmpty {
-                    outcome.skipped = "Another disk is mounted in it"
+                    outcome.skipped = L("Another disk is mounted in it")
                     return outcome
                 }
                 before.add(survey.size)
             }
             // Stopped while measuring: the sizes are not complete and nothing was started.
             if Task.isCancelled {
-                outcome.skipped = "Stopped"
+                outcome.skipped = L("Stopped")
                 return outcome
             }
             if dryRun {
@@ -278,7 +278,7 @@ public struct CleanEngine: Sendable {
                 let result = try await ProcessRunner.run(
                     exe, arguments, currentDirectory: URL(fileURLWithPath: "/"), timeout: 900)
                 if !result.ok {
-                    outcome.failures.append("\(tool) ended with status \(result.status): \(result.errorText.prefix(300))")
+                    outcome.failures.append(L("\(tool) ended with status \(String(result.status)): \(String(result.errorText.prefix(300)))"))
                 }
             } catch {
                 outcome.failures.append("\(error)")
@@ -325,7 +325,7 @@ public struct CleanEngine: Sendable {
                         }
                     }
                     if !isTrash, SettingsPaths.touchesExclusion(target, exclusions: exclusions(), env: env) {
-                        outcome.failures.append("\(env.display(target)): left alone, Settings excludes it or something in it")
+                        outcome.failures.append(L("\(env.display(target)): left alone, Settings excludes it or something in it"))
                         continue
                     }
                     let survey = FSScan.survey(target, volume: env.volume)
@@ -336,7 +336,7 @@ public struct CleanEngine: Sendable {
                     let shown = env.display(target)
                     if let mount = survey.mounts.first {
                         let place = env.display(URL(fileURLWithPath: mount))
-                        outcome.failures.append("\(shown): left alone, another disk is mounted in it at \(place)")
+                        outcome.failures.append(L("\(shown): left alone, another disk is mounted in it at \(place)"))
                         continue
                     }
                     if dryRun {

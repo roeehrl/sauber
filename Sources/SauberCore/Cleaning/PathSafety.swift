@@ -12,13 +12,13 @@ public enum SafetyError: Error, Sendable, Equatable, CustomStringConvertible {
 
     public var description: String {
         switch self {
-        case .notAbsolute(let p): "\(p) is not a full path"
-        case .traversal(let p): "\(p) contains \"..\""
-        case .outsideAllowedPlaces(let p): "\(p) is outside the places Sauber cleans"
-        case .protected(let p): "\(p) is protected and is never removed"
-        case .tooBroad(let p): "\(p) is a whole top-level folder"
-        case .leavesItsFolder(let p): "\(p) leads through a link to somewhere else"
-        case .anotherVolume(let p): "\(p) is on another disk, which Sauber does not clean"
+        case .notAbsolute(let p): L("\(p) is not a full path")
+        case .traversal(let p): L("\(p) contains \"..\"")
+        case .outsideAllowedPlaces(let p): L("\(p) is outside the places Sauber cleans")
+        case .protected(let p): L("\(p) is protected and is never removed")
+        case .tooBroad(let p): L("\(p) is a whole top-level folder")
+        case .leavesItsFolder(let p): L("\(p) leads through a link to somewhere else")
+        case .anotherVolume(let p): L("\(p) is on another disk, which Sauber does not clean")
         }
     }
 }

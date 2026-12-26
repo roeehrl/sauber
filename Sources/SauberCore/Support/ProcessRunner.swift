@@ -25,8 +25,8 @@ public enum ProcessRunnerError: Error, Sendable, CustomStringConvertible {
 
     public var description: String {
         switch self {
-        case .cannotStart(let why): "could not start: \(why)"
-        case .timedOut(let what): "\(what) took too long and was stopped"
+        case .cannotStart(let why): L("could not start: \(why)")
+        case .timedOut(let what): L("\(what) took too long and was stopped")
         }
     }
 }
@@ -95,7 +95,7 @@ public enum ProcessRunner {
     ) throws -> ProcessOutput {
         // The App Store's Sauber starts no other program. Whatever asks is told so here,
         // in one place, and goes on as it does when a tool is not installed.
-        guard Edition.current.has(.tools) else { throw ProcessRunnerError.cannotStart("this edition of Sauber starts no other program") }
+        guard Edition.current.has(.tools) else { throw ProcessRunnerError.cannotStart(L("this edition of Sauber starts no other program")) }
         let process = Process()
         process.executableURL = executable
         process.arguments = arguments
