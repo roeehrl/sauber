@@ -13,7 +13,7 @@ shows the folder or the exact command Sauber runs.
 |---|---|
 | Overview | One scan of the disk and one button that clears what is safe |
 | System Junk | Logs, app caches, browser caches, updater leftovers |
-| Developer | Package caches, Xcode data, stale build folders, containers, AI tool caches |
+| Developer | Package caches, Xcode data, stale build folders, containers, AI tool caches, git worktrees that are merged and left behind |
 | Large & Old Files | Big files you have not opened in a long time; they go to the Trash |
 | Duplicates | Identical files and near-identical photos; one copy always stays |
 | Applications | Uninstall with everything an app left behind, reset, leftovers, updates |

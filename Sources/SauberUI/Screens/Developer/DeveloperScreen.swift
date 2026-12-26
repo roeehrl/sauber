@@ -115,7 +115,7 @@ public struct DeveloperScreen: View {
     // MARK: - Panels
 
     private func panels(_ report: DeveloperReport, _ model: DeveloperModel) -> some View {
-        let left: [DeveloperGroupID] = [.packageCaches, .containers]
+        let left: [DeveloperGroupID] = [.packageCaches, .containers, .worktrees]
         let right: [DeveloperGroupID] = [.xcode, .buildFolders, .aiTools]
         return ScrollView {
             HStack(alignment: .top, spacing: 14) {

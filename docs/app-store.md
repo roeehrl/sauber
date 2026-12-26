@@ -23,7 +23,7 @@ chooses in an open panel. Full Disk Access opens nothing there.
 | Access | Full Disk Access | The home folder, chosen once in an open panel and remembered with a security-scoped bookmark. Without it nothing is scanned, and the question comes back whenever macOS has forgotten the choice |
 | Overview, Disk Map, Large & Old Files, Duplicates | All | Inside the home folder |
 | System Junk | All | Caches and logs in the home folder. Nothing in `/Library` |
-| Developer | All | Folders only. Rows that need `docker`, `brew`, `xcrun` and the like are not there: no other program is started |
+| Developer | All | Folders only. Rows that need `docker`, `brew`, `xcrun`, `git` and the like are not there: no other program is started. So no worktree rows |
 | Applications | All | Apps and leftovers. No Updates tab |
 | Startup Items | Switches and Remove | A list. Changing it takes `launchctl` |
 | Maintenance | Tasks, weekly scan, helper, log | Called Activity: the log of what was removed, and nothing else |

@@ -6,6 +6,7 @@ public enum DeveloperGroupID: String, Codable, Sendable, CaseIterable, Identifia
     case containers
     case xcode
     case buildFolders
+    case worktrees
     case aiTools
 
     public var id: String { rawValue }
@@ -16,6 +17,7 @@ public enum DeveloperGroupID: String, Codable, Sendable, CaseIterable, Identifia
         case .containers: "Containers"
         case .xcode: "Xcode"
         case .buildFolders: "Build folders"
+        case .worktrees: "Git worktrees"
         case .aiTools: "AI tools"
         }
     }
