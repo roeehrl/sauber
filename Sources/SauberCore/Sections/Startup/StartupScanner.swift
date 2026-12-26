@@ -40,15 +40,15 @@ public struct StartupScanner: Sendable {
         var notes: [String] = []
         var unread: Set<StartupKind> = []
 
-        progress("Asking launchd what is turned off")
+        progress(L("Asking launchd what is turned off"))
         let launchd = await LaunchdSnapshot.read(system)
         if !launchd.answered {
             notes.append(context.env.edition.has(.startupControl)
-                ? "launchd could not be asked, so the switches show what the files say."
-                : "The list is read from the files: an app of the App Store cannot ask launchd what is running.")
+                ? L("launchd could not be asked, so the switches show what the files say.")
+                : L("The list is read from the files: an app of the App Store cannot ask launchd what is running."))
         }
 
-        progress("Login items")
+        progress(L("Login items"))
         let dump = await backgroundItemRecords()
         let records = dump?.filter(\.isUnderstood)
         // Entries of the system's record that Sauber can make nothing of are counted and
@@ -56,11 +56,11 @@ public struct StartupScanner: Sendable {
         var lost = (dump?.count ?? 0) - (records?.count ?? 0)
         if records == nil {
             unread.insert(.loginItem)
-            notes.append("Login items could not be read without the helper tool.")
+            notes.append(L("Login items could not be read without the helper tool."))
         }
         let index = RecordIndex(records ?? [])
 
-        progress("Launch agents and daemons")
+        progress(L("Launch agents and daemons"))
         var found: [Found] = []
         var seen = Set<String>()
         // The same label in two places is one job to launchd: the first place found stands.
@@ -73,7 +73,7 @@ public struct StartupScanner: Sendable {
             guard FSScan.exists(directory) else { continue }
             guard FSScan.isReadable(directory) else {
                 unread.insert(folder.kind)
-                notes.append("\(env.display(directory)) could not be read.")
+                notes.append(L("\(env.display(directory)) could not be read."))
                 continue
             }
             for file in propertyLists(in: directory) {
@@ -94,7 +94,7 @@ public struct StartupScanner: Sendable {
             }
         }
 
-        progress("Items inside apps")
+        progress(L("Items inside apps"))
         for app in apps() {
             let library = app.appendingPathComponent("Contents/Library")
             guard FSScan.isFolder(library) else { continue }
@@ -143,10 +143,10 @@ public struct StartupScanner: Sendable {
         }
 
         if lost > 0 {
-            notes.append("Login items: \(StartupReport.count(lost, "more entry", "more entries")) could not be understood.")
+            notes.append(L("Login items: \(lost) more entries could not be understood."))
         }
 
-        progress("Checking who signed them")
+        progress(L("Checking who signed them"))
         var signatures: [String: StartupSigning] = [:]
         var items: [StartupItem] = []
         for one in found {
@@ -449,7 +449,7 @@ public struct StartupScanner: Sendable {
         if signing == .unsigned, let url = subject.url, isSealed(url) { signing = .apple }
         // The system's record names the developer where a certificate does not.
         let recorded = found.record?.developerName ?? index.parent(of: found.record)?.developerName
-        if case .developer(let name, let team) = signing, name.hasPrefix("Team "), let recorded {
+        if case .developer(let name, let team) = signing, let team, name == StartupSignature.unnamed(team: team), let recorded {
             signing = .developer(name: recorded, team: team)
         }
 
@@ -476,22 +476,25 @@ public struct StartupScanner: Sendable {
         if let fixed = known?.vendor {
             vendor = fixed
         } else if subject.isCommand {
-            let interpreter = subject.interpreter ?? "interpreter"
-            vendor = Self.shells.contains(interpreter) ? "Shell command" : "\(interpreter.capitalized) command"
+            if let interpreter = subject.interpreter {
+                vendor = Self.shells.contains(interpreter) ? L("Shell command") : L("\(interpreter.capitalized) command")
+            } else {
+                vendor = L("Interpreter command")
+            }
         } else {
             switch signing {
             case .developer(let developer, _): vendor = developer
             case .apple: vendor = "Apple"
             case .unsigned:
                 if subject.isScript, let scriptApp {
-                    vendor = "Script in \(scriptApp)"
+                    vendor = L("Script in \(scriptApp)")
                 } else {
-                    vendor = subject.isScript ? (subject.isShell ? "Unsigned shell script" : "Unsigned script") : "Unsigned program"
+                    vendor = subject.isScript ? (subject.isShell ? L("Unsigned shell script") : L("Unsigned script")) : L("Unsigned program")
                 }
-            case .adHoc: vendor = recorded ?? "Signed locally"
-            case .broken: vendor = "Broken signature"
-            case .missing: vendor = "Program is missing"
-            case .unknown: vendor = recorded ?? (found.unreadable ? "Not readable" : "Not checked")
+            case .adHoc: vendor = recorded ?? L("Signed locally")
+            case .broken: vendor = L("Broken signature")
+            case .missing: vendor = L("Program is missing")
+            case .unknown: vendor = recorded ?? (found.unreadable ? L("Not readable") : L("Not checked"))
             }
         }
 
@@ -533,11 +536,11 @@ public struct StartupScanner: Sendable {
 
         let when: String
         if found.kind == .loginItem {
-            when = "At login"
+            when = L("At login")
         } else if let job = found.job {
             when = job.when(kind: found.kind)
         } else {
-            when = "Not readable"
+            when = L("Not readable")
         }
 
         var item = StartupItem(

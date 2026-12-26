@@ -129,7 +129,7 @@ public struct AppUpdate: Sendable, Codable, Identifiable, Hashable {
 
         public var label: String {
             switch self {
-            case .sparkle: "Own updater"
+            case .sparkle: L("Own updater")
             case .appStore: "App Store"
             case .homebrew: "Homebrew"
             }
@@ -377,15 +377,15 @@ public struct ApplicationsReport: SectionReport {
             items: apps.count)
 
         var bits: [String] = []
-        if updateCount > 0 { bits.append("\(ByteFormat.count(updateCount)) \(updateCount == 1 ? "update" : "updates")") }
-        if !unused.isEmpty { bits.append("\(ByteFormat.count(unused.count)) not opened in 6 months") }
+        if updateCount > 0 { bits.append(L("\(updateCount) updates")) }
+        if !unused.isEmpty { bits.append(L("\(unused.count) not opened in 6 months")) }
         if bits.isEmpty {
-            headline = apps.isEmpty ? "No apps found" : "\(ByteFormat.count(apps.count)) \(apps.count == 1 ? "app" : "apps"), all in use"
+            headline = apps.isEmpty ? L("No apps found") : L("\(apps.count) apps, all in use")
         } else {
             headline = bits.joined(separator: " · ")
         }
         attention = updateCount > 0
-            ? Attention("\(ByteFormat.count(updateCount)) \(updateCount == 1 ? "update" : "updates")", tone: .neutral)
+            ? Attention(L("\(updateCount) updates"), tone: .neutral)
             : nil
     }
 

@@ -11,9 +11,9 @@ public enum StartupKind: String, Codable, Sendable, CaseIterable {
 
     public var title: String {
         switch self {
-        case .loginItem: "Login item"
-        case .launchAgent: "Launch agent"
-        case .launchDaemon: "Launch daemon"
+        case .loginItem: L("Login item")
+        case .launchAgent: L("Launch agent")
+        case .launchDaemon: L("Launch daemon")
         }
     }
 }
@@ -53,11 +53,11 @@ public enum StartupSigning: Codable, Sendable, Equatable {
         switch self {
         case .apple: "Apple"
         case .developer(let name, _): name
-        case .adHoc: "No one (signed locally)"
-        case .unsigned: "No one"
-        case .broken: "Broken signature"
-        case .missing: "Program is missing"
-        case .unknown: "Not checked"
+        case .adHoc: L("No one (signed locally)")
+        case .unsigned: L("No one")
+        case .broken: L("Broken signature")
+        case .missing: L("Program is missing")
+        case .unknown: L("Not checked")
         }
     }
 
@@ -66,11 +66,11 @@ public enum StartupSigning: Codable, Sendable, Equatable {
         switch self {
         case .apple: "Apple"
         case .developer(let name, _): name
-        case .adHoc: "signed locally"
-        case .unsigned: "unsigned"
-        case .broken: "broken signature"
-        case .missing: "program missing"
-        case .unknown: "not checked"
+        case .adHoc: L("signed locally")
+        case .unsigned: L("unsigned")
+        case .broken: L("broken signature")
+        case .missing: L("program missing")
+        case .unknown: L("not checked")
         }
     }
 
@@ -246,27 +246,27 @@ public struct StartupReport: SectionReport {
 
     /// The figure at the top of the screen: "14 items".
     public var figure: String {
-        Self.count(items.count, "item")
+        L("\(items.count) items")
     }
 
     /// The sentence beside the figure.
     public var summary: String {
         let login = loginItems.count, back = backgroundItems.count, new = newCount
+        // The screen puts this after the figure, so it carries on from "14 items".
+        let lead = login + back == 1 ? L("starts on its own.") : L("start on their own.")
         guard login + back > 0 else {
             return loginItemsRead
-                ? "start on their own. Nothing opens at login or runs in the background."
-                : "found. Login items could not be read without the helper tool."
+                ? lead + " " + L("Nothing opens at login or runs in the background.")
+                : L("found.") + " " + L("Login items could not be read without the helper tool.")
         }
-        let loginPart = "\(login) \(login == 1 ? "opens" : "open") at login"
-        let backPart = "\(back) \(back == 1 ? "runs" : "run") in the background"
-        let newPart = "\(new) \(new == 1 ? "is" : "are") new since the last scan"
-        let lead = login + back == 1 ? "starts on its own." : "start on their own."
+        let loginPart = L("\(login) open at login")
+        let backPart = L("\(back) run in the background")
+        let newPart = L("\(new) are new since the last scan")
         if !loginItemsRead, login == 0 {
-            return new > 0
-                ? "\(lead) \(backPart), and \(newPart). Login items could not be read."
-                : "\(lead) \(backPart). Login items could not be read."
+            let counts = new > 0 ? L("\(backPart), and \(newPart).") : L("\(backPart).")
+            return lead + " " + counts + " " + L("Login items could not be read.")
         }
-        return new > 0 ? "\(lead) \(loginPart), \(backPart), and \(newPart)." : "\(lead) \(loginPart) and \(backPart)."
+        return lead + " " + (new > 0 ? L("\(loginPart), \(backPart), and \(newPart).") : L("\(loginPart) and \(backPart)."))
     }
 
     /// Turns an item on or off in the lists.
@@ -286,16 +286,12 @@ public struct StartupReport: SectionReport {
     public mutating func refresh() {
         let count = items.count, new = newCount
         totals = SectionTotals(foundBytes: 0, safeBytes: 0, reviewBytes: 0, items: count)
-        headline = switch count {
-        case 0: loginItemsRead ? "Nothing runs without asking" : "Login items could not be read"
-        case 1: "1 item runs without asking"
-        default: "\(ByteFormat.count(count)) items run without asking"
+        headline = if count == 0 {
+            loginItemsRead ? L("Nothing runs without asking") : L("Login items could not be read")
+        } else {
+            L("\(count) items run without asking")
         }
-        attention = new > 0 ? Attention("\(ByteFormat.count(new)) new", tone: .amber) : nil
-    }
-
-    static func count(_ n: Int, _ noun: String, _ plural: String? = nil) -> String {
-        "\(ByteFormat.count(n)) \(n == 1 ? noun : plural ?? noun + "s")"
+        attention = new > 0 ? Attention(L("\(new) new"), tone: .amber) : nil
     }
 }
 
@@ -312,11 +308,11 @@ public extension StartupReport {
             return StartupItem(
                 id: StartupItem.makeID(.loginItem, bundleID), label: bundleID, name: name, vendor: vendor,
                 kind: .loginItem, source: .systemRecord, path: app, displayPath: app, added: added, isOn: on,
-                program: app, runs: app, when: "At login", signing: .developer(name: vendor, team: team),
+                program: app, runs: app, when: L("At login"), signing: .developer(name: vendor, team: team),
                 isRunning: on, control: .systemSettings, appPath: app,
                 read: on
-                    ? "\(name) opens when you log in. \(StartupRead.signedBy(vendor)) Turn it off in System Settings if you would rather open it yourself."
-                    : "\(name) is set up to open at login but is turned off, so it only opens when you open it. \(StartupRead.signedBy(vendor))",
+                    ? L("\(name) opens when you log in.") + " " + StartupRead.signedBy(vendor) + " " + L("Turn it off in System Settings if you would rather open it yourself.")
+                    : L("\(name) is set up to open at login but is turned off, so it only opens when you open it.") + " " + StartupRead.signedBy(vendor),
                 monogram: letters, tone: tone)
         }
         func job(_ letters: String, _ name: String, _ vendor: String, _ kind: StartupKind, _ label: String,
@@ -348,46 +344,49 @@ public extension StartupReport {
         ]
 
         func daemonRead(_ vendor: String) -> String {
-            "Runs for the whole Mac, as root. It is signed by \(vendor). It usually belongs to an app that needs to do something your account cannot."
+            L("Runs for the whole Mac, as root.") + " " + StartupRead.signedBy(vendor) + " " + L("It usually belongs to an app that needs to do something your account cannot.")
+        }
+        func agentRead(_ vendor: String) -> String {
+            L("Runs in your account.") + " " + StartupRead.signedBy(vendor) + " " + L("Turning it off keeps the app; the app may only lose what this does in the background.")
         }
         let backgroundItems = [
-            job("Fv", "Free Video Converter", "Unsigned shell script", .launchAgent, "com.freevideoconverter.update",
+            job("Fv", "Free Video Converter", L("Unsigned shell script"), .launchAgent, "com.freevideoconverter.update",
                 demoDate(2026, 12, 12), tone: 3, source: .userAgents, program: "/bin/zsh",
-                arguments: ["/Users/you/Library/FreeVideoConverter/update.sh"], when: "Every 30 minutes", signing: .unsigned,
-                read: "A script on a timer, added two weeks ago. Unsigned is normal for something you wrote yourself. If you do not recognise it, turn it off and look at the script before removing it.",
+                arguments: ["/Users/you/Library/FreeVideoConverter/update.sh"], when: L("Every \(30) minutes"), signing: .unsigned,
+                read: L("A script on a timer, added \(L("two weeks ago")).") + " " + L("Unsigned is normal for something you wrote yourself. If you do not recognise it, turn it off and look at the script before removing it."),
                 new: true, running: false, exit: StartupExit(code: 0, date: scanned.addingTimeInterval(-14 * 60))),
             job("Pb", "Pixelbarn Helper", "Pixelbarn", .launchDaemon, "com.pixelbarn.photo.helper",
                 demoDate(2026, 12, 20), tone: 2, source: .daemons,
                 program: "/Library/PrivilegedHelperTools/com.pixelbarn.photo.helper",
-                when: "When Pixelbarn asks for it", signing: .developer(name: "Pixelbarn", team: "8N4F2KQ7LD"),
-                read: "New since the last scan. It is signed by Pixelbarn, so it most likely came with an app you installed or updated recently. It runs as root. Turn it off if you did not expect it.",
+                when: L("When Pixelbarn asks for it"), signing: .developer(name: "Pixelbarn", team: "8N4F2KQ7LD"),
+                read: L("New since the last scan.") + " " + L("It is signed by \("Pixelbarn"), so it most likely came with an app you installed or updated recently.") + " " + L("It runs as root.") + " " + L("Turn it off if you did not expect it."),
                 new: true, running: false, exit: StartupExit(code: 0)),
             job("Gu", "Google Updater", "Google LLC", .launchAgent, "com.google.GoogleUpdater.wake",
                 demoDate(2025, 2, 11), tone: 1, source: .userAgents,
                 program: "/Users/you/Library/Application Support/Google/GoogleUpdater/Current/GoogleUpdater.app/Contents/MacOS/GoogleUpdater",
-                arguments: ["--wake-all"], when: "Every hour", signing: .developer(name: "Google LLC", team: "EQHXZ8M8AV"),
-                read: "Keeps Google's apps up to date in the background. With it off, they update only while they are open.",
+                arguments: ["--wake-all"], when: L("Every \(1) hours"), signing: .developer(name: "Google LLC", team: "EQHXZ8M8AV"),
+                read: L("Keeps Google's apps up to date in the background. With it off, they update only while they are open."),
                 running: false, exit: StartupExit(code: 0)),
             job("Cs", "Cloudkeep Sync", "Cloudkeep", .launchAgent, "com.cloudkeep.sync.agent",
                 demoDate(2025, 3, 14), tone: 0, source: .sharedAgents,
                 program: "/Applications/Cloudkeep.app/Contents/Helpers/CloudkeepSync",
-                when: "At login, and kept running", signing: .developer(name: "Cloudkeep", team: "4C7L0UDK3P"),
-                read: "Runs in your account. It is signed by Cloudkeep. Turning it off keeps the app; the app may only lose what this does in the background."),
+                when: L("At login, and kept running"), signing: .developer(name: "Cloudkeep", team: "4C7L0UDK3P"),
+                read: agentRead("Cloudkeep")),
             job("Tv", "Tidemark Video Helper", "Tidemark", .launchDaemon, "com.tidemark.video.helper",
                 demoDate(2025, 5, 19), tone: 1, source: .daemons,
                 program: "/Library/PrivilegedHelperTools/com.tidemark.video.helper",
-                when: "When Tidemark Video asks for it", signing: .developer(name: "Tidemark", team: "5T1D3M4RK7"),
+                when: L("When Tidemark Video asks for it"), signing: .developer(name: "Tidemark", team: "5T1D3M4RK7"),
                 read: daemonRead("Tidemark"), running: false, exit: StartupExit(code: 0)),
             job("Im", "Inkjet Status Monitor", "Brightleaf Printers", .launchDaemon, "com.brightleaf.inkjet.monitor",
                 demoDate(2025, 8, 4), tone: 2, source: .daemons,
                 program: "/Library/Application Support/Brightleaf/InkjetMonitor",
-                when: "At startup, and kept running", signing: .developer(name: "Brightleaf Printers", team: "3BR1GHTL9F"),
+                when: L("At startup, and kept running"), signing: .developer(name: "Brightleaf Printers", team: "3BR1GHTL9F"),
                 read: daemonRead("Brightleaf Printers")),
             job("Rh", "Roundtable Helper", "Roundtable", .launchAgent, "com.roundtable.meet.helper",
                 demoDate(2025, 10, 27), tone: 3, source: .userAgents,
                 program: "/Applications/Roundtable.app/Contents/Helpers/RoundtableHelper",
-                when: "At login", signing: .developer(name: "Roundtable", team: "2R0UNDT8BL"),
-                read: "Runs in your account. It is signed by Roundtable. Turning it off keeps the app; the app may only lose what this does in the background.",
+                when: L("At login"), signing: .developer(name: "Roundtable", team: "2R0UNDT8BL"),
+                read: agentRead("Roundtable"),
                 on: false, running: false),
         ]
         return StartupReport(loginItems: loginItems, backgroundItems: backgroundItems, scannedAt: scanned)

@@ -440,11 +440,11 @@ public struct AppUpdateChecker: Sendable {
     private func checkFeed(_ app: Subject, fetch: @escaping @Sendable (URL) async throws -> Data) async -> AppUpdateState {
         guard let feed = app.feedURL else { return .notChecked }
         guard let answer = await Self.withDeadline(12, { try? await fetch(feed) }), let data = answer else {
-            return .unknown("Its update feed did not answer")
+            return .unknown(L("Its update feed did not answer"))
         }
-        guard let items = Appcast.items(data) else { return .unknown("Its update feed could not be read") }
+        guard let items = Appcast.items(data) else { return .unknown(L("Its update feed could not be read")) }
         guard let latest = Appcast.latest(items, system: systemVersion) else {
-            return .unknown("Its update feed lists no version for this Mac")
+            return .unknown(L("Its update feed lists no version for this Mac"))
         }
         let installed = app.build.isEmpty ? app.version : app.build
         guard VersionCompare.isNewer(latest.version, than: installed) else { return .upToDate }
@@ -474,11 +474,11 @@ public struct AppUpdateChecker: Sendable {
             }
             for app in batch {
                 guard let listings else {
-                    result.states[app.appID] = .unknown("The App Store did not answer")
+                    result.states[app.appID] = .unknown(L("The App Store did not answer"))
                     continue
                 }
                 guard let listing = listings.first(where: { $0.bundleID.caseInsensitiveCompare(app.bundleID) == .orderedSame }) else {
-                    result.states[app.appID] = .unknown("Not found in the App Store for this country")
+                    result.states[app.appID] = .unknown(L("Not found in the App Store for this country"))
                     continue
                 }
                 if let seller = listing.seller, !seller.isEmpty { result.sellers[app.appID] = seller }
@@ -486,7 +486,7 @@ public struct AppUpdateChecker: Sendable {
                 // nothing about the Mac app, which may come out later or not at all.
                 if !listing.isMac {
                     result.states[app.appID] = VersionCompare.compare(listing.version, app.version) == .orderedSame
-                        ? .upToDate : .unknown("The App Store gives only the version of its iPhone app")
+                        ? .upToDate : .unknown(L("The App Store gives only the version of its iPhone app"))
                     continue
                 }
                 if VersionCompare.isNewer(listing.version, than: app.version), let page = listing.pageURL {
@@ -518,7 +518,7 @@ public struct AppUpdateChecker: Sendable {
         for app in apps {
             guard let cask = cask(for: app.url, bundleID: app.bundleID) else { continue }
             guard let outdated else {
-                out[app.appID] = .unknown("Homebrew did not answer")
+                out[app.appID] = .unknown(L("Homebrew did not answer"))
                 continue
             }
             if let offer = outdated[cask.token], !Self.hasUpdatedItself(app, past: offer) {
