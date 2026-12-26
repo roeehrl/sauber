@@ -22,6 +22,10 @@ public final class AccessModel {
     public private(set) var helperError: String?
     /// Counts installs and removals, so a look that began before one cannot undo its result.
     @ObservationIgnored private var helperChanges = 0
+    /// Why the folder that was chosen did not do, in a sentence.
+    public private(set) var folderError: String?
+    /// Shows the panel a folder is chosen in. Tests put their own here.
+    @ObservationIgnored var pickFolder: (URL) -> URL? = { AccessModel.openPanel($0) }
 
     public init(context: AppContext) {
         self.context = context
@@ -40,6 +44,13 @@ public final class AccessModel {
     /// so it runs where it is called and the answer is there when it returns; cheap enough
     /// to repeat while the first-run sheet waits for the grant.
     public func probe() {
+        // In the sandbox Full Disk Access opens nothing. What counts is the home folder the
+        // person chose; `fullDiskAccess` then says whether Sauber can see it.
+        guard context.env.edition.has(.fullDiskAccess) || context.isDemo else {
+            fullDiskAccess = context.folders.covers(context.env.home) ? .granted : .missing
+            stillGuarded = []
+            return
+        }
         let report = AccessProbe.report(context.env)
         fullDiskAccess = switch report.result {
         case .granted: .granted
@@ -54,6 +65,41 @@ public final class AccessModel {
         stillGuarded = []
         helper = .installed
         helperError = nil
+    }
+
+    // MARK: - Folders, for the App Store edition
+
+    /// Asks for the home folder in an open panel and remembers the answer. macOS lets a
+    /// sandboxed app into exactly what is chosen there, so anything else does not do.
+    public func chooseHomeFolder() {
+        guard !context.isDemo else { return }
+        let home = context.env.home
+        guard let chosen = pickFolder(home) else { return }
+        guard chosen.standardizedFileURL.path == home.standardizedFileURL.path
+            || home.standardizedFileURL.path.hasPrefix(chosen.standardizedFileURL.path == "/" ? "/" : chosen.standardizedFileURL.path + "/")
+        else {
+            folderError = "That is not your home folder. Choose \(context.env.display(home)), the folder with your name."
+            return
+        }
+        do {
+            try context.folders.grant(chosen)
+            folderError = nil
+        } catch {
+            folderError = "macOS did not let Sauber into that folder. \(Self.words(error))"
+        }
+        probe()
+    }
+
+    private static func openPanel(_ home: URL) -> URL? {
+        let panel = NSOpenPanel()
+        panel.directoryURL = home
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.canCreateDirectories = false
+        panel.prompt = "Let Sauber In"
+        panel.message = "Your home folder is already selected. Click Let Sauber In."
+        return panel.runModal() == .OK ? panel.url : nil
     }
 
     // MARK: - Helper tool
@@ -132,7 +178,14 @@ public extension AppModel {
     /// and reopened Sauber, as the sheet asks) the first scan starts on its own.
     func beginFirstRun() {
         access.refresh()
-        guard !context.isDemo, !settings.value.hasFinishedFirstRun else { return }
+        guard !context.isDemo else { return }
+        // The App Store edition can do nothing without its folder, so it asks again whenever
+        // the folder is missing: macOS forgets such a choice now and then.
+        if edition == .appStore, access.fullDiskAccess != .granted {
+            showsOnboarding = true
+            return
+        }
+        guard !settings.value.hasFinishedFirstRun else { return }
         if access.fullDiskAccess == .granted {
             finishFirstRun()
         } else {

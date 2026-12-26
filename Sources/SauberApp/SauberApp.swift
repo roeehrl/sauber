@@ -172,19 +172,23 @@ struct SauberApplication: App {
                     .keyboardShortcut(",", modifiers: .command)
             }
             CommandGroup(after: .appInfo) {
-                Button("Check for Updates…") {
-                    model.openSettings(.updates)
-                    Task { await model.updates.checkNow() }
+                if model.edition.has(.updater) {
+                    Button("Check for Updates…") {
+                        model.openSettings(.updates)
+                        Task { await model.updates.checkNow() }
+                    }
                 }
             }
             CommandGroup(replacing: .newItem) {}
-            CommandMenu("Agents") {
-                Button(model.agents.isStopped ? "Let Agents Resume" : "Stop Agents") {
-                    if model.agents.isStopped { model.agents.resume() } else { model.agents.stop() }
+            if model.edition.has(.agents) {
+                CommandMenu("Agents") {
+                    Button(model.agents.isStopped ? "Let Agents Resume" : "Stop Agents") {
+                        if model.agents.isStopped { model.agents.resume() } else { model.agents.stop() }
+                    }
+                    Button("Clear Marks") { model.agents.window.clearMarks() }
+                    Divider()
+                    Button("Agent Settings…") { model.openSettings(.agents) }
                 }
-                Button("Clear Marks") { model.agents.window.clearMarks() }
-                Divider()
-                Button("Agent Settings…") { model.openSettings(.agents) }
             }
         }
 

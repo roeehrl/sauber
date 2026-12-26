@@ -290,12 +290,14 @@ struct OverviewReady: View {
             },
             right: {
                 SmallPanelHeader("Also checked")
-                HealthRow(first: true, icon: .window, title: "Applications", detail: "Updates, unused apps, leftovers",
+                HealthRow(first: true, icon: .window, title: "Applications", detail: app.edition.has(.appUpdates) ? "Updates, unused apps, leftovers" : "Unused apps and leftovers",
                           action: { app.selection = .applications }) {}
                 HealthRow(first: false, icon: .power, title: "Startup Items", detail: "What runs at login and in the background",
                           action: { app.selection = .startup }) {}
-                HealthRow(first: false, icon: .shield, title: "Protection", detail: "Known malware and suspicious launch items",
-                          action: { app.selection = .protection }) {}
+                if app.edition.has(.malwareScan) {
+                    HealthRow(first: false, icon: .shield, title: "Protection", detail: "Known malware and suspicious launch items",
+                              action: { app.selection = .protection }) {}
+                }
             },
             footer: {
                 FooterBar("A full scan takes about a minute on this Mac. Scanning only reads; it changes nothing.", height: 68)
@@ -361,7 +363,9 @@ struct OverviewScanning: View {
                 SmallPanelHeader("Also checked")
                 checkRow(true, app.applications, .window, "Applications", demo: (.busy, "64 apps read · checking for updates"))
                 checkRow(false, app.startup, .power, "Startup Items", demo: (.done, "14 items found"))
-                checkRow(false, app.protection, .shield, "Protection", demo: (.idle, "Queued"))
+                if app.edition.has(.malwareScan) {
+                    checkRow(false, app.protection, .shield, "Protection", demo: (.idle, "Queued"))
+                }
             },
             footer: {
                 // What the weekly scan had to say stays on screen while Sauber looks again.
@@ -481,7 +485,9 @@ struct OverviewResults: View {
                 SmallPanelHeader("Also checked")
                 health(true, app.applications, .window, "Applications")
                 health(false, app.startup, .power, "Startup Items")
-                health(false, app.protection, app.protection.attention?.tone == .accent ? .shieldCheck : .shield, "Protection")
+                if app.edition.has(.malwareScan) {
+                    health(false, app.protection, app.protection.attention?.tone == .accent ? .shieldCheck : .shield, "Protection")
+                }
             },
             footer: {
                 FooterBar(footerNote, height: 68) {

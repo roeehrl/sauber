@@ -6,6 +6,8 @@ import Foundation
 /// own, so tests can point them at a folder of fixtures.
 public struct SystemEnvironment: Sendable {
     public var home: URL
+    /// Which Sauber this is: what the App Store's may not do is asked of this.
+    public var edition: Edition = .direct
     /// "/" on a real system. In tests, a folder that stands in for it: absolute paths in
     /// rules are resolved below it.
     public var root: URL
@@ -38,18 +40,22 @@ public struct SystemEnvironment: Sendable {
     }
 
     /// The Mac Sauber is running on.
-    public static func live() -> SystemEnvironment {
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        let dirs = [
+    public static func live(edition: Edition = .current) -> SystemEnvironment {
+        // In the sandbox "home" is the app's container. What is cleaned is the person's.
+        let home = edition == .appStore ? Edition.realHome() : FileManager.default.homeDirectoryForCurrentUser
+        // An app from the App Store starts no other program, so it has none to find.
+        let dirs = !edition.has(.tools) ? [] : [
             "/usr/bin", "/bin", "/usr/sbin", "/sbin", "/opt/homebrew/bin", "/usr/local/bin",
             home.path + "/.local/bin", home.path + "/.cargo/bin", home.path + "/go/bin",
             home.path + "/.bun/bin", home.path + "/Library/pnpm",
         ].map { URL(fileURLWithPath: $0) }
-        return SystemEnvironment(
+        var env = SystemEnvironment(
             home: home,
             toolDirectories: dirs,
             runningBundleIDs: { RunningApps.bundleIDs() }
         )
+        env.edition = edition
+        return env
     }
 
     /// A stand-in system for tests: `home` (and `root`, if given) are folders of fixtures.
@@ -64,7 +70,9 @@ public struct SystemEnvironment: Sendable {
 
     /// Sample data only: for the demo, screenshots and previews.
     public static func demo() -> SystemEnvironment {
-        SystemEnvironment(home: URL(fileURLWithPath: "/Users/you"), isDemo: true)
+        var env = SystemEnvironment(home: URL(fileURLWithPath: "/Users/you"), isDemo: true)
+        env.edition = .current
+        return env
     }
 
     /// The real startup disk, not a stand-in.

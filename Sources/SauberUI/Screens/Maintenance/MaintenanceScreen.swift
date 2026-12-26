@@ -16,7 +16,20 @@ public struct MaintenanceScreen: View {
 
     public var body: some View {
         let model = app.maintenance
-        ScreenScaffold(SectionID.maintenance.title) {
+        ScreenScaffold(app.title(of: .maintenance)) {
+            if !app.edition.has(.maintenance) {
+                // The App Store edition runs no system tools, so there are no tasks: what is
+                // left of this screen is the record of what Sauber removed.
+                let rows = model.report?.activity ?? []
+                SummaryLine(
+                    rows.isEmpty ? "Nothing yet" : Fmt.count(rows.count, "entry", "entries"),
+                    "Everything Sauber removes is written down here, with each path and its size.")
+                ActivityPanel(
+                    rows: Array(rows.prefix(14)),
+                    retentionDays: model.report?.logRetentionDays ?? app.settings.value.logRetentionDays)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                FooterBar("What went to the Trash can be put back from Large & Old Files, Duplicates and Applications.")
+            } else {
             SummaryLine(model.figure, MaintenanceReport.summaryText)
             HStack(alignment: .top, spacing: 14) {
                 // As many lines of activity as the window has room for; a window too short
@@ -36,11 +49,12 @@ public struct MaintenanceScreen: View {
             }
             .frame(maxHeight: .infinity, alignment: .top)
             FooterBar(MaintenanceReport.footnote)
+            }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .task {
             await model.refresh()
-            await model.reconcileSchedule(app.settings.value)
+            if app.edition.has(.weeklyScan) { await model.reconcileSchedule(app.settings.value) }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             Task { await model.refresh() }

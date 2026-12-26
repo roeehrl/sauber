@@ -151,7 +151,7 @@ public struct ApplicationsScanner: Sendable {
             isRegistered: probes.isRegistered
         ).find(installed: (infos + deeper).map(\.bundleID) + AppBundleReader.componentIDs(env), running: running)
 
-        if !Task.isCancelled, probes.fetch != nil || probes.brewOutdated != nil {
+        if !Task.isCancelled, env.edition.has(.appUpdates), probes.fetch != nil || probes.brewOutdated != nil {
             progress("\(ByteFormat.count(found.count)) apps read · checking for updates")
             let byID = Dictionary(infos.map { ($0.url.path, $0) }, uniquingKeysWith: { a, _ in a })
             let subjects = found.filter { $0.protection == nil }.compactMap { app -> AppUpdateChecker.Subject? in

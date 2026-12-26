@@ -92,6 +92,13 @@ sauber://startup?label=com.example.report
 sauber://applications?bundle=com.example.app
 ```
 
+## The Mac App Store edition
+
+`EDITION=appstore scripts/build-app.sh` builds a sandboxed Sauber that follows Apple's rules
+for the Mac App Store: it asks for your home folder once, starts no other program, and has no
+helper tool, updater, Protection or maintenance tasks. [docs/app-store.md](docs/app-store.md)
+says what differs and what is left to do before it can be submitted.
+
 ## Safety
 
 - Only data that an app, a build or a download recreates is ever selected for you.

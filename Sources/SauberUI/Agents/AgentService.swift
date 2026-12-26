@@ -52,7 +52,7 @@ public final class AgentService {
 
     /// Opens or closes the door, as the switch in Settings and the Mac's policy say.
     public func matchSettings() {
-        let wanted = app.settings.value.agentsEnabled && !AgentPolicy.isForbidden && !app.context.isDemo
+        let wanted = app.settings.value.agentsEnabled && !AgentPolicy.isForbidden && !app.context.isDemo && app.edition.has(.agents)
         if wanted, listener == nil {
             listen()
         } else if !wanted, listener != nil {
