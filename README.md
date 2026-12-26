@@ -167,6 +167,7 @@ differs. Releases are signed and notarized on the maintainer's Mac with `scripts
 
 ## Licence
 
-[Apache License 2.0](LICENSE). Mac, macOS, Finder and Xcode are trademarks
-of Apple Inc. Other names belong to their owners. Sauber is not affiliated with any of them.
+[Apache License 2.0](LICENSE). Mac, macOS, Finder, iMovie, GarageBand, Keynote,
+Pages, Numbers and Xcode are trademarks of Apple Inc. Other names and app icons belong to their
+owners. Sauber is not affiliated with any of them.
 The pictures show made-up data.

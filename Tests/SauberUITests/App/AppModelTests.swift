@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 @testable import SauberCore
@@ -91,11 +92,18 @@ import Testing
         #expect(app.sections.map(\.section) == SectionID.allCases.filter { $0 != .overview })
     }
 
-    /// The pictures must look the same on every Mac, and show nobody else's logo.
-    @Test func theSampleAppsHaveLetteredTilesOnly() {
+    /// A sample app has the icon of the same app on this Mac. An invented one has none, and a
+    /// lettered tile is drawn for it.
+    @Test func theSampleAppsHaveTheIconsOfTheAppsOnThisMac() throws {
         let app = AppModel(context: .demo())
         app.loadDemo(.results)
-        #expect(app.applications.apps.allSatisfy { app.applications.icon(for: $0) == nil })
+        let model = app.applications
+        for sample in model.apps {
+            let installed = NSWorkspace.shared.urlForApplication(withBundleIdentifier: sample.bundleID) != nil
+            #expect((model.icon(for: sample) != nil) == installed)
+        }
+        let invented = try #require(model.apps.first { $0.name == "Pixelbarn" })
+        #expect(model.icon(for: invented) == nil)
     }
 
     @Test func theDemoPlaysAScan() async {

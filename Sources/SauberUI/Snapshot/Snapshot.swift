@@ -159,7 +159,7 @@ public enum Snapshot {
     public static func png(of view: AnyView, size: CGSize, dark: Bool, moment: StillMoment = StillMoment()) throws -> Data {
         let hosting = NSHostingView(rootView: view.environment(\.stillMoment, moment).frame(width: size.width, height: size.height))
         hosting.frame = NSRect(origin: .zero, size: size)
-        let window = NSWindow(
+        let window = SharpWindow(
             contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         window.isReleasedWhenClosed = false
@@ -170,18 +170,25 @@ public enum Snapshot {
             RunLoop.main.run(until: Date().addingTimeInterval(0.05))
             hosting.layoutSubtreeIfNeeded()
         }
-        guard let rep = hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds) else {
-            throw SnapshotError.cannotDraw
-        }
+        let scale = window.backingScaleFactor
+        guard let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: Int(size.width * scale), pixelsHigh: Int(size.height * scale), bitsPerSample: 8,
+            samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+        )?.retagging(with: .sRGB) else { throw SnapshotError.cannotDraw }
+        rep.size = size
         hosting.cacheDisplay(in: hosting.bounds, to: rep)
         window.close()
-        // The screen's own colour space would make every colour look off in a PNG viewer.
-        let srgb = rep.converting(to: .sRGB, renderingIntent: .relativeColorimetric) ?? rep
-        guard let data = srgb.representation(using: .png, properties: [:]) else { throw SnapshotError.cannotDraw }
+        guard let data = rep.representation(using: .png, properties: [:]) else { throw SnapshotError.cannotDraw }
         return data
     }
 
     public enum SnapshotError: Error { case cannotDraw }
+}
+
+/// Two pixels to a point whatever display is connected, so that the pictures are the same on
+/// every Mac.
+private final class SharpWindow: NSWindow {
+    override var backingScaleFactor: CGFloat { 2 }
 }
 
 /// The menu bar popover on a stand-in desktop.
