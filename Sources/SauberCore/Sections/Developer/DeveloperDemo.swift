@@ -72,7 +72,7 @@ public extension DeveloperReport {
                     id: "containers.colima.build", title: "Colima profile build",
                     paths: [url(".colima/_lima/colima-build"), url(".colima/_lima/_disks/colima-build")],
                     method: .command(tool: "colima", arguments: ["delete", "build", "--data", "-f"]),
-                    bytes: gb(112), items: 9),
+                    bytes: gb(104), items: 6),
                 DeveloperPart(
                     id: "containers.colima.e2e", title: "Colima profile e2e",
                     paths: [url(".colima/_lima/colima-e2e"), url(".colima/_lima/_disks/colima-e2e")],
@@ -84,10 +84,27 @@ public extension DeveloperReport {
             whatHappens: "Colima deletes the profile and its disk.")
 
         let containers = DeveloperGroup(id: .containers, rows: [
-            docker("images", "Unused images", "docker image prune", 53, 31, ["image", "prune", "-f"],
+            docker("images", "Unused images", "docker image prune", 49, 22, ["image", "prune", "-f"],
                    why: "Images without a tag that no container uses. Most are what a newer build of the same image left behind."),
+            docker("tests", "Leftover test containers", "docker container rm -v <id>", 4, 9,
+                   ["container", "rm", "-v", "3f9a61c0d2b7", "a81c5e09f4d3"],
+                   why: "A test run made them (they carry the Testcontainers label) and did not clean up after itself. They stopped more than a day ago."),
             docker("buildCache", "Build cache", "docker builder prune", 17, 12, ["builder", "prune", "-f"],
                    why: "Layers kept from earlier image builds. The next build makes them again."),
+            DeveloperRow(
+                id: "containers.old", title: "Containers that stopped long ago", detail: "Last stopped 4 months ago",
+                evidence: "docker container rm 7c2e90ab41f6 e05d3a9b77c1\ndocker container rm 19bd4f6e2a08",
+                parts: [
+                    DeveloperPart(
+                        id: "containers.old:project:shop", title: "Project shop", paths: [],
+                        method: .command(tool: "docker", arguments: ["container", "rm", "7c2e90ab41f6", "e05d3a9b77c1"]), bytes: gb(6), items: 2),
+                    DeveloperPart(
+                        id: "containers.old:19bd4f6e2a08", title: "importer", paths: [],
+                        method: .command(tool: "docker", arguments: ["container", "rm", "19bd4f6e2a08"]), bytes: gb(2), items: 1),
+                ],
+                holdsData: true,
+                why: "They stopped more than 30 days ago and Docker does not start them again by itself. A stopped container keeps the files that were written inside it, and you can start it again.",
+                whatHappens: "Docker removes exactly the containers that were found, by ID. Files written inside them are deleted too. Their images and volumes stay."),
             volumes,
             colima,
         ])

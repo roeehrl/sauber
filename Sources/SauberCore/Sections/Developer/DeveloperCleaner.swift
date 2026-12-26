@@ -70,6 +70,9 @@ public struct DeveloperCleaner: Sendable {
                 // something in it is unsaved, git checks itself when it removes it.
                 if folders.map({ part.paths.contains(where: $0.names) }) ?? true {
                     skip(part, "a program is running in it")
+                } else if let operation = part.paths.lazy.compactMap(WorktreeScanner.operation(in:)).first {
+                    // git removes a worktree in the middle of a rebase or a bisect without a word.
+                    skip(part, "\(operation.lowercased()) is in progress in it")
                 } else {
                     requests.append(part.request())
                 }
@@ -160,8 +163,8 @@ public struct DeveloperCleaner: Sendable {
         /// Nil when simctl was not asked or did not answer.
         var devices: [SimulatorDevice]?
         var profiles: [ColimaProfile]?
-        /// Why Docker must not be told to prune.
-        var dockerProblem: String?
+        /// Why Docker must not be told to remove anything, by context ("" is the current one).
+        var dockerProblems: [String: String] = [:]
 
         func problem(with part: DeveloperPart) -> String? {
             if part.id.hasPrefix("xcode.simulators.") {
@@ -179,7 +182,7 @@ public struct DeveloperCleaner: Sendable {
                 guard let profile = profiles.first(where: { $0.name == name }) else { return "it is no longer there" }
                 if !profile.isStopped { return "it is running" }
             } else if DeveloperCleaner.isDocker(part) {
-                return dockerProblem
+                return dockerProblems[ContainerScanner.place(of: part) ?? ""]
             }
             return nil
         }
@@ -193,8 +196,8 @@ public struct DeveloperCleaner: Sendable {
         if parts.contains(where: { $0.id.hasPrefix("containers.colima.") }) {
             state.profiles = await ContainerScanner(context: context).colimaProfiles()
         }
-        if parts.contains(where: Self.isDocker) {
-            state.dockerProblem = await ContainerScanner(context: context).dockerProblem()
+        for place in Set(parts.filter(Self.isDocker).map { ContainerScanner.place(of: $0) ?? "" }) {
+            state.dockerProblems[place] = await ContainerScanner(context: context).dockerProblem(context: place.isEmpty ? nil : place)
         }
         return state
     }
@@ -306,12 +309,15 @@ public struct DeveloperCleaner: Sendable {
             docker[summary.outcomes[$0].id] != nil && summary.outcomes[$0].skipped == nil && summary.outcomes[$0].failures.isEmpty
         }
         guard !ran.isEmpty else { return }
-        let after = await ContainerScanner(context: context).dockerUsage().usage
+        var after: [String: DockerUsage] = [:]
+        for place in Set(ran.compactMap { docker[summary.outcomes[$0].id] }.map { ContainerScanner.place(of: $0) ?? "" }) {
+            after[place] = await ContainerScanner(context: context).dockerUsage(context: place.isEmpty ? nil : place).usage
+        }
         for i in ran {
             guard let part = docker[summary.outcomes[i].id] else { continue }
             // If Docker does not answer afterwards, the figure from the scan is the best that
             // is known: the command reported no error.
-            let left = after.map { Self.remaining(part.id, in: $0) } ?? (0, 0)
+            let left = after[ContainerScanner.place(of: part) ?? ""].map { Self.remaining(part.id, in: $0) } ?? (0, 0)
             summary.outcomes[i].freedBytes = max(part.bytes - left.bytes, 0)
             summary.outcomes[i].removedItems = max(part.items - left.items, 0)
         }
@@ -323,7 +329,17 @@ public struct DeveloperCleaner: Sendable {
     }
 
     /// What is still there of a Docker row after its prune.
-    static func remaining(_ partID: String, in usage: DockerUsage) -> (bytes: Int64, items: Int) {
+    static func remaining(_ id: String, in usage: DockerUsage) -> (bytes: Int64, items: Int) {
+        // "containers.images@colima-two": the same row, in another context.
+        let partID = id.split(separator: "@", maxSplits: 1).first.map(String.init) ?? id
+        if partID.hasPrefix("containers.namedVolumes:") {
+            let name = partID.dropFirst("containers.namedVolumes:".count)
+            return usage.unusedNamedVolumes?.first { $0.name == name }.map { ($0.bytes, 1) } ?? (0, 0)
+        }
+        if partID.hasPrefix("containers.image:") {
+            let image = partID.dropFirst("containers.image:".count)
+            return usage.unusedTaggedImages?.first { $0.id == image }.map { ($0.bytes, 1) } ?? (0, 0)
+        }
         if partID.hasPrefix(ContainerScanner.volumePartPrefix) {
             let name = partID.dropFirst(ContainerScanner.volumePartPrefix.count)
             return usage.unusedVolumes?.first { $0.name == name }.map { ($0.bytes, 1) } ?? (0, 0)
@@ -333,8 +349,6 @@ public struct DeveloperCleaner: Sendable {
             (usage.untaggedImages?.bytes ?? 0, usage.untaggedImages?.count ?? 0)
         case "containers.taggedImages":
             usage.unusedTagged
-        case "containers.stopped":
-            (usage.containers.reclaimableBytes, usage.stoppedContainers?.count ?? usage.containers.unused)
         case "containers.buildCache":
             (usage.buildCache.reclaimableBytes, usage.buildCache.unused)
         default:
