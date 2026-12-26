@@ -52,48 +52,48 @@ public struct LargeFile: Sendable, Codable, Identifiable, Hashable {
         switch kind {
         case .diskImage:
             if FileKind.virtualDiskExtensions.contains(ext) {
-                return "A virtual machine's disk. Everything set up inside that machine lives in it, so remove it only if you are done with the machine."
+                return L("A virtual machine's disk. Everything set up inside that machine lives in it, so remove it only if you are done with the machine.")
             }
             if downloaded {
                 return usedOnce
-                    ? "An installer image you used once. It can be downloaded again, so this is one of the easier calls."
-                    : "A disk image you downloaded. It can be downloaded again, so this is one of the easier calls."
+                    ? L("An installer image you used once. It can be downloaded again, so this is one of the easier calls.")
+                    : L("A disk image you downloaded. It can be downloaded again, so this is one of the easier calls.")
             }
-            return "A disk image that was made or copied here. Open it to see what is inside before it goes."
+            return L("A disk image that was made or copied here. Open it to see what is inside before it goes.")
         case .video:
             if name.hasPrefix("Screen Recording") {
-                return "A screen recording. If it was already shared or cut into something else, the original is spare."
+                return L("A screen recording. If it was already shared or cut into something else, the original is spare.")
             }
             return downloaded
-                ? "A video you downloaded. If you can get it again, it does not need to stay here."
-                : "A video. It may be the only copy, so look at it before it goes."
+                ? L("A video you downloaded. If you can get it again, it does not need to stay here.")
+                : L("A video. It may be the only copy, so look at it before it goes.")
         case .archive:
             if ext == "xip" {
-                return "An Xcode archive from Apple. Once Xcode is installed it is not needed, and Apple offers it again."
+                return L("An Xcode archive from Apple. Once Xcode is installed it is not needed, and Apple offers it again.")
             }
             return downloaded
-                ? "An archive you downloaded. If its contents are already unpacked or installed, the archive is spare."
-                : "An archive that was made here. It may be the only copy of what is inside, so check before it goes."
+                ? L("An archive you downloaded. If its contents are already unpacked or installed, the archive is spare.")
+                : L("An archive that was made here. It may be the only copy of what is inside, so check before it goes.")
         case .databaseDump:
-            return "A database export. It can be made again only while the database it came from still exists."
+            return L("A database export. It can be made again only while the database it came from still exists.")
         case .database:
-            return "A database file. An app may still read it, so find out which one before it goes."
+            return L("A database file. An app may still read it, so find out which one before it goes.")
         case .installer:
-            return "An installer. Once the software is installed it is spare, and it can be downloaded again."
+            return L("An installer. Once the software is installed it is spare, and it can be downloaded again.")
         case .modelWeights:
-            return "Model weights. They can usually be downloaded again from where they came from."
+            return L("Model weights. They can usually be downloaded again from where they came from.")
         case .data:
-            return "A data file. Keep it if it is the source of work you still need."
+            return L("A data file. Keep it if it is the source of work you still need.")
         case .log:
-            return "A log. Programs write these as they run, and an old one is rarely read again."
+            return L("A log. Programs write these as they run, and an old one is rarely read again.")
         case .audio:
-            return "An audio file. It may be the only copy, so listen to it before it goes."
+            return L("An audio file. It may be the only copy, so listen to it before it goes.")
         case .photo, .designFile, .pdf, .presentation, .document, .spreadsheet:
             return downloaded
-                ? "Something you downloaded and have not opened in a long time. If you can get it again, it does not need to stay here."
-                : "Your own work, by the look of it. Sauber leaves this call to you."
+                ? L("Something you downloaded and have not opened in a long time. If you can get it again, it does not need to stay here.")
+                : L("Your own work, by the look of it. Sauber leaves this call to you.")
         case .other:
-            return "Sauber cannot tell what this file is for. Look at it before it goes."
+            return L("Sauber cannot tell what this file is for. Look at it before it goes.")
         }
     }
 
@@ -148,8 +148,8 @@ public struct LargeFilesReport: SectionReport {
     public static func headline(items: Int, minimumBytes: Int64, minimumDays: Int) -> String {
         let size = FilePhrases.sizeFloor(minimumBytes)
         let age = FilePhrases.age(days: minimumDays)
-        guard items > 0 else { return "No files over \(size) left unopened for \(age)" }
-        return "\(ByteFormat.count(items)) \(items == 1 ? "file" : "files") over \(size), unopened for \(age) or more"
+        guard items > 0 else { return L("No files over \(size) left unopened for \(age)") }
+        return L("\(items) files over \(size), unopened for \(age) or more")
     }
 
     /// Takes files out of the report, after they went to the Trash, and brings the totals

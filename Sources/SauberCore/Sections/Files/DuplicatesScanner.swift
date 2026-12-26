@@ -62,8 +62,8 @@ public struct DuplicatesScanner: Sendable {
         // Step 0: list the files.
         var candidates: [Candidate] = []
         var photos: [Candidate] = []
-        progress("Listing files")
-        let unreadable = FileWalker(context: context).walk(enteringFolder: { progress("Listing files in \($0)") }) { entry in
+        progress(L("Listing files"))
+        let unreadable = FileWalker(context: context).walk(enteringFolder: { progress(L("Listing files in \($0)")) }) { entry in
             if entry.logicalBytes >= minimumBytes { candidates.append(Candidate(entry)) }
             if entry.logicalBytes >= SimilarPhotos.minimumBytes, entry.logicalBytes <= SimilarPhotos.maximumBytes,
                FileKind.photoExtensions.contains((entry.name as NSString).pathExtension.lowercased()),
@@ -103,7 +103,7 @@ public struct DuplicatesScanner: Sendable {
         guard !pool.isEmpty, !Task.isCancelled else { return [] }
 
         // Step 2: the same first and last 64 KB.
-        progress("Comparing \(ByteFormat.count(pool.count)) files of the same size")
+        progress(L("Comparing \(pool.count) files of the same size"))
         let edges = await Bounded.map(pool, limit: Self.readers) { FileHasher.edgeDigest(path: $0.path, size: $0.logicalBytes) }
         if Task.isCancelled { return [] }
         var byEdge: [Fingerprint: [Candidate]] = [:]
@@ -128,7 +128,7 @@ public struct DuplicatesScanner: Sendable {
         let digests = await Bounded.map(toRead, limit: Self.readers) {
             FileHasher.fullDigest(path: $0.path, size: $0.logicalBytes)
         } finished: { done, candidate in
-            progress("Reading \(candidate.name) · \(ByteFormat.count(done)) of \(ByteFormat.count(total))")
+            progress(L("Reading \(candidate.name) · \(done) of \(total)"))
         }
         if Task.isCancelled { return [] }
         for (candidate, digest) in zip(toRead, digests) {
@@ -190,12 +190,12 @@ public struct DuplicatesScanner: Sendable {
         guard compared.count > 1, !Task.isCancelled, SimilarPhotos.works else { return ([], skipped) }
 
         let total = compared.count
-        progress("Looking at \(ByteFormat.count(total)) photos")
+        progress(L("Looking at \(total) photos"))
         let prints = await Bounded.map(compared, limit: Self.readers) {
             SimilarPhotos.featurePrint(path: $0.path, size: $0.logicalBytes)
         } finished: { done, _ in
             if done % 10 == 0 || done == total {
-                progress("Looking at photos · \(ByteFormat.count(done)) of \(ByteFormat.count(total))")
+                progress(L("Looking at photos · \(done) of \(total)"))
             }
         }
         // Without an answer from Vision there is nothing to compare.

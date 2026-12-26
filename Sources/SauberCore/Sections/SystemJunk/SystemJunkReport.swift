@@ -12,15 +12,26 @@ public enum SystemJunkKindID: String, Codable, Sendable, CaseIterable, Identifia
 
     public var title: String {
         switch self {
-        case .logs: "Logs"
-        case .appCaches: "App caches"
-        case .updaterLeftovers: "Updater leftovers"
-        case .browserCaches: "Browser caches"
-        case .thumbnailCaches: "Thumbnail caches"
+        case .logs: L("Logs")
+        case .appCaches: L("App caches")
+        case .updaterLeftovers: L("Updater leftovers")
+        case .browserCaches: L("Browser caches")
+        case .thumbnailCaches: L("Thumbnail caches")
         }
     }
 
-    /// The word for what the kind counts, for "1,902 files" at the head of its list.
+    /// How many things the kind holds, as the head of its list says it: "1,902 files".
+    public func counted(_ count: Int) -> String {
+        switch self {
+        case .logs: L("\(count) files")
+        case .appCaches, .thumbnailCaches: L("\(count) caches")
+        case .updaterLeftovers: L("\(count) items")
+        case .browserCaches: L("\(count) browsers")
+        }
+    }
+
+    /// The English word for what the kind counts. It cannot be translated on its own, because
+    /// the form depends on the number: text for the screen comes from `counted`.
     public func noun(_ count: Int) -> String {
         let one = count == 1
         return switch self {
@@ -128,11 +139,11 @@ public struct SystemJunkItem: Sendable, Codable, Identifiable, Hashable {
 
     /// What `blocked` says of a folder with a checkout of a repository in it. Someone may have
     /// put it in a cache folder, but it can hold work that exists nowhere else.
-    public static let holdsRepository = "Holds a source code repository"
+    public static let holdsRepository = L("Holds a source code repository")
 
     /// What `blocked` says of a folder with a browser profile in it: cookies and sign-ins that
     /// nothing brings back.
-    public static let holdsProfile = "Holds a browser profile with sign-ins"
+    public static let holdsProfile = L("Holds a browser profile with sign-ins")
 
     /// It is not held back for now but for good: it holds something that does not rebuild itself.
     public var isNotJunk: Bool { blocked == Self.holdsRepository || blocked == Self.holdsProfile }
@@ -222,7 +233,7 @@ public struct SystemJunkUnreadable: Sendable, Codable, Hashable {
 /// What a scan of this section found.
 public struct SystemJunkReport: CleanableReport {
     public static let section = SectionID.systemJunk
-    public static let defaultHeadline = "Logs, app caches, browser caches, updater leftovers"
+    public static let defaultHeadline = L("Logs, app caches, browser caches, updater leftovers")
 
     /// All five kinds, in order. A kind with nothing found has no rows.
     public var kinds: [SystemJunkKind] {
