@@ -8,7 +8,8 @@
 #
 # Everything lands in demo/out/, which Git ignores. `demo/make.sh install` then copies what
 # the README shows to docs/assets/. The sound of the narrated film is not in the repository: put
-# voice.mp3 and music.mp3 in demo/out/sound/. Needs ffmpeg and cwebp (brew install ffmpeg webp).
+# voice.mp3, agents.mp3 and music.mp3 in demo/out/sound/. Needs ffmpeg and cwebp (brew install
+# ffmpeg webp).
 #
 #   APP=/Applications/Sauber.app demo/make.sh    take the pictures of this build instead
 set -euo pipefail
@@ -28,7 +29,7 @@ if [ "$WHAT" = install ]; then
   cp "$OUT/films/hero-dark.gif" "$OUT/films/hero-light.gif" "$OUT/cards/social-card.png" docs/assets/
   exit
 fi
-case "$WHAT" in stills|cards|films|voice|all) ;; *) sed -n '2,13p' "$0"; exit 2 ;; esac
+case "$WHAT" in stills|cards|films|voice|all) ;; *) sed -n '2,14p' "$0"; exit 2 ;; esac
 
 mkdir -p "$OUT"
 swiftc -O demo/Compose.swift -o "$COMPOSE"
@@ -84,30 +85,37 @@ film() {
     -c:v libx264 -crf 20 -preset slow -movflags +faststart "$3"
 }
 
-# narrate <silent film> <folder with voice.mp3 and music.mp3> <file>: every line of the voice
-# starts with its scene, and the music steps back while it speaks.
+# narrate <silent film> <folder with the sound> <file>: every line of the voice starts with its
+# scene, and the music steps back while it speaks. The music is shorter than the film: at 30.6 s it
+# goes back JOIN seconds, to a place where it plays the same, so that it still ends with the film.
+JOIN=19.06
 narrate() {
-  local graph="" names="" n=0 from to at
-  # Where the line begins and ends in the recording, and when it starts in the film.
-  while read -r from to at; do
-    graph+="[1:a]atrim=$from:$to,asetpts=PTS-STARTPTS,afade=t=in:d=0.03,adelay=$at:all=1[l$n];"
+  local graph="" names="" n=0 input from to at
+  # Which recording, where the line begins and ends in it, and when it starts in the film.
+  while read -r input from to at; do
+    graph+="[$input:a]atrim=$from:$to,asetpts=PTS-STARTPTS,afade=t=in:d=0.03,adelay=$at:all=1[l$n];"
     names+="[l$n]"
     n=$((n + 1))
   done <<'LIST'
-0.00 4.60 500
-5.20 10.50 5250
-10.85 15.15 10300
-15.45 20.25 15600
-20.50 24.45 22300
-24.70 27.50 27300
-27.75 30.40 32600
+1 0.00 4.60 500
+1 5.20 10.50 5250
+1 10.85 15.15 10300
+1 15.45 20.25 15600
+1 20.50 24.45 22300
+1 24.70 27.50 27300
+3 0.00 5.20 31300
+3 5.98 13.40 36700
+3 14.20 20.08 44400
+1 27.75 30.40 51200
 LIST
-  graph+="${names}amix=inputs=$n:normalize=0,aresample=48000,aformat=channel_layouts=stereo,volume=10dB,alimiter=limit=0.8:level=0,apad=whole_dur=37,asplit[voice][key];"
-  graph+="[2:a]aresample=48000,aformat=channel_layouts=stereo,volume=-8dB,afade=t=in:d=0.8,afade=t=out:st=34.5:d=2.5[bed];"
+  graph+="${names}amix=inputs=$n:normalize=0,aresample=48000,aformat=channel_layouts=stereo,volume=10dB,alimiter=limit=0.8:level=0,apad=whole_dur=56,asplit[voice][key];"
+  graph+="[2:a]aresample=48000,aformat=channel_layouts=stereo,asplit[a][b];[a]atrim=0:33.1[start];"
+  graph+="[b]atrim=start=$(echo "30.6 - $JOIN" | bc),asetpts=PTS-STARTPTS[end];[start][end]acrossfade=d=2.5:c1=qsin:c2=qsin,"
+  graph+="volume=-8dB,afade=t=in:d=0.8,afade=t=out:st=53.5:d=2.5[bed];"
   graph+="[bed][key]sidechaincompress=threshold=0.02:ratio=5:attack=60:release=600[under];"
   graph+="[voice][under]amix=inputs=2:normalize=0,alimiter=limit=0.84:level=0[sound]"
-  ffmpeg -loglevel error -y -i "$1" -i "$2/voice.mp3" -i "$2/music.mp3" -filter_complex "$graph" \
-    -map 0:v -map "[sound]" -map_metadata -1 -c:v copy -c:a aac -b:a 192k -t 37 -movflags +faststart "$3"
+  ffmpeg -loglevel error -y -i "$1" -i "$2/voice.mp3" -i "$2/music.mp3" -i "$2/agents.mp3" -filter_complex "$graph" \
+    -map 0:v -map "[sound]" -map_metadata -1 -c:v copy -c:a aac -b:a 192k -t 56 -movflags +faststart "$3"
 }
 
 if want films || want voice; then
@@ -136,10 +144,10 @@ fi
 
 if want voice; then
   film story-voice dark "$OUT/films/story-voice-silent.mp4"
-  if [ -f "$OUT/sound/voice.mp3" ] && [ -f "$OUT/sound/music.mp3" ]; then
+  if [ -f "$OUT/sound/voice.mp3" ] && [ -f "$OUT/sound/agents.mp3" ] && [ -f "$OUT/sound/music.mp3" ]; then
     narrate "$OUT/films/story-voice-silent.mp4" "$OUT/sound" "$OUT/films/story-voice.mp4"
   else
-    echo "No $OUT/sound/voice.mp3 and music.mp3: story-voice stays silent."
+    echo "No voice.mp3, agents.mp3 and music.mp3 in $OUT/sound: story-voice stays silent."
   fi
 fi
 

@@ -10,8 +10,8 @@ import Testing
         #expect(demo.totals.reviewBytes == 103_100_000_000)
         #expect(demo.totals.items == 961)
         #expect(demo.headline == "Simulators, package caches, stale build folders")
-        #expect(demo.areasWithFindings == 5)
-        #expect(demo.groups.map(\.title) == ["Package caches", "Containers", "Xcode", "Build folders", "AI tools"])
+        #expect(demo.areasWithFindings == 6)
+        #expect(demo.groups.map(\.title) == ["Package caches", "Containers", "Xcode", "Build folders", "Git worktrees", "AI tools"])
     }
 
     @Test func demoRowsReadWell() throws {
@@ -20,23 +20,24 @@ import Testing
         func selected(_ id: DeveloperGroupID) -> Int64 {
             demo.group(id)?.rows.reduce(0) { $0 + $1.bytes(selection[$1.id] ?? .nothing) } ?? -1
         }
-        #expect(demo.group(.packageCaches)?.totalBytes == 55_500_000_000)
-        #expect(selected(.packageCaches) == 55_500_000_000)
-        #expect(demo.group(.containers)?.totalBytes == 24_300_000_000)
-        #expect(selected(.containers) == 7_000_000_000)
+        #expect(demo.group(.packageCaches)?.totalBytes == 28_500_000_000)
+        #expect(selected(.packageCaches) == 28_500_000_000)
+        #expect(demo.group(.containers)?.totalBytes == 21_200_000_000)
+        #expect(selected(.containers) == 5_300_000_000)
         #expect(demo.group(.xcode)?.totalBytes == 66_400_000_000)
         #expect(selected(.xcode) == 42_700_000_000)
         #expect(demo.group(.buildFolders)?.totalBytes == 104_200_000_000)
         #expect(selected(.buildFolders) == 57_600_000_000)
+        #expect(demo.group(.worktrees)?.totalBytes == 30_100_000_000)
+        #expect(selected(.worktrees) == 28_700_000_000)
         #expect(demo.group(.aiTools)?.totalBytes == 17_400_000_000)
         #expect(selected(.aiTools) == 1_900_000_000)
 
         #expect(demo.group(.packageCaches)?.rows.map(\.title) == [
-            "Gradle", "uv", "Go build cache", "CocoaPods", "pnpm store", "Playwright browsers", "npm", "Cargo registry",
+            "Gradle", "uv", "Playwright browsers", "Cargo registry",
         ])
         #expect(demo.group(.packageCaches)?.rows.map(\.detail) == [
-            "~/.gradle/caches", "uv cache clean", "go clean -cache", "pod cache clean --all", "pnpm store prune",
-            "~/Library/Caches/ms-playwright", "npm cache clean --force", "~/.cargo/registry/cache",
+            "~/.gradle/caches", "uv cache clean", "~/Library/Caches/ms-playwright", "~/.cargo/registry/cache",
         ])
         let simulators = try #require(demo.row("xcode.simulators"))
         #expect(simulators.detail == "9 of 15 devices not booted in 60 days")
@@ -48,15 +49,19 @@ import Testing
         #expect(target.staleBytes == 22_900_000_000)
         #expect(target.totalBytes == 39_600_000_000)
         #expect(demo.rows.filter(\.holdsData).map(\.title) == [
-            "Containers that stopped long ago", "Unused volumes", "Stopped Colima profiles", "Model downloads", "Session history",
+            "Containers that stopped long ago", "Stopped Colima profiles", "Model downloads", "Session history",
         ])
-        // The containers panel: 4.9, 0.4 and 1.7 GB selected; 0.8, 1.4 and 15.1 GB not.
+        // The containers panel: 4.9 and 0.4 GB selected; 0.8 and 15.1 GB not.
         let containers = try #require(demo.group(.containers))
         #expect(containers.rows.map(\.totalBytes) == [
-            4_900_000_000, 400_000_000, 1_700_000_000, 800_000_000, 1_400_000_000, 15_100_000_000,
+            4_900_000_000, 400_000_000, 800_000_000, 15_100_000_000,
         ])
-        #expect(containers.rows.map { selection[$0.id] } == [.all, .all, .all, .nothing, .nothing, .nothing])
-        #expect(containers.rows.prefix(3).map(\.detail) == ["docker image prune", "docker container rm -v <id>", "docker builder prune"])
+        #expect(containers.rows.map { selection[$0.id] } == [.all, .all, .nothing, .nothing])
+        #expect(containers.rows.prefix(2).map(\.detail) == ["docker image prune", "docker container rm -v <id>"])
+        // The worktrees panel: what is merged goes, what has unsaved files cannot be selected.
+        let worktrees = try #require(demo.group(.worktrees))
+        #expect(worktrees.rows.map { selection[$0.id] } == [.all, .all, .all, .nothing])
+        #expect(worktrees.rows.map(\.blocked) == [nil, nil, nil, "Unsaved work"])
     }
 
     @Test func rowsThatHoldDataAreNeverSelectedForTheUser() {

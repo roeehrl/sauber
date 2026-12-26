@@ -148,6 +148,8 @@ struct Film {
     var captions: [(from: Double, to: Double, words: String)] = []
     /// While the scan runs faster than it does on a Mac.
     var shortened: ClosedRange<Double> = 0...0
+    /// When the picture goes dark for a moment, because another Mac comes next.
+    var dips: [Double] = []
     var endCard: Double?
     /// The film fades back to its first picture.
     var loops = false
@@ -179,6 +181,9 @@ struct Film {
         }
         if let p = pointer(at: t) {
             draw(pointer: CGPoint(x: origin.x + p.x * s, y: origin.y + p.y * s), t, on: c, look)
+        }
+        for dip in dips where abs(t - dip) < 0.3 {
+            c.fill(CGRect(origin: .zero, size: size), rgb(look.ground, 1 - ease(abs(t - dip) / 0.3)))
         }
         // The strip for the words, with a soft edge for a window that is seen from near.
         let top = size.height - strip
@@ -276,43 +281,56 @@ func hero(wide: Bool = false) -> Film {
     return f
 }
 
-/// 37 seconds for the site and for posts.
+/// 56 seconds for the site and for posts: a Mac that is full, then one where coding agents work.
 func story(voice: Bool) -> Film {
-    var f = Film(size: CGSize(width: 1920, height: 1080), scale: 1, windowScale: 1.1, strip: 124, textSize: 42, seconds: 37)
+    var f = Film(size: CGSize(width: 1920, height: 1080), scale: 1, windowScale: 1.1, strip: 124, textSize: 42, seconds: 56)
     let tiles = View(x: 905, y: 330, zoom: 1.75), legend = View(x: 640, y: 440, zoom: 1.3)
     let why = View(x: 930, y: 336, zoom: 2.0), own = View(x: 560, y: 400, zoom: 1.45), result = View(x: 860, y: 320, zoom: 1.4)
+    let found = View(x: 660, y: 250, zoom: 1.35), worktrees = View(x: 512, y: 622, zoom: 1.85), builds = View(x: 1004, y: 432, zoom: 1.85)
+    let caches = View(x: 512, y: 306, zoom: 1.7), stays = View(x: 512, y: 250, zoom: 1.85)
     f.screens = [
         (0, still("ready")), (5, scan(5)), (10, still("results")), (15.9, still("logs")), (17, still("why")),
         (22.6, still("own")), (24.5, still("own-ticked")),
         // Unticked again, or the Overview would count it.
         (26.0, still("own")), (27.4, still("results")), (28.4, cleaning), (29.3, done),
+        (31.0, still("developer")), (47.35, still("developer-done")),
     ]
     f.views = [
         (10.8, View()), (11.7, tiles), (12.8, tiles), (13.6, legend), (14.5, legend), (15.2, View()),
         (17.3, View()), (18.2, why), (21.3, why), (22.1, View()), (22.9, View()), (23.8, own), (26.2, own), (27.0, View()),
-        (29.1, View()), (29.9, result),
+        (29.1, View()), (29.9, result), (31.0, result), (31.01, View()),
+        (33.4, View()), (34.3, found), (36.0, found), (36.9, worktrees), (38.6, worktrees), (39.3, builds), (40.8, builds), (41.5, caches),
+        (43.6, caches), (44.4, worktrees), (45.9, worktrees), (46.7, View()), (47.6, View()), (48.4, stays),
     ]
     f.pointer = [
         (0, 720, 600), (2.6, 720, 600), (4.6, 1155, 158), (5.4, 1155, 158), (6.6, 1010, 700), (14.6, 1010, 700), (15.7, 803, 602),
         (16.1, 803, 602), (16.8, 353, 189), (17.3, 353, 189), (18.0, 640, 560), (21.4, 640, 560), (22.4, 105, 179), (22.9, 105, 179),
         (24.1, 295, 406), (24.7, 295, 406), (25.2, 380, 500), (25.4, 380, 500), (25.8, 295, 406), (26.2, 295, 406), (27.2, 84, 72), (27.5, 84, 72), (28.2, 1172, 789),
-        (29.2, 1172, 789), (30.2, 900, 700),
+        (29.2, 1172, 789), (30.2, 900, 700), (31.0, 900, 700),
+        (31.01, 1010, 770), (45.9, 1010, 770), (47.1, 1172, 782), (47.7, 1172, 782), (48.6, 800, 440),
     ]
-    f.clicks = [4.95, 15.85, 16.95, 22.55, 24.45, 25.95, 27.35, 28.35]
+    f.clicks = [4.95, 15.85, 16.95, 22.55, 24.45, 25.95, 27.35, 28.35, 47.25]
     f.captions = voice ? [
         (-1, 4.9, "Your Mac says the disk is almost full.\nIt doesn’t say with what."),
         (5.05, 9.95, "Sauber looks, and only reads.\nEvery tile is a piece of your disk."),
         (10.05, 14.95, "The bright ones are safe to clear.\nThe outlined ones are worth a look."),
         (15.05, 21.95, "Open any item, and it says why it can go,\nand what happens when it does."),
         (22.05, 26.95, "Your own old files are your call.\nThey go to the Trash."),
-        (27.05, 31.9, "Choose Clean, and the space is yours again."),
+        (27.05, 30.8, "Choose Clean, and the space is yours again."),
+        (31.2, 36.5, "Do you work with AI coding agents?\nThey build fast, and they leave a lot behind."),
+        (36.6, 44.2, "A worktree for every task. Build folders in every worktree.\nCaches, logs, forgotten containers."),
+        (44.3, 50.5, "Sauber finds the worktrees that are already merged,\nand clears them away. Unsaved work stays."),
     ] : [
         (-1, 4.9, "Disk almost full. But with what?"), (5.05, 9.95, "A scan only reads"),
         (10.05, 14.95, "Bright: safe to clear. Outlined: worth a look"), (15.05, 21.95, "Every item says why it can go"),
-        (22.05, 26.95, "Your own files are your call"), (28.7, 31.9, "28.4 GB back"),
+        (22.05, 26.95, "Your own files are your call"), (28.7, 30.8, "28.4 GB back"),
+        (31.2, 36.5, "Coding agents build fast, and leave a lot behind"), (36.6, 38.8, "A worktree for every task"),
+        (38.9, 41.1, "Build folders in every worktree"), (41.2, 44.2, "Caches, logs, forgotten containers"),
+        (44.3, 47.3, "Merged worktrees can go"), (47.4, 50.5, "Unsaved work stays"),
     ]
     f.shortened = 5...10
-    f.endCard = 32
+    f.dips = [31.0]
+    f.endCard = 50.6
     return f
 }
 

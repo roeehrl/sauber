@@ -99,12 +99,12 @@ public enum Snapshot {
     // MARK: - A film
 
     /// The moments a film of the app is cut from: before a scan, the scan, what it found, why
-    /// one thing can go, the clean, and the user's own files. `demo/make.sh` makes the films.
+    /// one thing can go, the clean, the user's own files, and the Developer section. `demo/make.sh` makes the films.
     static func filmShots(dark: Bool) -> [Shot] {
         func moment(_ name: String, _ section: SectionID = .overview, phase: AppModel.Phase, _ still: StillMoment = StillMoment(),
-                    _ prepare: @escaping (AppModel) -> Void = { _ in }) -> Shot {
+                    developer: Bool = false, _ prepare: @escaping (AppModel) -> Void = { _ in }) -> Shot {
             Shot(name: name, size: MainWindow.defaultSize, dark: dark, view: {
-                let app = demoModel(phase, dark: dark)
+                let app = demoModel(phase, dark: dark, developer: developer)
                 app.updates.loadDemo(.updated)
                 app.selection = section
                 prepare(app)
@@ -141,7 +141,11 @@ public enum Snapshot {
             moment("results", phase: .results),
             moment("logs", .systemJunk, phase: .results),
             moment("why", .systemJunk, phase: .results) { $0.systemJunk.selectedKind = .appCaches },
-        ] + cleaning + done + own
+        ] + cleaning + done + own + [
+            // The Mac of somebody who builds software.
+            moment("developer", .developer, phase: .results, developer: true),
+            moment("developer-done", .developer, phase: .results, developer: true) { app in Task { await app.developer.clean() } },
+        ]
     }
 
     /// Draws the film's moments into `directory`.
