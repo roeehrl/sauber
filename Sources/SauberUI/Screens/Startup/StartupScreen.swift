@@ -107,7 +107,7 @@ private struct StartupLists: View {
                 let rows = Self.rows(height: geo.size.height, login: login.count, background: background.count)
                 VStack(spacing: 0) {
                     PanelHeader(
-                        L("Opens at login"), note: report.notes.first { $0.hasPrefix("Login items: ") },
+                        L("Opens at login"), note: report.loginNote,
                         trailing: !report.loginItemsRead && login.isEmpty ? L("Not read") : count(login.count, shown: rows.login))
                     if login.isEmpty {
                         loginPlaceholder
@@ -149,7 +149,7 @@ private struct StartupLists: View {
 
     /// What the scan could not look at, apart from login items, which have their own line.
     private var backgroundNote: String? {
-        report.notes.first { !$0.hasPrefix("Login items") }
+        report.notes.first { $0 != report.loginNote && $0 != StartupText.loginItemsUnread }
     }
 
     @ViewBuilder private var loginPlaceholder: some View {

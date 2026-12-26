@@ -95,7 +95,7 @@ public struct SystemJunkScreen: View {
             parts.append(L("Nothing is selected."))
         }
         parts.append(L("Caches of apps that are open are skipped."))
-        return parts.joined(separator: " ")
+        return parts.joined(separator: Localization.gap)
     }
 }
 
@@ -194,7 +194,7 @@ private struct JunkKindsColumn: View {
             out.append(SystemJunkNote(
                 id: "unreadable", title: L("Could not be read"),
                 detail: "\(Self.list(unreadable.map(\.name)))."
-                    + (unreadable.contains { $0.kind != .thumbnailCaches } ? " " + L("Full Disk Access may be needed.") : "")))
+                    + (unreadable.contains { $0.kind != .thumbnailCaches } ? Localization.gap + L("Full Disk Access may be needed.") : "")))
         }
         return out
     }
@@ -284,7 +284,7 @@ private struct JunkItemsPanel: View {
                 PanelHeader(
                     kind.title, note: kind.items.isEmpty ? nil : L("Largest first"),
                     trailing: kind.cleanable.isEmpty
-                        ? "" : "\(ByteFormat.count(kind.entries)) \(kind.id.noun(kind.entries)) · \(SystemJunkFormat.size(kind.bytes, units: units))")
+                        ? "" : kind.id.counted(kind.entries) + " · " + SystemJunkFormat.size(kind.bytes, units: units))
             }
         }
     }
@@ -334,7 +334,7 @@ private struct JunkItemsPanel: View {
                     detail: L("macOS did not let Sauber look at: \(sealed.joined(separator: ", ")). It is left alone. Full Disk Access may be needed."))
             }
         } else if model.phase.isScanning {
-            JunkPlaceholder(busy: true, title: L("Measuring \(kind.title.lowercased())"), detail: activity)
+            JunkPlaceholder(busy: true, title: kind.measuring, detail: activity)
         } else {
             JunkPlaceholder(title: L("Not scanned yet"), detail: L("Scanning only reads. Nothing is removed until you choose Clean.")) {
                 SBButton(L("Scan System Junk"), kind: .accentGhost) { Task { await model.scan() } }

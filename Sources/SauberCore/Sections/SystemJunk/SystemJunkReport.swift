@@ -30,6 +30,17 @@ public enum SystemJunkKindID: String, Codable, Sendable, CaseIterable, Identifia
         }
     }
 
+    /// What the screen says while the kind is being measured: "Measuring logs".
+    public var measuring: String {
+        switch self {
+        case .logs: L("Measuring logs")
+        case .appCaches: L("Measuring app caches")
+        case .updaterLeftovers: L("Measuring updater leftovers")
+        case .browserCaches: L("Measuring browser caches")
+        case .thumbnailCaches: L("Measuring thumbnail caches")
+        }
+    }
+
     /// The English word for what the kind counts. It cannot be translated on its own, because
     /// the form depends on the number: text for the screen comes from `counted`.
     public func noun(_ count: Int) -> String {

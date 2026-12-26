@@ -61,7 +61,7 @@ public struct MaintenanceScanner: Sendable {
     /// of the Quick Look reset is left out: the task's maintenance entry stands for it.
     public static func activity(from entries: [ActivityEntry]) -> [MaintenanceActivity] {
         entries
-            .filter { !($0.kind == .clean && $0.title == MaintenanceReport.quickLookEngineTitle) }
+            .filter { !MaintenanceReport.isQuickLookEngineEntry($0) }
             .sorted { $0.date > $1.date }
             .prefix(MaintenanceReport.activityLimit)
             .map { MaintenanceActivity(id: $0.id, date: $0.date, what: $0.title, result: $0.result) }

@@ -105,8 +105,7 @@ public enum FilePhrases {
     /// A size threshold as it reads in a sentence: "1 GB", "500 MB", "2.5 GB".
     public static func sizeFloor(_ bytes: Int64, units: ByteUnits = .decimal) -> String {
         let (value, unit) = ByteFormat.parts(bytes, units: units)
-        let trimmed = value.hasSuffix(".0") ? String(value.dropLast(2)) : value
-        return "\(trimmed) \(unit)"
+        return "\(ByteFormat.whole(value)) \(unit)"
     }
 
     /// A number of days as a length of time: "a year", "6 months", "45 days".

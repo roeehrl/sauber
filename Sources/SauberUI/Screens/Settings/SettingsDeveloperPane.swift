@@ -69,7 +69,7 @@ struct SettingsDeveloperPane: View {
             let picked = await SettingsPicker.pick(
                 message: L("Choose the folders that hold your projects."), prompt: L("Add"), files: false)
             guard !picked.isEmpty else { return }
-            problem = app.settingsActions.addProjectFolders(picked).joined(separator: " ")
+            problem = app.settingsActions.addProjectFolders(picked).joined(separator: Localization.gap)
         }
     }
 }

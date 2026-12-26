@@ -626,6 +626,6 @@ struct BuildFolderScanner: Sendable {
         case .output: L("Build output. The next build makes it again.")
         case .venv: L("Python environments. They are made again from the project's requirements.")
         }
-        return what + " " + L("Selected where the project was not touched for \(days) days and nothing runs from it.")
+        return what + Localization.gap + L("Selected where the project was not touched for \(days) days and nothing runs from it.")
     }
 }

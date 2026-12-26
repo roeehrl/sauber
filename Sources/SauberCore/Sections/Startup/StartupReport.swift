@@ -207,6 +207,9 @@ public struct StartupReport: SectionReport {
     public var loginItemsRead: Bool
     /// What the scan could not look at, in plain words.
     public var notes: [String]
+    /// The one of `notes` that is about the list of login items, which the screen puts
+    /// beside that list.
+    public var loginNote: String?
     /// When the scan ran. Dates in the lists are shown relative to it.
     public var scannedAt: Date
 
@@ -224,7 +227,7 @@ public struct StartupReport: SectionReport {
     /// A report of these items. The totals, the headline and the flag are worked out.
     public init(
         loginItems: [StartupItem], backgroundItems: [StartupItem], loginItemsRead: Bool = true,
-        notes: [String] = [], scannedAt: Date = Date()
+        notes: [String] = [], loginNote: String? = nil, scannedAt: Date = Date()
     ) {
         self.totals = .zero
         self.headline = ""
@@ -233,6 +236,7 @@ public struct StartupReport: SectionReport {
         self.backgroundItems = backgroundItems
         self.loginItemsRead = loginItemsRead
         self.notes = notes
+        self.loginNote = loginNote
         self.scannedAt = scannedAt
         refresh()
     }
@@ -245,28 +249,33 @@ public struct StartupReport: SectionReport {
     }
 
     /// The figure at the top of the screen: "14 items".
-    public var figure: String {
-        L("\(items.count) items")
+    public var figure: String { opening.figure }
+
+    /// The figure and the words that carry on from it: "14 items" and "start on their own."
+    /// They are one text, so that a language can make the verb agree with the number. The
+    /// line break in it is where the screen parts the big figure from the sentence.
+    private var opening: (figure: String, lead: String) {
+        let count = items.count
+        let text = count == 0 && !loginItemsRead ? L("\(count) items\nfound.") : L("\(count) items\nstart on their own.")
+        guard let cut = text.firstIndex(of: "\n") else { return (L("\(count) items"), text) }
+        return (String(text[..<cut]), String(text[text.index(after: cut)...]))
     }
 
     /// The sentence beside the figure.
     public var summary: String {
         let login = loginItems.count, back = backgroundItems.count, new = newCount
-        // The screen puts this after the figure, so it carries on from "14 items".
-        let lead = login + back == 1 ? L("starts on its own.") : L("start on their own.")
+        let lead = opening.lead
         guard login + back > 0 else {
-            return loginItemsRead
-                ? lead + " " + L("Nothing opens at login or runs in the background.")
-                : L("found.") + " " + L("Login items could not be read without the helper tool.")
+            return lead + Localization.gap + (loginItemsRead ? L("Nothing opens at login or runs in the background.") : StartupText.loginItemsUnread)
         }
         let loginPart = L("\(login) open at login")
         let backPart = L("\(back) run in the background")
         let newPart = L("\(new) are new since the last scan")
         if !loginItemsRead, login == 0 {
             let counts = new > 0 ? L("\(backPart), and \(newPart).") : L("\(backPart).")
-            return lead + " " + counts + " " + L("Login items could not be read.")
+            return lead + Localization.gap + counts + Localization.gap + L("Login items could not be read.")
         }
-        return lead + " " + (new > 0 ? L("\(loginPart), \(backPart), and \(newPart).") : L("\(loginPart) and \(backPart)."))
+        return lead + Localization.gap + (new > 0 ? L("\(loginPart), \(backPart), and \(newPart).") : L("\(loginPart) and \(backPart)."))
     }
 
     /// Turns an item on or off in the lists.
@@ -311,8 +320,8 @@ public extension StartupReport {
                 program: app, runs: app, when: L("At login"), signing: .developer(name: vendor, team: team),
                 isRunning: on, control: .systemSettings, appPath: app,
                 read: on
-                    ? L("\(name) opens when you log in.") + " " + StartupRead.signedBy(vendor) + " " + L("Turn it off in System Settings if you would rather open it yourself.")
-                    : L("\(name) is set up to open at login but is turned off, so it only opens when you open it.") + " " + StartupRead.signedBy(vendor),
+                    ? L("\(name) opens when you log in.") + Localization.gap + StartupRead.signedBy(vendor) + Localization.gap + L("Turn it off in System Settings if you would rather open it yourself.")
+                    : L("\(name) is set up to open at login but is turned off, so it only opens when you open it.") + Localization.gap + StartupRead.signedBy(vendor),
                 monogram: letters, tone: tone)
         }
         func job(_ letters: String, _ name: String, _ vendor: String, _ kind: StartupKind, _ label: String,
@@ -344,22 +353,22 @@ public extension StartupReport {
         ]
 
         func daemonRead(_ vendor: String) -> String {
-            L("Runs for the whole Mac, as root.") + " " + StartupRead.signedBy(vendor) + " " + L("It usually belongs to an app that needs to do something your account cannot.")
+            L("Runs for the whole Mac, as root.") + Localization.gap + StartupRead.signedBy(vendor) + Localization.gap + L("It usually belongs to an app that needs to do something your account cannot.")
         }
         func agentRead(_ vendor: String) -> String {
-            L("Runs in your account.") + " " + StartupRead.signedBy(vendor) + " " + L("Turning it off keeps the app; the app may only lose what this does in the background.")
+            L("Runs in your account.") + Localization.gap + StartupRead.signedBy(vendor) + Localization.gap + L("Turning it off keeps the app; the app may only lose what this does in the background.")
         }
         let backgroundItems = [
             job("Fv", "Free Video Converter", L("Unsigned shell script"), .launchAgent, "com.freevideoconverter.update",
                 demoDate(2026, 12, 12), tone: 3, source: .userAgents, program: "/bin/zsh",
                 arguments: ["/Users/you/Library/FreeVideoConverter/update.sh"], when: L("Every \(30) minutes"), signing: .unsigned,
-                read: L("A script on a timer, added \(L("two weeks ago")).") + " " + L("Unsigned is normal for something you wrote yourself. If you do not recognise it, turn it off and look at the script before removing it."),
+                read: L("A script on a timer, added \(L("two weeks ago")).") + Localization.gap + L("Unsigned is normal for something you wrote yourself. If you do not recognise it, turn it off and look at the script before removing it."),
                 new: true, running: false, exit: StartupExit(code: 0, date: scanned.addingTimeInterval(-14 * 60))),
             job("Pb", "Pixelbarn Helper", "Pixelbarn", .launchDaemon, "com.pixelbarn.photo.helper",
                 demoDate(2026, 12, 20), tone: 2, source: .daemons,
                 program: "/Library/PrivilegedHelperTools/com.pixelbarn.photo.helper",
                 when: L("When Pixelbarn asks for it"), signing: .developer(name: "Pixelbarn", team: "8N4F2KQ7LD"),
-                read: L("New since the last scan.") + " " + L("It is signed by \("Pixelbarn"), so it most likely came with an app you installed or updated recently.") + " " + L("It runs as root.") + " " + L("Turn it off if you did not expect it."),
+                read: L("New since the last scan.") + Localization.gap + L("It is signed by \("Pixelbarn"), so it most likely came with an app you installed or updated recently.") + Localization.gap + L("It runs as root.") + Localization.gap + L("Turn it off if you did not expect it."),
                 new: true, running: false, exit: StartupExit(code: 0)),
             job("Gu", "Google Updater", "Google LLC", .launchAgent, "com.google.GoogleUpdater.wake",
                 demoDate(2025, 2, 11), tone: 1, source: .userAgents,

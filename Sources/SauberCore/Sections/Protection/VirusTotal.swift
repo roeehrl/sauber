@@ -23,8 +23,16 @@ public struct VirusTotalVerdict: Sendable, Codable, Equatable {
     public var note: String
 
     /// VirusTotal turned the key down, so asking again with it is pointless.
-    public var keyRefused: Bool { kind == .failed && note == Self.keyRefusedNote }
-    static let keyRefusedNote = L("VirusTotal did not accept the API key")
+    /// Kept apart from the note, which is in the language of the day it was written.
+    public var keyRefused: Bool { kind == .failed && refused == true }
+    private var refused: Bool?
+
+    /// The verdict of a lookup that VirusTotal turned down for its key.
+    static var keyRefusal: VirusTotalVerdict {
+        var verdict = VirusTotalVerdict(kind: .failed, note: L("VirusTotal did not accept the API key"))
+        verdict.refused = true
+        return verdict
+    }
 
     public init(kind: Kind, malicious: Int = 0, suspicious: Int = 0, engines: Int = 0, note: String) {
         self.kind = kind
@@ -172,7 +180,7 @@ public actor VirusTotalClient {
         case 404:
             return VirusTotalVerdict(kind: .unknown, note: L("VirusTotal has never seen this file"))
         case 401, 403:
-            return VirusTotalVerdict(kind: .failed, note: VirusTotalVerdict.keyRefusedNote)
+            return VirusTotalVerdict.keyRefusal
         case 429:
             return VirusTotalVerdict(kind: .failed, note: L("VirusTotal’s limit for this key was reached. Try again later"))
         default:

@@ -143,7 +143,7 @@ struct WorktreeScanner: Sendable {
             : L("The branch and its commits stay in the repository.")
         return [
             L("Sauber runs git worktree remove."), ignored, stays, L("git refuses if something in it changed since this scan."),
-        ].joined(separator: " ")
+        ].joined(separator: Localization.gap)
     }
 
     /// "Merged into main · nothing unsaved · used 3 months ago"
@@ -189,21 +189,21 @@ struct WorktreeScanner: Sendable {
         let select = L("Sauber selects it once it has not been used for \(days) days.")
         switch tree.landed {
         case .squashed?:
-            return L("The main branch has one commit with exactly the changes of this branch: it was merged by squash. Nothing in it is unsaved.") + " " + select
+            return L("The main branch has one commit with exactly the changes of this branch: it was merged by squash. Nothing in it is unsaved.") + Localization.gap + select
         case .contained?:
-            return L("Merging this branch into the main branch would change nothing there: the main branch already has everything in it. Nothing in it is unsaved.") + " " + select
+            return L("Merging this branch into the main branch would change nothing there: the main branch already has everything in it. Nothing in it is unsaved.") + Localization.gap + select
         case .noChanges?:
-            return L("Its commits add up to no change at all, and nothing in it is unsaved.") + " " + select
+            return L("Its commits add up to no change at all, and nothing in it is unsaved.") + Localization.gap + select
         case .undone?:
             return L("It was merged by squash, but the main branch has since taken that back or changed it, so the branch still differs. Its commits stay in the repository when the folder goes. Sauber does not select it for you.")
         case .merged?, .rebased?, nil:
             break
         }
         if tree.isMerged == true {
-            return L("Everything in its branch is in the main branch already and nothing in it is unsaved.") + " " + select
+            return L("Everything in its branch is in the main branch already and nothing in it is unsaved.") + Localization.gap + select
         }
         let gone = tree.upstreamGone
-            ? " " + L("Its branch on the remote was deleted, which often means it was merged or given up, but git cannot tell which.") : ""
+            ? Localization.gap + L("Its branch on the remote was deleted, which often means it was merged or given up, but git cannot tell which.") : ""
         return L("Nothing in it is unsaved, and its commits stay in the repository when the folder goes. The branch is not merged, so Sauber does not select it for you.") + gone
     }
 

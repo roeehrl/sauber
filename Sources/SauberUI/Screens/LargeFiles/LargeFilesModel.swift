@@ -268,7 +268,7 @@ public final class LargeFilesModel: CleaningSectionModel {
         // A file that changed since the scan is not the one the user ticked: it stays.
         let report = report
         let removal = await Task.detached { report?.removal(of: ids) }.value ?? (requests: [], changed: [])
-        let summary = await context.engine.run(removal.requests, dryRun: dryRun, logTitle: "Large & Old Files")
+        let summary = await context.engine.run(removal.requests, dryRun: dryRun, logTitle: L("Large & Old Files"))
         guard !dryRun else { return summary }
 
         // Only what really left its place comes off the list, and only what Sauber was asked
@@ -299,7 +299,7 @@ public final class LargeFilesModel: CleaningSectionModel {
         if failures > 0 {
             let why = summary.outcomes.compactMap { $0.skipped ?? $0.failures.first }.first
                 ?? changed.first.map { L("\($0) has changed since the scan") }
-            text += " " + (why.map { L("\(failures) files could not be moved: \($0).") } ?? L("\(failures) files could not be moved."))
+            text += Localization.gap + (why.map { L("\(failures) files could not be moved: \($0).") } ?? L("\(failures) files could not be moved."))
         }
         lastResult = text
     }

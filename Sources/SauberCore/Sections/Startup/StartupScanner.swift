@@ -56,7 +56,7 @@ public struct StartupScanner: Sendable {
         var lost = (dump?.count ?? 0) - (records?.count ?? 0)
         if records == nil {
             unread.insert(.loginItem)
-            notes.append(L("Login items could not be read without the helper tool."))
+            notes.append(StartupText.loginItemsUnread)
         }
         let index = RecordIndex(records ?? [])
 
@@ -142,8 +142,11 @@ public struct StartupScanner: Sendable {
             }
         }
 
+        var loginNote: String?
         if lost > 0 {
-            notes.append(L("Login items: \(lost) more entries could not be understood."))
+            let note = L("Login items: \(lost) more entries could not be understood.")
+            notes.append(note)
+            loginNote = note
         }
 
         progress(L("Checking who signed them"))
@@ -192,6 +195,7 @@ public struct StartupScanner: Sendable {
             backgroundItems: items.filter { $0.kind != .loginItem }.sorted(by: order),
             loginItemsRead: records != nil,
             notes: notes,
+            loginNote: loginNote,
             scannedAt: now)
     }
 

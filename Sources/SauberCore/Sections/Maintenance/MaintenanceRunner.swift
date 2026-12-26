@@ -54,7 +54,8 @@ public struct MaintenanceRunner: Sendable {
         await context.log.record(ActivityEntry(
             date: now, kind: .maintenance, title: id.title, result: outcome.result,
             bytes: outcome.bytes > 0 ? outcome.bytes : nil,
-            details: id.commands(userID: userID).map { ActivityDetail(path: $0, bytes: 0) }))
+            details: id.commands(userID: userID).map { ActivityDetail(path: $0, bytes: 0) },
+            task: id.rawValue, ok: outcome.ok))
         var history = MaintenanceHistory.load(context)
         history[id] = MaintenanceRun(date: now, result: outcome.result, ok: outcome.ok)
         history.save(context)
@@ -93,7 +94,8 @@ public struct MaintenanceRunner: Sendable {
 
     private func resetQuickLook() async -> MaintenanceOutcome {
         let summary = await context.engine.run(
-            Self.quickLookRequests(context.env), logTitle: MaintenanceReport.quickLookEngineTitle)
+            Self.quickLookRequests(context.env), logTitle: MaintenanceReport.quickLookEngineTitle,
+            logTask: MaintenanceReport.quickLookEngineTask)
         if let skipped = summary.outcomes.compactMap(\.skipped).first {
             return MaintenanceOutcome(ok: false, result: L("Not run: \(skipped)"), started: false)
         }

@@ -28,11 +28,7 @@ nonisolated enum AppsFormat {
         guard let date else { return never }
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
         if days < 7 { return ago(date, now: now, calendar: calendar) }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_GB")
-        f.calendar = calendar
-        f.dateFormat = "MMM yyyy"
-        return f.string(from: date)
+        return LocalDate.string(date, "MMM yyyy", calendar: calendar)
     }
 
     /// The size column: gigabytes with one decimal in every row ("0.9 GB"), and

@@ -382,7 +382,7 @@ public final class DuplicatesModel: SectionModel {
         moving = marked.count
         // The disk is looked at again first: a set whose kept copy changed is left alone.
         let removal = await Task.detached { plan.removal(for: sets, checkingDisk: true) }.value
-        var summary = await context.engine.run(removal.requests, logTitle: "Duplicates")
+        var summary = await context.engine.run(removal.requests, logTitle: L("Duplicates"))
         summary.outcomes += removal.skipped.map {
             CleanOutcome(id: "kept", section: .duplicates, title: L("Duplicates"), skipped: $0)
         }
@@ -411,7 +411,7 @@ public final class DuplicatesModel: SectionModel {
         let left = marked - gone.count
         if left > 0 {
             let why = skipped.first ?? summary.outcomes.compactMap { $0.skipped ?? $0.failures.first }.first
-            text += " " + noun.stayed(left, why: why)
+            text += Localization.gap + noun.stayed(left, why: why)
         }
         lastResult = text
     }
@@ -426,7 +426,7 @@ nonisolated enum CopySize {
         let megabytes = Double(max(bytes, 0)) / (step * step)
         guard megabytes >= 0.9995, megabytes < 99.95 else { return ByteFormat.string(bytes, units: units) }
         let tenths = (megabytes * 10).rounded() / 10
-        let text = tenths == tenths.rounded() ? String(Int(tenths)) : String(format: "%.1f", tenths)
+        let text = tenths == tenths.rounded() ? String(Int(tenths)) : ByteFormat.number(tenths, decimals: 1)
         return "\(text) MB"
     }
 }

@@ -431,7 +431,7 @@ struct ContainerScanner: Sendable {
         let made = Self.rows(
             for: usage, containers: described, place: place, now: env.now(), staleDays: context.settings.value.staleBuildFolderDays,
             folderExists: { FSScan.exists(URL(fileURLWithPath: $0)) })
-        return (made.rows, notes.isEmpty ? nil : notes.joined(separator: " "), made.kept)
+        return (made.rows, notes.isEmpty ? nil : notes.joined(separator: Localization.gap), made.kept)
     }
 
     func dockerRows(progress: @escaping @Sendable (String) -> Void = { _ in }) async -> (rows: [DeveloperRow], note: String?) {
@@ -457,7 +457,7 @@ struct ContainerScanner: Sendable {
         // What is kept is said for every Docker. Another one's trouble is not: it has no rows,
         // and "Docker is not running" would read as if it were about the one in use.
         let notes = [note, kept].compactMap { $0 } + there.compactMap(\.1)
-        return (rows, notes.isEmpty ? nil : notes.joined(separator: " "))
+        return (rows, notes.isEmpty ? nil : notes.joined(separator: Localization.gap))
     }
 
     /// What to say when Docker is not running but its disk is there: the size, and that
@@ -644,7 +644,7 @@ struct ContainerScanner: Sendable {
         // Two counts, so two pieces of text: how many are kept, and why.
         let kept: String? = keptCount == 0 ? nil
             : (place.map { L("\(keptCount) stopped containers are kept in \($0):") } ?? L("\(keptCount) stopped containers are kept:"))
-                + " " + L("stopped in the last \(staleDays) days, or started again by Docker itself.")
+                + Localization.gap + L("stopped in the last \(staleDays) days, or started again by Docker itself.")
         return (rows, kept)
     }
 
@@ -695,7 +695,7 @@ struct ContainerScanner: Sendable {
         let commands = parts.compactMap(\.method.commandLine).joined(separator: "; ")
         let used = parts.compactMap(\.modified).max().map { date -> String in
             let ago = MaintenanceText.ago(date, now: env.now())
-            return " " + (parts.count == 1 ? L("Nothing in it changed since \(ago).") : L("Nothing in them changed since \(ago)."))
+            return Localization.gap + (parts.count == 1 ? L("Nothing in it changed since \(ago).") : L("Nothing in them changed since \(ago)."))
         } ?? ""
         return DeveloperRow(
             id: "containers.colima", title: parts.count == 1 ? L("Stopped Colima profile") : L("Stopped Colima profiles"),

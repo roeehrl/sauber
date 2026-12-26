@@ -81,7 +81,7 @@ public struct ProtectionReport: SectionReport {
         }
         sentences += notes
         if let startupNote, !startupNote.isEmpty { sentences.append(startupNote) }
-        return sentences.joined(separator: " ")
+        return sentences.joined(separator: Localization.gap)
     }
 
     /// Puts the parts of a check together and decides what the section says about itself.
@@ -119,7 +119,7 @@ public struct ProtectionReport: SectionReport {
             lead = .byBackgroundScan
             headline = L("Apple’s background scan flagged \(ProtectionFormat.list(names))")
             attention = Attention(L("Threat found"), tone: .red)
-            notes.append(L("It flagged \(ProtectionFormat.list(names)) \(ProtectionFormat.moment(remediator.detections[0].date, now: now)).") + " "
+            notes.append(L("It flagged \(ProtectionFormat.list(names)) \(ProtectionFormat.moment(remediator.detections[0].date, now: now)).") + Localization.gap
                 + (remediator.detections.contains { $0.message.contains("fail") } ? L("macOS could not remove all of it.") : L("macOS deals with what its own scan finds.")))
             if !flagged.isEmpty {
                 notes.append(L("The deep scan flagged \(flagged.count) files as well."))

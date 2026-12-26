@@ -242,8 +242,7 @@ enum SettingsChoices {
     /// "1 GB", "250 MB": a size as Sauber shows sizes, without a trailing ".0".
     static func size(_ bytes: Int64, units: ByteUnits) -> String {
         let parts = ByteFormat.parts(bytes, units: units)
-        let value = parts.value.hasSuffix(".0") ? String(parts.value.dropLast(2)) : parts.value
-        return "\(value) \(parts.unit)"
+        return "\(ByteFormat.whole(parts.value)) \(parts.unit)"
     }
 
     /// A number of kilobytes, megabytes or gigabytes in bytes, counted the way the user

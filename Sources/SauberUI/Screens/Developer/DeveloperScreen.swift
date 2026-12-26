@@ -103,12 +103,12 @@ public struct DeveloperScreen: View {
         let failed = summary.outcomes.filter { !$0.failures.isEmpty }
         // Some reasons are whole sentences that end with a full stop of their own.
         if let first = skipped.first, let why = first.skipped?.trimmingCharacters(in: ["."]) {
-            text += " " + (skipped.count == 1
+            text += Localization.gap + (skipped.count == 1
                 ? L("\(first.title) was left alone: \(why).")
                 : L("\(skipped.count) things were left alone, the first because \(why)."))
         }
         if let first = failed.first, let why = first.failures.first {
-            text += " " + (failed.count == 1
+            text += Localization.gap + (failed.count == 1
                 ? L("\(first.title) could not be cleared: \(why)")
                 : L("\(failed.count) things could not be cleared, the first because \(why)"))
         }

@@ -241,7 +241,7 @@ public struct StartupManager: Sendable {
     }
 
     private static func sharesLabel(_ item: StartupItem) -> String {
-        L("\(item.name) uses the same label as another job, so turning it off or on would change that one too.") + " "
+        L("\(item.name) uses the same label as another job, so turning it off or on would change that one too.") + Localization.gap
             + (item.canRemove ? L("Its file can still be removed.") : L("Sauber leaves it alone."))
     }
 
