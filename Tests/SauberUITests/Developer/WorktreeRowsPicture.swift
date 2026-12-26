@@ -34,21 +34,34 @@ import Testing
         try git(home.home.appendingPathComponent("git/shop-new-search"), "add", "-A")
         try git(home.home.appendingPathComponent("git/shop-new-search"), "commit", "-q", "-m", "search")
         try home.file("git/shop-try-cache/notes.txt", bytes: 3_000_000)
+        // One was merged the way GitHub does it by default: all of its commits as one.
+        let squashed = home.home.appendingPathComponent("git/shop-dark-mode")
+        try git(repo, "worktree", "add", "-q", "-b", "dark-mode", squashed.path)
+        for step in 1...2 {
+            try home.file("git/shop-dark-mode/theme-\(step).txt", bytes: 1_000_000)
+            try git(squashed, "add", "-A")
+            try git(squashed, "commit", "-q", "-m", "theme \(step)")
+        }
+        try git(repo, "merge", "-q", "--squash", "dark-mode")
+        try git(repo, "commit", "-q", "-m", "Dark mode (#12)")
         let old = Date().addingTimeInterval(-70 * 86_400)
-        for file in ["HEAD", "index", "logs/HEAD", "ORIG_HEAD"] {
-            let path = repo.appendingPathComponent(".git/worktrees/shop-checkout-fix/\(file)").path
-            if FileManager.default.fileExists(atPath: path) { try FileManager.default.setAttributes([.modificationDate: old], ofItemAtPath: path) }
+        for name in ["shop-checkout-fix", "shop-dark-mode"] {
+            for file in ["HEAD", "index", "logs/HEAD", "ORIG_HEAD"] {
+                let path = repo.appendingPathComponent(".git/worktrees/\(name)/\(file)").path
+                if FileManager.default.fileExists(atPath: path) { try FileManager.default.setAttributes([.modificationDate: old], ofItemAtPath: path) }
+            }
         }
 
         let app = makeApp(home.context(tools: [tools]))
         app.settings.value.appearance = .dark
         await AppModel.look(app.developer)
         let rows = try #require(app.developer.report?.groups.first { $0.id == .worktrees }?.rows)
-        #expect(rows.count == 3)
+        #expect(rows.count == 4)
+        #expect(rows.first { $0.title == "shop · dark-mode" }?.detail.hasPrefix("Merged into main by squash · nothing unsaved") == true)
         #expect(rows.first { $0.title == "shop · checkout-fix" }?.detail.hasPrefix("Merged into main · nothing unsaved") == true)
         #expect(rows.first { $0.title == "shop · try-cache" }?.blocked == "Unsaved work")
         let selection = try #require(app.developer.report?.defaultSelection())
-        #expect(rows.filter { selection[$0.id] != .nothing }.map(\.title) == ["shop · checkout-fix"])
+        #expect(rows.filter { selection[$0.id] != .nothing }.map(\.title).sorted() == ["shop · checkout-fix", "shop · dark-mode"])
 
         app.selection = .developer
         let data = try Snapshot.png(of: AnyView(MainWindow().environment(app)), size: MainWindow.defaultSize, dark: true)

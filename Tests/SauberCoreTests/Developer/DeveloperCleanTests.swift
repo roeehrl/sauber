@@ -262,6 +262,8 @@ import Testing
         try Data(ContainerTests.details.utf8).write(to: details)
         try Data(#"{"Images":[],"Containers":[],"Volumes":[],"BuildCache":[]}"#.utf8).write(to: detailsAfter)
         try Data(ContainerTests.summary.utf8).write(to: before)
+        let inspected = fx.base.appendingPathComponent("inspect.json")
+        try Data(ContainerTests.inspected.utf8).write(to: inspected)
         try Data("""
         {"Active":"14","Reclaimable":"19MB (1%)","Size":"11.5GB","TotalCount":"15","Type":"Images"}
         {"Active":"10","Reclaimable":"0B (0%)","Size":"2kB","TotalCount":"10","Type":"Containers"}
@@ -276,7 +278,8 @@ import Testing
           'context inspect'*) echo 'unix:///var/run/docker.sock'; exit 0;;
           'system df --format json') if [ -e '\(pruned.path)' ]; then cat '\(after.path)'; else cat '\(before.path)'; fi; exit 0;;
           'system df -v --format json') if [ -e '\(pruned.path)' ]; then cat '\(detailsAfter.path)'; else cat '\(details.path)'; fi; exit 0;;
-          *prune*|'container rm'*) touch '\(pruned.path)'; exit 0;;
+          'container inspect'*) cat '\(inspected.path)'; exit 0;;
+          *prune*|'container rm'*|'image rm'*) touch '\(pruned.path)'; exit 0;;
         esac
         exit 64
         """)
@@ -286,17 +289,18 @@ import Testing
         #expect(selection["containers.images"] == .all)
         #expect(selection["containers.volumes"] == DeveloperSelection.nothing)
         // The rest only because the test, like a user, selects it.
+        #expect(selection["containers.neverStarted"] == .all)
         selection["containers.taggedImages"] = .all
-        selection["containers.stopped"] = .all
+        selection["containers.old"] = .all
 
         let dry = await DeveloperCleaner(context: context).clean(report, selection: selection, dryRun: true)
-        #expect(dry.freedBytes == 7_519_000_000 + 1_657_000_000)
+        #expect(dry.freedBytes == 12_000_000 + 20_000_000 + 1_200_000)
         #expect(!fx.calls("docker").contains { $0.contains("prune") || $0.contains(" rm ") })
 
         let summary = await DeveloperCleaner(context: context).clean(report, selection: selection)
         let prunes = fx.calls("docker").filter { $0.contains("prune") || $0.contains(" rm ") }
-        #expect(prunes == ["image prune -f", "image prune -a -f", "container rm bb22 cc33"])
-        #expect(summary.freedBytes == (7_519_000_000 - 19_000_000) + 1_657_000_000)
+        #expect(prunes == ["image prune -f", "image rm shop:3", "container rm cc33", "container rm bb22"])
+        #expect(summary.freedBytes == 12_000_000 + 20_000_000 + 1_200_000)
         #expect(summary.outcomes.allSatisfy { $0.failures.isEmpty && $0.skipped == nil })
     }
 
@@ -305,9 +309,13 @@ import Testing
         let summaryFile = fx.base.appendingPathComponent("df.json"), details = fx.base.appendingPathComponent("dfv.json")
         try Data(ContainerTests.summary.utf8).write(to: summaryFile)
         try Data(ContainerTests.details.utf8).write(to: details)
+        let inspected = fx.base.appendingPathComponent("inspect.json")
+        try Data(ContainerTests.inspected.utf8).write(to: inspected)
         try fx.tool("docker", """
         case "$*" in
           'context inspect'*) echo 'unix:///var/run/docker.sock'; exit 0;;
+          'context ls'*) exit 64;;
+          'container inspect'*) cat '\(inspected.path)'; exit 0;;
           'system df --format json') cat '\(summaryFile.path)'; exit 0;;
           'system df -v --format json') cat '\(details.path)'; exit 0;;
         esac
@@ -318,8 +326,8 @@ import Testing
         // Removing the containers first leaves their own volumes without one. Those were never
         // shown, so nothing may be run that takes whatever is unused by then.
         _ = await DeveloperCleaner(context: context).clean(
-            report, selection: ["containers.stopped": .all, "containers.volumes": .all])
-        #expect(fx.calls("docker") == ["container rm bb22 cc33", "volume rm 4a5d"])
+            report, selection: ["containers.old": .all, "containers.volumes": .all])
+        #expect(fx.calls("docker") == ["container rm bb22", "volume rm 4a5d"])
     }
 
     @Test func uvKeepsItsCacheWhileItRuns() async throws {

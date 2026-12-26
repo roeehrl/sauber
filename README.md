@@ -101,6 +101,16 @@ If you build software on your Mac, a **Developer** section appears after a scan.
 package caches, Xcode data, stale build folders, containers, the caches of AI tools, and git
 worktrees that are merged and left behind. Rows that hold data are marked and never selected.
 
+- **Worktrees** count as merged when their commits are in the main branch, when the main
+  branch has the same changes as commits of its own (rebase), or as one commit (squash). All
+  of that is read from the repository on your Mac; nothing is fetched. A worktree with
+  unsaved files, a rebase or bisect left half-way, or a commit that is on no branch is never
+  offered.
+- **Containers** are offered for the reason they look left behind: never started, left by a
+  test run, started from a project folder that is gone, or stopped long ago. One that
+  stopped recently or that Docker restarts by itself is kept. Every Docker on the Mac is
+  read (a second Colima profile, for example), and Docker is never started to look inside.
+
 ![The Developer section](docs/assets/developer.png)
 
 ### The command line
