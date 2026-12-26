@@ -48,13 +48,15 @@ import Testing
         #expect(target.staleBytes == 22_900_000_000)
         #expect(target.totalBytes == 39_600_000_000)
         #expect(demo.rows.filter(\.holdsData).map(\.title) == [
-            "Unused volumes", "Stopped Colima profiles", "Model downloads", "Session history",
+            "Containers that stopped long ago", "Unused volumes", "Stopped Colima profiles", "Model downloads", "Session history",
         ])
-        // The containers panel: 5.3 and 1.7 GB selected, 1.4 and 15.9 GB not.
+        // The containers panel: 4.9, 0.4 and 1.7 GB selected; 0.8, 1.4 and 15.1 GB not.
         let containers = try #require(demo.group(.containers))
-        #expect(containers.rows.map(\.totalBytes) == [5_300_000_000, 1_700_000_000, 1_400_000_000, 15_900_000_000])
-        #expect(containers.rows.map { selection[$0.id] } == [.all, .all, .nothing, .nothing])
-        #expect(containers.rows.prefix(2).map(\.detail) == ["docker image prune", "docker builder prune"])
+        #expect(containers.rows.map(\.totalBytes) == [
+            4_900_000_000, 400_000_000, 1_700_000_000, 800_000_000, 1_400_000_000, 15_100_000_000,
+        ])
+        #expect(containers.rows.map { selection[$0.id] } == [.all, .all, .all, .nothing, .nothing, .nothing])
+        #expect(containers.rows.prefix(3).map(\.detail) == ["docker image prune", "docker container rm -v <id>", "docker builder prune"])
     }
 
     @Test func rowsThatHoldDataAreNeverSelectedForTheUser() {

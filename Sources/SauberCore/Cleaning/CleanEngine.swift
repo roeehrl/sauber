@@ -147,11 +147,14 @@ public struct CleanEngine: Sendable {
     ]
 
     /// git can do anything to a repository, so a clean may give it one command only:
-    /// `git -C <repository> worktree remove <folder>`, without `--force`, for the folder the
-    /// request names. git itself then refuses a worktree with unsaved work.
+    /// `git -c status.showUntrackedFiles=all -C <repository> worktree remove <folder>`, without
+    /// `--force`, for the folder the request names. git itself then refuses a worktree with
+    /// unsaved work; the setting makes it count files in no commit even where the user's own
+    /// settings hide them.
     static func isAllowedGit(_ arguments: [String], paths: [URL]) -> Bool {
-        arguments.count == 5 && arguments[0] == "-C" && arguments[2] == "worktree" && arguments[3] == "remove"
-            && paths.count == 1 && paths[0].path == arguments[4] && !arguments[1].hasPrefix("-") && arguments[4].hasPrefix("/")
+        arguments.count == 7 && arguments[0] == "-c" && arguments[1] == "status.showUntrackedFiles=all"
+            && arguments[2] == "-C" && arguments[4] == "worktree" && arguments[5] == "remove"
+            && paths.count == 1 && paths[0].path == arguments[6] && !arguments[3].hasPrefix("-") && arguments[6].hasPrefix("/")
     }
 
     public init(

@@ -20,6 +20,32 @@ struct Worktree: Sendable, Equatable {
     var isLocked: Bool
     /// When something in it was last committed, checked out or staged.
     var lastUsed: Date?
+    /// How its branch got into the main branch, when it did.
+    var landed: Landed? = nil
+    /// What git is in the middle of there ("A rebase"), if anything.
+    var operation: String? = nil
+    /// It is on no branch and its commit is on none either: removing it would orphan the commit.
+    var looseCommits = false
+    /// Files and folders git ignores there, such as .env. They go with the folder.
+    var ignoredFiles = 0
+    /// The branch followed one on the remote that is no longer there.
+    var upstreamGone = false
+
+    /// How a branch's work came to be in the main branch.
+    enum Landed: Sendable, Equatable {
+        /// Its commits are in the main branch.
+        case merged
+        /// The main branch has commits of its own with the same changes.
+        case rebased
+        /// It changes nothing: its commits add up to no difference.
+        case noChanges
+        /// The main branch has one commit with all of its changes.
+        case squashed
+        /// Merging it into the main branch would change nothing there.
+        case contained
+        /// It was merged as one commit, and the main branch has since taken that back or changed it.
+        case undone
+    }
 }
 
 /// Finds worktrees and asks git about each: its branch, whether that is merged, and whether
@@ -70,11 +96,15 @@ struct WorktreeScanner: Sendable {
             let old = tree.lastUsed.map { $0 < cutoff } ?? false
             let clean = tree.unsavedFiles == 0
             // What Sauber selects by itself: merged, nothing unsaved, left alone for a while.
-            let stale = tree.isMerged == true && clean && old && !busy && !tree.isLocked
+            let stale = tree.isMerged == true && clean && old && !busy && !tree.isLocked && tree.operation == nil && !tree.looseCommits
             let blocked: String? = if tree.unsavedFiles == nil {
                 "git could not read it"
             } else if !clean {
                 "Unsaved work"
+            } else if let operation = tree.operation {
+                "\(operation) in progress"
+            } else if tree.looseCommits {
+                "Commits on no branch"
             } else if tree.isLocked {
                 "Locked in git"
             } else if busy {
@@ -84,29 +114,52 @@ struct WorktreeScanner: Sendable {
             }
             let part = DeveloperPart(
                 id: Self.rowPrefix + tree.folder.path, title: "Worktree \(env.display(tree.folder))", paths: [tree.folder],
-                method: .command(tool: "git", arguments: ["-C", tree.repository.path, "worktree", "remove", tree.folder.path]),
+                method: .command(tool: "git", arguments: Self.removal(of: tree.folder, in: tree.repository)),
                 bytes: size.bytes, items: max(size.files, 1), stale: stale, modified: tree.lastUsed)
             return DeveloperRow(
                 id: Self.rowPrefix + tree.folder.path,
                 title: "\(tree.repository.lastPathComponent) · \(tree.branch ?? "no branch")",
                 detail: Self.detail(tree, now: env.now()), evidence: env.display(tree.folder), layout: .twoLine, parts: [part],
                 blocked: blocked, why: Self.why(tree, days: settings.staleBuildFolderDays),
-                whatHappens: "Sauber runs git worktree remove. The folder goes, and with it files git ignores there, such as .env. "
-                    + "The branch and its commits stay in the repository. git refuses if something in it changed since this scan.")
+                whatHappens: Self.whatHappens(tree))
         }
         return DeveloperGroup(id: .worktrees, rows: rows.sorted { ($0.totalBytes, $1.id) > ($1.totalBytes, $0.id) })
     }
 
+    /// The one command Sauber gives git. git is told to count every file that is in no
+    /// commit, whatever the user's settings hide, so it refuses a worktree with such a file.
+    static func removal(of folder: URL, in repository: URL) -> [String] {
+        ["-c", "status.showUntrackedFiles=all", "-C", repository.path, "worktree", "remove", folder.path]
+    }
+
     // MARK: - Words
+
+    static func whatHappens(_ tree: Worktree) -> String {
+        let ignored = switch tree.ignoredFiles {
+        case 0: "The folder goes, and with it files git ignores there, such as .env."
+        case 1: "The folder goes, and with it 1 file or folder git ignores there, such as .env."
+        default: "The folder goes, and with it \(ByteFormat.count(tree.ignoredFiles)) files and folders git ignores there, such as .env."
+        }
+        let stays = tree.branch == nil
+            ? "It is on no branch; its commits are on another branch and stay in the repository."
+            : "The branch and its commits stay in the repository."
+        return "Sauber runs git worktree remove. \(ignored) \(stays) git refuses if something in it changed since this scan."
+    }
 
     /// "Merged into main · nothing unsaved · used 3 months ago"
     static func detail(_ tree: Worktree, now: Date) -> String {
         let main = tree.mainBranch.map { $0.hasPrefix("origin/") ? String($0.dropFirst(7)) : $0 }
-        let merged: String = switch tree.isMerged {
-        case true?: "merged into \(main ?? "the main branch")"
-        case false?: "\(ByteFormat.count(tree.commitsAhead)) \(tree.commitsAhead == 1 ? "commit" : "commits") not in \(main ?? "the main branch")"
-        case nil: "not known whether merged"
+        let name = main ?? "the main branch"
+        var merged: String = switch (tree.landed, tree.isMerged) {
+        case (.squashed?, _): "merged into \(name) by squash"
+        case (.contained?, _): "\(name) already has everything in it"
+        case (.noChanges?, _): "no changes of its own"
+        case (.undone?, _): "merged by squash, changed in \(name) since"
+        case (_, true?): "merged into \(name)"
+        case (_, false?): "\(ByteFormat.count(tree.commitsAhead)) \(tree.commitsAhead == 1 ? "commit" : "commits") not in \(name)"
+        case (_, nil): "not known whether merged"
         }
+        if tree.isMerged == false, tree.landed == nil, tree.upstreamGone { merged += ", remote branch deleted" }
         let unsaved: String = switch tree.unsavedFiles {
         case 0?: "nothing unsaved"
         case let n?: "\(ByteFormat.count(n)) unsaved \(n == 1 ? "file" : "files")"
@@ -114,7 +167,9 @@ struct WorktreeScanner: Sendable {
         }
         let used = tree.lastUsed.map { "used \(MaintenanceText.ago($0, now: now))" } ?? "last use not known"
         // What keeps it from being removed comes first, where a narrow row still shows it.
-        let parts = tree.unsavedFiles == 0 ? [merged, unsaved, used] : [unsaved, merged, used]
+        var parts = tree.unsavedFiles == 0 ? [merged, unsaved, used] : [unsaved, merged, used]
+        if tree.unsavedFiles == 0, let operation = tree.operation { parts.insert(operation.lowercased() + " in progress", at: 0) }
+        if tree.unsavedFiles == 0, tree.operation == nil, tree.looseCommits { parts[0] = "its commits are on no branch" }
         let line = parts.joined(separator: " · ")
         return line.prefix(1).uppercased() + line.dropFirst()
     }
@@ -123,12 +178,33 @@ struct WorktreeScanner: Sendable {
         if tree.unsavedFiles != 0 {
             return "It has changes that are in no commit. Removing it would lose them, so Sauber leaves it alone. Commit or discard them first."
         }
-        if tree.isMerged == true {
-            return "Everything in its branch is in the main branch already and nothing in it is unsaved. "
-                + "Sauber selects it once it has not been used for \(days) days."
+        if let operation = tree.operation {
+            return "\(operation) was started there and never finished. Removing the folder would throw that away, so Sauber leaves it alone. Finish or abort it first."
         }
+        if tree.looseCommits {
+            return "It is on no branch, and its last commit is on no branch either. Removing the folder would leave that commit where git deletes it in time, "
+                + "so Sauber leaves it alone. Put a branch on it first."
+        }
+        let select = "Sauber selects it once it has not been used for \(days) days."
+        switch tree.landed {
+        case .squashed?:
+            return "The main branch has one commit with exactly the changes of this branch: it was merged by squash. Nothing in it is unsaved. \(select)"
+        case .contained?:
+            return "Merging this branch into the main branch would change nothing there: the main branch already has everything in it. Nothing in it is unsaved. \(select)"
+        case .noChanges?:
+            return "Its commits add up to no change at all, and nothing in it is unsaved. \(select)"
+        case .undone?:
+            return "It was merged by squash, but the main branch has since taken that back or changed it, so the branch still differs. "
+                + "Its commits stay in the repository when the folder goes. Sauber does not select it for you."
+        case .merged?, .rebased?, nil:
+            break
+        }
+        if tree.isMerged == true {
+            return "Everything in its branch is in the main branch already and nothing in it is unsaved. \(select)"
+        }
+        let gone = tree.upstreamGone ? " Its branch on the remote was deleted, which often means it was merged or given up, but git cannot tell which." : ""
         return "Nothing in it is unsaved, and its commits stay in the repository when the folder goes. "
-            + "The branch is not merged, so Sauber does not select it for you."
+            + "The branch is not merged, so Sauber does not select it for you." + gone
     }
 
     // MARK: - Finding
@@ -161,15 +237,104 @@ struct WorktreeScanner: Sendable {
         return found.sorted { $0.path < $1.path }
     }
 
-    private static func ask(_ git: URL, in folder: URL, _ arguments: [String]) async -> ProcessOutput? {
+    private static func ask(_ git: URL, in folder: URL, _ arguments: [String], environment: [String: String]? = nil) async -> ProcessOutput? {
         try? await ProcessRunner.run(
-            git, ["-C", folder.path, "--no-optional-locks", "-c", "core.fsmonitor=false"] + arguments, timeout: 30)
+            git, ["-C", folder.path, "--no-optional-locks", "-c", "core.fsmonitor=false"] + arguments,
+            environment: environment, timeout: 30)
+    }
+
+    /// One line of git's answer, or nil when git failed or said nothing.
+    private static func line(_ git: URL, in folder: URL, _ arguments: [String], environment: [String: String]? = nil) async -> String? {
+        guard let out = await ask(git, in: folder, arguments, environment: environment), out.ok else { return nil }
+        let text = out.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? nil : text
+    }
+
+    /// More commits than this between a branch and the main branch, and the two checks for
+    /// a squash merge are not tried: they would take too long.
+    static let squashLimit = 100_000
+
+    /// Where git may write while it is asked about squash merges. The two checks make a
+    /// commit and a tree to compare with; both go to a folder of Sauber's own that is thrown
+    /// away afterwards, and the repository is only read.
+    struct Scratch {
+        let folder: URL
+        let environment: [String: String]
+
+        init?(repository: URL, git: URL) async {
+            guard let common = await WorktreeScanner.line(git, in: repository, ["rev-parse", "--git-common-dir"]) else { return nil }
+            let objects = URL(fileURLWithPath: common, relativeTo: repository).standardizedFileURL.appendingPathComponent("objects")
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("sauber-git-" + UUID().uuidString)
+            guard FSScan.isFolder(objects), (try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)) != nil else {
+                return nil
+            }
+            var environment = ProcessRunner.defaultEnvironment
+            environment["GIT_OBJECT_DIRECTORY"] = folder.path
+            environment["GIT_ALTERNATE_OBJECT_DIRECTORIES"] = objects.path
+            // A commit needs a name on it, and a Mac without one set would make git refuse.
+            for key in ["GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"] { environment[key] = "Sauber" }
+            for key in ["GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"] { environment[key] = "sauber@localhost" }
+            self.folder = folder
+            self.environment = environment
+        }
+
+        func remove() { try? FileManager.default.removeItem(at: folder) }
+    }
+
+    /// Whether a branch that is not an ancestor of the main branch, and whose commits are
+    /// not there one by one, has landed there anyway. Nil when it has not.
+    static func landedAnotherWay(_ folder: URL, main: String, git: URL, scratch: Scratch?) async -> Worktree.Landed? {
+        guard let base = await line(git, in: folder, ["merge-base", main, "HEAD"]) else { return nil }
+        if let same = await ask(git, in: folder, ["diff", "--quiet", base, "HEAD"]), same.status == 0 { return .noChanges }
+        guard let scratch,
+              let between = await line(git, in: folder, ["rev-list", "--count", "\(base)..\(main)"]).flatMap({ Int($0) }),
+              between <= squashLimit
+        else { return nil }
+
+        // All of the branch as one commit on top of where it started. `git cherry` then says
+        // whether the main branch has a commit with the same change.
+        var squashed = false
+        if let commit = await line(git, in: folder, ["commit-tree", "HEAD^{tree}", "-p", base, "-m", "squash"], environment: scratch.environment),
+           let answer = await line(git, in: folder, ["cherry", main, commit], environment: scratch.environment) {
+            squashed = answer.hasPrefix("-")
+        }
+        // What merging the branch into the main branch would give. The same tree as the main
+        // branch has now: everything is there already. Exit 1 is a conflict, which says nothing.
+        var merge: Bool?
+        if let result = await ask(git, in: folder, ["merge-tree", "--write-tree", main, "HEAD"], environment: scratch.environment),
+           result.status == 0, let tree = result.text.split(whereSeparator: \.isNewline).first,
+           let now = await line(git, in: folder, ["rev-parse", main + "^{tree}"]) {
+            merge = tree == now
+        }
+        if squashed { return merge == false ? .undone : .squashed }
+        return merge == true ? .contained : nil
+    }
+
+    /// The folder git keeps its notes on a worktree in: ".git/worktrees/<name>".
+    static func adminFolder(_ folder: URL) -> URL? {
+        guard let pointer = try? String(contentsOf: folder.appendingPathComponent(".git"), encoding: .utf8),
+              pointer.hasPrefix("gitdir:")
+        else { return nil }
+        return URL(fileURLWithPath: pointer.dropFirst(7).trimmingCharacters(in: .whitespacesAndNewlines), relativeTo: folder)
+    }
+
+    /// What git is in the middle of in a worktree, or nil. A worktree that was left during a
+    /// rebase or a bisect looks clean and sits on an old commit, as a merged one does.
+    static func operation(in folder: URL) -> String? {
+        guard let admin = adminFolder(folder) else { return nil }
+        let marks = [
+            ("rebase-merge", "A rebase"), ("rebase-apply", "A rebase"), ("MERGE_HEAD", "A merge"),
+            ("CHERRY_PICK_HEAD", "A cherry-pick"), ("REVERT_HEAD", "A revert"), ("BISECT_LOG", "A bisect"),
+        ]
+        return marks.first { FSScan.exists(admin.appendingPathComponent($0.0)) }?.1
     }
 
     /// The worktrees of one repository other than its own folder, with what git says of each.
     static func worktrees(of repository: URL, git: URL) async -> [Worktree] {
         guard let list = await ask(git, in: repository, ["worktree", "list", "--porcelain"]), list.ok else { return [] }
         let main = await mainBranch(of: repository, git: git)
+        let scratch = main == nil ? nil : await Scratch(repository: repository, git: git)
+        defer { scratch?.remove() }
         var trees: [Worktree] = []
         // The first on the list is the repository's own folder.
         for entry in parse(list.text).dropFirst() where !entry.isPrunable && FSScan.isFolder(entry.folder) {
@@ -177,17 +342,37 @@ struct WorktreeScanner: Sendable {
             var tree = Worktree(
                 repository: repository, folder: entry.folder, branch: entry.branch, mainBranch: main, isMerged: nil,
                 commitsAhead: 0, unsavedFiles: nil, isLocked: entry.isLocked, lastUsed: lastUsed(entry.folder))
-            if let status = await ask(git, in: entry.folder, ["status", "--porcelain"]), status.ok {
-                tree.unsavedFiles = status.text.split(whereSeparator: \.isNewline).count
+            // Every file that is in no commit counts, whatever the user's settings hide
+            // (status.showUntrackedFiles=no). What git ignores is listed too, and told apart.
+            if let status = await ask(git, in: entry.folder, ["status", "--porcelain", "--untracked-files=all", "--ignored=matching"]), status.ok {
+                let lines = status.text.split(whereSeparator: \.isNewline)
+                tree.ignoredFiles = lines.filter { $0.hasPrefix("!!") }.count
+                tree.unsavedFiles = lines.count - tree.ignoredFiles
+            }
+            tree.operation = operation(in: entry.folder)
+            if entry.branch == nil {
+                // On no branch: its commit must be on some branch or tag, or it goes with the folder.
+                let holder = await ask(git, in: entry.folder, ["for-each-ref", "--contains", "HEAD", "--count=1"])
+                tree.looseCommits = !(holder?.ok == true && !holder!.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            } else if let branch = entry.branch,
+                      let track = await ask(git, in: entry.folder, ["for-each-ref", "--format=%(upstream:track)", "refs/heads/" + branch]), track.ok {
+                tree.upstreamGone = track.text.contains("[gone]")
             }
             if let main {
                 if let inside = await ask(git, in: entry.folder, ["merge-base", "--is-ancestor", "HEAD", main]), inside.status <= 1 {
                     tree.isMerged = inside.status == 0
+                    if inside.status == 0 { tree.landed = .merged }
                 }
                 // Merged by rebasing or cherry-picking: other commits with the same changes.
                 if tree.isMerged == false, let left = await ask(git, in: entry.folder, ["cherry", main, "HEAD"]), left.ok {
                     tree.commitsAhead = left.text.split(whereSeparator: \.isNewline).filter { $0.hasPrefix("+") }.count
                     tree.isMerged = tree.commitsAhead == 0
+                    if tree.commitsAhead == 0 { tree.landed = .rebased }
+                }
+                // Merged as one commit (squash), or there in some other way.
+                if tree.isMerged == false, let how = await landedAnotherWay(entry.folder, main: main, git: git, scratch: scratch) {
+                    tree.landed = how
+                    tree.isMerged = how != .undone
                 }
             }
             trees.append(tree)
@@ -234,10 +419,7 @@ struct WorktreeScanner: Sendable {
 
     /// When git last wrote something for this worktree: a commit, a checkout, a staged file.
     static func lastUsed(_ folder: URL) -> Date? {
-        guard let pointer = try? String(contentsOf: folder.appendingPathComponent(".git"), encoding: .utf8),
-              pointer.hasPrefix("gitdir:")
-        else { return nil }
-        let admin = URL(fileURLWithPath: pointer.dropFirst(7).trimmingCharacters(in: .whitespacesAndNewlines), relativeTo: folder)
+        guard let admin = adminFolder(folder) else { return nil }
         let dates = ["HEAD", "index", "logs/HEAD", "ORIG_HEAD"].compactMap { name in
             (try? FileManager.default.attributesOfItem(atPath: admin.appendingPathComponent(name).path))?[.modificationDate] as? Date
         }
