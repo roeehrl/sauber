@@ -35,6 +35,7 @@ macOS 27, Apple silicon. Xcode 27.2 (Swift 6.4) to build.
 swift build                        # everything
 swift test                         # the tests
 scripts/build-app.sh               # dist/Sauber.app, ad hoc signed
+scripts/ci.sh test                 # what CI runs (.oarbank/ci.toml)
 open dist/Sauber.app
 ```
 
