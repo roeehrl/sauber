@@ -19,7 +19,7 @@ struct DeveloperPanel: View {
             VStack(spacing: 0) {
                 DeveloperPanelHead(
                     title: group.title, icon: Self.icon(group.id),
-                    marker: group.id == .buildFolders && !group.rows.isEmpty ? "untouched for \(staleDays) days" : nil,
+                    marker: group.id == .buildFolders && !group.rows.isEmpty ? L("untouched for \(staleDays) days") : nil,
                     trailing: trailing)
                 ForEach(group.rows) { row in
                     Hairline()
@@ -54,9 +54,9 @@ struct DeveloperPanel: View {
     private var trailing: String {
         let (selected, total) = model.figures(of: group)
         guard total > 0 else { return "" }
-        if selected == 0 { return "\(app.size(total)) · none selected" }
-        if selected >= total { return "\(app.size(total)) · all selected" }
-        return "\(DeveloperFormat.part(selected, of: total, units: app.units)) selected"
+        if selected == 0 { return L("\(app.size(total)) · none selected") }
+        if selected >= total { return L("\(app.size(total)) · all selected") }
+        return L("\(DeveloperFormat.part(selected, of: total, units: app.units)) selected")
     }
 }
 
@@ -65,7 +65,7 @@ nonisolated enum DeveloperFormat {
     /// "7.0 of 24.3 GB" when both are counted in the same unit, "850 MB of 24.3 GB" otherwise.
     static func part(_ part: Int64, of whole: Int64, units: ByteUnits) -> String {
         let a = ByteFormat.parts(part, units: units), b = ByteFormat.parts(whole, units: units)
-        return a.unit == b.unit ? "\(a.value) of \(b.value) \(b.unit)" : "\(a.value) \(a.unit) of \(b.value) \(b.unit)"
+        return a.unit == b.unit ? L("\(a.value) of \(b.value) \(b.unit)") : L("\(a.value) \(a.unit) of \(b.value) \(b.unit)")
     }
 }
 
@@ -109,7 +109,7 @@ struct DeveloperRowView: View {
     var body: some View {
         let state = model.checkState(of: row)
         HStack(spacing: 11) {
-            SBCheckbox(state, label: "Include \(row.title)") { model.toggle(row) }
+            SBCheckbox(state, label: L("Include \(row.title)")) { model.toggle(row) }
                 .disabled(row.blocked != nil || model.isCleaning)
                 .opacity(row.blocked == nil ? 1 : 0.45)
             switch row.layout {
@@ -137,7 +137,7 @@ struct DeveloperRowView: View {
                 .raised()
                 StaleBar(stale: row.staleBytes, total: row.totalBytes, scale: scale)
             }
-            if row.holdsData { Pill("Holds data", tone: .amber) }
+            if row.holdsData { Pill(L("Holds data"), tone: .amber) }
             if let blocked = row.blocked { Pill(blocked) }
             figure
         }
@@ -149,8 +149,9 @@ struct DeveloperRowView: View {
         .onTapGesture { model.toggle(row) }
         .help(help)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(row.title), \(app.size(shown.figure))\(row.holdsData ? ", holds data" : "")")
-        .accessibilityValue(state == .on ? "selected" : state == .mixed ? "partly selected" : "not selected")
+        .accessibilityLabel(row.holdsData
+            ? L("\(row.title), \(app.size(shown.figure)), holds data") : "\(row.title), \(app.size(shown.figure))")
+        .accessibilityValue(state == .on ? L("selected") : state == .mixed ? L("partly selected") : L("not selected"))
         .accessibilityHint(row.evidence)
         .accessibilityAction { model.toggle(row) }
         .agentPlace(.row, row.title, id: row.id, value: app.size(shown.figure))
