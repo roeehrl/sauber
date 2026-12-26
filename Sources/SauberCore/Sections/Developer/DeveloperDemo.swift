@@ -1,0 +1,197 @@
+import Foundation
+
+public extension DeveloperReport {
+    /// The figures in the mockups: 267.8 GB found in five areas, 164.7 GB of it selected,
+    /// 961 items.
+    static func demo() -> DeveloperReport {
+        let home = URL(fileURLWithPath: "/Users/you")
+        func url(_ path: String) -> URL { home.appendingPathComponent(path) }
+        /// A size given in tenths of a gigabyte, so the sums come out exact.
+        func gb(_ tenths: Int) -> Int64 { Int64(tenths) * 100_000_000 }
+
+        func cache(
+            _ id: String, _ title: String, _ evidence: String, _ tenths: Int, _ items: Int, folder: String,
+            tool: String? = nil, arguments: [String] = [], closed: [String] = []
+        ) -> DeveloperRow {
+            let method: CleanMethod = tool.map { .command(tool: $0, arguments: arguments) } ?? .deleteContents
+            return DeveloperRow(
+                id: "packages." + id, title: title, detail: evidence,
+                parts: [DeveloperPart(
+                    id: "packages." + id, title: title, paths: [url(folder)], method: method, bytes: gb(tenths),
+                    items: items, requiresClosedApps: closed)],
+                why: "A package manager's downloads. It fetches them again when a build needs them.",
+                whatHappens: "The cache is emptied.")
+        }
+
+        let packages = DeveloperGroup(id: .packageCaches, rows: [
+            cache("gradle", "Gradle", "~/.gradle/caches", 258, 212, folder: ".gradle/caches",
+                  closed: ["com.google.android.studio"]),
+            cache("uv", "uv", "uv cache clean", 94, 96, folder: ".cache/uv", tool: "uv", arguments: ["cache", "clean"]),
+            cache("go", "Go build cache", "go clean -cache", 52, 58, folder: "Library/Caches/go-build",
+                  tool: "go", arguments: ["clean", "-cache"]),
+            cache("cocoapods", "CocoaPods", "pod cache clean --all", 46, 41, folder: "Library/Caches/CocoaPods",
+                  tool: "pod", arguments: ["cache", "clean", "--all"]),
+            cache("pnpm", "pnpm store", "pnpm store prune", 42, 187, folder: "Library/pnpm/store",
+                  tool: "pnpm", arguments: ["store", "prune"]),
+            cache("playwright", "Playwright browsers", "~/Library/Caches/ms-playwright", 28, 6,
+                  folder: "Library/Caches/ms-playwright"),
+            cache("npm", "npm", "npm cache clean --force", 18, 44, folder: ".npm/_cacache",
+                  tool: "npm", arguments: ["cache", "clean", "--force"]),
+            cache("cargo", "Cargo registry", "~/.cargo/registry/cache", 17, 114, folder: ".cargo/registry/cache"),
+        ])
+
+        func docker(
+            _ id: String, _ title: String, _ evidence: String, _ tenths: Int, _ items: Int, _ arguments: [String],
+            why: String
+        ) -> DeveloperRow {
+            DeveloperRow(
+                id: "containers." + id, title: title, detail: evidence,
+                parts: [DeveloperPart(
+                    id: "containers." + id, title: title, paths: [],
+                    method: .command(tool: "docker", arguments: arguments), bytes: gb(tenths), items: items)],
+                why: why, whatHappens: "Docker removes them itself.")
+        }
+
+        // Seven volumes of the same size, 1.4 GB together.
+        let volumes = DeveloperRow(
+            id: "containers.volumes", title: "Unused volumes", detail: "docker volume rm <name>",
+            parts: (1...7).map { n in
+                let name = String(format: "%012x", 0x4a5d_90c1_0000 + n)
+                return DeveloperPart(
+                    id: "containers.volumes:" + name, title: "Volume \(name)", paths: [],
+                    method: .command(tool: "docker", arguments: ["volume", "rm", name]), bytes: gb(2))
+            },
+            holdsData: true,
+            why: "Volumes keep what containers wrote: databases, uploads. Nothing recreates that.",
+            whatHappens: "Docker removes exactly the volumes that were found, by name.")
+
+        let colima = DeveloperRow(
+            id: "containers.colima", title: "Stopped Colima profiles", detail: "colima delete build e2e",
+            parts: [
+                DeveloperPart(
+                    id: "containers.colima.build", title: "Colima profile build",
+                    paths: [url(".colima/_lima/colima-build"), url(".colima/_lima/_disks/colima-build")],
+                    method: .command(tool: "colima", arguments: ["delete", "build", "--data", "-f"]),
+                    bytes: gb(112), items: 9),
+                DeveloperPart(
+                    id: "containers.colima.e2e", title: "Colima profile e2e",
+                    paths: [url(".colima/_lima/colima-e2e"), url(".colima/_lima/_disks/colima-e2e")],
+                    method: .command(tool: "colima", arguments: ["delete", "e2e", "--data", "-f"]),
+                    bytes: gb(47), items: 9),
+            ],
+            holdsData: true,
+            why: "A stopped profile still has its virtual disk, with every image and volume in it.",
+            whatHappens: "Colima deletes the profile and its disk.")
+
+        let containers = DeveloperGroup(id: .containers, rows: [
+            docker("images", "Unused images", "docker image prune", 53, 31, ["image", "prune", "-f"],
+                   why: "Images without a tag that no container uses. Most are what a newer build of the same image left behind."),
+            docker("buildCache", "Build cache", "docker builder prune", 17, 12, ["builder", "prune", "-f"],
+                   why: "Layers kept from earlier image builds. The next build makes them again."),
+            volumes,
+            colima,
+        ])
+
+        let devices = url("Library/Developer/CoreSimulator/Devices")
+        let support = url("Library/Developer/Xcode/iOS DeviceSupport")
+        // Nine devices nobody booted for two months, 28.9 GB, and six in use, 17.3 GB.
+        let sizes = [61, 48, 42, 35, 31, 26, 20, 15, 11, 52, 41, 30, 22, 17, 11]
+        let simulators = sizes.enumerated().map { i, tenths in
+            let udid = String(format: "00000000-0000-4000-8000-%012d", i + 1)
+            return DeveloperPart(
+                id: "xcode.simulators." + udid, title: "Simulator \(i + 1)", paths: [devices.appendingPathComponent(udid)],
+                method: .command(tool: "xcrun", arguments: ["simctl", "delete", udid]), bytes: gb(tenths), items: 1,
+                stale: i < 9)
+        }
+        let xcode = DeveloperGroup(id: .xcode, rows: [
+            DeveloperRow(
+                id: "xcode.derivedData", title: "DerivedData", detail: "Build products and indexes for 23 projects",
+                evidence: "~/Library/Developer/Xcode/DerivedData", layout: .twoLine,
+                parts: [DeveloperPart(
+                    id: "xcode.derivedData", title: "DerivedData", paths: [url("Library/Developer/Xcode/DerivedData")],
+                    method: .deleteContents, bytes: gb(74), items: 23, requiresClosedApps: ["com.apple.dt.Xcode"])],
+                why: "Xcode's build products and indexes. It rebuilds them the next time a project is opened.",
+                whatHappens: "The folder is emptied. Xcode has to be closed."),
+            DeveloperRow(
+                id: "xcode.simulators", title: "Simulators", detail: "9 of 15 devices not booted in 60 days",
+                evidence: "xcrun simctl delete <device>", layout: .twoLine,
+                parts: simulators,
+                showsTotal: true,
+                why: "Simulator devices nobody booted for two months. Xcode creates a new one in seconds.",
+                whatHappens: "Each device is removed with simctl, never by deleting its folder."),
+            DeveloperRow(
+                id: "xcode.deviceSupport", title: "Device support", detail: "iOS 26.1 symbols go; iOS 27.2 stays",
+                evidence: "~/Library/Developer/Xcode/iOS DeviceSupport", layout: .twoLine,
+                parts: [
+                    DeveloperPart(
+                        id: "xcode.deviceSupport.26.1", title: "iOS 26.1 device support",
+                        paths: [support.appendingPathComponent("iPhone18,2 26.1 (23B85)")], method: .delete,
+                        bytes: gb(64), items: 1),
+                    DeveloperPart(
+                        id: "xcode.deviceSupport.27.2", title: "iOS 27.2 device support",
+                        paths: [support.appendingPathComponent("iPhone18,2 27.2 (24C101)")], method: .delete,
+                        bytes: gb(64), items: 1, stale: false),
+                ],
+                showsTotal: true,
+                why: "Debug symbols copied from a device. Xcode copies them again when that system version is connected.",
+                whatHappens: "Symbols for older system versions are removed. The newest of each platform stays unless you select it too."),
+        ])
+
+        func build(
+            _ id: String, _ title: String, _ count: String, folder: String, stale: Int, total: Int, staleItems: Int,
+            freshItems: Int
+        ) -> DeveloperRow {
+            DeveloperRow(
+                id: "build." + id, title: title, detail: count, evidence: title, layout: .bar,
+                parts: [
+                    DeveloperPart(
+                        id: "build.\(id).stale", title: "\(title) in projects untouched for 30 days",
+                        paths: [url("Projects/idle/\(folder)")], method: .delete, bytes: gb(stale), items: staleItems),
+                    DeveloperPart(
+                        id: "build.\(id).fresh", title: "\(title) in projects in use",
+                        paths: [url("Projects/current/\(folder)")], method: .delete, bytes: gb(total - stale), items: freshItems,
+                        stale: false),
+                ],
+                freshIsSafe: true, showsTotal: true,
+                why: "Build output and installed dependencies. The next build or install puts them back.",
+                whatHappens: "The folders are deleted. Source files are not touched.")
+        }
+
+        let builds = DeveloperGroup(id: .buildFolders, rows: [
+            build("target", "target", "Rust · 10 projects", folder: "target", stale: 229, total: 396, staleItems: 6, freshItems: 4),
+            build("nodeModules", "node_modules", "Node · 180 folders", folder: "node_modules", stale: 224, total: 364, staleItems: 62, freshItems: 118),
+            build("output", "build, dist", "Mixed · 103 folders", folder: "build", stale: 52, total: 158, staleItems: 21, freshItems: 82),
+            build("venv", ".venv", "Python · 43 environments", folder: ".venv", stale: 71, total: 124, staleItems: 14, freshItems: 29),
+        ])
+
+        let ai = DeveloperGroup(id: .aiTools, rows: [
+            DeveloperRow(
+                id: "ai.caches", title: "Agent caches and logs", detail: "runtimes, update leftovers, logs",
+                parts: [DeveloperPart(
+                    id: "ai.caches", title: "Agent caches and logs",
+                    paths: [url(".cache/codex-runtimes"), url(".local/share/claude/versions")], method: .deleteContents,
+                    bytes: gb(19), items: 24)],
+                why: "Downloaded runtimes, old versions left by updates and log files. The agents fetch what they need again.",
+                whatHappens: "The folders are emptied. Conversations, settings and sign-ins are not touched."),
+            DeveloperRow(
+                id: "ai.models", title: "Model downloads", detail: "~/.cache/huggingface",
+                parts: [DeveloperPart(
+                    id: "ai.models", title: "Model downloads", paths: [url(".cache/huggingface/hub")],
+                    method: .deleteContents, bytes: gb(16), items: 38)],
+                holdsData: true, why: AIToolScanner.modelsWhy, whatHappens: AIToolScanner.modelsWhatHappens),
+            DeveloperRow(
+                id: "ai.sessions", title: "Session history", detail: "~/.claude ~/.codex ~/.gemini",
+                parts: [DeveloperPart(
+                    id: "ai.sessions", title: "Session history",
+                    paths: [url(".claude/projects"), url(".codex/sessions"), url(".gemini/tmp")], method: .trash,
+                    bytes: gb(139), items: 2_840)],
+                holdsData: true,
+                why: "Transcripts of past agent sessions. Nothing recreates a conversation.",
+                whatHappens: "The session folders go to the Trash, so you can put them back."),
+        ])
+
+        return DeveloperReport(
+            groups: [packages, containers, xcode, builds, ai], scope: .staleOnly, staleBuildFolderDays: 30,
+            staleSimulatorDays: 60)
+    }
+}

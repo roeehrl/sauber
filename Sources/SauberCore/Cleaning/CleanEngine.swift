@@ -1,0 +1,362 @@
+import Foundation
+
+/// How something is removed.
+public enum CleanMethod: Sendable, Hashable, Codable {
+    /// Remove the file or folder itself.
+    case delete
+    /// Empty the folder and keep it.
+    case deleteContents
+    /// Move to the Trash, noted so it can be put back.
+    case trash
+    /// Let the tool that owns the data clean it: `go clean -cache`, `xcrun simctl delete …`.
+    case command(tool: String, arguments: [String])
+
+    public var isCommand: Bool {
+        if case .command = self { return true }
+        return false
+    }
+
+    /// The command as the user would type it, or nil for the file methods.
+    public var commandLine: String? {
+        guard case .command(let tool, let arguments) = self else { return nil }
+        return ([tool] + arguments).joined(separator: " ")
+    }
+}
+
+/// One thing to remove.
+public struct CleanRequest: Sendable, Identifiable {
+    public var id: String
+    public var section: SectionID
+    public var title: String
+    /// What is removed, or for a command, what is measured before and after.
+    public var paths: [URL]
+    public var method: CleanMethod
+    /// Apps that must be closed first, by bundle ID.
+    public var requiresClosedApps: [String]
+    /// For `.deleteContents`: remove only the children with these names. What was added to
+    /// the folder since they were listed stays.
+    public var onlyChildren: Set<String>?
+
+    public init(
+        id: String, section: SectionID, title: String, paths: [URL], method: CleanMethod,
+        requiresClosedApps: [String] = [], onlyChildren: Set<String>? = nil
+    ) {
+        self.id = id
+        self.section = section
+        self.title = title
+        self.paths = paths
+        self.method = method
+        self.requiresClosedApps = requiresClosedApps
+        self.onlyChildren = onlyChildren
+    }
+}
+
+/// What happened to one request.
+public struct CleanOutcome: Sendable, Identifiable, Codable {
+    public var id: String
+    public var section: SectionID
+    public var title: String
+    public var freedBytes: Int64
+    public var removedItems: Int
+    /// Why nothing was done, if nothing was: "Xcode is open".
+    public var skipped: String?
+    /// Paths that could not be removed, with the reason.
+    public var failures: [String]
+
+    public init(
+        id: String, section: SectionID, title: String, freedBytes: Int64 = 0, removedItems: Int = 0,
+        skipped: String? = nil, failures: [String] = []
+    ) {
+        self.id = id
+        self.section = section
+        self.title = title
+        self.freedBytes = freedBytes
+        self.removedItems = removedItems
+        self.skipped = skipped
+        self.failures = failures
+    }
+}
+
+public struct CleanSummary: Sendable, Codable {
+    public var freedBytes: Int64
+    public var removedItems: Int
+    public var outcomes: [CleanOutcome]
+    public var seconds: Double
+    /// Nothing was changed: these are the figures a real run would have.
+    public var dryRun: Bool
+
+    public init(freedBytes: Int64 = 0, removedItems: Int = 0, outcomes: [CleanOutcome] = [], seconds: Double = 0, dryRun: Bool = false) {
+        self.freedBytes = freedBytes
+        self.removedItems = removedItems
+        self.outcomes = outcomes
+        self.seconds = seconds
+        self.dryRun = dryRun
+    }
+
+    public static let nothing = CleanSummary()
+
+    public func freed(in section: SectionID) -> Int64 {
+        outcomes.filter { $0.section == section }.reduce(0) { $0 + $1.freedBytes }
+    }
+
+    public func items(in section: SectionID) -> Int {
+        outcomes.filter { $0.section == section }.reduce(0) { $0 + $1.removedItems }
+    }
+
+    public mutating func merge(_ other: CleanSummary) {
+        freedBytes += other.freedBytes
+        removedItems += other.removedItems
+        outcomes += other.outcomes
+        seconds += other.seconds
+    }
+}
+
+public struct CleanProgress: Sendable {
+    public var done: Int
+    public var total: Int
+    public var title: String
+    public var freedBytes: Int64
+
+    public init(done: Int, total: Int, title: String, freedBytes: Int64) {
+        self.done = done
+        self.total = total
+        self.title = title
+        self.freedBytes = freedBytes
+    }
+}
+
+/// Removes things. Every path is checked by `PathSafety` first, apps that must be closed
+/// are checked, and what was removed is written to the log.
+public struct CleanEngine: Sendable {
+    public let env: SystemEnvironment
+    public let journal: TrashJournal
+    public let log: ActivityLog
+    /// Moves one thing to the Trash and says where it ended up. Tests put a stand-in here
+    /// so nothing lands in the real Trash.
+    public let moveToTrash: @Sendable (URL) throws -> URL
+    /// Whether caches are deleted or moved to the Trash, as set in Settings.
+    public let cacheRemoval: @Sendable () -> SauberSettings.CacheRemoval
+    /// Paths the user excluded in Settings. Nothing at, below or around one is removed.
+    public let exclusions: @Sendable () -> [String]
+
+    /// The only tools a clean may start. Commands come from Sauber's own rules, never from
+    /// anything read off the disk.
+    public static let allowedTools: Set<String> = [
+        "xcrun", "go", "uv", "pnpm", "npm", "yarn", "bun", "pod", "brew", "docker", "colima", "cargo",
+        "gradle", "pip3", "flutter", "dart", "dotnet", "qlmanage",
+    ]
+
+    public init(
+        env: SystemEnvironment, journal: TrashJournal, log: ActivityLog,
+        moveToTrash: (@Sendable (URL) throws -> URL)? = nil,
+        cacheRemoval: @escaping @Sendable () -> SauberSettings.CacheRemoval = { .delete },
+        exclusions: @escaping @Sendable () -> [String] = { [] }
+    ) {
+        self.env = env
+        self.journal = journal
+        self.log = log
+        self.moveToTrash = moveToTrash ?? Self.systemTrash
+        self.cacheRemoval = cacheRemoval
+        self.exclusions = exclusions
+    }
+
+    /// The real Trash, through Finder's own mechanism.
+    public static let systemTrash: @Sendable (URL) throws -> URL = { url in
+        var resulting: NSURL?
+        try FileManager.default.trashItem(at: url, resultingItemURL: &resulting)
+        return (resulting as URL?) ?? url
+    }
+
+    /// A Trash inside a stand-in home folder, for tests.
+    public static func fixtureTrash(home: URL) -> @Sendable (URL) throws -> URL {
+        { url in
+            let trash = home.appendingPathComponent(".Trash")
+            try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+            var target = trash.appendingPathComponent(url.lastPathComponent)
+            var n = 1
+            while FSScan.exists(target) {
+                n += 1
+                target = trash.appendingPathComponent("\(url.lastPathComponent) \(n)")
+            }
+            try FileManager.default.moveItem(at: url, to: target)
+            return target
+        }
+    }
+
+    /// Runs the requests in order. With `dryRun` nothing is changed and the summary says what
+    /// would be freed.
+    public func run(
+        _ requests: [CleanRequest],
+        dryRun: Bool = false,
+        logTitle: String = "Clean",
+        progress: (@Sendable (CleanProgress) -> Void)? = nil
+    ) async -> CleanSummary {
+        let start = Date()
+        var summary = CleanSummary(dryRun: dryRun)
+        var details: [ActivityDetail] = []
+        guard !env.isDemo else { return summary }
+
+        for (i, request) in requests.enumerated() {
+            if Task.isCancelled { break }
+            progress?(CleanProgress(done: i, total: requests.count, title: request.title, freedBytes: summary.freedBytes))
+            let outcome = await run(request, dryRun: dryRun, details: &details)
+            summary.freedBytes += outcome.freedBytes
+            summary.removedItems += outcome.removedItems
+            summary.outcomes.append(outcome)
+        }
+        summary.seconds = Date().timeIntervalSince(start)
+        progress?(CleanProgress(done: requests.count, total: requests.count, title: "", freedBytes: summary.freedBytes))
+
+        if !dryRun, !requests.isEmpty {
+            await log.record(ActivityEntry(
+                kind: .clean, title: logTitle,
+                result: "\(ByteFormat.string(summary.freedBytes)) cleared, \(ByteFormat.count(summary.removedItems)) items",
+                bytes: summary.freedBytes, items: summary.removedItems, details: details))
+        }
+        return summary
+    }
+
+    private func run(_ request: CleanRequest, dryRun: Bool, details: inout [ActivityDetail]) async -> CleanOutcome {
+        var outcome = CleanOutcome(
+            id: request.id, section: request.section, title: request.title,
+            freedBytes: 0, removedItems: 0, skipped: nil, failures: [])
+
+        let open = request.requiresClosedApps.filter { env.isRunning($0) }
+        if let first = open.first {
+            outcome.skipped = "\(appName(first)) is open"
+            return outcome
+        }
+
+        let safety = PathSafety(env: env)
+        switch request.method {
+        case .command(let tool, let arguments):
+            guard Self.allowedTools.contains(tool), let exe = env.tool(tool) else {
+                outcome.skipped = "\(tool) is not installed"
+                return outcome
+            }
+            // The tool knows nothing about exclusions, so it may not run on a folder with one.
+            if request.paths.contains(where: { SettingsPaths.touchesExclusion($0, exclusions: exclusions(), env: env) }) {
+                outcome.skipped = "Settings excludes something in it"
+                return outcome
+            }
+            var before = FSMeasure.zero
+            for path in request.paths {
+                let survey = FSScan.survey(path, volume: env.volume)
+                // Nor does it stop at a disk that is mounted in its folder.
+                if (try? safety.checkVolume(path)) == nil || !survey.mounts.isEmpty {
+                    outcome.skipped = "Another disk is mounted in it"
+                    return outcome
+                }
+                before.add(survey.size)
+            }
+            // Stopped while measuring: the sizes are not complete and nothing was started.
+            if Task.isCancelled {
+                outcome.skipped = "Stopped"
+                return outcome
+            }
+            if dryRun {
+                outcome.freedBytes = before.bytes
+                outcome.removedItems = max(before.files, 1)
+                return outcome
+            }
+            do {
+                let result = try await ProcessRunner.run(
+                    exe, arguments, currentDirectory: URL(fileURLWithPath: "/"), timeout: 900)
+                if !result.ok {
+                    outcome.failures.append("\(tool) ended with status \(result.status): \(result.errorText.prefix(300))")
+                }
+            } catch {
+                outcome.failures.append("\(error)")
+            }
+            // In a task of its own, so that a stop does not cut the measuring short: what is
+            // missing from it would count as removed.
+            let paths = request.paths
+            let after = await Task.detached {
+                paths.reduce(FSMeasure.zero) { var m = $0; m.add(FSScan.measure($1)); return m }
+            }.value
+            outcome.freedBytes = max(before.bytes - after.bytes, 0)
+            outcome.removedItems = max(before.files - after.files, outcome.failures.isEmpty ? 1 : 0)
+            details.append(ActivityDetail(path: ([tool] + arguments).joined(separator: " "), bytes: outcome.freedBytes))
+
+        case .delete, .deleteContents, .trash:
+            for url in request.paths {
+                if Task.isCancelled { break }
+                do {
+                    try safety.check(url, method: request.method)
+                } catch {
+                    outcome.failures.append("\(error)")
+                    continue
+                }
+                guard FSScan.exists(url) else { continue }
+                let targets = request.method == .deleteContents
+                    ? FSScan.children(url).filter { request.onlyChildren?.contains($0.lastPathComponent) ?? true }
+                    : [url]
+                // Emptying the Trash is the one case that cannot itself go to the Trash.
+                let isTrash = url.standardizedFileURL.path == env.home.appendingPathComponent(".Trash").path
+                let toTrash = request.method == .trash || (!isTrash && cacheRemoval() == .trash)
+                for target in targets {
+                    if Task.isCancelled { break }
+                    if request.method == .deleteContents {
+                        do {
+                            // What is in the Trash may be of any kind, but not another disk.
+                            if isTrash {
+                                try safety.checkVolume(target)
+                            } else {
+                                try safety.check(target, method: .delete)
+                            }
+                        } catch {
+                            outcome.failures.append("\(error)")
+                            continue
+                        }
+                    }
+                    if !isTrash, SettingsPaths.touchesExclusion(target, exclusions: exclusions(), env: env) {
+                        outcome.failures.append("\(env.display(target)): left alone, Settings excludes it or something in it")
+                        continue
+                    }
+                    let survey = FSScan.survey(target, volume: env.volume)
+                    // Stopped while measuring: the size is not complete, and nothing more is
+                    // to be removed.
+                    if Task.isCancelled { break }
+                    let size = survey.size
+                    let shown = env.display(target)
+                    if let mount = survey.mounts.first {
+                        let place = env.display(URL(fileURLWithPath: mount))
+                        outcome.failures.append("\(shown): left alone, another disk is mounted in it at \(place)")
+                        continue
+                    }
+                    if dryRun {
+                        outcome.freedBytes += size.bytes
+                        outcome.removedItems += max(size.files, 1)
+                        continue
+                    }
+                    do {
+                        if toTrash {
+                            let trashed = try moveToTrash(target)
+                            await journal.record(original: target, trashed: trashed, bytes: size.bytes)
+                        } else {
+                            try FileManager.default.removeItem(at: target)
+                        }
+                        outcome.freedBytes += size.bytes
+                        outcome.removedItems += max(size.files, 1)
+                        details.append(ActivityDetail(path: shown, bytes: size.bytes))
+                    } catch {
+                        outcome.failures.append("\(shown): \(error.localizedDescription)")
+                    }
+                }
+            }
+        }
+        return outcome
+    }
+
+    private func appName(_ bundleID: String) -> String {
+        let known = [
+            "com.apple.dt.Xcode": "Xcode", "com.apple.Safari": "Safari", "com.google.Chrome": "Google Chrome",
+            "org.mozilla.firefox": "Firefox", "com.microsoft.edgemac": "Microsoft Edge", "company.thebrowser.Browser": "Arc",
+            "com.google.android.studio": "Android Studio", "com.apple.iphonesimulator": "Simulator",
+            "com.docker.docker": "Docker", "com.brave.Browser": "Brave",
+            "org.mozilla.firefoxdeveloperedition": "Firefox Developer Edition", "org.mozilla.nightly": "Firefox Nightly",
+            "com.vivaldi.Vivaldi": "Vivaldi", "com.operasoftware.Opera": "Opera", "org.chromium.Chromium": "Chromium",
+        ]
+        return known[bundleID] ?? bundleID.split(separator: ".").last.map(String.init) ?? bundleID
+    }
+}

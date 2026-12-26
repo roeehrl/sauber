@@ -1,0 +1,22 @@
+# CI on the Oarbank fleet (the ci module: https://github.com/roeehrl/oarbank-module-ci).
+# The commands are in scripts/ci.sh. Jobs get no secrets, so the app is signed ad hoc.
+version = 1
+branches = ["main"]
+
+# Every test, in an account that never logs in: no desktop, no sudo, an empty home folder.
+[[job]]
+name = "test"
+lane = "macos"
+xcode = ">=27.2"
+timeout = "45m"
+run = "scripts/ci.sh test"
+
+# The release build of the app, then every screen drawn by it. Drawing needs a desktop, so it
+# happens in a fresh virtual machine. The pictures do not come back: the script checks them.
+[[job]]
+name = "screens"
+lane = "macos"
+xcode = ">=27.2"
+timeout = "45m"
+run = "scripts/ci.sh app"
+guest_run = "scripts/ci.sh screens"
