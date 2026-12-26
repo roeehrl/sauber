@@ -31,10 +31,28 @@ public final class StartupModel: SectionModel {
     private var rescanWhenActive = false
     /// Where LD Manager is on this Mac, or nil. See `LDManager`.
     public private(set) var ldManager: URL?
-    /// Finds an app by its bundle ID. Tests put their own here.
-    @ObservationIgnored var locateApp: (String) -> URL? = { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }
-    /// Opens a link or an app. Tests put their own here.
-    @ObservationIgnored var openURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
+    /// LD Manager is here, but in a version from before it could be sent to a job. It updates
+    /// itself, so there is neither a button nor a suggestion until it has.
+    public private(set) var ldManagerIsTooOld = false
+    /// Looks for LD Manager. Tests put their own here.
+    @ObservationIgnored var findLDManager: () -> (app: URL?, isTooOld: Bool) = { StartupModel.findLDManager() }
+    /// Opens a link, in this app if one is named. Tests put their own here.
+    @ObservationIgnored var openURL: (URL, URL?) -> Void = { link, app in
+        guard let app else {
+            NSWorkspace.shared.open(link)
+            return
+        }
+        NSWorkspace.shared.open([link], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
+    }
+
+    /// The LD Manager that opens `ldmanager://` links: asked of Launch Services, and taken
+    /// only if it is LD Manager itself, so that another app that claims the links gets none.
+    private static func findLDManager() -> (app: URL?, isTooOld: Bool) {
+        let app = NSWorkspace.shared.urlsForApplications(toOpen: LDManager.probe)
+            .first { Bundle(url: $0)?.bundleIdentifier == LDManager.bundleID }
+        if let app { return (app, false) }
+        return (nil, NSWorkspace.shared.urlForApplication(withBundleIdentifier: LDManager.bundleID) != nil)
+    }
     /// A job a link asked for before the items were read.
     @ObservationIgnored private var wantedLabel: String?
 
@@ -209,25 +227,26 @@ public final class StartupModel: SectionModel {
     /// job, LD Manager is not here, and the person has not closed the line.
     public func suggestsLDManager(for item: StartupItem) -> Bool {
         _ = hintChanges
-        return ldManager == nil && item.kind != .loginItem && !context.settings.value.hidesLDManagerHint
+        return ldManager == nil && !ldManagerIsTooOld && item.kind != .loginItem && !context.settings.value.hidesLDManagerHint
     }
 
     /// Looks whether LD Manager is installed. Cheap: Launch Services knows.
     public func lookForLDManager() {
-        let found = context.isDemo ? nil : locateApp(LDManager.bundleID)
-        if found != ldManager { ldManager = found }
+        let found: (app: URL?, isTooOld: Bool) = context.isDemo ? (nil, false) : findLDManager()
+        if found.app != ldManager { ldManager = found.app }
+        if found.isTooOld != ldManagerIsTooOld { ldManagerIsTooOld = found.isTooOld }
     }
 
     /// Shows the job in LD Manager, where it can be edited and where it says why it fails.
     public func openInLDManager(_ item: StartupItem) {
-        guard !context.isDemo, ldManager != nil, let link = LDManager.link(to: item) else { return }
-        openURL(link)
+        guard !context.isDemo, let ldManager, let link = LDManager.link(to: item) else { return }
+        openURL(link, ldManager)
     }
 
     /// Opens the page LD Manager is downloaded from.
     public func getLDManager() {
         guard !context.isDemo else { return }
-        openURL(LDManager.downloadPage)
+        openURL(LDManager.downloadPage, nil)
     }
 
     public func hideLDManagerHint() {

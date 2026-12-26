@@ -8,7 +8,9 @@ public enum LDManager {
     public static let name = "LD Manager"
     public static let bundleID = "io.github.roeehrl.ldmanager"
     /// Where to get it.
-    public static let downloadPage = URL(string: "https://github.com/roeehrl/ldmanager#install")!
+    public static let downloadPage = URL(string: "https://codonic.dev/apps/ldmanager")!
+    /// A link every version that understands links can open. Versions up to 0.1.5 cannot.
+    public static let probe = URL(string: "ldmanager://doctor")!
 
     /// "ldmanager://job?label=com.example.report&scope=user": the job, selected in LD
     /// Manager's window. Nil for what is not a launchd job.

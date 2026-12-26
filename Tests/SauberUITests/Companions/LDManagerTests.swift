@@ -6,15 +6,18 @@ import Testing
 
 /// Sauber and LD Manager send each other to the right place and do nothing else.
 @MainActor @Suite(.serialized) struct LDManagerTests {
-    private func app(installed: Bool) throws -> (AppHome, AppModel, opened: () -> [URL]) {
+    private static let there = URL(fileURLWithPath: "/Applications/LD Manager.app")
+
+    private func app(installed: Bool, tooOld: Bool = false) throws -> (AppHome, AppModel, opened: () -> [URL]) {
         let home = try AppHome()
         let app = makeApp(home.context())
         final class Opened { var urls: [URL] = [] }
         let opened = Opened()
-        app.startup.locateApp = { id in
-            installed && id == LDManager.bundleID ? URL(fileURLWithPath: "/Applications/LD Manager.app") : nil
+        app.startup.findLDManager = { (installed ? Self.there : nil, tooOld) }
+        app.startup.openURL = { link, app in
+            opened.urls.append(link)
+            if let app { opened.urls.append(app) }
         }
-        app.startup.openURL = { opened.urls.append($0) }
         app.startup.loadDemo()
         app.startup.lookForLDManager()
         return (home, app, { opened.urls })
@@ -49,7 +52,7 @@ import Testing
         #expect(app.startup.ldManager != nil)
         #expect(!app.startup.suggestsLDManager(for: item))
         app.startup.openInLDManager(item)
-        #expect(opened() == [try #require(LDManager.link(to: item))])
+        #expect(opened() == [try #require(LDManager.link(to: item)), Self.there], "opened in LD Manager itself, whoever else claims the links")
     }
 
     @Test func withoutItThereIsOneLineThatCanBeClosedForGood() throws {
@@ -66,6 +69,17 @@ import Testing
         app.startup.hideLDManagerHint()
         #expect(!app.startup.suggestsLDManager(for: item))
         #expect(app.context.settings.value.hidesLDManagerHint, "it is a setting, so it stays closed")
+    }
+
+    /// 0.1.5 and earlier cannot be sent to a job. They update themselves.
+    @Test func anLDManagerFromBeforeLinksGetsNeitherButtonNorSuggestion() throws {
+        let (home, app, opened) = try app(installed: false, tooOld: true)
+        defer { home.remove() }
+        let item = try job(app)
+        #expect(app.startup.ldManager == nil && app.startup.ldManagerIsTooOld)
+        #expect(!app.startup.suggestsLDManager(for: item))
+        app.startup.openInLDManager(item)
+        #expect(opened().isEmpty)
     }
 
     @Test func aLinkFromLDManagerShowsTheJobOrTheApp() throws {
@@ -99,7 +113,7 @@ import Testing
     @Test func agentsGetTheLinkToo() async throws {
         for installed in [true, false] {
             let agent = try AgentAtWork()
-            agent.app.startup.locateApp = { _ in installed ? URL(fileURLWithPath: "/Applications/LD Manager.app") : nil }
+            agent.app.startup.findLDManager = { (installed ? Self.there : nil, false) }
             agent.app.startup.loadDemo()
             agent.app.startup.lookForLDManager()
             let rows = await agent.run("startup.list", ["limit": 50])["rows"]?.array ?? []
