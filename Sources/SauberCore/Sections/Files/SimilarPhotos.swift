@@ -1,5 +1,8 @@
 import Accelerate
+import CoreGraphics
 import Foundation
+import ImageIO
+import Synchronization
 import Vision
 
 /// Finds photos that show the same picture: a resized copy, the same shot saved in another
@@ -32,6 +35,42 @@ enum SimilarPhotos {
 
     /// Images larger than this are not read into memory for a comparison.
     static let maximumBytes: Int64 = 150_000_000
+
+    /// Whether macOS compares pictures on this Mac. On some virtual Macs Vision never answers,
+    /// and a scan must not wait for it forever: a small picture is tried once, with a limit.
+    /// Where it does not work, similar photos are not looked for; identical files still are.
+    static let works: Bool = {
+        guard let sample = samplePicture() else { return false }
+        let done = DispatchSemaphore(value: 0)
+        let answered = Mutex(false)
+        let thread = Thread {
+            let ok = featurePrint(of: sample) != nil
+            answered.withLock { $0 = ok }
+            done.signal()
+        }
+        thread.name = "similar photos probe"
+        thread.start()
+        return done.wait(timeout: .now() + 20) == .success && answered.withLock { $0 }
+    }()
+
+    /// A small picture with something in it, as PNG.
+    private static func samplePicture() -> Data? {
+        let side = 96
+        guard let context = CGContext(
+            data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return nil }
+        context.setFillColor(CGColor(red: 0.2, green: 0.5, blue: 0.9, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: side, height: side))
+        context.setFillColor(CGColor(red: 1, green: 0.8, blue: 0.1, alpha: 1))
+        context.fillEllipse(in: CGRect(x: 20, y: 28, width: 50, height: 40))
+        let data = NSMutableData()
+        guard let image = context.makeImage(),
+              let out = CGImageDestinationCreateWithData(data, "public.png" as CFString, 1, nil)
+        else { return nil }
+        CGImageDestinationAddImage(out, image, nil)
+        return CGImageDestinationFinalize(out) ? data as Data : nil
+    }
 
     /// The feature print of an image file, or nil if it cannot be read as an image. The
     /// file's bytes are read here, under the placeholder guard, and handed to Vision, so

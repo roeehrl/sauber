@@ -187,7 +187,7 @@ public struct DuplicatesScanner: Sendable {
             .filter { safety.isSafe(URL(fileURLWithPath: $0.path), method: .trash) }
         let compared = Array(ordered.prefix(SimilarPhotos.maximumPhotos))
         let skipped = ordered.count - compared.count
-        guard compared.count > 1, !Task.isCancelled else { return ([], skipped) }
+        guard compared.count > 1, !Task.isCancelled, SimilarPhotos.works else { return ([], skipped) }
 
         let total = compared.count
         progress("Looking at \(ByteFormat.count(total)) photos")
