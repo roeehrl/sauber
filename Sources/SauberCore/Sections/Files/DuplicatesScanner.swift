@@ -198,7 +198,8 @@ public struct DuplicatesScanner: Sendable {
                 progress("Looking at photos · \(ByteFormat.count(done)) of \(ByteFormat.count(total))")
             }
         }
-        if Task.isCancelled { return ([], skipped) }
+        // Without an answer from Vision there is nothing to compare.
+        if Task.isCancelled || SimilarPhotos.gaveUp.withLock({ $0 }) { return ([], skipped) }
 
         // A group whose photos are all in one set of identical files is already listed there.
         var exactSetOf: [String: String] = [:]
