@@ -8,6 +8,8 @@ public struct SauberSettings: Codable, Sendable, Equatable {
     public enum DeveloperScope: String, Codable, Sendable, CaseIterable { case staleOnly, everything }
     public enum AfterScheduledScan: String, Codable, Sendable, CaseIterable { case reportOnly, cleanSafe }
     public enum UpdateCheck: String, Codable, Sendable { case unanswered, on, off }
+    /// How much of its work an agent shows in the window.
+    public enum AgentShowing: String, Codable, Sendable, CaseIterable { case off, result, checkpoints, steps }
     public enum KeepDuplicate: String, Codable, Sendable, CaseIterable { case oldest, newest }
 
     // General
@@ -55,6 +57,11 @@ public struct SauberSettings: Codable, Sendable, Equatable {
     // Protection
     public var deepScanFolders: [String] = ["~/Downloads", "~/Desktop", "~/Documents", "/Applications"]
     public var virusTotalLookups = false
+
+    // Agents
+    /// Whether Sauber listens for agents at all. Only the user can change this.
+    public var agentsEnabled = true
+    public var agentShowing: AgentShowing = .checkpoints
 
     public init() {}
 }

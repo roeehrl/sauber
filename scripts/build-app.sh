@@ -74,6 +74,17 @@ cat > "$APP/Contents/Info.plist" <<EOF
 	<string>$VERSION</string>
 	<key>CFBundleVersion</key>
 	<string>$BUILD_NUMBER</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$BUNDLE_ID</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>sauber</string>
+			</array>
+		</dict>
+	</array>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>

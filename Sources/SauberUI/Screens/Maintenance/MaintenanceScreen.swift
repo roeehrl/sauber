@@ -25,7 +25,7 @@ public struct MaintenanceScreen: View {
                     mainColumn(activityRows: 8)
                     mainColumn(activityRows: 5)
                     mainColumn(activityRows: 3)
-                    ScrollView { mainColumn(activityRows: 3) }
+                    ScrollView { mainColumn(activityRows: 3) }.bringsAgentRows(model.tasks.map(\.id))
                 }
                 .frame(maxWidth: .infinity, alignment: .top)
                 VStack(spacing: 14) {
@@ -75,6 +75,8 @@ public struct MaintenanceScreen: View {
                             isNarrow: width < Self.narrowBelow,
                             run: { start(task.id) },
                             getHelper: { Task { await model.installHelper() } })
+                            .agentPlace(.row, task.title, id: task.id.rawValue)
+                            .id(task.id)
                     }
                 }
             }
@@ -273,7 +275,7 @@ private struct RoutinePanel: View {
                             set: { change(\.warnWhenSpaceIsLow, to: $0) }),
                         label: "Warn when free space is low")
                 }
-                if let problem = app.maintenance.scheduleProblem {
+                if let problem = [app.settingsActions.scheduleProblem, app.maintenance.scheduleProblem ?? ""].first(where: { !$0.isEmpty }) {
                     Hairline()
                     Text(problem).font(.sb(12)).foregroundStyle(t.amber)
                         .fixedSize(horizontal: false, vertical: true)
@@ -292,12 +294,8 @@ private struct RoutinePanel: View {
         return "Below \(Fmt.size(app.settings.value.lowSpaceBytes, app.units)) free"
     }
 
-    private func change<Value>(_ setting: WritableKeyPath<SauberSettings, Value>, to new: Value) {
-        let old = app.settings.value
-        app.settings.value[keyPath: setting] = new
-        let settings = app.settings.value
-        app.notificationsMayBeNeeded(from: old, to: settings)
-        Task { await app.maintenance.applySchedule(settings) }
+    private func change<Value: Sendable>(_ setting: WritableKeyPath<SauberSettings, Value> & Sendable, to new: Value) {
+        Task { await app.settingsActions.changeSchedule { $0[keyPath: setting] = new } }
     }
 }
 

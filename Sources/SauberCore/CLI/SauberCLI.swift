@@ -134,6 +134,8 @@ public struct SauberCLI: Sendable {
         case .version:
             io.out("sauber \(AppInfo.version)")
             return CLIExit.ok.rawValue
+        case .mcp:
+            return await AgentRelay.runCommand(context: context)
         case .update(let rest):
             return await update(rest, context)
         case .scan(let json, let scheduled):

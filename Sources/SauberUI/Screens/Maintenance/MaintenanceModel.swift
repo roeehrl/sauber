@@ -105,8 +105,9 @@ public final class MaintenanceModel: SectionModel {
     }
 
     /// Runs one task and notes how it went. In the demo only the model changes.
-    public func run(_ id: MaintenanceTaskID) async {
-        guard report != nil, !running.contains(id) else { return }
+    @discardableResult
+    public func run(_ id: MaintenanceTaskID) async -> MaintenanceOutcome? {
+        guard report != nil, !running.contains(id) else { return nil }
         running.insert(id)
         problems[id] = nil
         let outcome = await MaintenanceRunner(context: context).run(id)
@@ -114,7 +115,7 @@ public final class MaintenanceModel: SectionModel {
 
         if context.isDemo {
             report?.note(outcome, for: id, at: Date())
-            return
+            return outcome
         }
         if !outcome.ok { problems[id] = outcome.result }
         if outcome.started {
@@ -122,6 +123,7 @@ public final class MaintenanceModel: SectionModel {
         }
         // Read again for the figures a run changes: the snapshots, the helper, the log.
         if running.isEmpty { await scan() }
+        return outcome
     }
 
     // MARK: - Helper tool

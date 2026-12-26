@@ -203,10 +203,26 @@ public final class DeveloperModel: CleaningSectionModel {
         guard !isBusy else { return .nothing }
         followSettings()
         guard let report else { return .nothing }
-        let chosen = selection
         if context.isDemo {
-            return cleanDemo(report, chosen, dryRun: dryRun)
+            return cleanDemo(report, selection, dryRun: dryRun)
         }
+        return await clean(report, selection, dryRun: dryRun)
+    }
+
+    /// Removes this much of these rows, whatever is ticked. The ticks stay as they are.
+    public func clean(_ chosen: [String: DeveloperSelection]) async -> CleanSummary {
+        guard !isBusy, let report else { return .nothing }
+        if context.isDemo {
+            let ticks = selection
+            defer { selection = ticks.filter { self.report?.row($0.key) != nil } }
+            return cleanDemo(report, chosen, dryRun: false)
+        }
+        return await clean(report, chosen, dryRun: false)
+    }
+
+    private func clean(
+        _ report: DeveloperReport, _ chosen: [String: DeveloperSelection], dryRun: Bool
+    ) async -> CleanSummary {
         if !dryRun { isCleaning = true }
         defer {
             if !dryRun {

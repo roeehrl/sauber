@@ -37,6 +37,7 @@ public struct SBButton: View {
         }
         .buttonStyle(SBButtonStyle(kind: kind, size: size, padding: expands ? 8 : nil))
         .fixedSize(horizontal: !expands, vertical: true)
+        .agentPlace(.button, title)
     }
 }
 
@@ -107,6 +108,7 @@ public struct SBIconButton: View {
         .buttonStyle(.plain)
         .accessibilityLabel(label)
         .help(label)
+        .agentPlace(.button, label)
     }
 }
 
@@ -136,5 +138,6 @@ public struct SBRowLink: View {
         }
         .buttonStyle(.plain)
         .fixedSize()
+        .agentPlace(.button, title)
     }
 }

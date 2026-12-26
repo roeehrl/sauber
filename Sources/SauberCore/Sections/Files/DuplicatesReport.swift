@@ -269,6 +269,17 @@ public struct DuplicatePlan: Sendable, Equatable {
         removing.formUnion(proposed.isEmpty ? set.allRemovals(keeping: keptID) : proposed)
     }
 
+    /// Marks exactly the copies named here and no other of the set. If the kept copy is among
+    /// them, another one stays in its place. False, and nothing changes, when every copy is
+    /// named: a set never loses its last one.
+    public mutating func setRemoving(only ids: Set<String>, in set: DuplicateSet) -> Bool {
+        guard let heir = set.copies.first(where: { !ids.contains($0.id) }), let keptID = keptID(in: set) else { return false }
+        kept[set.id] = ids.contains(keptID) ? heir.id : keptID
+        removing.subtract(set.copies.map(\.id))
+        removing.formUnion(set.copies.map(\.id).filter(ids.contains))
+        return true
+    }
+
     /// Marks what Sauber proposes for a set and nothing more.
     public mutating func markProposed(in set: DuplicateSet) {
         removing.subtract(set.copies.map(\.id))

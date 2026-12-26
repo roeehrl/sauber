@@ -59,6 +59,7 @@ public enum Snapshot {
                 return AnyView(MenuBarStage().environment(app))
             },
             settings("Settings", .general),
+            settings("Agents", .agents),
             settings("Updates", .updates, .available),
             settings("UpdateInstalling", .updates, .installing),
             settings("UpdateDone", .updates, .updated),

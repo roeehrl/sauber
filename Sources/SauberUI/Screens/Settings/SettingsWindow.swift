@@ -26,21 +26,28 @@ private struct SettingsBody: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SettingsTabBar()
-                .frame(maxWidth: .infinity)
-                .frame(height: 92)
-                // The window has no title bar, so the strip around the tabs moves it.
-                .background(Color.clear.contentShape(Rectangle()).gesture(WindowDragGesture()))
-            // Every pane fits the window. Only a long error line under a group can make one
-            // taller; it then scrolls and nothing is cut off.
-            ScrollView(.vertical) {
-                pane
-                    .frame(width: SettingsWindow.paneWidth)
-                    .padding(.top, 6)
-                    .padding(.bottom, 16)
+            VStack(spacing: 0) {
+                SettingsTabBar()
                     .frame(maxWidth: .infinity)
+                    .frame(height: 92)
+                    // The window has no title bar, so the strip around the tabs moves it.
+                    .background(Color.clear.contentShape(Rectangle()).gesture(WindowDragGesture()))
+                // Every pane fits the window. Only a long error line under a group can make one
+                // taller; it then scrolls and nothing is cut off.
+                ScrollView(.vertical) {
+                    pane
+                        .frame(width: SettingsWindow.paneWidth)
+                        .padding(.top, 6)
+                        .padding(.bottom, 16)
+                        .frame(maxWidth: .infinity)
+                }
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .modifier(MarkedByAgents(view: app.context.isDemo ? nil : app.agents.window.settings))
+            // Outside of what agents can draw on.
+            if AgentBar.isNeeded(app.agents) {
+                AgentBar(isCompact: true).frame(width: SettingsWindow.paneWidth).padding(.vertical, 12)
+            }
         }
         .frame(width: SettingsWindow.size.width, height: SettingsWindow.size.height, alignment: .top)
         .background(t.bg)
@@ -57,11 +64,12 @@ private struct SettingsBody: View {
         case .menuBar: SettingsMenuBarPane()
         case .exclusions: SettingsExclusionsPane()
         case .updates: UpdatesPane()
+        case .agents: SettingsAgentsPane()
         }
     }
 }
 
-/// The seven tabs in one capsule, the selected one lit.
+/// The tabs in one capsule, the selected one lit.
 private struct SettingsTabBar: View {
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var t
@@ -85,6 +93,7 @@ private struct SettingsTabBar: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(tab.title)
                 .accessibilityAddTraits(on ? .isSelected : [])
+                .agentPlace(.tab, tab.title, value: on ? "selected" : nil)
             }
         }
         // Four points of room and one for the hairline, which is drawn inside the shape.

@@ -159,6 +159,7 @@ struct ClearRow<Lead: View, Action: View>: View {
             .padding(.trailing, 8)
             .frame(height: 58)
             .hoverRow()
+            .agentPlace(.section, title, value: size.isEmpty ? nil : size)
         }
     }
 }
@@ -196,6 +197,7 @@ struct HealthRow<Trailing: View>: View {
             }
             .buttonStyle(.plain)
             .hoverRow()
+            .agentPlace(.section, title)
         }
     }
 }

@@ -378,22 +378,38 @@ public final class ApplicationsModel: SectionModel {
     /// Does what was asked, after the user said yes.
     public func confirm(_ pending: Pending) async {
         switch pending {
-        case .uninstall(let ids): await uninstall(ids)
-        case .reset(let id): await reset(id)
+        case .uninstall(let ids):
+            await uninstall(ids.compactMap { report?.app($0) }.map { ($0.id, selectedParts($0)) })
+        case .reset(let id):
+            if let app = report?.app(id), canReset(app) { await reset(id, parts: selectedParts(app)) }
         case .leftovers(let ids): await removeLeftovers(ids)
         }
     }
 
     // MARK: - Doing it
 
-    private func uninstall(_ ids: [String]) async {
-        guard let current = report, !isBusy else { return }
-        let targets = ids.compactMap(current.app).filter(\.isRemovable)
-        guard !targets.isEmpty else { return }
-        let jobs = targets.map { (app: $0, parts: selectedParts($0)) }
+    /// What an action on apps or leftovers came to.
+    public struct Done: Sendable, Equatable {
+        /// The apps or leftovers that are gone, by ID. For a reset, the parts.
+        public var gone: Set<String> = []
+        public var bytes: Int64 = 0
+        public var problems: [String] = []
+    }
+
+    /// Uninstalls these apps with these of their parts, whatever is ticked.
+    @discardableResult
+    public func uninstall(_ wanted: [(id: String, parts: Set<String>)]) async -> Done {
+        guard let current = report, !isBusy else { return Done() }
+        let jobs = wanted.compactMap { item in
+            current.app(item.id).flatMap { $0.isRemovable ? (app: $0, parts: item.parts) : nil }
+        }
+        let targets = jobs.map(\.app)
+        guard !targets.isEmpty else { return Done() }
 
         var removed = Set(targets.map(\.id))
-        var bytes = targets.reduce(0) { $0 + selectedBytes($1) }
+        var bytes = jobs.reduce(Int64(0)) { sum, job in
+            sum + job.app.parts.filter { job.parts.contains($0.id) }.reduce(0) { $0 + $1.bytes }
+        }
         var problems: [String] = []
         // In the demo nothing leaves the model.
         if !context.isDemo {
@@ -411,12 +427,15 @@ public final class ApplicationsModel: SectionModel {
         var message = names.isEmpty ? "" : "\(AppsFormat.names(names)) moved to the Trash · \(ByteFormat.string(bytes, units: context.settings.value.units))."
         if !problems.isEmpty { message += (message.isEmpty ? "" : " ") + problems.joined(separator: " ") }
         lastResult = message.isEmpty ? nil : message
+        return Done(gone: removed, bytes: bytes, problems: problems)
     }
 
-    private func reset(_ id: String) async {
-        guard let current = report, let app = current.app(id), canReset(app), !isBusy else { return }
-        let chosen = selectedParts(app)
+    /// Moves these parts of an app's data to the Trash and leaves the app.
+    @discardableResult
+    public func reset(_ id: String, parts chosen: Set<String>) async -> Done {
+        guard let current = report, let app = current.app(id), app.isRemovable, !isBusy else { return Done() }
         let data = app.parts.filter { $0.isAppData && $0.blocked == nil && chosen.contains($0.id) }
+        guard !data.isEmpty else { return Done() }
 
         var gone = Set(data.map(\.id))
         var bytes = data.reduce(0) { $0 + $1.bytes }
@@ -434,12 +453,15 @@ public final class ApplicationsModel: SectionModel {
         var message = gone.isEmpty ? "" : "\(app.name) was reset · \(ByteFormat.string(bytes, units: context.settings.value.units)) of its data moved to the Trash."
         if !problems.isEmpty { message += (message.isEmpty ? "" : " ") + problems.joined(separator: " ") }
         lastResult = message.isEmpty ? nil : message
+        return Done(gone: gone, bytes: bytes, problems: problems)
     }
 
-    private func removeLeftovers(_ ids: [String]) async {
-        guard !isBusy else { return }
+    /// Moves these leftovers to the Trash, whatever is ticked.
+    @discardableResult
+    public func removeLeftovers(_ ids: [String]) async -> Done {
+        guard !isBusy else { return Done() }
         let targets = leftovers.filter { ids.contains($0.id) }
-        guard !targets.isEmpty else { return }
+        guard !targets.isEmpty else { return Done() }
 
         var removed = Set(targets.map(\.id))
         var bytes = targets.reduce(0) { $0 + $1.bytes }
@@ -457,6 +479,7 @@ public final class ApplicationsModel: SectionModel {
         var message = removed.isEmpty ? "" : "\(Fmt.count(removed.count, "leftover")) moved to the Trash · \(ByteFormat.string(bytes, units: context.settings.value.units))."
         if !problems.isEmpty { message += (message.isEmpty ? "" : " ") + problems.joined(separator: " ") }
         lastResult = message.isEmpty ? nil : message
+        return Done(gone: removed, bytes: bytes, problems: problems)
     }
 
     // MARK: - Updates and Finder

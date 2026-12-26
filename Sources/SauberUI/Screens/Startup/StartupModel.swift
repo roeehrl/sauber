@@ -94,18 +94,26 @@ public final class StartupModel: SectionModel {
 
     /// The switch in the "Allowed" column.
     public func setEnabled(_ item: StartupItem, _ on: Bool) async {
-        guard busyID == nil, let current = report?.item(item.id), current.isOn != on else { return }
-        notice = nil
+        guard busyID == nil else { return }
         selectedID = item.id
+        if case .needsSystemSettings = await change(item.id, on) { openLoginItemsSettings() }
+    }
+
+    /// Turns an item on or off and says how it went. Nil when there was nothing to change or
+    /// another item is being changed. Opens nothing.
+    public func change(_ id: String, _ on: Bool) async -> StartupManager.Outcome? {
+        guard busyID == nil, let current = report?.item(id), current.isOn != on else { return nil }
+        notice = nil
         if context.isDemo {
             // Sample data: only the model changes.
-            report?.setOn(item.id, on)
-            return
+            report?.setOn(id, on)
+            return .changed(isOn: on, note: nil)
         }
-        busyID = item.id
+        busyID = id
         let outcome = await StartupManager(context: context).setEnabled(current, on)
         busyID = nil
         apply(outcome, to: current)
+        return outcome
     }
 
     /// The Remove button: asks first.
@@ -114,20 +122,24 @@ public final class StartupModel: SectionModel {
         pendingRemoval = item
     }
 
-    /// Stops the launch agent and moves its file to the Trash.
-    public func remove(_ item: StartupItem) async {
-        pendingRemoval = nil
-        guard busyID == nil, let current = report?.item(item.id), current.canRemove else { return }
+    /// Stops the launch agent and moves its file to the Trash. Where only the user can do it,
+    /// System Settings opens, unless `opensSettings` is off.
+    @discardableResult
+    public func remove(_ item: StartupItem, opensSettings: Bool = true) async -> StartupManager.Outcome? {
+        if pendingRemoval?.id == item.id { pendingRemoval = nil }
+        guard busyID == nil, let current = report?.item(item.id), current.canRemove else { return nil }
         notice = nil
         if context.isDemo {
             report?.remove(item.id)
             notice = "\(current.name) was stopped and its file moved to the Trash."
-            return
+            return .removed
         }
         busyID = item.id
         let outcome = await StartupManager(context: context).remove(current)
         busyID = nil
+        if opensSettings, case .needsSystemSettings = outcome { openLoginItemsSettings() }
         apply(outcome, to: current)
+        return outcome
     }
 
     private func apply(_ outcome: StartupManager.Outcome, to item: StartupItem) {
@@ -141,7 +153,6 @@ public final class StartupModel: SectionModel {
             notice = "\(item.name) was stopped and its file moved to the Trash."
         case .needsSystemSettings(let what):
             notice = what
-            openLoginItemsSettings()
         case .refused(let why), .failed(let why):
             notice = why
         }

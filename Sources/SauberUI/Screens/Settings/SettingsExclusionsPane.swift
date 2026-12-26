@@ -6,8 +6,6 @@ struct SettingsExclusionsPane: View {
     @Environment(AppModel.self) private var app
     /// What the last "Add" left out, and why.
     @State private var problem = ""
-    /// The stored list could not be read, and the user has not said yet that this one is right.
-    @State private var isLost = false
 
     /// Paths the demo adds, one per press, in place of a picker.
     private static let demoPaths = [
@@ -17,13 +15,12 @@ struct SettingsExclusionsPane: View {
     var body: some View {
         let paths = app.settings.value.exclusions
         VStack(spacing: 18) {
-            if isLost {
+            if app.settingsActions.exclusionsAreLost {
                 SettingsProblemLine(
                     text: "The settings file was damaged, so paths you had excluded may be missing from this list. The old file is kept beside it as settings.json.broken. Scheduled cleaning is off until the list is right.",
                     actionTitle: "The List Is Right"
                 ) {
-                    app.context.settings.confirmExclusions()
-                    isLost = false
+                    app.settingsActions.confirmExclusions()
                 }
             }
             SettingsGroup(
@@ -36,12 +33,11 @@ struct SettingsExclusionsPane: View {
                     paths: paths, empty: "Nothing is excluded. A scan looks at everything it can read.",
                     addTitle: "Add Folder or File\u{2026}", visibleRows: 8, onAdd: add,
                     onRemove: { path in
-                        app.settings.value.exclusions = SettingsPaths.removing(path, from: app.settings.value.exclusions)
+                        app.settingsActions.removeExclusion(path)
                         problem = ""
                     })
             }
         }
-        .onAppear { isLost = app.context.settings.lostExclusions }
     }
 
     private func add() {
@@ -56,10 +52,7 @@ struct SettingsExclusionsPane: View {
             let picked = await SettingsPicker.pick(
                 message: "Choose what every scan should skip.", prompt: "Exclude", files: true)
             guard !picked.isEmpty else { return }
-            let change = SettingsPaths.adding(
-                picked, to: app.settings.value.exclusions, purpose: .exclusions, env: app.context.env)
-            app.settings.value.exclusions = change.paths
-            problem = change.notes.joined(separator: " ")
+            problem = app.settingsActions.exclude(picked).joined(separator: " ")
         }
     }
 }

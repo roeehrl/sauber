@@ -31,7 +31,10 @@ public struct ApplicationsScreen: View {
                     AppsInspector(model: model)
                 }
                 .frame(maxHeight: .infinity)
-                FooterBar(model.footerNote(units)) { footerButton(model) }
+                FooterBar(model.footerNote(units)) {
+                    PutBackButton()
+                    footerButton(model)
+                }
             }
         }
         .alert(

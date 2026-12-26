@@ -214,9 +214,24 @@ public final class SystemJunkModel: CleaningSectionModel {
     /// Removes what is selected, through the clean engine. With `dryRun` nothing is changed
     /// and the summary says what a real run would free.
     public func cleanSelected(dryRun: Bool) async -> CleanSummary {
-        guard !context.isDemo, !isCleaning, !phase.isScanning else { return .nothing }
-        let rows = selectedRows
-        guard !rows.isEmpty else { return .nothing }
+        await clean(selectedRows, dryRun: dryRun)
+    }
+
+    /// Removes these rows, whatever is ticked. The ticks of other rows stay as they are.
+    public func clean(ids: Set<String>) async -> CleanSummary {
+        let rows = cleanable.filter { ids.contains($0.id) }
+        if context.isDemo {
+            guard var new = report, !rows.isEmpty else { return .nothing }
+            for kind in SystemJunkKindID.allCases { new[kind].items.removeAll { ids.contains($0.id) } }
+            replaceKeepingTicks(new)
+            return CleanSummary(
+                freedBytes: rows.reduce(0) { $0 + $1.bytes }, removedItems: rows.reduce(0) { $0 + $1.entries })
+        }
+        return await clean(rows, dryRun: false)
+    }
+
+    private func clean(_ rows: [SystemJunkItem], dryRun: Bool) async -> CleanSummary {
+        guard !context.isDemo, !isCleaning, !phase.isScanning, !rows.isEmpty else { return .nothing }
         isCleaning = true
         defer {
             isCleaning = false
@@ -251,7 +266,16 @@ public final class SystemJunkModel: CleaningSectionModel {
         for kind in SystemJunkKindID.allCases {
             new[kind].items.removeAll { ids.contains($0.id) }
         }
-        show(new, complete: false)
+        replaceKeepingTicks(new)
+    }
+
+    /// Takes a report with fewer rows. What was ticked and is still there stays ticked, also
+    /// where Sauber would not have ticked it by itself.
+    private func replaceKeepingTicks(_ new: SystemJunkReport) {
+        report = new
+        let ids = Set(new.items.map(\.id))
+        selection.formIntersection(ids)
+        if let inspectedID, !ids.contains(inspectedID) { self.inspectedID = nil }
     }
 
     private func noteProgress(_ progress: CleanProgress) {

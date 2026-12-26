@@ -55,6 +55,7 @@ private struct PopoverContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             head
+            if AgentBar.isNeeded(app.agents) { AgentBar(isCompact: true) }
             map
             if app.phase != .ready {
                 result

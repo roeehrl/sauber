@@ -29,10 +29,15 @@ public struct ActivityEntry: Sendable, Codable, Identifiable, Equatable {
     public var items: Int?
     /// Every path removed, with its size.
     public var details: [ActivityDetail]
+    /// The agent that asked for it, or nil when the user did.
+    public var by: String?
+
+    /// Set around the work an agent asked for, so that whatever it writes to the log says so.
+    @TaskLocal public static var agent: String?
 
     public init(
         id: UUID = UUID(), date: Date = Date(), kind: Kind, title: String, result: String,
-        bytes: Int64? = nil, items: Int? = nil, details: [ActivityDetail] = []
+        bytes: Int64? = nil, items: Int? = nil, details: [ActivityDetail] = [], by: String? = ActivityEntry.agent
     ) {
         self.id = id
         self.date = date
@@ -42,6 +47,7 @@ public struct ActivityEntry: Sendable, Codable, Identifiable, Equatable {
         self.bytes = bytes
         self.items = items
         self.details = details
+        self.by = by
     }
 }
 

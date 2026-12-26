@@ -41,6 +41,8 @@ public final class DuplicatesModel: SectionModel {
 
     /// True while copies are being moved to the Trash.
     public private(set) var isCleaning = false
+    /// How many copies the move that is running is about.
+    private var moving = 0
     public var isWorking: Bool { isCleaning }
     /// What the last move to the Trash, or a stopped scan, has to say.
     public private(set) var lastResult: String?
@@ -290,7 +292,7 @@ public final class DuplicatesModel: SectionModel {
     /// The line at the foot of the screen.
     public var footerNote: String {
         let (count, bytes) = selection
-        if isCleaning { return "Moving \(Fmt.count(count, noun.one, noun.many)) to the Trash." }
+        if isCleaning { return "Moving \(Fmt.count(moving, noun.one, noun.many)) to the Trash." }
         if let lastResult { return lastResult }
         guard report != nil, !sets.isEmpty else { return "" }
         guard count > 0 else { return "Nothing is selected. Tick the \(noun.many) you want to remove." }
@@ -310,8 +312,32 @@ public final class DuplicatesModel: SectionModel {
     /// engine. The kept copy of every set stays. In the demo the disk is not touched.
     @discardableResult
     public func moveSelectedToTrash() async -> CleanSummary {
-        let sets = sets
-        let plan = plan
+        await move(sets, plan, noun)
+    }
+
+    /// Moves these copies to the Trash, whatever is ticked, and says why the ones that stay
+    /// do. A copy is named by its path. Sauber keeps one copy of every set: where all of
+    /// them are named, nothing of that set moves.
+    public func move(copies ids: Set<String>) async -> (summary: CleanSummary, refused: [String]) {
+        var refused: [String] = []
+        var summary = CleanSummary()
+        for (list, words) in [(exactSets, ("copy", "copies")), (similarSets, ("photo", "photos"))] {
+            var plan = DuplicatePlan(sets: list, keep: keepRule)
+            var wanted: [DuplicateSet] = []
+            for set in list {
+                guard set.copies.contains(where: { ids.contains($0.id) }) else { continue }
+                guard plan.setRemoving(only: ids, in: set) else {
+                    refused.append("Every copy of \(set.copies[0].url.lastPathComponent) was named, and one has to stay")
+                    continue
+                }
+                wanted.append(set)
+            }
+            if !wanted.isEmpty { summary.merge(await move(wanted, plan, words)) }
+        }
+        return (summary, refused)
+    }
+
+    private func move(_ sets: [DuplicateSet], _ plan: DuplicatePlan, _ noun: (one: String, many: String)) async -> CleanSummary {
         let marked = sets.flatMap { plan.removals(in: $0) }
         guard !marked.isEmpty, !isCleaning, !phase.isScanning else { return .nothing }
 
@@ -324,10 +350,13 @@ public final class DuplicatesModel: SectionModel {
         }
 
         isCleaning = true
-        let noun = noun
+        moving = marked.count
         // The disk is looked at again first: a set whose kept copy changed is left alone.
         let removal = await Task.detached { plan.removal(for: sets, checkingDisk: true) }.value
-        let summary = await context.engine.run(removal.requests, logTitle: "Duplicates")
+        var summary = await context.engine.run(removal.requests, logTitle: "Duplicates")
+        summary.outcomes += removal.skipped.map {
+            CleanOutcome(id: "kept", section: .duplicates, title: "Duplicates", skipped: $0)
+        }
         // Only what really left its place comes off the list, and only what Sauber was asked
         // to move counts as moved: a copy may have vanished on its own since the scan.
         let gone = await Task.detached { Set(marked.filter { !FSScan.exists($0.url) }.map(\.id)) }.value

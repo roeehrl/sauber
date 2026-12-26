@@ -18,7 +18,9 @@ struct SettingsDeveloperPane: View {
                 SettingsRow(first: true, title: "What to select", detail: "Stale only leaves alone what you built or ran lately") {
                     SBSegmented(
                         [SBSegment(SauberSettings.DeveloperScope.staleOnly, "Stale only"), SBSegment(.everything, "Everything")],
-                        selection: $settings.value.developerScope, label: "What to select")
+                        selection: Binding(
+                            get: { app.settings.value.developerScope },
+                            set: { app.settingsActions.setDeveloperScope($0) }), label: "What to select")
                 }
                 SettingsRow(title: "A build folder is stale when untouched for", detail: "node_modules, target, build, dist and .venv folders") {
                     SBMenuButton(
@@ -45,13 +47,11 @@ struct SettingsDeveloperPane: View {
                     paths: folders, empty: "No folders listed. The whole home folder is searched.",
                     addTitle: "Add Folder\u{2026}", onAdd: add,
                     onRemove: { path in
-                        app.settings.value.projectFolders = SettingsPaths.removing(path, from: app.settings.value.projectFolders)
+                        app.settingsActions.removeProjectFolder(path)
                         problem = ""
                     })
             }
         }
-        // The Overview's figure follows at once, without a new scan.
-        .onChange(of: settings.value.developerScope) { _, scope in app.developer.applyScope(scope) }
     }
 
     private func add() {
@@ -66,10 +66,7 @@ struct SettingsDeveloperPane: View {
             let picked = await SettingsPicker.pick(
                 message: "Choose the folders that hold your projects.", prompt: "Add", files: false)
             guard !picked.isEmpty else { return }
-            let change = SettingsPaths.adding(
-                picked, to: app.settings.value.projectFolders, purpose: .projectFolders, env: app.context.env)
-            app.settings.value.projectFolders = change.paths
-            problem = change.notes.joined(separator: " ")
+            problem = app.settingsActions.addProjectFolders(picked).joined(separator: " ")
         }
     }
 }

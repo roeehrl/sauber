@@ -93,6 +93,7 @@ public struct DuplicatesScreen: View {
         }
         .frame(maxHeight: .infinity)
         FooterBar(model.footerNote) {
+            PutBackButton()
             SBMenuButton(
                 [(id: SauberSettings.KeepDuplicate.oldest, title: "Keep the oldest copy"),
                  (id: SauberSettings.KeepDuplicate.newest, title: "Keep the newest copy")],

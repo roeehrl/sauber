@@ -60,6 +60,10 @@ public final class AppModel {
     public let updates: UpdateModel
     public let stats: StatsModel
     public let access: AccessModel
+    public let settingsActions: SettingsActions
+    public let putBack: PutBackModel
+    /// The agents that work with this app.
+    @ObservationIgnored public private(set) lazy var agents = AgentService(app: self)
 
     private var scanTask: Task<Void, Never>?
     /// Brings the helper tool to this version at start-up.
@@ -117,8 +121,12 @@ public final class AppModel {
         self.updates = UpdateModel(context: context)
         self.stats = StatsModel(context: context)
         self.access = AccessModel(context: context)
+        self.settingsActions = SettingsActions(context: context, settings: settings)
+        self.putBack = PutBackModel(context: context)
         self.lastScanSeconds = Self.lastScanFile(context).text.flatMap(Double.init) ?? 60
         self.hasWarnedOfLowSpace = Self.lowSpaceFile(context).written != nil
+        settingsActions.settingsChanged = { [weak self] in self?.notificationsMayBeNeeded(from: $0, to: $1) }
+        settingsActions.scopeChanged = { [weak self] in self?.developer.applyScope($0) }
         updates.settings = settings
         updates.isBusy = { [weak self] in self?.isBusy ?? false }
         updates.beforeReopen = { [weak self] in self?.noteWhereItWas() }
@@ -145,7 +153,7 @@ public final class AppModel {
     /// Something is being removed or changed, by the Overview, in a section, in the popover
     /// or in Settings.
     private var isChanging: Bool {
-        phase == .cleaning || sections.contains { $0.isWorking } || stats.isEmptyingTrash || access.helperIsBusy
+        phase == .cleaning || sections.contains { $0.isWorking } || stats.isEmptyingTrash || access.helperIsBusy || putBack.isWorking
     }
 
     /// Whether the app may end when its last window closes. With the menu bar item there is
@@ -169,6 +177,8 @@ public final class AppModel {
         let helperCheck = Task { [helper = context.helper] in await Self.renew(helper, afterUpdate: was != nil) }
         self.helperCheck = helperCheck
         beginFirstRun()
+        // Before anything that may take its time: an agent may be what opened the app.
+        agents.matchSettings()
         if let was { reopen(where: was) }
         noteScheduledScan()
         watchForChanges()
@@ -247,6 +257,15 @@ public final class AppModel {
         guard phase == .ready, !showsOnboarding, followedScan != record.result.date else { return }
         followedScan = record.result.date
         startScan()
+    }
+
+    /// Follows one of Sauber's own links, such as `sauber://systemJunk?kind=logs`. A link goes
+    /// somewhere and never does anything.
+    public func open(_ link: URL) {
+        guard let route = AgentRoute(link), let screen = AgentScreen(name: route.screen), !showsOnboarding else { return }
+        try? route.go(in: self)
+        if case .settings(let tab) = screen { openSettings(tab) }
+        if let row = route.params["row"] { agents.window.main.board.bringIntoSight(row: row) }
     }
 
     // MARK: - What the Overview shows

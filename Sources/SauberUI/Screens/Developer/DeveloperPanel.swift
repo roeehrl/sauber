@@ -152,6 +152,8 @@ struct DeveloperRowView: View {
         .accessibilityValue(state == .on ? "selected" : state == .mixed ? "partly selected" : "not selected")
         .accessibilityHint(row.evidence)
         .accessibilityAction { model.toggle(row) }
+        .agentPlace(.row, row.title, id: row.id, value: app.size(shown.figure))
+        .id(row.id)
     }
 
     /// The figure the row shows, and the whole it is a part of when that is more.

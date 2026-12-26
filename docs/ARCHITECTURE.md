@@ -52,8 +52,15 @@ functions run off the main actor, which is where disk work belongs.
 - `SectionReport` / `CleanableReport` (`Model/`): what every section's scan result offers the
   Overview and the command line.
 
+- `Agents/`: the relay behind `sauber mcp`, the socket and its secret, and the opening of the
+  Model Context Protocol. See [mcp.md](mcp.md).
+
 **In `SauberUI`**
 
+- `Agents/`: the MCP server. **A new action needs a command**: add a line to `AgentCommands`
+  whose `covers` names the model's function, or a reason to the exceptions in
+  `AgentParityTests`. The test fails until you do. A new screen or pane goes into `AgentScreen`,
+  a new setting into `AgentSetting`.
 - `Theme` via `@Environment(\.theme) private var t`: every colour. Never write a colour
   literal in a screen.
 - Components (`Components/`): `SBButton`, `SBIconButton`, `SBRowLink`, `SBCheckbox`,

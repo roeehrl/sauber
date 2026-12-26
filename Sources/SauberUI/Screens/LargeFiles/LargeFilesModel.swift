@@ -27,6 +27,8 @@ public final class LargeFilesModel: CleaningSectionModel {
 
     /// True while files are being moved to the Trash.
     public private(set) var isCleaning = false
+    /// How many files the move that is running is about.
+    private var moving = 0
     public var isWorking: Bool { isCleaning }
     /// What the last move to the Trash did, for the line at the foot of the screen.
     public private(set) var lastResult: String?
@@ -215,7 +217,7 @@ public final class LargeFilesModel: CleaningSectionModel {
 
     /// The line at the foot of the screen.
     public var footerNote: String {
-        if isCleaning { return "Moving \(Fmt.count(selected.count, "file")) to the Trash." }
+        if isCleaning { return "Moving \(Fmt.count(moving, "file")) to the Trash." }
         if let lastResult { return lastResult }
         guard !selected.isEmpty else {
             return files.isEmpty ? "" : "Nothing is selected. Tick the files you no longer need."
@@ -241,7 +243,12 @@ public final class LargeFilesModel: CleaningSectionModel {
     /// Moves the ticked files to the Trash, through the engine. In the demo, and with
     /// `dryRun`, the disk is not touched.
     public func cleanSelected(dryRun: Bool) async -> CleanSummary {
-        let chosen = files.filter { selected.contains($0.id) }
+        await clean(ids: selected, dryRun: dryRun)
+    }
+
+    /// Moves these files to the Trash, whatever is ticked. Other ticks stay as they are.
+    public func clean(ids: Set<String>, dryRun: Bool = false) async -> CleanSummary {
+        let chosen = files.filter { ids.contains($0.id) }
         guard !chosen.isEmpty, !isCleaning, !phase.isScanning else { return .nothing }
 
         if context.isDemo {
@@ -259,9 +266,10 @@ public final class LargeFilesModel: CleaningSectionModel {
         }
 
         isCleaning = !dryRun
+        moving = chosen.count
         // A file that changed since the scan is not the one the user ticked: it stays.
-        let (report, selected) = (report, selected)
-        let removal = await Task.detached { report?.removal(of: selected) }.value ?? (requests: [], changed: [])
+        let report = report
+        let removal = await Task.detached { report?.removal(of: ids) }.value ?? (requests: [], changed: [])
         let summary = await context.engine.run(removal.requests, dryRun: dryRun, logTitle: "Large & Old Files")
         guard !dryRun else { return summary }
 
