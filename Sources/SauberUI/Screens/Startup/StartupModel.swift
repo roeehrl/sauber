@@ -18,6 +18,9 @@ public final class StartupModel: SectionModel {
     public var query = ""
     /// Something the last action has to say. Shown in the footer in place of the usual note.
     public private(set) var notice: String?
+    /// Counts up when the hint is closed, so the screen draws again: the settings store is
+    /// not observed.
+    private var hintChanges = 0
     /// The item an action is working on right now.
     public private(set) var busyID: String?
     public var isWorking: Bool { busyID != nil }
@@ -26,6 +29,14 @@ public final class StartupModel: SectionModel {
     /// System Settings was opened for the user to change something: look again when they
     /// come back.
     private var rescanWhenActive = false
+    /// Where LD Manager is on this Mac, or nil. See `LDManager`.
+    public private(set) var ldManager: URL?
+    /// Finds an app by its bundle ID. Tests put their own here.
+    @ObservationIgnored var locateApp: (String) -> URL? = { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }
+    /// Opens a link or an app. Tests put their own here.
+    @ObservationIgnored var openURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
+    /// A job a link asked for before the items were read.
+    @ObservationIgnored private var wantedLabel: String?
 
     public init(context: AppContext) {
         self.context = context
@@ -49,6 +60,8 @@ public final class StartupModel: SectionModel {
         // A scan that was stopped half way knows only half: keep what was there before.
         if !Task.isCancelled { report = found }
         phase = report == nil ? .idle : .ready
+        lookForLDManager()
+        if let label = wantedLabel, report != nil { show(label: label) }
     }
 
     private func scanning(_ what: String) {
@@ -180,6 +193,7 @@ public final class StartupModel: SectionModel {
     /// Sauber came to the front again. If the user was sent to System Settings, what is
     /// listed may be out of date.
     public func appBecameActive() {
+        lookForLDManager()
         guard rescanWhenActive, !context.isDemo, !phase.isScanning else { return }
         rescanWhenActive = false
         Task { await scan() }
@@ -187,5 +201,56 @@ public final class StartupModel: SectionModel {
 
     public func clearNotice() {
         notice = nil
+    }
+
+    // MARK: - LD Manager
+
+    /// Whether the line that suggests LD Manager belongs under this item: it is a launchd
+    /// job, LD Manager is not here, and the person has not closed the line.
+    public func suggestsLDManager(for item: StartupItem) -> Bool {
+        _ = hintChanges
+        return ldManager == nil && item.kind != .loginItem && !context.settings.value.hidesLDManagerHint
+    }
+
+    /// Looks whether LD Manager is installed. Cheap: Launch Services knows.
+    public func lookForLDManager() {
+        let found = context.isDemo ? nil : locateApp(LDManager.bundleID)
+        if found != ldManager { ldManager = found }
+    }
+
+    /// Shows the job in LD Manager, where it can be edited and where it says why it fails.
+    public func openInLDManager(_ item: StartupItem) {
+        guard !context.isDemo, ldManager != nil, let link = LDManager.link(to: item) else { return }
+        openURL(link)
+    }
+
+    /// Opens the page LD Manager is downloaded from.
+    public func getLDManager() {
+        guard !context.isDemo else { return }
+        openURL(LDManager.downloadPage)
+    }
+
+    public func hideLDManagerHint() {
+        context.settings.update { $0.hidesLDManagerHint = true }
+        hintChanges += 1
+    }
+
+    /// Selects the job with this launchd label, as a link from LD Manager asks. Before the
+    /// first look the items are read first; that changes nothing.
+    public func show(label: String) {
+        guard let report else {
+            wantedLabel = label
+            if !phase.isScanning, !context.isDemo { Task { await scan() } }
+            return
+        }
+        wantedLabel = nil
+        query = ""
+        if let item = report.items.first(where: { $0.label == label && $0.kind != .loginItem })
+            ?? report.items.first(where: { $0.label == label }) {
+            selectedID = item.id
+            notice = nil
+        } else {
+            notice = "Nothing with the label \(label) starts on its own here."
+        }
     }
 }

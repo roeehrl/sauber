@@ -20,6 +20,9 @@ import Testing
         "reveal": "brings Finder to the front; agents get the path", "openSettings": "opens System Settings", "open": "opens System Settings, or follows a link: sauber_gui_show",
         "openLoginItemsSettings": "opens System Settings", "openReleasePage": "opens the browser; updates.status has the link",
         "copyInstallCommand": "writes on the clipboard; protection.findings has the command",
+        "openInLDManager": "opens another app; startup.list has the link", "getLDManager": "opens the browser",
+        "hideLDManagerHint": "closes a line on the screen", "suggestsLDManager": "whether a line is on the screen",
+        "lookForLDManager": "when Sauber comes to the front", "show": "where a list stands; sauber_gui_show has it",
         // Secrets stay with the person.
         "saveToken": "a secret", "saveVirusTotalKey": "a secret", "removeVirusTotalKey": "a secret", "refreshKeyState": "whether there is a secret",
         // The app's own housekeeping, with no button.

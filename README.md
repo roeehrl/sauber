@@ -79,6 +79,19 @@ What stays: a preview before a clean, an uninstall or emptying the Trash, a `con
 cannot be taken back, the checkpoint below, a **Stop** button while an agent works, and the switch in Settings that
 turns it all off. [docs/mcp.md](docs/mcp.md) has the design.
 
+## With LD Manager
+
+[LD Manager](https://github.com/roeehrl/ldmanager) is the app for launch agents and daemons by
+the same maker. Sauber lists what starts on its own and can turn it off or remove it; LD
+Manager edits a job and says why one fails. With both installed, a job in Startup Items has
+**Open in LD Manager**, and LD Manager sends you to Sauber for the app a job belongs to or
+for what a removed app left behind. The two only open each other at the right place:
+
+```text
+sauber://startup?label=com.example.report
+sauber://applications?bundle=com.example.app
+```
+
 ## Safety
 
 - Only data that an app, a build or a download recreates is ever selected for you.

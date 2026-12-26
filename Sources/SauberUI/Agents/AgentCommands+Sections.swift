@@ -324,6 +324,7 @@ extension AgentCommands {
                 .fields([
                     "item": .string(item.id), "name": .string(item.name), "maker": .text(item.vendor), "kind": .string(item.kind.title),
                     "on": .bool(item.isOn), "new": item.isNew ? true : nil, "running": item.isRunning ? true : nil, "runs": .text(item.runs),
+                    "ld_manager": model.ldManager == nil ? nil : .text(LDManager.link(to: item)?.absoluteString),
                     "when": .text(item.when), "what_it_is": .text(item.read), "path": .text(item.path), "added": .date(item.added),
                     "can_change": .bool(item.control == .launchctl || item.control == .helper), "can_remove": .bool(item.canRemove),
                 ])

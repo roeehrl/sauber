@@ -294,6 +294,12 @@ private struct StartupInspector: View {
                 StartupFacts(item: item, now: report.scannedAt)
                 Hairline()
                 NoteBlock("Sauber's read", item.read)
+                if model.ldManager != nil, LDManager.link(to: item) != nil {
+                    SBButton("Open in LD Manager", kind: .glass, icon: .sliders, expands: true) { model.openInLDManager(item) }
+                        .help("Edit this job, read its log and see why it fails")
+                } else if model.suggestsLDManager(for: item) {
+                    LDManagerHint(model: model)
+                }
             } actions: {
                 SBButton("Reveal", kind: .glass, icon: .reveal, expands: true) { model.reveal(item) }
                 if item.canRemove {
@@ -326,6 +332,32 @@ private struct StartupInspector: View {
             break
         }
         return (item.kind == .loginItem ? .app : .gear, .neutral)
+    }
+}
+
+/// One quiet line for people who do not have LD Manager, under a job it could explain. It
+/// can be closed for good.
+private struct LDManagerHint: View {
+    @Environment(\.theme) private var t
+    let model: StartupModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Hairline()
+            HStack(alignment: .top, spacing: 8) {
+                Text("To edit this job or find out why it fails, there is LD Manager. It is free and by the maker of Sauber.")
+                    .font(.sb(12)).lineSpacing(2).foregroundStyle(t.ink3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button { model.hideLDManagerHint() } label: {
+                    SBIcon(.close, size: 10, weight: .semibold).foregroundStyle(t.ink3).frame(width: 18, height: 18).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("Do not suggest this again")
+                .accessibilityLabel("Do not suggest LD Manager again")
+            }
+            SBButton("Get LD Manager", icon: .reveal) { model.getLDManager() }
+        }
     }
 }
 

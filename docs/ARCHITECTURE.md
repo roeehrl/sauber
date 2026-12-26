@@ -52,6 +52,8 @@ functions run off the main actor, which is where disk work belongs.
 - `SectionReport` / `CleanableReport` (`Model/`): what every section's scan result offers the
   Overview and the command line.
 
+- `Companions/LDManager.swift`: the link to a job in LD Manager, and where to get it. The two
+  apps only open each other at a place; neither acts on a link.
 - `Agents/`: the relay behind `sauber mcp`, the socket and its secret, and the opening of the
   Model Context Protocol. See [mcp.md](mcp.md).
 
