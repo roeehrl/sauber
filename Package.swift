@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "Sauber",
+    defaultLocalization: "en",
     platforms: [.macOS("27.0")],
     products: [
         .library(name: "SauberCore", targets: ["SauberCore"]),
