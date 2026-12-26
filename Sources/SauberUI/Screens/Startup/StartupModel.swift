@@ -227,7 +227,7 @@ public final class StartupModel: SectionModel {
     /// job, LD Manager is not here, and the person has not closed the line.
     public func suggestsLDManager(for item: StartupItem) -> Bool {
         _ = hintChanges
-        return ldManager == nil && !ldManagerIsTooOld && item.kind != .loginItem && !context.settings.value.hidesLDManagerHint
+        return ldManager == nil && !ldManagerIsTooOld && LDManager.link(to: item) != nil && !context.settings.value.hidesLDManagerHint
     }
 
     /// Looks whether LD Manager is installed. Cheap: Launch Services knows.

@@ -13,14 +13,14 @@ public enum LDManager {
     public static let probe = URL(string: "ldmanager://doctor")!
 
     /// "ldmanager://job?label=com.example.report&scope=user": the job, selected in LD
-    /// Manager's window. Nil for what is not a launchd job.
+    /// Manager's window. Nil for what LD Manager does not list: login items, and jobs an app
+    /// registers from inside its own bundle or that only the system's record knows.
     public static func link(to item: StartupItem) -> URL? {
-        guard item.kind != .loginItem, !item.label.isEmpty else { return nil }
+        guard item.kind != .loginItem, !item.label.isEmpty, let scope = scope(of: item) else { return nil }
         var parts = URLComponents()
         parts.scheme = "ldmanager"
         parts.host = "job"
-        parts.queryItems = [URLQueryItem(name: "label", value: item.label)]
-        if let scope = scope(of: item) { parts.queryItems?.append(URLQueryItem(name: "scope", value: scope)) }
+        parts.queryItems = [URLQueryItem(name: "label", value: item.label), URLQueryItem(name: "scope", value: scope)]
         return parts.url
     }
 

@@ -40,6 +40,11 @@ import Testing
         var daemon = item
         daemon.source = .daemons
         #expect(LDManager.link(to: daemon)?.absoluteString.hasSuffix("scope=system") == true)
+        var bundled = item
+        bundled.source = .appBundle
+        #expect(LDManager.link(to: bundled) == nil, "LD Manager does not list jobs inside an app")
+        bundled.source = .systemRecord
+        #expect(LDManager.link(to: bundled) == nil)
         var odd = item
         odd.label = "a job & more=1"
         #expect(URLComponents(url: try #require(LDManager.link(to: odd)), resolvingAgainstBaseURL: false)?.queryItems?.first?.value == odd.label)
@@ -62,6 +67,9 @@ import Testing
         let login = try #require(app.startup.report?.items.first { $0.kind == .loginItem })
         #expect(app.startup.suggestsLDManager(for: item))
         #expect(!app.startup.suggestsLDManager(for: login))
+        var bundled = item
+        bundled.source = .appBundle
+        #expect(!app.startup.suggestsLDManager(for: bundled))
         app.startup.openInLDManager(item)
         #expect(opened().isEmpty, "nothing is opened that is not there")
         app.startup.getLDManager()
