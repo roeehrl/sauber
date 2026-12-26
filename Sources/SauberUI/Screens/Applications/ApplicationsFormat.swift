@@ -6,7 +6,7 @@ nonisolated enum AppsFormat {
     /// When an app was last opened, counted from the scan: "Today", "Yesterday",
     /// "3 weeks ago", "14 months ago", or "Never".
     static func lastOpened(_ date: Date?, now: Date, calendar: Calendar = .current) -> String {
-        guard let date else { return "Never" }
+        guard let date else { return L("Never") }
         return ago(date, now: now, calendar: calendar)
     }
 
@@ -14,17 +14,17 @@ nonisolated enum AppsFormat {
     static func ago(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
         let from = calendar.startOfDay(for: date), to = calendar.startOfDay(for: now)
         let days = calendar.dateComponents([.day], from: from, to: to).day ?? 0
-        if days <= 0 { return "Today" }
-        if days == 1 { return "Yesterday" }
-        if days < 14 { return "\(days) days ago" }
-        if days < 56 { return "\(days / 7) weeks ago" }
+        if days <= 0 { return L("Today") }
+        if days == 1 { return L("Yesterday") }
+        if days < 14 { return L("\(days) days ago") }
+        if days < 56 { return L("\(days / 7) weeks ago") }
         let months = max(calendar.dateComponents([.month], from: from, to: to).month ?? 0, 2)
-        if months < 24 { return "\(months) months ago" }
-        return "\(months / 12) years ago"
+        if months < 24 { return L("\(months) months ago") }
+        return L("\(months / 12) years ago")
     }
 
     /// For the inspector: the day in words while it is recent, then "Oct 2025".
-    static func monthAndYear(_ date: Date?, now: Date, never: String = "Never", calendar: Calendar = .current) -> String {
+    static func monthAndYear(_ date: Date?, now: Date, never: String = L("Never"), calendar: Calendar = .current) -> String {
         guard let date else { return never }
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day ?? 0
         if days < 7 { return ago(date, now: now, calendar: calendar) }
@@ -48,8 +48,8 @@ nonisolated enum AppsFormat {
         switch names.count {
         case 0: ""
         case 1: names[0]
-        case 2: "\(names[0]) and \(names[1])"
-        default: "\(names[0]), \(names[1]) and \(names.count - 2) more"
+        case 2: L("\(names[0]) and \(names[1])")
+        default: L("\(names[0]), \(names[1]) and \(names.count - 2) more")
         }
     }
 }

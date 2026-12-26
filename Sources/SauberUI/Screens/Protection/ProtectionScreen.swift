@@ -12,7 +12,7 @@ public struct ProtectionScreen: View {
 
     /// The design draws a panel's hairline border around its content, not over it.
     private static let border: CGFloat = 1
-    static let footnote = "Sauber checks when you ask and on a schedule. Blocking in real time stays with macOS, which already does it."
+    static let footnote = L("Sauber checks when you ask and on a schedule. Blocking in real time stays with macOS, which already does it.")
 
     public init() {}
 
@@ -64,11 +64,11 @@ public struct ProtectionScreen: View {
     /// The sentence beside the big words, with what the Startup Items section knows added.
     private var summaryText: String {
         if app.context.isDemo {
-            return report.summary(startupItems: app.startup.totals.items, startupNote: "One unsigned startup script is worth a look.")
+            return report.summary(startupItems: app.startup.totals.items, startupNote: L("One unsigned startup script is worth a look."))
         }
         var note: String?
         if app.startup.phase == .ready, let flag = app.startup.attention, flag.tone == .amber || flag.tone == .red {
-            note = "Startup Items is worth a look: \(flag.text)."
+            note = L("Startup Items is worth a look: \(flag.text).")
         }
         return report.summary(startupItems: app.startup.phase == .ready ? app.startup.totals.items : 0, startupNote: note)
     }
@@ -83,21 +83,21 @@ public struct ProtectionScreen: View {
             .padding(.horizontal, 22)
             .frame(height: 40)
         } else if !model.chosenTraces.isEmpty {
-            SBButton("Clear \(Fmt.count(model.chosenTraces.count, "Trace"))", kind: .primary, size: .large) {
+            SBButton(L("Clear \(model.chosenTraces.count) Traces"), kind: .primary, size: .large) {
                 confirmsClear = true
             }
         } else if !hasReport, !model.phase.isScanning {
-            SBButton("Check Now", kind: .primary, size: .large) { Task { await model.scan() } }
+            SBButton(L("Check Now"), kind: .primary, size: .large) { Task { await model.scan() } }
         }
     }
 
     private var clearTitle: String {
-        "Clear the traces of \(ProtectionFormat.list(model.chosenTraces.map(\.name), limit: 3))?"
+        L("Clear the traces of \(ProtectionFormat.list(model.chosenTraces.map(\.name), limit: 3))?")
     }
 
     private var clearMessage: String {
         (model.chosenTraces.map(\.whatHappens) + [
-            model.clearsToTrash ? "Settings moves what is cleaned to the Trash, so the traces are gone once you empty it." : "This cannot be undone."
+            model.clearsToTrash ? L("Settings moves what is cleaned to the Trash, so the traces are gone once you empty it.") : L("This cannot be undone.")
         ]).joined(separator: "\n\n")
     }
 
@@ -106,25 +106,25 @@ public struct ProtectionScreen: View {
     private var securityCheck: some View {
         Panel {
             VStack(spacing: 0) {
-                ProtectionPanelHead(title: "Security check", icon: .shieldCheck, tone: hasReport ? Tone(report.attention?.tone ?? .accent) : .neutral) {
+                ProtectionPanelHead(title: L("Security check"), icon: .shieldCheck, tone: hasReport ? Tone(report.attention?.tone ?? .accent) : .neutral) {
                     checkStatus
                 }
                 ProtectionCheckRow(
-                    title: "XProtect rules", detail: report.rules.detail,
-                    help: report.rules.version.map { "Version \($0)" }
+                    title: L("XProtect rules"), detail: report.rules.detail,
+                    help: report.rules.version.map { L("Version \($0)") }
                 ) {
                     ProtectionVerdict(report.rules.verdict)
                 }
-                ProtectionCheckRow(title: "XProtect Remediator", detail: report.remediator.detail) {
+                ProtectionCheckRow(title: L("XProtect Remediator"), detail: report.remediator.detail) {
                     ProtectionVerdict(report.remediator.verdict)
                 }
                 ProtectionCheckRow(
-                    title: "App signatures", detail: report.signatures.detail,
+                    title: L("App signatures"), detail: report.signatures.detail,
                     action: report.signatures.failing.isEmpty ? nil : { sheet = .signatures }
                 ) {
                     ProtectionVerdict(report.signatures.verdict)
                 }
-                ProtectionCheckRow(title: "Startup items", detail: startup.detail, action: { app.selection = .startup }) {
+                ProtectionCheckRow(title: L("Startup items"), detail: startup.detail, action: { app.selection = .startup }) {
                     if let verdict = startup.verdict { ProtectionVerdict(verdict) }
                 }
             }
@@ -138,7 +138,7 @@ public struct ProtectionScreen: View {
         if model.phase.isScanning {
             HStack(spacing: 7) {
                 Spinner(size: 14)
-                ProtectionHeadNote("Checking")
+                ProtectionHeadNote(L("Checking"))
             }
         } else if let checked = report.checkedAt {
             TimelineView(.periodic(from: .now, by: 30)) { _ in
@@ -152,28 +152,28 @@ public struct ProtectionScreen: View {
                 .accessibilityLabel("Checked \(Fmt.ago(checked)). Check again")
             }
         } else {
-            ProtectionHeadNote("Not checked yet")
+            ProtectionHeadNote(L("Not checked yet"))
         }
     }
 
     /// The Startup Items section's own words. The row links there.
     private var startup: (detail: String, verdict: Attention?) {
         if app.context.isDemo {
-            return ("10 signed. 1 unsigned script was added on 12 Dec", Attention("Look", tone: .amber))
+            return (L("10 signed. 1 unsigned script was added on 12 Dec"), Attention(L("Look"), tone: .amber))
         }
         switch app.startup.phase {
         case .idle:
-            return ("What runs at login and in the background. Not checked yet", nil)
+            return (L("What runs at login and in the background. Not checked yet"), nil)
         case .scanning:
-            return ("Checking what runs at login and in the background", nil)
+            return (L("Checking what runs at login and in the background"), nil)
         case .failed(let why):
-            return (why, Attention("Look", tone: .amber))
+            return (why, Attention(L("Look"), tone: .amber))
         case .ready:
-            let detail = app.startup.headline.isEmpty ? "What runs at login and in the background" : app.startup.headline
+            let detail = app.startup.headline.isEmpty ? L("What runs at login and in the background") : app.startup.headline
             if let flag = app.startup.attention, flag.tone == .amber || flag.tone == .red {
-                return (detail, Attention("Look", tone: flag.tone))
+                return (detail, Attention(L("Look"), tone: flag.tone))
             }
-            return (detail, Attention("Clear", tone: .accent))
+            return (detail, Attention(L("Clear"), tone: .accent))
         }
     }
 
@@ -183,12 +183,12 @@ public struct ProtectionScreen: View {
         let traces = report.traces
         return Panel {
             VStack(spacing: 0) {
-                ProtectionPanelHead(title: "Privacy traces", icon: .eye) {
+                ProtectionPanelHead(title: L("Privacy traces"), icon: .eye) {
                     ProtectionHeadNote(selectionNote)
                 }
                 if traces.isEmpty {
                     Hairline()
-                    Text(hasReport ? "No browser history, recent items or saved networks were found." : "Browser history, recent items and saved Wi-Fi networks. Not checked yet.")
+                    Text(hasReport ? L("No browser history, recent items or saved networks were found.") : L("Browser history, recent items and saved Wi-Fi networks. Not checked yet."))
                         .font(.sb(12)).foregroundStyle(t.ink3)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 14)
@@ -212,9 +212,10 @@ public struct ProtectionScreen: View {
 
     private var selectionNote: String {
         let chosen = model.chosenTraces
-        guard !chosen.isEmpty else { return "Nothing selected" }
+        guard !chosen.isEmpty else { return L("Nothing selected") }
         let bytes = model.chosenBytes
-        return bytes > 0 ? "\(chosen.count) selected · \(Fmt.size(bytes, app.units))" : "\(chosen.count) selected"
+        let selected = L("\(chosen.count) selected")
+        return bytes > 0 ? "\(selected) · \(Fmt.size(bytes, app.units))" : selected
     }
 
     private var traceColumns: [SBColumn<PrivacyTrace>] {
@@ -223,7 +224,7 @@ public struct ProtectionScreen: View {
         return [
             SBColumn("", width: 0.06) { trace in
                 if trace.clearable {
-                    SBCheckbox(CheckState(model.isSelected(trace)), label: "Clear \(trace.name)") { model.toggle(trace) }
+                    SBCheckbox(CheckState(model.isSelected(trace)), label: L("Clear \(trace.name)")) { model.toggle(trace) }
                         // The design sets the box a little above the middle of the row.
                         .padding(.bottom, 4)
                 } else {
@@ -234,15 +235,15 @@ public struct ProtectionScreen: View {
                         .accessibilityLabel(trace.blocked ?? "")
                 }
             },
-            SBColumn("Trace", width: 0.50) { trace in
+            SBColumn(L("Trace"), width: 0.50) { trace in
                 TwoLine(trace.name, trace.detail, monoDetail: false, spacing: 4, truncation: .tail)
                     .padding(.bottom, 2)
                     .protectionHelp(trace.blocked ?? trace.whatHappens)
             },
-            SBColumn("Holds", width: 0.24) { trace in
+            SBColumn(L("Holds"), width: 0.24) { trace in
                 ProtectionCount(trace.holds)
             },
-            SBColumn("Size", width: 0.20, alignment: .trailing) { trace in
+            SBColumn(L("Size"), width: 0.20, alignment: .trailing) { trace in
                 ProtectionCount(trace.bytes.map { Fmt.size($0, units) } ?? "")
             },
         ]
@@ -253,14 +254,14 @@ public struct ProtectionScreen: View {
     private var systemProtections: some View {
         Panel {
             VStack(spacing: 0) {
-                ProtectionPanelHead(title: "macOS protections", icon: .lock) {
-                    ProtectionHeadNote(hasReport ? "\(report.protectionsOn) of \(report.protections.count) on" : "")
+                ProtectionPanelHead(title: L("macOS protections"), icon: .lock) {
+                    ProtectionHeadNote(hasReport ? L("\(report.protectionsOn) of \(report.protections.count) on") : "")
                 }
                 ForEach(report.protections) { protection in
                     ProtectionStatRow(
                         icon: stateIcon(protection.state), title: protection.title,
                         chevron: protection.state == .off && protection.settingsURL != nil,
-                        help: [protection.explanation, protection.note, "Read from: \(protection.evidence)"].compactMap { $0 }.joined(separator: "\n"),
+                        help: [protection.explanation, protection.note, L("Read from: \(protection.evidence)")].compactMap { $0 }.joined(separator: "\n"),
                         action: protection.settingsURL == nil ? nil : { model.openSettings(protection.settingsURL) }
                     ) {
                         statePill(protection)
@@ -282,9 +283,9 @@ public struct ProtectionScreen: View {
     @ViewBuilder
     private func statePill(_ protection: SystemProtection) -> some View {
         switch protection.state {
-        case .on: Pill("On", tone: .accent, icon: .check)
-        case .off: Pill("Off", tone: .amber)
-        case .unknown: Pill(hasReport ? "Unknown" : "Not checked")
+        case .on: Pill(L("On"), tone: .accent, icon: .check)
+        case .off: Pill(L("Off"), tone: .amber)
+        case .unknown: Pill(hasReport ? L("Unknown") : L("Not checked"))
         }
     }
 
@@ -296,7 +297,7 @@ public struct ProtectionScreen: View {
         let lookups = app.settings.value.virusTotalLookups
         return Panel {
             VStack(spacing: 0) {
-                ProtectionPanelHead(title: "Deep scan", icon: .search) {
+                ProtectionPanelHead(title: L("Deep scan"), icon: .search) {
                     ProtectionHeadNote("ClamAV")
                 }
                 deepScanText(status)
@@ -311,36 +312,36 @@ public struct ProtectionScreen: View {
                     .padding(.bottom, 12)
                 }
                 if !findings.isEmpty {
-                    ProtectionStatRow(icon: .bug, title: "Findings", chevron: true, action: { sheet = .findings }) {
+                    ProtectionStatRow(icon: .bug, title: L("Findings"), chevron: true, action: { sheet = .findings }) {
                         Pill(ByteFormat.count(findings.count), tone: .red)
                     }
                 }
                 if hasReport, model.deepActivity == .idle, status.signaturesAreStale(now: app.context.env.now()), !app.context.isDemo {
                     ProtectionStatRow(
-                        icon: .download, title: "Update signatures", chevron: true,
-                        help: "Runs freshclam, which downloads ClamAV’s current signatures.",
+                        icon: .download, title: L("Update signatures"), chevron: true,
+                        help: L("Runs freshclam, which downloads ClamAV’s current signatures."),
                         action: { Task { await model.updateSignatures() } }
                     ) {
                         ProtectionCount("freshclam")
                     }
                 }
-                ProtectionStatRow(icon: .folder, title: "Places to scan", chevron: true, action: { sheet = .places }) {
-                    ProtectionCount(Fmt.count(app.settings.value.deepScanFolders.count, "folder"))
+                ProtectionStatRow(icon: .folder, title: L("Places to scan"), chevron: true, action: { sheet = .places }) {
+                    ProtectionCount(L("\(app.settings.value.deepScanFolders.count) folders"))
                 }
-                ProtectionStatRow(icon: .globe, title: "VirusTotal lookups", chevron: true, action: {
+                ProtectionStatRow(icon: .globe, title: L("VirusTotal lookups"), chevron: true, action: {
                     sheet = .virusTotal
                     Task { await model.refreshKeyState() }
                 }) {
-                    Pill(lookups ? "On" : "Off", tone: lookups ? .accent : .neutral)
+                    Pill(lookups ? L("On") : L("Off"), tone: lookups ? .accent : .neutral)
                 }
                 Hairline()
                 Group {
                     if model.isDeepScanning {
-                        SBButton("Stop", icon: .stop, expands: true) { model.stopDeepScan() }
+                        SBButton(L("Stop"), icon: .stop, expands: true) { model.stopDeepScan() }
                     } else if hasReport, !status.installed, !app.context.isDemo {
-                        SBButton("Look for ClamAV Again", icon: .refresh, expands: true) { Task { await model.refreshDeepScanStatus() } }
+                        SBButton(L("Look for ClamAV Again"), icon: .refresh, expands: true) { Task { await model.refreshDeepScanStatus() } }
                     } else {
-                        SBButton("Scan Now", icon: .play, expands: true) { model.startDeepScan() }
+                        SBButton(L("Scan Now"), icon: .play, expands: true) { model.startDeepScan() }
                             .disabled(!hasReport || model.deepActivity != .idle || app.settings.value.deepScanFolders.isEmpty)
                     }
                 }
@@ -366,12 +367,12 @@ public struct ProtectionScreen: View {
         case .updating:
             HStack(alignment: .top, spacing: 9) {
                 Spinner(size: 14).padding(.top, 2)
-                paragraph("Downloading ClamAV’s current signatures with freshclam.")
+                paragraph(L("Downloading ClamAV’s current signatures with freshclam."))
             }
         case .idle:
             paragraph(hasReport
                 ? status.summary
-                : "Reads every file in the places you pick, using ClamAV’s open-source signatures. Optional, and only when you ask.")
+                : L("Reads every file in the places you pick, using ClamAV’s open-source signatures. Optional, and only when you ask."))
         }
     }
 
@@ -384,9 +385,9 @@ public struct ProtectionScreen: View {
     private func scanningText(started: Date, now: Date, progress: DeepScanProgress) -> String {
         let seconds = max(Int(now.timeIntervalSince(started)), 0)
         let clock = String(format: "%d:%02d", seconds / 60, seconds % 60)
-        var parts = ["Scanning \(Fmt.count(app.settings.value.deepScanFolders.count, "place")). \(clock) so far"]
-        if let files = progress.filesToRead { parts.append("\(Fmt.count(files, "file")) to read") }
-        parts.append(progress.findings.isEmpty ? "nothing found yet" : "\(Fmt.count(progress.findings.count, "file")) flagged")
+        var parts = [L("Scanning \(app.settings.value.deepScanFolders.count) places. \(clock) so far")]
+        if let files = progress.filesToRead { parts.append(L("\(files) files to read")) }
+        parts.append(progress.findings.isEmpty ? L("nothing found yet") : L("\(progress.findings.count) files flagged"))
         return parts.joined(separator: ", ") + "."
     }
 
@@ -422,8 +423,8 @@ private struct PlacesSheet: View {
     var body: some View {
         let folders = app.settings.value.deepScanFolders
         ProtectionSheetFrame(
-            title: "Places to scan",
-            text: "The deep scan reads every file in these folders and the folders inside them. More places take longer. Paths under Exclusions in Settings are skipped.",
+            title: L("Places to scan"),
+            text: L("The deep scan reads every file in these folders and the folders inside them. More places take longer. Paths under Exclusions in Settings are skipped."),
             close: close
         ) {
             if folders.isEmpty {
@@ -441,8 +442,8 @@ private struct PlacesSheet: View {
                             SBIcon(.folder, size: 16).foregroundStyle(t.ink3)
                             Text(folder).font(.sbMono(12)).foregroundStyle(t.ink).lineLimit(1).truncationMode(.middle)
                             Spacer(minLength: 0)
-                            if isMissing(folder) { Pill("Not found", tone: .amber) }
-                            SBIconButton(.close, label: "Remove \(folder)", size: 26) { remove(folder) }
+                            if isMissing(folder) { Pill(L("Not found"), tone: .amber) }
+                            SBIconButton(.close, label: L("Remove \(folder)"), size: 26) { remove(folder) }
                         }
                         .padding(.leading, 18)
                         .padding(.trailing, 14)
@@ -453,7 +454,7 @@ private struct PlacesSheet: View {
             .frame(height: min(CGFloat(folders.count) * 43, 301))
             Hairline()
             HStack {
-                SBButton("Add Folder…", icon: .plus) { add() }
+                SBButton(L("Add Folder…"), icon: .plus) { add() }
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 14)
@@ -483,8 +484,8 @@ private struct PlacesSheet: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = true
-        panel.prompt = "Add"
-        panel.message = "Choose folders for the deep scan to read."
+        panel.prompt = L("Add")
+        panel.message = L("Choose folders for the deep scan to read.")
         guard panel.runModal() == .OK else { return }
         let now = app.settings.value.deepScanFolders.map(app.context.env.expand)
         app.settingsActions.setDeepScanFolders(now + panel.urls)
@@ -504,8 +505,8 @@ private struct VirusTotalSheet: View {
         @Bindable var settings = app.settings
         let model = app.protection
         ProtectionSheetFrame(
-            title: "VirusTotal lookups",
-            text: "When the deep scan flags a file, or an app’s signature fails, Sauber can ask VirusTotal what dozens of scanners make of it. Only the file’s SHA-256 hash is sent: the file never leaves this Mac. Lookups use your own API key and stay under the public limit of four a minute.",
+            title: L("VirusTotal lookups"),
+            text: L("When the deep scan flags a file, or an app’s signature fails, Sauber can ask VirusTotal what dozens of scanners make of it. Only the file’s SHA-256 hash is sent: the file never leaves this Mac. Lookups use your own API key and stay under the public limit of four a minute."),
             close: close
         ) {
             Hairline()
@@ -515,7 +516,7 @@ private struct VirusTotalSheet: View {
                     Text("Off unless you turn it on").font(.sb(12)).foregroundStyle(t.ink3)
                 }
                 Spacer(minLength: 0)
-                SBSwitch($settings.value.virusTotalLookups, label: "Look up flagged files on VirusTotal")
+                SBSwitch($settings.value.virusTotalLookups, label: L("Look up flagged files on VirusTotal"))
             }
             .padding(.horizontal, 18)
             .frame(height: 52)
@@ -525,9 +526,9 @@ private struct VirusTotalSheet: View {
                 Text("API key").font(.sb(13, .medium))
                 if model.hasVirusTotalKey {
                     HStack(spacing: 10) {
-                        Pill("Saved in the Keychain", tone: .accent, icon: .check)
+                        Pill(L("Saved in the Keychain"), tone: .accent, icon: .check)
                         Spacer(minLength: 0)
-                        SBButton("Remove Key", kind: .danger, size: .small) { Task { await model.removeVirusTotalKey() } }
+                        SBButton(L("Remove Key"), kind: .danger, size: .small) { Task { await model.removeVirusTotalKey() } }
                             .disabled(model.isChangingKey)
                     }
                 } else {
@@ -542,7 +543,7 @@ private struct VirusTotalSheet: View {
                             .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(t.line, lineWidth: 1))
                             .accessibilityLabel("VirusTotal API key")
                             .onSubmit(save)
-                        SBButton("Save", action: save)
+                        SBButton(L("Save"), action: save)
                             .disabled(model.isChangingKey || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                     Text("A free key comes with a VirusTotal account. Sauber keeps it in your Keychain, not in its settings file.")
@@ -577,8 +578,8 @@ private struct FindingsSheet: View {
         let model = app.protection
         let findings = model.report?.deepScan.last?.findings ?? []
         ProtectionSheetFrame(
-            title: Fmt.count(findings.count, "file") + " flagged by the deep scan",
-            text: "ClamAV matched these files against its signatures. A match can be a false alarm, so Sauber leaves them where they are: reveal a file, look at it, and decide.",
+            title: L("\(findings.count) files flagged by the deep scan"),
+            text: L("ClamAV matched these files against its signatures. A match can be a false alarm, so Sauber leaves them where they are: reveal a file, look at it, and decide."),
             width: 600, close: close
         ) {
             ScrollView {
@@ -586,7 +587,7 @@ private struct FindingsSheet: View {
                     ForEach(findings) { finding in
                         ProtectionFindingRow(
                             name: (finding.path as NSString).lastPathComponent,
-                            problem: "Matches the signature \(finding.signature)",
+                            problem: L("Matches the signature \(finding.signature)"),
                             path: app.context.env.display(URL(fileURLWithPath: finding.path)),
                             tone: .red, verdict: model.verdicts[finding.path]
                         ) {
@@ -612,15 +613,15 @@ private struct SignaturesSheet: View {
         let model = app.protection
         let failing = model.report?.signatures.failing ?? []
         ProtectionSheetFrame(
-            title: Fmt.count(failing.count, "app") + " without a valid signature",
-            text: "A signature says who made an app and that nothing changed it since. These apps have none that holds. That is common for tools you built yourself and for old apps; for anything else, get a fresh copy from its maker.",
+            title: L("\(failing.count) apps without a valid signature"),
+            text: L("A signature says who made an app and that nothing changed it since. These apps have none that holds. That is common for tools you built yourself and for old apps; for anything else, get a fresh copy from its maker."),
             width: 600, close: close
         ) {
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(failing) { app in
                         ProtectionFindingRow(
-                            name: app.name, problem: app.problem ?? "The signature is not valid",
+                            name: app.name, problem: app.problem ?? L("The signature is not valid"),
                             path: self.app.context.env.display(URL(fileURLWithPath: app.path)),
                             tone: .amber, verdict: model.verdicts[app.path]
                         ) {

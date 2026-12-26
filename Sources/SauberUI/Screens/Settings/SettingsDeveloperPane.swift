@@ -14,41 +14,41 @@ struct SettingsDeveloperPane: View {
         @Bindable var settings = app.settings
         let folders = settings.value.projectFolders
         VStack(spacing: 18) {
-            SettingsGroup(title: "What Developer selects") {
-                SettingsRow(first: true, title: "What to select", detail: "Stale only leaves alone what you built or ran lately") {
+            SettingsGroup(title: L("What Developer selects")) {
+                SettingsRow(first: true, title: L("What to select"), detail: L("Stale only leaves alone what you built or ran lately")) {
                     SBSegmented(
-                        [SBSegment(SauberSettings.DeveloperScope.staleOnly, "Stale only"), SBSegment(.everything, "Everything")],
+                        [SBSegment(SauberSettings.DeveloperScope.staleOnly, L("Stale only")), SBSegment(.everything, L("Everything"))],
                         selection: Binding(
                             get: { app.settings.value.developerScope },
-                            set: { app.settingsActions.setDeveloperScope($0) }), label: "What to select")
+                            set: { app.settingsActions.setDeveloperScope($0) }), label: L("What to select"))
                 }
-                SettingsRow(title: "A build folder is stale when untouched for", detail: "node_modules, target, build, dist and .venv folders") {
+                SettingsRow(title: L("A build folder is stale when untouched for"), detail: L("node_modules, target, build, dist and .venv folders")) {
                     SBMenuButton(
                         SettingsChoices.dayOptions([7, 14, 30, 60, 90], current: settings.value.staleBuildFolderDays, title: SettingsChoices.days),
-                        selection: $settings.value.staleBuildFolderDays, label: "A build folder is stale when untouched for")
+                        selection: $settings.value.staleBuildFolderDays, label: L("A build folder is stale when untouched for"))
                 }
                 // Reading the simulators takes a tool the App Store edition may not start.
                 if app.edition.has(.tools) {
-                    SettingsRow(title: "A simulator is stale when not booted for", detail: "Xcode's simulator devices and their data") {
+                    SettingsRow(title: L("A simulator is stale when not booted for"), detail: L("Xcode's simulator devices and their data")) {
                         SBMenuButton(
                             SettingsChoices.dayOptions([30, 60, 90, 180], current: settings.value.staleSimulatorDays, title: SettingsChoices.days),
-                            selection: $settings.value.staleSimulatorDays, label: "A simulator is stale when not booted for")
+                            selection: $settings.value.staleSimulatorDays, label: L("A simulator is stale when not booted for"))
                     }
                 }
             }
             SettingsGroup(
-                title: "Project folders",
-                trailing: folders.isEmpty ? "Whole home folder" : Fmt.count(folders.count, "folder"),
+                title: L("Project folders"),
+                trailing: folders.isEmpty ? L("Whole home folder") : L("\(folders.count) folders"),
                 // What the last "Add Folder" said takes the place of the explanation, so
                 // the pane keeps fitting the window.
                 note: problem.isEmpty
-                    ? "Build folders are looked for inside these folders. With none listed, Sauber searches your whole home folder."
+                    ? L("Build folders are looked for inside these folders. With none listed, Sauber searches your whole home folder.")
                     : "",
                 problem: problem
             ) {
                 SettingsPathRows(
-                    paths: folders, empty: "No folders listed. The whole home folder is searched.",
-                    addTitle: "Add Folder\u{2026}", onAdd: add,
+                    paths: folders, empty: L("No folders listed. The whole home folder is searched."),
+                    addTitle: L("Add Folder\u{2026}"), onAdd: add,
                     onRemove: { path in
                         app.settingsActions.removeProjectFolder(path)
                         problem = ""
@@ -67,7 +67,7 @@ struct SettingsDeveloperPane: View {
         }
         Task {
             let picked = await SettingsPicker.pick(
-                message: "Choose the folders that hold your projects.", prompt: "Add", files: false)
+                message: L("Choose the folders that hold your projects."), prompt: L("Add"), files: false)
             guard !picked.isEmpty else { return }
             problem = app.settingsActions.addProjectFolders(picked).joined(separator: " ")
         }
