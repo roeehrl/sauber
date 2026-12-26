@@ -51,27 +51,27 @@ public struct XProtectRulesReader: Sendable {
         guard let version else {
             return XProtectRules(
                 version: nil, updated: nil,
-                detail: "Sauber could not find Apple’s built-in malware rules on this Mac",
-                verdict: Attention("Not found", tone: .amber))
+                detail: L("Sauber could not find Apple’s built-in malware rules on this Mac"),
+                verdict: Attention(L("Not found"), tone: .amber))
         }
         guard let updated else {
             return XProtectRules(
                 version: version, updated: nil,
-                detail: "Apple’s built-in malware rules, version \(version)",
-                verdict: Attention("Installed", tone: .accent))
+                detail: L("Apple’s built-in malware rules, version \(version)"),
+                verdict: Attention(L("Installed"), tone: .accent))
         }
         let day = ProtectionFormat.day(updated, now: now)
         let age = now.timeIntervalSince(updated) / 86_400
         if age > Double(freshDays) {
             return XProtectRules(
                 version: version, updated: updated,
-                detail: "Apple’s built-in malware rules were last updated \(day). macOS normally refreshes them every week or two",
-                verdict: Attention("Out of date", tone: .amber))
+                detail: L("Apple’s built-in malware rules were last updated \(day). macOS normally refreshes them every week or two"),
+                verdict: Attention(L("Out of date"), tone: .amber))
         }
         return XProtectRules(
             version: version, updated: updated,
-            detail: "Apple’s built-in malware rules, last updated \(day)",
-            verdict: Attention("Up to date", tone: .accent))
+            detail: L("Apple’s built-in malware rules, last updated \(day)"),
+            verdict: Attention(L("Up to date"), tone: .accent))
     }
 
     private func candidate(_ bundle: String) -> (version: String, updated: Date?)? {
