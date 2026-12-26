@@ -44,6 +44,8 @@ public final class AppModel {
     public private(set) var freeBeforeClean: Int64 = 0
     /// The first-run sheet that asks for Full Disk Access.
     public var showsOnboarding = false
+    /// A link that came while the first-run sheet was up. It is followed when the sheet closes.
+    @ObservationIgnored var heldLink: URL?
     /// Opens the Settings window on a tab. The app sets this at start-up.
     public var openSettings: (SettingsTab) -> Void = { _ in }
     public var settingsTab: SettingsTab = .general
@@ -135,6 +137,30 @@ public final class AppModel {
     /// The sections in the order of the sidebar.
     public var sections: [any SectionModel] { SectionID.allCases.compactMap(model(for:)) }
 
+    /// Which Sauber this is. See `Edition`.
+    public var edition: Edition { context.env.edition }
+    /// The sections this edition has. The App Store's has no Protection: nearly every check
+    /// there asks a system tool, and it starts none.
+    public var visibleSections: [SectionID] {
+        SectionID.allCases.filter { $0 != .protection || edition.has(.malwareScan) }
+    }
+
+    /// What a section is called. In the App Store edition Maintenance has no tasks left, only
+    /// the record of what Sauber removed, and is named after that.
+    public func title(of section: SectionID) -> String {
+        section == .maintenance && !edition.has(.maintenance) ? "Activity" : section.title
+    }
+    /// The panes of Settings this edition has.
+    public var visibleSettingsTabs: [SettingsTab] {
+        SettingsTab.allCases.filter { tab in
+            switch tab {
+            case .updates: edition.has(.updater)
+            case .agents: edition.has(.agents)
+            default: true
+            }
+        }
+    }
+
     /// Something is being scanned, removed or changed. An update waits for it, and closing
     /// the last window does not end the app. An update itself does not count: it would wait
     /// for itself.
@@ -190,8 +216,8 @@ public final class AppModel {
             await access.refreshHelper()
             if maintenance.report != nil { await maintenance.refresh() }
         }
-        await updates.start(helper: helper)
-        await matchSchedule()
+        if edition.has(.updater) { await updates.start(helper: helper) }
+        if edition.has(.weeklyScan) { await matchSchedule() }
     }
 
     /// Puts the weekly scan's launch agent in line with the settings: missing, left over, or
@@ -262,10 +288,37 @@ public final class AppModel {
     /// Follows one of Sauber's own links, such as `sauber://systemJunk?kind=logs`. A link goes
     /// somewhere and never does anything.
     public func open(_ link: URL) {
-        guard let route = AgentRoute(link), let screen = AgentScreen(name: route.screen), !showsOnboarding else { return }
+        guard let route = AgentRoute(link), let screen = AgentScreen(name: route.screen) else { return }
+        guard !showsOnboarding else {
+            heldLink = link
+            return
+        }
+        if case .section(let section) = screen, !visibleSections.contains(section) { return }
+        if case .settings(let tab) = screen, !visibleSettingsTabs.contains(tab) { return }
         try? route.go(in: self)
         if case .settings(let tab) = screen { openSettings(tab) }
-        if let row = route.params["row"] { agents.window.main.board.bringIntoSight(row: row) }
+        if let row = route.params["row"] {
+            agents.window.main.board.bringIntoSight(row: row)
+        } else if route.params["label"] != nil || route.params["bundle"] != nil {
+            Task { await bringLinkedRowIntoSight(screen) }
+        }
+    }
+
+    /// Scrolls to the job or the app a link named, once its list is there: a link to a list
+    /// that was not read yet has it read first.
+    private func bringLinkedRowIntoSight(_ screen: AgentScreen) async {
+        guard case .section(let section) = screen, let model = model(for: section) else { return }
+        let limit = ContinuousClock.now + .seconds(120)
+        while model.phase != .ready, ContinuousClock.now < limit { try? await Task.sleep(for: .milliseconds(200)) }
+        guard selection == section else { return }
+        let row: String? = switch section {
+        case .startup: startup.selectedID
+        case .applications: applications.tab == .leftovers ? applications.focusedLeftover : applications.focusedApp
+        default: nil
+        }
+        // After the list has been drawn with the row in it.
+        try? await Task.sleep(for: .milliseconds(150))
+        if let row { agents.window.main.board.bringIntoSight(row: row) }
     }
 
     // MARK: - What the Overview shows
@@ -273,7 +326,7 @@ public final class AppModel {
     /// The sections whose findings the Overview offers to clean, in the order it lists them.
     public var cleaningSections: [any CleaningSectionModel] { [developer, systemJunk, largeFiles] }
     /// The sections the Overview only reports on.
-    public var checkedSections: [any SectionModel] { [applications, startup, protection] }
+    public var checkedSections: [any SectionModel] { edition.has(.malwareScan) ? [applications, startup, protection] : [applications, startup] }
     /// Everything one scan looks at.
     public var scannedSections: [any SectionModel] { cleaningSections + checkedSections }
 

@@ -65,6 +65,9 @@ public final class ApplicationsModel: SectionModel {
     /// have the parts Sauber ticks for them.
     private var partChoices: [String: Set<String>] = [:]
     @ObservationIgnored private var icons: [String: NSImage] = [:]
+    @ObservationIgnored private var missingIcons: Set<String> = []
+    /// An app a link asked for before the apps were read.
+    @ObservationIgnored private var wantedBundle: String?
 
     public init(context: AppContext) {
         self.context = context
@@ -96,6 +99,30 @@ public final class ApplicationsModel: SectionModel {
         }
         adopt(found)
         phase = .ready
+        if let bundle = wantedBundle { show(bundle: bundle) }
+    }
+
+    /// Shows the app with this bundle ID, or what a removed one left behind, as a link from
+    /// LD Manager asks. Before the first look the apps are read first; that changes nothing.
+    public func show(bundle: String) {
+        guard let report else {
+            wantedBundle = bundle
+            if !phase.isScanning { Task { await scan() } }
+            return
+        }
+        wantedBundle = nil
+        search = ""
+        if let app = report.apps.first(where: { $0.bundleID.caseInsensitiveCompare(bundle) == .orderedSame }) {
+            tab = .all
+            focusedApp = app.id
+            lastResult = nil
+        } else if let left = report.leftovers.first(where: { $0.id.caseInsensitiveCompare(bundle) == .orderedSame }) {
+            tab = .leftovers
+            focusedLeftover = left.id
+            lastResult = nil
+        } else {
+            lastResult = "No app with the ID \(bundle) is installed, and none left anything behind."
+        }
     }
 
     public func loadDemo() {
@@ -519,11 +546,17 @@ public final class ApplicationsModel: SectionModel {
         NSWorkspace.shared.activateFileViewerSelecting([url])
     }
 
-    /// The app's own icon. Nil in the demo, where the lettered stand-in is drawn.
+    /// The app's own icon, from its bundle. A sample app has the icon of the same app on this
+    /// Mac, if it is installed; nil where there is none, and a lettered stand-in is drawn.
     public func icon(for app: InstalledApp) -> NSImage? {
-        guard !context.isDemo else { return nil }
         if let cached = icons[app.id] { return cached }
-        let image = NSWorkspace.shared.icon(forFile: app.url.path)
+        if missingIcons.contains(app.id) { return nil }
+        let bundle = context.isDemo ? NSWorkspace.shared.urlForApplication(withBundleIdentifier: app.bundleID) : app.url
+        guard let bundle else {
+            missingIcons.insert(app.id)
+            return nil
+        }
+        let image = NSWorkspace.shared.icon(forFile: bundle.path)
         icons[app.id] = image
         return image
     }

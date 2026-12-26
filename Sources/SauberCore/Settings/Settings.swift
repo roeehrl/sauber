@@ -63,6 +63,10 @@ public struct SauberSettings: Codable, Sendable, Equatable {
     public var agentsEnabled = true
     public var agentShowing: AgentShowing = .checkpoints
 
+    // Other apps
+    /// The person closed the line that suggests LD Manager.
+    public var hidesLDManagerHint = false
+
     public init() {}
 }
 

@@ -10,9 +10,13 @@ struct SettingsGeneralPane: View {
     var body: some View {
         @Bindable var settings = app.settings
         VStack(spacing: 18) {
-            SettingsGroup(title: "Access", problem: app.access.helperError ?? "") {
-                fullDiskAccessRow
-                helperRow
+            if app.edition == .appStore {
+                SettingsGroup(title: "Access", problem: app.access.folderError ?? "") { homeFolderRow }
+            } else {
+                SettingsGroup(title: "Access", problem: app.access.helperError ?? "") {
+                    fullDiskAccessRow
+                    helperRow
+                }
             }
             SettingsGroup(title: "Cleaning") {
                 SettingsRow(first: true, title: "Your own files", detail: "Documents, downloads, media and duplicate copies") {
@@ -84,6 +88,18 @@ struct SettingsGeneralPane: View {
             SBButton("Open Settings", size: .small) {
                 app.access.open(.fullDiskAccess)
             }
+        }
+    }
+
+    /// The App Store edition sees the folders that were chosen for it, and no others.
+    private var homeFolderRow: some View {
+        let granted = app.access.fullDiskAccess == .granted
+        return SettingsRow(
+            first: true, title: "Your home folder",
+            detail: granted ? "Sauber looks only inside it" : "Sauber sees nothing until you choose it"
+        ) {
+            if granted { Pill("Chosen", tone: .accent, icon: .check) } else { Pill("Not chosen", tone: .amber) }
+            SBButton(granted ? "Choose Again…" : "Choose…", size: .small) { app.access.chooseHomeFolder() }
         }
     }
 

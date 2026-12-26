@@ -143,7 +143,8 @@ What an agent removed is logged like any clean, with "by <client>".
 
 - **Screens.** One list: the ten sections and the settings panes. Each has a name, a sentence,
   its parameters (which row, tab, folder, filter) and a route, for agents and for `sauber://`
-  links. A link only navigates. The first-run questions and the menu bar popover are the two
+  links. A link only navigates; one that names a job or an app in a list that was not read
+  yet has it read first. The first-run questions and the menu bar popover are the two
   places nobody can be taken to.
 - **Do not move me.** Raised by an open question or sheet, a caret in a text field, and first run.
 - **The bar.** While an agent is linked, a bar under the title bar names it and says what it is

@@ -13,7 +13,7 @@ shows the folder or the exact command Sauber runs.
 |---|---|
 | Overview | One scan of the disk and one button that clears what is safe |
 | System Junk | Logs, app caches, browser caches, updater leftovers |
-| Developer | Package caches, Xcode data, stale build folders, containers, AI tool caches |
+| Developer | Package caches, Xcode data, stale build folders, containers, AI tool caches, git worktrees that are merged and left behind |
 | Large & Old Files | Big files you have not opened in a long time; they go to the Trash |
 | Duplicates | Identical files and near-identical photos; one copy always stays |
 | Applications | Uninstall with everything an app left behind, reset, leftovers, updates |
@@ -78,6 +78,26 @@ program that runs as you and starts that command, with the access to the disk yo
 What stays: a preview before a clean, an uninstall or emptying the Trash, a `confirm` for what
 cannot be taken back, the checkpoint below, a **Stop** button while an agent works, and the switch in Settings that
 turns it all off. [docs/mcp.md](docs/mcp.md) has the design.
+
+## With LD Manager
+
+[LD Manager](https://github.com/roeehrl/ldmanager) is the app for launch agents and daemons by
+the same maker. Sauber lists what starts on its own and can turn it off or remove it; LD
+Manager edits a job and says why one fails. With both installed, a job in Startup Items has
+**Open in LD Manager**, and LD Manager sends you to Sauber for the app a job belongs to or
+for what a removed app left behind. The two only open each other at the right place:
+
+```text
+sauber://startup?label=com.example.report
+sauber://applications?bundle=com.example.app
+```
+
+## The Mac App Store edition
+
+`EDITION=appstore scripts/build-app.sh` builds a sandboxed Sauber that follows Apple's rules
+for the Mac App Store: it asks for your home folder once, starts no other program, and has no
+helper tool, updater, Protection or maintenance tasks. [docs/app-store.md](docs/app-store.md)
+says what differs and what is left to do before it can be submitted.
 
 ## Safety
 

@@ -28,13 +28,13 @@ public struct Sidebar: View {
                             .padding(.init(top: 16, leading: 10, bottom: 6, trailing: 10))
                             .accessibilityAddTraits(.isHeader)
                     }
-                    ForEach(group.1, id: \.0) { section, icon in
+                    ForEach(group.1.filter { app.visibleSections.contains($0.0) }, id: \.0) { section, icon in
                         NavRow(section: section, icon: icon)
                     }
                 }
             }
             Spacer(minLength: 0)
-            UpdateSlot()
+            if app.edition.has(.updater) { UpdateSlot() }
             DiskMeter()
         }
         .padding(.horizontal, 8)
@@ -61,7 +61,7 @@ private struct NavRow: View {
         } label: {
             HStack(spacing: 0) {
                 SBIcon(icon, size: 17).foregroundStyle(on ? t.accentText : t.ink3).padding(.trailing, 10)
-                Text(section.title).font(.sb(13, .medium)).foregroundStyle(on ? t.ink : t.ink2).lineLimit(1).fixedSize().layoutPriority(1)
+                Text(app.title(of: section)).font(.sb(13, .medium)).foregroundStyle(on ? t.ink : t.ink2).lineLimit(1).fixedSize().layoutPriority(1)
                 Spacer(minLength: 6)
                 if app.phase != .ready, app.phase != .scanning, let badge = app.sidebarBadge(for: section) {
                     Text(badge).font(.sb(11.5)).foregroundStyle(on ? t.ink2 : t.ink3).tabular().lineLimit(1).fixedSize()
@@ -105,7 +105,7 @@ private struct UpdateSlot: View {
             .padding(.bottom, 8)
         case .ask:
             VStack(alignment: .leading, spacing: 8) {
-                Text("Check GitHub daily for new versions?").font(.sb(12)).foregroundStyle(t.ink2)
+                Text("Check daily for new versions?").font(.sb(12)).foregroundStyle(t.ink2)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
                     smallButton("Yes") { app.updates.answer(true) }

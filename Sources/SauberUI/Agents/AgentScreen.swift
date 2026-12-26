@@ -72,8 +72,11 @@ public enum AgentScreen: Hashable, Sendable {
         case .section(.duplicates):
             return [AgentParam("tab", .choice(["exact", "similar"]), "Identical files or similar photos."), row]
         case .section(.applications):
-            return [AgentParam("tab", .choice(ApplicationsModel.Tab.allCases.map(\.rawValue)), "Which list."), row, query]
-        case .section(.startup): return [row, query]
+            return [
+                AgentParam("tab", .choice(ApplicationsModel.Tab.allCases.map(\.rawValue)), "Which list."), row, query,
+                AgentParam("bundle", .text, "The app with this bundle ID, or what a removed one left behind."),
+            ]
+        case .section(.startup): return [row, query, AgentParam("label", .text, "The job with this launchd label.")]
         case .section(.developer), .section(.maintenance), .section(.protection): return [row]
         case .section(.diskMap): return [AgentParam("path", .text, "A folder of the map to go to.")]
         case .section(.overview), .settings: return []
@@ -169,9 +172,10 @@ struct AgentRoute: Equatable {
                     }
                 }
                 if query != nil || row != nil { model.search = query ?? "" }
+                if let bundle = params["bundle"], row == nil { model.show(bundle: bundle) }
             case .startup:
                 if query != nil || row != nil { app.startup.query = query ?? "" }
-                if let row { app.startup.selectedID = row }
+                if let row { app.startup.selectedID = row } else if let label = params["label"] { app.startup.show(label: label) }
             case .diskMap:
                 if let path = params["path"] { app.diskMap.show(path: path) }
             case .overview, .developer, .maintenance, .protection: break

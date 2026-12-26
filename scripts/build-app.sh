@@ -7,6 +7,9 @@
 #   VERSION                  the version to stamp into the app; default: the newest git tag
 #                            without its "v", or 0.0.0-dev when there is none
 #   CONFIG                   release (default) or debug
+#   EDITION                  direct (default), or appstore: the edition for the Mac App Store,
+#                            in dist/AppStore/Sauber.app. It is sandboxed and has no helper
+#                            tool, no command and no updater (App Review Guidelines, 2.4.5).
 #   SIGN_IDENTITY            a codesign identity; default "-" (ad hoc). An ad hoc build runs,
 #                            but macOS forgets its permissions on every rebuild and it cannot
 #                            have a helper tool.
@@ -24,7 +27,12 @@ VERSION="${VERSION:-0.0.0-dev}"
 BUILD_NUMBER="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
 BUNDLE_ID="io.github.roeehrl.sauber"
 HELPER_LABEL="io.github.roeehrl.sauber.helper"
-APP="dist/Sauber.app"
+EDITION="${EDITION:-direct}"
+case "$EDITION" in
+  direct) APP="dist/Sauber.app" ;;
+  appstore) APP="dist/AppStore/Sauber.app" ;;
+  *) echo "build-app: EDITION is direct or appstore, not $EDITION" >&2; exit 1 ;;
+esac
 
 say() { printf '==> %s\n' "$*"; }
 
@@ -34,13 +42,23 @@ BIN="$(swift build -c "$CONFIG" --show-bin-path)"
 
 say "Assembling $APP"
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/bin" "$APP/Contents/Library/LaunchDaemons"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/SauberApp" "$APP/Contents/MacOS/Sauber"
-cp "$BIN/SauberHelper" "$APP/Contents/MacOS/SauberHelper"
-cp "$BIN/sauber" "$APP/Contents/Resources/bin/sauber"
 cp packaging/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
-if [ -f "packaging/$HELPER_LABEL.plist" ]; then
-  cp "packaging/$HELPER_LABEL.plist" "$APP/Contents/Library/LaunchDaemons/$HELPER_LABEL.plist"
+EDITION_KEYS=""
+if [ "$EDITION" = appstore ]; then
+  # One program and nothing beside it: no root helper, no command, no launch daemon.
+  EDITION_KEYS="	<key>SauberEdition</key>
+	<string>appStore</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>"
+else
+  mkdir -p "$APP/Contents/Resources/bin" "$APP/Contents/Library/LaunchDaemons"
+  cp "$BIN/SauberHelper" "$APP/Contents/MacOS/SauberHelper"
+  cp "$BIN/sauber" "$APP/Contents/Resources/bin/sauber"
+  if [ -f "packaging/$HELPER_LABEL.plist" ]; then
+    cp "packaging/$HELPER_LABEL.plist" "$APP/Contents/Library/LaunchDaemons/$HELPER_LABEL.plist"
+  fi
 fi
 
 RELEASE_KEY=""
@@ -97,6 +115,7 @@ cat > "$APP/Contents/Info.plist" <<EOF
 	<false/>
 	<key>SauberReleasePublicKey</key>
 	<string>$RELEASE_KEY</string>
+$EDITION_KEYS
 </dict>
 </plist>
 EOF
@@ -108,9 +127,15 @@ if [ "$SIGN_IDENTITY" != "-" ]; then
   SIGN_FLAGS+=(--options runtime --timestamp)
 fi
 # Inside out: the command and the helper first, the app around them last.
-codesign "${SIGN_FLAGS[@]}" --identifier "$BUNDLE_ID.cli" "$APP/Contents/Resources/bin/sauber"
-codesign "${SIGN_FLAGS[@]}" --identifier "$HELPER_LABEL" "$APP/Contents/MacOS/SauberHelper"
-codesign "${SIGN_FLAGS[@]}" "$APP"
+if [ "$EDITION" = appstore ]; then
+  codesign "${SIGN_FLAGS[@]}" --entitlements packaging/AppStore.entitlements "$APP"
+  codesign -d --entitlements - "$APP" 2>/dev/null | grep -q "com.apple.security.app-sandbox" ||
+    { echo "build-app: the App Store edition is not sandboxed" >&2; exit 1; }
+else
+  codesign "${SIGN_FLAGS[@]}" --identifier "$BUNDLE_ID.cli" "$APP/Contents/Resources/bin/sauber"
+  codesign "${SIGN_FLAGS[@]}" --identifier "$HELPER_LABEL" "$APP/Contents/MacOS/SauberHelper"
+  codesign "${SIGN_FLAGS[@]}" "$APP"
+fi
 codesign --verify --deep --strict "$APP"
 
 say "Built $APP ($(du -sh "$APP" | cut -f1))"

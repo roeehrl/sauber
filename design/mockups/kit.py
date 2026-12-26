@@ -392,7 +392,7 @@ def update_slot(kind):
             )
         return (
             f'<div style="padding:0 10px 14px;display:flex;flex-direction:column;gap:8px">'
-            f'<div style="font-size:12px;line-height:1.4;color:{T["ink2"]}">Check GitHub daily for new versions?</div>'
+            f'<div style="font-size:12px;line-height:1.4;color:{T["ink2"]}">Check daily for new versions?</div>'
             f'<div style="display:flex;gap:6px">{small("Yes")}{small("No")}</div></div>'
         )
     return ""
