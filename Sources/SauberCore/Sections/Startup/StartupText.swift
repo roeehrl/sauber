@@ -113,7 +113,7 @@ public enum StartupText {
     /// A name out of a launchd label, for a job with no app to take a name from.
     ///
     ///     "local.backup-sync" → "backup-sync"
-    ///     "com.seatwatch.app" → "seatwatch"
+    ///     "com.fieldnotes.app" → "fieldnotes"
     ///     "io.github.someone.tool.serve" → "tool serve"
     public static func name(fromLabel label: String) -> String {
         var parts = label.split(separator: ".").map(String.init)
@@ -128,7 +128,7 @@ public enum StartupText {
         }
         while parts.count > 1, let last = parts.last, generic.contains(last.lowercased()) { parts.removeLast() }
         if parts.count == 1, generic.contains(parts[0].lowercased()) { return organisation }
-        // "oarbank.oarbankd" says the same thing twice.
+        // "harbor.harbord" says the same thing twice.
         var kept: [String] = []
         for (i, part) in parts.enumerated() {
             if i + 1 < parts.count, parts[i + 1].lowercased().hasPrefix(part.lowercased()) { continue }
@@ -138,7 +138,7 @@ public enum StartupText {
     }
 
     /// Two letters that stand in for an icon: the initials of the first two words, or the
-    /// first two letters of a single word. "Seat Planner Helper" → "Sp", "Stats" → "St",
+    /// first two letters of a single word. "Star Printer Helper" → "Sp", "Stats" → "St",
     /// "postgresql@17" → "po".
     public static func monogram(_ name: String) -> String {
         var words: [String] = []

@@ -35,9 +35,28 @@ import Testing
 
         let (other, direct) = try self.app(.direct)
         defer { other.remove() }
-        #expect(direct.visibleSections == SectionID.allCases)
+        #expect(direct.availableSections == SectionID.allCases)
         #expect(direct.visibleSettingsTabs == SettingsTab.allCases)
         #expect(direct.title(of: .maintenance) == "Maintenance" && direct.startup.canChange)
+    }
+
+    @Test func itsTextsPromiseOnlyWhatItCanDo() throws {
+        let (home, app) = try app()
+        defer { home.remove() }
+        #expect(!app.developerDetail.contains("Simulators"))
+        #expect(StartupReport.demo().items.allSatisfy { !app.startup.suggestsLDManager(for: $0) })
+
+        let (other, direct) = try self.app(.direct)
+        defer { other.remove() }
+        #expect(direct.developerDetail.contains("Simulators"))
+    }
+
+    @Test func noAgentIsLetInUntilThePersonSaysSo() throws {
+        let (home, app) = try app(.direct)
+        defer { home.remove() }
+        #expect(!app.settings.value.agentsEnabled)
+        app.agents.matchSettings()
+        #expect(!app.agents.isListening)
     }
 
     @Test func itListensForNoAgentsAndFollowsNoLinkToWhatItLacks() throws {

@@ -1,9 +1,32 @@
 # Sauber: how the code is laid out
 
 Sauber is a native Mac app (Swift 6, SwiftUI, macOS 27). This page is the working agreement
-for anyone adding to it. The product plan is in [plan.md](plan.md); the approved mockups are
-in `design/mockups/screens/*.png`, and the code that generated them (the most exact
-description of each screen: every string, size and colour) is in `design/mockups/*.py`.
+for anyone adding to it.
+
+Sauber is for everyone with a Mac, not only for people who build software. Write for a reader
+who does not know what a cache is, and keep what only developers have (`Sections/Developer`)
+out of sight until a scan has found some of it.
+
+## How it looks
+
+- One tile is one gigabyte. The tiles show the whole disk in four states: keep, worth a look,
+  safe to clear, free. The Disk Map, the bar in the sidebar and the menu bar use the same four.
+- One sentence with the number at the top of a screen, one main button at the bottom right.
+- One accent colour, mint. Amber means "look at this", coral is for what removes something.
+  State is shown by how a tile is filled, not by colour alone.
+- Almost no motion: one sweep over the tiles during a scan, none with Reduce Motion.
+- An update is a quiet line in the sidebar and the menu bar, never a dialog.
+
+## Choices worth knowing
+
+- macOS gives no way to ask for Full Disk Access or to read whether it was given. Sauber tries
+  the folders it needs before a scan, and each section says what it could not read.
+- Apps cannot read other apps' permissions, so there is no screen for them.
+- Left out because they do nothing any more or do harm: periodic scripts, rebuilding the font
+  cache or Launch Services, "freeing up" memory, tricks with purgeable space.
+- If the release key is lost, installed copies refuse every later release and have to be
+  installed again by hand, so it needs a backup. A leaked key alone cannot push an update: the
+  signature of the same Apple team and Gatekeeper are checked too.
 
 ## Targets
 
@@ -87,16 +110,15 @@ section is finished by replacing the placeholders in its own folders.
 1. **`Sources/SauberCore/Sections/<Name>/`**: a `<Name>Report` (`Sendable`, `Codable`,
    conforming to `SectionReport`) and a `<Name>Scanner` with
    `init(context: AppContext)` and `func scan(progress: @escaping @Sendable (String) -> Void) async -> <Name>Report`.
-   The scanner only reads. `static func demo() -> <Name>Report` returns exactly the data in
-   the mockup, so the app in demo mode and the screenshot look like the mockup.
+   The scanner only reads. `static func demo() -> <Name>Report` returns the sample data of
+   the made-up Mac below, so the demo and the pictures agree with each other.
 2. **`Sources/SauberUI/Screens/<Name>/<Name>Model.swift`**: an `@Observable final class`
    conforming to `SectionModel` (or `CleaningSectionModel`). It owns the report, the user's
    selection and the section's actions. `scan()` sets `phase = .scanning("what it is looking at")`
    as it goes and `.ready` at the end. `loadDemo()` loads `Report.demo()` synchronously.
    When `context.isDemo` is true, actions change the model only and never touch the disk.
 3. **`Sources/SauberUI/Screens/<Name>/<Name>Screen.swift`**: the screen, built from the
-   components, matching `design/mockups/screens/<Name>.png`. Keep the type name: the main
-   window refers to it.
+   components. Keep the type name: the main window refers to it.
 4. **`Tests/SauberCoreTests/<Name>/`**: tests with Swift Testing (`import Testing`). They
    build a folder of fixtures in a temporary directory, point `AppContext.fixture(home:)` at
    it, and check what the scanner finds and what a clean removes.
@@ -124,12 +146,22 @@ swift build
 .build/debug/SauberApp --snapshot snapshots Developer   # writes snapshots/Developer.png
 ```
 
-The names are the mockups' names: Main, Ready, Scanning, Done, SystemJunk, Developer,
-LargeFiles, Duplicates, Applications, Startup, Maintenance, DiskMap, Protection, Onboarding,
-Light, MenuBar, Settings, Updates, UpdateInstalling, UpdateDone. Compare the PNG with
-`design/mockups/screens/<Name>.png`. The snapshot is twice the mockup's pixel size.
+The names are Main, Ready, Scanning, Done, SystemJunk, Developer, LargeFiles, Duplicates,
+Applications, Startup, Maintenance, DiskMap, Protection, Onboarding, Light, MenuBar, Settings,
+Agents, Updates, UpdateInstalling and UpdateDone. A window is drawn at 1280 × 820 points,
+twice that in pixels. `SAUBER_EDITION=appStore` draws the App Store edition's.
 
-`.build/debug/SauberApp --demo` opens the app on the same sample data.
+`.build/debug/SauberApp --demo` opens the app on the same sample data, and
+`--demo --developer` on a Mac with development tools.
+
+### The made-up Mac
+
+The sample data is one ordinary Mac: a 494.4 GB disk with 41.2 GB free, 28.4 GB safe to clear
+and 24.6 GB worth a look. It has films, photos, downloads and apps, and nothing of a
+developer's. The Developer picture and `--developer` are a second Mac, with a bigger disk and
+development tools.
+Names of apps, companies and files are invented, apart from the browsers and Apple's own apps.
+Keep it that way: nothing in it may come from a real person's Mac.
 
 ## Writing style in the app
 

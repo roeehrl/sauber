@@ -136,7 +136,7 @@ public struct MaintenanceRunner: Sendable {
     /// What a good run says, for the demo.
     public static func sample(_ id: MaintenanceTaskID) -> MaintenanceOutcome {
         switch id {
-        case .thinSnapshots: MaintenanceOutcome(ok: true, result: "21.5 GB returned", bytes: 21_500_000_000)
+        case .thinSnapshots: MaintenanceOutcome(ok: true, result: "6.2 GB returned", bytes: 6_200_000_000)
         case .flushDNS: MaintenanceOutcome(ok: true, result: "Flushed")
         case .reindexSpotlight: MaintenanceOutcome(ok: true, result: "Rebuilding started")
         case .resetPermissions: MaintenanceOutcome(ok: true, result: "Reset")

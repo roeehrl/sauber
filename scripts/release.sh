@@ -9,7 +9,7 @@
 # 2. builds Sauber.app from the tag with scripts/build-app.sh, signed with the Developer ID
 #    identity (hardened runtime), with the release key's public half built in;
 # 3. notarizes the app with notarytool and staples the ticket to it;
-# 4. makes Sauber-<version>.dmg, signs, notarizes and staples it too;
+# 4. makes Sauber-<version>.dmg with a window that shows what to do (dmgbuild), signs, notarizes and staples it too;
 # 5. writes checksums.txt, signs it with the release key (checksums.txt.sig);
 # 6. uploads the three files to a draft GitHub release. Publishing stays a separate,
 #    manual step.
@@ -30,6 +30,7 @@
 #   NOTES_FILE               the release notes, as a short list ("- ..." lines). The app
 #                            shows them under "What's new". Without it the draft gets
 #                            GitHub's generated notes, to be edited before publishing.
+#   DMGBUILD                 default: dmgbuild on the PATH, else ~/tools/dmgbuild-venv
 #   DRY_RUN=1                build, sign and check everything, but skip notarization and
 #                            upload nothing
 set -euo pipefail
@@ -43,6 +44,7 @@ TEAM="${TEAM:-J9WSQUD2PU}"
 NOTARY_PROFILE="${NOTARY_PROFILE:-sauber-notary}"
 NOTES_FILE="${NOTES_FILE:-}"
 DRY_RUN="${DRY_RUN:-}"
+DMGBUILD="${DMGBUILD:-$(command -v dmgbuild || echo "$HOME/tools/dmgbuild-venv/bin/dmgbuild")}"
 BUNDLE_ID="io.github.roeehrl.sauber"
 APP="$ROOT/dist/Sauber.app"
 DMG_NAME="Sauber-$VERSION.dmg"
@@ -54,9 +56,10 @@ die() { printf 'release: %s\n' "$*" >&2; exit 1; }
 
 [ "$(uname -s)" = Darwin ] || die "run this on the maintainer's Mac"
 [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || die "$TAG is not a version tag like v1.5.0"
-for c in git swift openssl xcrun codesign security shasum ditto hdiutil spctl plutil; do
+for c in git swift swiftc openssl xcrun codesign security shasum ditto hdiutil spctl plutil; do
   command -v "$c" >/dev/null || die "$c is required"
 done
+[ -x "$DMGBUILD" ] || die "dmgbuild is required: python3 -m venv ~/tools/dmgbuild-venv && ~/tools/dmgbuild-venv/bin/pip install dmgbuild"
 [ -n "$DRY_RUN" ] || command -v gh >/dev/null || die "gh (the GitHub command-line tool) is required to upload"
 [ -x "$ROOT/scripts/build-app.sh" ] || die "scripts/build-app.sh is missing"
 [ -r "$KEY" ] || die "release key not found at $KEY; create it once with scripts/make-release-key.sh"
@@ -161,16 +164,12 @@ fi
 # ---------------------------------------------------------------- the disk image
 
 say "Making $DMG_NAME"
-STAGE="$WORK/dmg/Sauber"
-mkdir -p "$STAGE"
-ditto "$APP" "$STAGE/Sauber.app"
-ln -s /Applications "$STAGE/Applications"
 DMG="$OUT/$DMG_NAME"
-# macOS 27 deprecates hdiutil create for diskutil image create.
-if ! diskutil image create from --format UDZO --volumeName Sauber "$STAGE" "$DMG" >/dev/null 2>&1; then
-  rm -f "$DMG"
-  hdiutil create -quiet -volname Sauber -srcfolder "$STAGE" -ov -format UDZO "$DMG"
-fi
+# dmgbuild lays out the window (packaging/dmg/settings.py) without opening Finder.
+mkdir -p "$WORK/dmg"
+swiftc -O packaging/dmg/DMGBackground.swift -o "$WORK/dmg/DMGBackground"
+"$WORK/dmg/DMGBackground" "$WORK/dmg"
+"$DMGBUILD" -s packaging/dmg/settings.py -D app="$APP" -D background="$WORK/dmg/background.png" Sauber "$DMG" >/dev/null
 codesign --force --timestamp --sign "$SIGN_IDENTITY" "$DMG"
 notarize "$DMG"
 if [ -z "$DRY_RUN" ]; then

@@ -200,7 +200,7 @@ import Testing
     }
 
     @Test func theDemoKeepsItsFigures() async throws {
-        let model = DeveloperModel(context: .demo())
+        let model = DeveloperModel(context: .demo(developer: true))
         await model.scan()
         #expect(ByteFormat.string(model.selectedBytes) == "164.7 GB")
         let containers = try #require(model.report?.group(.containers))

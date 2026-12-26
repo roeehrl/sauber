@@ -32,9 +32,11 @@ extension AppModel {
 
     /// What a clean does with what it removes, as Settings has it.
     var cleanConsequence: String {
-        settings.value.cacheRemoval == .trash
-            ? "Caches, build folders and your own files all go to the Trash. The space is free once you empty it."
-            : "Caches and build folders are deleted. Your own files go to the Trash."
+        let builds = developer.groups.first { $0.id == .buildFolders }?.rows
+            .contains { developer.selection(of: $0) != .nothing } ?? false
+        return settings.value.cacheRemoval == .trash
+            ? "Caches\(builds ? ", build folders" : "") and your own files all go to the Trash. The space is free once you empty it."
+            : "Caches\(builds ? " and build folders" : "") are deleted. Your own files go to the Trash."
     }
 
     /// The question asked before rows that hold data are removed.

@@ -425,10 +425,10 @@ import Testing
     // MARK: - The demo
 
     @Test func theDemoNeverReadsTheDisk() async {
-        let context = AppContext.demo()
+        let context = AppContext.demo(developer: true)
         let scanner = DiskMapScanner(context: context)
         let report = await scanner.scan()
-        #expect(report == DiskMapReport.demo())
+        #expect(report == DiskMapReport.demo(developer: true))
         // A folder of the sample tree is answered from the sample tree.
         let library = await scanner.tree(of: context.env.home.appendingPathComponent("Library"))
         #expect(ByteFormat.string(library.bytes) == "148.9 GB")

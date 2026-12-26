@@ -50,7 +50,7 @@ import Testing
         #expect(out.all == ["Sauber 1.5.0 is the latest release (you have 1.5.0)."])
     }
 
-    @Test func jsonHasTheSameFieldsAsHopsesh() async throws {
+    @Test func jsonHasTheAgreedFields() async throws {
         #expect(await run(["--json"]) == 0)
         let text = try #require(out.all.first)
         let object = try #require(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])

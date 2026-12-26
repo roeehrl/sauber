@@ -235,31 +235,32 @@ import Testing
         #expect(FilePhrases.ageCounted(days: 365) == "1 year")
     }
 
-    // MARK: - The mockup's data
+    // MARK: - The sample data
 
-    @Test func demoIsTheMockup() async {
+    @Test func theSampleDataAddsUp() async {
         let report = LargeFilesReport.demo()
 
-        #expect(report.totals == SectionTotals(foundBytes: 22_400_000_000, safeBytes: 0, reviewBytes: 22_400_000_000, items: 41))
-        #expect(report.headline == "41 files over 1 GB, unopened for a year or more")
+        #expect(report.totals == SectionTotals(foundBytes: 24_600_000_000, safeBytes: 0, reviewBytes: 24_600_000_000, items: 11))
+        #expect(report.headline == "11 files over 1 GB, unopened for a year or more")
+        #expect(report.files.reduce(0) { $0 + $1.bytes } == report.totals.foundBytes)
         #expect(report.files.count == 11)
-        #expect(report.files.map(\.name).prefix(3) == ["ubuntu-26.04-desktop-arm64.iso", "Screen Recording 2025-02-11.mov", "archive-2024-11.tar.gz"])
+        #expect(report.files.map(\.name).prefix(3) == ["Summer trip 2023.mov", "Old Mac backup.dmg", "Screen Recording 2025-02-11.mov"])
         #expect(report.files.map(\.kindTitle) == [
-            "Disk image", "Video", "Archive", "Archive", "Video", "Database dump", "Archive", "Disk image", "Video",
-            "Archive", "Disk image",
+            "Video", "Disk image", "Video", "Video", "Disk image", "Archive", "Archive", "Video", "Disk image",
+            "Archive", "Video",
         ])
         #expect(report.files.map { ByteFormat.string($0.bytes) } == [
-            "5.9 GB", "4.2 GB", "3.1 GB", "2.8 GB", "1.9 GB", "1.6 GB", "1.4 GB", "1.2 GB", "1.1 GB", "1.0 GB", "1.0 GB",
+            "5.2 GB", "4.1 GB", "3.3 GB", "2.6 GB", "1.9 GB", "1.8 GB", "1.4 GB", "1.2 GB", "1.1 GB", "1.0 GB", "1.0 GB",
         ])
-        let first = report.files[0]
+        let first = report.files[4]
         #expect(first.folder == "~/Downloads")
-        #expect(first.downloadedFrom == "releases.ubuntu.com")
+        #expect(first.downloadedFrom == "downloads.pixelbarn.example")
         #expect(first.read == "An installer image you used once. It can be downloaded again, so this is one of the easier calls.")
 
-        // The three rows the mockup shows ticked come to 12.9 GB.
+        // The three rows the picture shows ticked.
         let ticked = report.files.filter { LargeFilesReport.demoTicked.contains($0.id) }
         #expect(ticked.count == 3)
-        #expect(ByteFormat.string(ticked.reduce(0) { $0 + $1.bytes }) == "12.9 GB")
+        #expect(ByteFormat.string(ticked.reduce(0) { $0 + $1.bytes }) == "6.3 GB")
 
         // In the demo the scanner hands this out without looking at the disk.
         let scanned = await LargeFilesScanner(context: .demo()).scan()

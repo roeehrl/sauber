@@ -184,8 +184,7 @@ public struct LargeFilesReport: SectionReport {
 
     // MARK: - Sample data
 
-    /// The data in the mockup. It lists the eleven largest of 41 files; the totals are the
-    /// mockup's own figures for all 41.
+    /// Eleven files of an ordinary Mac, 24.6 GB together.
     public static func demo() -> LargeFilesReport {
         let home = "/Users/you"
         func day(_ y: Int, _ m: Int, _ d: Int, hour: Int = 12) -> Date {
@@ -202,31 +201,31 @@ public struct LargeFilesReport: SectionReport {
                 lastOpened: opened, downloadedFrom: from)
         }
         let files = [
-            file("ubuntu-26.04-desktop-arm64.iso", "~/Downloads", opened: day(2025, 3, 3, hour: 15), created: day(2025, 3, 3),
-                 gb: 5.9, from: "releases.ubuntu.com"),
-            file("Screen Recording 2025-02-11.mov", "~/Movies", opened: day(2025, 2, 11, hour: 17), created: day(2025, 2, 11), gb: 4.2),
-            file("archive-2024-11.tar.gz", "~/Documents/Archive", opened: day(2024, 12, 2), created: day(2024, 11, 30), gb: 3.1),
-            file("Xcode_26.1.xip", "~/Downloads", opened: day(2025, 11, 19, hour: 16), created: day(2025, 11, 19), gb: 2.8,
-                 from: "download.developer.apple.com"),
-            file("render-final-v3.mp4", "~/Movies/Exports", opened: day(2025, 1, 8), created: day(2025, 1, 6), gb: 1.9),
-            file("db-dump-2025-01.sql", "~/Documents/Backups", opened: day(2025, 1, 30), created: day(2025, 1, 30, hour: 9), gb: 1.6),
-            file("field-photos-raw.zip", "~/Documents", opened: day(2025, 6, 14), created: day(2025, 6, 12), gb: 1.4),
-            file("sample-library.dmg", "~/Downloads", opened: day(2025, 8, 22), created: day(2025, 8, 21), gb: 1.2,
-                 from: "downloads.native-instruments.com"),
-            file("keynote-recording.mov", "~/Movies", opened: day(2025, 9, 5), created: day(2025, 9, 4), gb: 1.1),
-            file("customer-interviews.zip", "~/Documents", opened: day(2025, 10, 17), created: day(2025, 10, 15), gb: 1.0),
-            file("old-vm-snapshot.qcow2", "~/Documents/VMs", opened: day(2025, 12, 1), created: day(2025, 6, 2), gb: 1.0),
+            file("Summer trip 2023.mov", "~/Movies", opened: day(2024, 1, 14, hour: 17), created: day(2023, 8, 27), gb: 5.2),
+            file("Old Mac backup.dmg", "~/Documents", opened: day(2024, 3, 3, hour: 15), created: day(2022, 11, 30), gb: 4.1),
+            file("Screen Recording 2025-02-11.mov", "~/Movies", opened: day(2025, 2, 11, hour: 17), created: day(2025, 2, 11), gb: 3.3),
+            file("Wedding video, full length.mp4", "~/Movies", opened: day(2025, 6, 14), created: day(2024, 9, 12), gb: 2.6),
+            file("Pixelbarn 3 Installer.dmg", "~/Downloads", opened: day(2025, 8, 22), created: day(2025, 8, 21), gb: 1.9,
+                 from: "downloads.pixelbarn.example"),
+            file("Photos from old phone.zip", "~/Documents", opened: day(2025, 1, 30), created: day(2025, 1, 30, hour: 9), gb: 1.8),
+            file("Family videos.zip", "~/Downloads", opened: day(2025, 10, 17), created: day(2025, 10, 15), gb: 1.4,
+                 from: "share.cloudkeep.example"),
+            file("School play.mov", "~/Movies", opened: day(2025, 9, 5), created: day(2025, 6, 20), gb: 1.2),
+            file("Orchard Quest Setup.dmg", "~/Downloads", opened: day(2025, 11, 19, hour: 16), created: day(2025, 11, 19), gb: 1.1,
+                 from: "mosswood.example"),
+            file("Choir recordings.zip", "~/Documents", opened: day(2025, 3, 8), created: day(2025, 3, 6), gb: 1.0),
+            file("Garden time-lapse.mov", "~/Movies", opened: day(2025, 12, 1), created: day(2025, 5, 2), gb: 1.0),
         ]
         return LargeFilesReport(
-            totals: SectionTotals(foundBytes: 22_400_000_000, safeBytes: 0, reviewBytes: 22_400_000_000, items: 41),
-            headline: headline(items: 41, minimumBytes: 1_000_000_000, minimumDays: 365),
+            totals: SectionTotals(foundBytes: 24_600_000_000, safeBytes: 0, reviewBytes: 24_600_000_000, items: files.count),
+            headline: headline(items: files.count, minimumBytes: 1_000_000_000, minimumDays: 365),
             files: files, minimumBytes: 1_000_000_000, minimumDays: 365)
     }
 
-    /// The three rows the mockup shows ticked: 5.9, 4.2 and 2.8 GB, 12.9 GB together.
+    /// The three rows the picture shows ticked: 1.9, 3.3 and 1.1 GB, 6.3 GB together.
     public static let demoTicked: Set<String> = [
-        "/Users/you/Downloads/ubuntu-26.04-desktop-arm64.iso",
+        "/Users/you/Downloads/Pixelbarn 3 Installer.dmg",
         "/Users/you/Movies/Screen Recording 2025-02-11.mov",
-        "/Users/you/Downloads/Xcode_26.1.xip",
+        "/Users/you/Downloads/Orchard Quest Setup.dmg",
     ]
 }

@@ -34,7 +34,7 @@ import Testing
         #expect(!args.contains { $0.hasPrefix("--remove") || $0.hasPrefix("--move") || $0.hasPrefix("--copy") })
     }
 
-    @Test func describesTheLastRunAsTheMockupDoes() throws {
+    @Test func describesTheLastRun() throws {
         let cal = Calendar.current
         let now = try #require(cal.date(from: DateComponents(year: 2026, month: 12, day: 25, hour: 10)))
         let finished = try #require(cal.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 9)))

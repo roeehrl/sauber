@@ -206,8 +206,8 @@ public struct MaintenanceReport: SectionReport {
         activity = Array(activity.prefix(Self.activityLimit))
     }
 
-    /// The data in the mockup.
-    public static func demo() -> MaintenanceReport {
+    /// The sample data. `safeBytes` is what the last scan found safe to clear.
+    public static func demo(safeBytes: Int64 = SystemJunkReport.demo().totals.safeBytes) -> MaintenanceReport {
         let now = Date()
         let day: TimeInterval = 86_400
         let snapshots = LocalSnapshots(
@@ -216,7 +216,7 @@ public struct MaintenanceReport: SectionReport {
                 "com.apple.TimeMachine.2026-12-25-071448.local",
                 "com.apple.TimeMachine.2026-12-25-081511.local",
             ],
-            bytes: 21_500_000_000, isEstimate: false)
+            bytes: 6_200_000_000, isEstimate: false)
         let runs: [MaintenanceTaskID: MaintenanceRun] = [
             .reindexSpotlight: MaintenanceRun(date: now.addingTimeInterval(-125 * day), result: "Rebuilding started", ok: true),
             .verifyDisk: MaintenanceRun(date: now.addingTimeInterval(-62 * day), result: "No errors", ok: true),
@@ -230,9 +230,9 @@ public struct MaintenanceReport: SectionReport {
             },
             snapshots: snapshots,
             activity: [
-                MaintenanceActivity(date: today, when: "Today, 09:41", what: "Scan", result: "183.3 GB safe to clear"),
+                MaintenanceActivity(date: today, when: "Today, 09:41", what: "Scan", result: "\(ByteFormat.string(safeBytes)) safe to clear"),
                 MaintenanceActivity(
-                    date: now.addingTimeInterval(-7 * day), when: "18 Dec", what: "Clean", result: "41.6 GB cleared, 388 items"),
+                    date: now.addingTimeInterval(-7 * day), when: "18 Dec", what: "Clean", result: "12.3 GB cleared, 388 items"),
                 MaintenanceActivity(
                     date: now.addingTimeInterval(-62 * day), when: "24 Oct", what: "Verify startup disk", result: "No errors"),
             ],

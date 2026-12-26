@@ -85,14 +85,14 @@ import Testing
         let helper = FakeHelper()
         let launchd = FakeLaunchd()
         let daemon = StartupItem(
-            id: "launchDaemon:com.northfield.seatplanner.helper", label: "com.northfield.seatplanner.helper",
-            name: "Seat Planner Helper", vendor: "Northfield Software", kind: .launchDaemon, source: .daemons,
-            path: fx.daemons.appendingPathComponent("com.northfield.seatplanner.helper.plist").path,
+            id: "launchDaemon:com.northfield.starprinter.helper", label: "com.northfield.starprinter.helper",
+            name: "Star Printer Helper", vendor: "Northfield Software", kind: .launchDaemon, source: .daemons,
+            path: fx.daemons.appendingPathComponent("com.northfield.starprinter.helper.plist").path,
             signing: .developer(name: "Northfield Software", team: nil), control: .helper)
         let manager = StartupManager(context: fx.context(helper: helper), system: fx.system(launchd))
 
         #expect(await manager.setEnabled(daemon, false) == .changed(isOn: false, note: nil))
-        #expect(await helper.tasks == [.setSystemDaemon(label: "com.northfield.seatplanner.helper", enabled: false)])
+        #expect(await helper.tasks == [.setSystemDaemon(label: "com.northfield.starprinter.helper", enabled: false)])
         // launchctl is never used for a daemon: it would need root.
         #expect(await launchd.calls.isEmpty)
 

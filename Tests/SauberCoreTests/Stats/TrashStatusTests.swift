@@ -51,7 +51,7 @@ import Testing
         #expect(await TrashStatus.read(fx.context.env) == nil)
     }
 
-    @Test func theDemoIsTheMockupAndReadsNothing() async {
+    @Test func theDemoReadsNothing() async {
         let now = date(2026, 12, 25)
         let status = await TrashStatus.read(SystemEnvironment(
             home: URL(fileURLWithPath: "/nonexistent/home"), isDemo: true, now: { now }))

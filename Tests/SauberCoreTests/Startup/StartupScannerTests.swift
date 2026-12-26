@@ -10,7 +10,7 @@ import Testing
     /// Which fixture files count as signed, by the end of their path.
     private static let signed: [String: StartupSigning] = [
         "MacOS/GoogleUpdater": google,
-        "PrivilegedHelperTools/com.northfield.seatplanner.helper": northfield,
+        "PrivilegedHelperTools/com.northfield.starprinter.helper": northfield,
         "LoginItems/LaunchAtLogin.app": stats,
         "Applications/WhatsApp.app": .developer(name: "WhatsApp Inc.", team: "57T9237FN3"),
         "MyHost.app/Contents/MacOS/MyHost": .developer(name: "Example Ltd", team: "EXAMPLE123"),
@@ -54,10 +54,10 @@ import Testing
         // /Library/LaunchAgents and /Library/LaunchDaemons
         try fx.file("/usr/local/bin/shared-agent", "binary")
         try fx.plist(in: fx.sharedAgents, "com.vendor.shared", ["Program": "/usr/local/bin/shared-agent", "RunAtLoad": true])
-        try fx.file("/Library/PrivilegedHelperTools/com.northfield.seatplanner.helper", "binary")
-        try fx.plist(in: fx.daemons, "com.northfield.seatplanner.helper", [
-            "Program": "/Library/PrivilegedHelperTools/com.northfield.seatplanner.helper",
-            "MachServices": ["com.northfield.seatplanner.helper": true],
+        try fx.file("/Library/PrivilegedHelperTools/com.northfield.starprinter.helper", "binary")
+        try fx.plist(in: fx.daemons, "com.northfield.starprinter.helper", [
+            "Program": "/Library/PrivilegedHelperTools/com.northfield.starprinter.helper",
+            "MachServices": ["com.northfield.starprinter.helper": true],
         ])
 
         // Apps: one with a login helper, one that is itself a login item, one with a
@@ -88,7 +88,7 @@ import Testing
                 "local.backup-sync": (0, 0), "homebrew.mxcl.postgresql@17": (4242, nil),
                 "dev.example.host.service": (5151, nil), "com.example.gone": (0, 78),
             ],
-            systemJobs: ["com.northfield.seatplanner.helper": (0, 0)],
+            systemJobs: ["com.northfield.starprinter.helper": (0, 0)],
             guiDisabled: ["com.example.overridden": false, "com.example.launchd-off": true])
     }
 
@@ -112,7 +112,7 @@ import Testing
         #expect(Set(report.backgroundItems.map(\.label)) == [
             "local.backup-sync", "com.google.GoogleUpdater.wake", "homebrew.mxcl.postgresql@17", "com.example.gone",
             "com.apple.softwareupdate.helper", "com.example.off", "com.example.overridden", "com.example.launchd-off",
-            AppInfo.scheduleLabel, "com.vendor.shared", "com.northfield.seatplanner.helper", "dev.example.host.service",
+            AppInfo.scheduleLabel, "com.vendor.shared", "com.northfield.starprinter.helper", "dev.example.host.service",
         ])
         #expect(report.totals.items == 14)
         #expect(report.headline == "14 items run without asking")
@@ -159,15 +159,15 @@ import Testing
         #expect(brew.isRunning)
         #expect(brew.lastExit == nil)
 
-        let daemon = try #require(report.item("launchDaemon:com.northfield.seatplanner.helper"))
-        #expect(daemon.name == "Seat Planner Helper")
+        let daemon = try #require(report.item("launchDaemon:com.northfield.starprinter.helper"))
+        #expect(daemon.name == "Star Printer Helper")
         #expect(daemon.vendor == "Northfield Software")
         #expect(daemon.kind == .launchDaemon)
         #expect(daemon.signing == Self.northfield)
         #expect(daemon.control == .helper)
         #expect(!daemon.canRemove)
         #expect(daemon.when == "When another program asks for it")
-        #expect(daemon.displayPath == "/Library/LaunchDaemons/com.northfield.seatplanner.helper.plist")
+        #expect(daemon.displayPath == "/Library/LaunchDaemons/com.northfield.starprinter.helper.plist")
 
         let shared = try #require(report.item("launchAgent:com.vendor.shared"))
         #expect(shared.source == .sharedAgents)
@@ -464,8 +464,8 @@ import Testing
         let updater = try #require(report.item("launchAgent:com.google.GoogleUpdater.wake"))
         #expect(updater.isOn)
         #expect(updater.control == .launchctl)
-        let daemon = try #require(report.item("launchDaemon:com.northfield.seatplanner.helper"))
-        #expect(daemon.name == "seatplanner")
+        let daemon = try #require(report.item("launchDaemon:com.northfield.starprinter.helper"))
+        #expect(daemon.name == "starprinter")
     }
 
     @Test func aHelperThatCannotReadTheRecordCountsAsNoHelper() async throws {
@@ -584,41 +584,28 @@ import Testing
 
     // MARK: - The demo
 
-    @Test func theDemoIsTheMockup() {
+    @Test func theSampleDataAddsUp() {
         let demo = StartupReport.demo()
-        #expect(demo.totals.items == 14)
-        #expect(demo.headline == "14 items run without asking")
+        #expect(demo.totals.items == 11)
+        #expect(demo.headline == "11 items run without asking")
         #expect(demo.attention == Attention("2 new", tone: .amber))
-        #expect(demo.figure == "14 items")
-        #expect(demo.summary == "start on their own. 4 open at login, 10 run in the background, and 2 are new since the last scan.")
+        #expect(demo.figure == "11 items")
+        #expect(demo.summary == "start on their own. 4 open at login, 7 run in the background, and 2 are new since the last scan.")
 
-        #expect(demo.loginItems.map(\.name) == ["Stats", "Tailscale", "ChatGPT", "WhatsApp"])
-        #expect(demo.loginItems.map(\.vendor) == ["Serhiy Mytrovtsiy", "Tailscale Inc.", "OpenAI", "WhatsApp Inc."])
+        #expect(demo.loginItems.map(\.name) == ["Cloudkeep", "Parley", "Lumen Music", "Roundtable"])
         #expect(demo.loginItems.map(\.isOn) == [true, true, true, false])
-        #expect(demo.loginItems.map(\.monogram) == ["St", "Ts", "Cg", "Wa"])
-        #expect(demo.loginItems.map { StartupText.added($0.added, now: demo.scannedAt) } == ["Mar 2025", "Nov 2024", "Jun 2025", "Jan 2025"])
-
-        let shown = Array(demo.backgroundItems.prefix(6))
-        #expect(demo.backgroundItems.count == 10)
-        #expect(shown.map(\.name) == ["backup-sync", "Seat Planner Helper", "Google Updater", "postgresql@17", "Colima (default)", "GitHub Actions runner"])
-        #expect(shown.map(\.vendor) == ["Unsigned shell script", "Northfield Software", "Google LLC", "Homebrew service", "Homebrew service", "GitHub"])
-        #expect(shown.map(\.kind.title) == ["Launch agent", "Launch daemon", "Launch agent", "Launch agent", "Launch agent", "Launch agent"])
-        #expect(shown.map { StartupText.added($0.added, now: demo.scannedAt) } == ["12 Dec", "20 Dec", "Feb 2025", "May 2025", "Aug 2025", "Sep 2025"])
-        #expect(shown.map(\.isNew) == [true, true, false, false, false, false])
-        #expect(shown.map(\.monogram) == ["bs", "Sp", "Gu", "Pg", "Co", "Ar"])
-        #expect(shown.map(\.tone) == [3, 2, 1, 0, 1, 2])
+        #expect(demo.backgroundItems.count == 7)
+        #expect(demo.items.filter(\.isNew).map(\.name) == ["Free Video Converter", "Pixelbarn Helper"])
 
         let selected = demo.backgroundItems[0]
-        #expect(selected.displayPath == "~/Library/LaunchAgents/local.backup-sync.plist")
-        #expect(selected.runs == "/bin/zsh ~/bin/backup-sync.sh")
-        #expect(selected.when == "Every 30 minutes")
+        #expect(selected.displayPath == "~/Library/LaunchAgents/com.freevideoconverter.update.plist")
+        #expect(selected.runs == "/bin/zsh ~/Library/FreeVideoConverter/update.sh")
         #expect(StartupText.addedInFull(selected.added) == "12 Dec 2026")
         #expect(selected.signing.signedBy == "No one")
         #expect(selected.signing.word == "unsigned")
         #expect(StartupText.lastExit(selected, now: demo.scannedAt) == "0, 14 minutes ago")
-        #expect(selected.read == "A script on a timer, added two weeks ago. Unsigned is normal for something you wrote yourself. If you do not recognise it, turn it off and look at the script before removing it.")
         #expect(selected.canRemove)
-        #expect(Set(demo.items.map(\.id)).count == 14)
+        #expect(Set(demo.items.map(\.id)).count == 11)
     }
 
     @Test func theDemoNeverLooksAtTheDisk() async throws {
@@ -632,8 +619,8 @@ import Testing
             settings: SettingsStore(file: nil), log: ActivityLog(directory: nil), journal: TrashJournal(file: nil), helper: helper)
 
         let report = await StartupScanner(context: context, system: fx.system(launchd)).scan()
-        #expect(report.totals.items == 14)
-        #expect(report.backgroundItems.first?.label == "local.backup-sync")
+        #expect(report.totals.items == 11)
+        #expect(report.backgroundItems.first?.label == "com.freevideoconverter.update")
         #expect(await launchd.calls.isEmpty)
         #expect(await helper.tasks.isEmpty)
         #expect(!FSScan.exists(StartupMemory.file(in: context.paths)))

@@ -289,13 +289,12 @@ public final class DiskMapModel: SectionModel {
         work?.cancel()
         stopListingDeeper()
         generation += 1
-        let demo = DiskMapReport.demo()
+        let demo = DiskMapReport.demo(developer: context.env.isDeveloperDemo)
         report = demo
         tree = demo.root
         scope = .home
         trail = []
-        // The mockup shows Developer in Library selected.
-        selection = DiskMapReport.demoSelection
+        selection = DiskMapReport.demoSelection(developer: context.env.isDeveloperDemo)
         progress = nil
         phase = .ready
     }

@@ -3,10 +3,19 @@ import Testing
 
 @Suite struct TileLayoutTests {
     @Test func tilesAddUpToTheDisk() {
-        // The disk in the mockups: keep, worth a look, safe to clear, free.
+        // Keep, worth a look, safe to clear, free.
         let counts = TileLayout.tiles(for: [491.1, 125.5, 183.3, 194.8], total: 995)
         #expect(counts == [491, 126, 183, 195])
         #expect(counts.reduce(0, +) == 995)
+    }
+
+    @Test func theMapIsAboutAsWideOnEveryMac() {
+        #expect(TileLayout.gigabytesPerTile(totalGigabytes: 995) == 1)
+        #expect(TileLayout.gigabytesPerTile(totalGigabytes: 494) == 0.5)
+        for (disk, tile) in [(245.0, 0.25), (1995, 2), (3995, 4), (7995, 8)] {
+            #expect(TileLayout.gigabytesPerTile(totalGigabytes: disk) == tile)
+            #expect((700...1400).contains(disk / tile))
+        }
     }
 
     @Test func aSmallPartStillGetsATile() {

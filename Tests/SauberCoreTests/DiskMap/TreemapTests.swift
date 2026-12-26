@@ -3,7 +3,7 @@ import Testing
 @testable import SauberCore
 
 @Suite struct TreemapTests {
-    /// The sizes of the top-level folders in the mockup, in gigabytes, largest first.
+    /// The sizes of the top-level folders of a developer's Mac, in gigabytes, largest first.
     private let home: [Double] = [251.6, 148.9, 61.8, 48.3, 41.7, 38.2, 26.4, 24.9, 16.2, 14.6, 12.3, 9.6, 8.4, 3.9]
     private let bounds = CGRect(x: 0, y: 0, width: 630, height: 564)
 

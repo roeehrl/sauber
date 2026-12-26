@@ -299,10 +299,11 @@ public struct StartupReport: SectionReport {
     }
 }
 
-// MARK: - The sample data in the mockup
+// MARK: - The sample data
 
 public extension StartupReport {
-    /// The figures in the mockups: 4 login items, 10 background items, 2 of them new.
+    /// An ordinary Mac: 4 login items and 7 background items, 2 of them new. Apart from
+    /// Google's, the apps and their makers are invented.
     static func demo() -> StartupReport {
         let scanned = demoDate(2026, 12, 26, 9, 41)
         func login(_ letters: String, _ name: String, _ vendor: String, _ bundleID: String, _ team: String,
@@ -340,24 +341,26 @@ public extension StartupReport {
         }
 
         let loginItems = [
-            login("St", "Stats", "Serhiy Mytrovtsiy", "eu.exelban.Stats", "RP2S87B72W", demoDate(2025, 3, 14), on: true, tone: 0),
-            login("Ts", "Tailscale", "Tailscale Inc.", "io.tailscale.ipn.macsys", "W5364U7YZB", demoDate(2024, 11, 8), on: true, tone: 1),
-            login("Cg", "ChatGPT", "OpenAI", "com.openai.chat", "2DC432GLL2", demoDate(2025, 6, 3), on: true, tone: 2),
-            login("Wa", "WhatsApp", "WhatsApp Inc.", "net.whatsapp.WhatsApp", "57T9237FN3", demoDate(2025, 1, 21), on: false, tone: 3),
+            login("Ck", "Cloudkeep", "Cloudkeep", "com.cloudkeep.sync", "4C7L0UDK3P", demoDate(2025, 3, 14), on: true, tone: 0),
+            login("Pa", "Parley", "Parley", "com.parley.chat", "9P4RL3YCH2", demoDate(2024, 11, 8), on: true, tone: 1),
+            login("Lm", "Lumen Music", "Lumen", "com.lumen.music", "7LUM3NMU5C", demoDate(2025, 6, 3), on: true, tone: 2),
+            login("Rt", "Roundtable", "Roundtable", "com.roundtable.meet", "2R0UNDT8BL", demoDate(2025, 1, 21), on: false, tone: 3),
         ]
 
-        let homebrew = "A service you started with Homebrew. Turning it off here stops it, the same as brew services stop."
+        func daemonRead(_ vendor: String) -> String {
+            "Runs for the whole Mac, as root. It is signed by \(vendor). It usually belongs to an app that needs to do something your account cannot."
+        }
         let backgroundItems = [
-            job("bs", "backup-sync", "Unsigned shell script", .launchAgent, "local.backup-sync",
+            job("Fv", "Free Video Converter", "Unsigned shell script", .launchAgent, "com.freevideoconverter.update",
                 demoDate(2026, 12, 12), tone: 3, source: .userAgents, program: "/bin/zsh",
-                arguments: ["/Users/you/bin/backup-sync.sh"], when: "Every 30 minutes", signing: .unsigned,
+                arguments: ["/Users/you/Library/FreeVideoConverter/update.sh"], when: "Every 30 minutes", signing: .unsigned,
                 read: "A script on a timer, added two weeks ago. Unsigned is normal for something you wrote yourself. If you do not recognise it, turn it off and look at the script before removing it.",
                 new: true, running: false, exit: StartupExit(code: 0, date: scanned.addingTimeInterval(-14 * 60))),
-            job("Sp", "Seat Planner Helper", "Northfield Software", .launchDaemon, "com.northfield.seatplanner.helper",
+            job("Pb", "Pixelbarn Helper", "Pixelbarn", .launchDaemon, "com.pixelbarn.photo.helper",
                 demoDate(2026, 12, 20), tone: 2, source: .daemons,
-                program: "/Library/PrivilegedHelperTools/com.northfield.seatplanner.helper",
-                when: "When Seat Planner asks for it", signing: .developer(name: "Northfield Software", team: "8N4F2KQ7LD"),
-                read: "New since the last scan. It is signed by Northfield Software, so it most likely came with an app you installed or updated recently. It runs as root. Turn it off if you did not expect it.",
+                program: "/Library/PrivilegedHelperTools/com.pixelbarn.photo.helper",
+                when: "When Pixelbarn asks for it", signing: .developer(name: "Pixelbarn", team: "8N4F2KQ7LD"),
+                read: "New since the last scan. It is signed by Pixelbarn, so it most likely came with an app you installed or updated recently. It runs as root. Turn it off if you did not expect it.",
                 new: true, running: false, exit: StartupExit(code: 0)),
             job("Gu", "Google Updater", "Google LLC", .launchAgent, "com.google.GoogleUpdater.wake",
                 demoDate(2025, 2, 11), tone: 1, source: .userAgents,
@@ -365,37 +368,27 @@ public extension StartupReport {
                 arguments: ["--wake-all"], when: "Every hour", signing: .developer(name: "Google LLC", team: "EQHXZ8M8AV"),
                 read: "Keeps Google's apps up to date in the background. With it off, they update only while they are open.",
                 running: false, exit: StartupExit(code: 0)),
-            job("Pg", "postgresql@17", "Homebrew service", .launchAgent, "homebrew.mxcl.postgresql@17",
-                demoDate(2025, 5, 19), tone: 0, source: .userAgents,
-                program: "/opt/homebrew/opt/postgresql@17/bin/postgres",
-                arguments: ["-D", "/opt/homebrew/var/postgresql@17"], when: "At login, and kept running",
-                signing: .adHoc, read: homebrew),
-            job("Co", "Colima (default)", "Homebrew service", .launchAgent, "homebrew.mxcl.colima",
-                demoDate(2025, 8, 4), tone: 1, source: .userAgents, program: "/opt/homebrew/opt/colima/bin/colima",
-                arguments: ["start", "-f"], when: "At login, and kept running", signing: .adHoc, read: homebrew),
-            job("Ar", "GitHub Actions runner", "GitHub", .launchAgent, "actions.runner.you-rowing-trainer.mac-1",
-                demoDate(2025, 9, 16), tone: 2, source: .userAgents, program: "/Users/you/actions-runner/runsvc.sh",
-                when: "At login", signing: .unsigned,
-                read: "A self-hosted GitHub Actions runner. It waits for jobs from your repository and runs them on this Mac."),
-            job("Td", "tailscaled", "Tailscale Inc.", .launchDaemon, "com.tailscale.tailscaled",
-                demoDate(2024, 11, 8), tone: 3, source: .daemons, program: "/usr/local/bin/tailscaled",
-                when: "At startup, and kept running", signing: .developer(name: "Tailscale Inc.", team: "W5364U7YZB"),
-                read: "Runs for the whole Mac, as root. It is signed by Tailscale Inc. It usually belongs to an app that needs to do something your account cannot."),
-            job("Sh", "Stats SMC Helper", "Serhiy Mytrovtsiy", .launchDaemon, "eu.exelban.Stats.SMC.Helper",
-                demoDate(2025, 3, 14), tone: 0, source: .daemons,
-                program: "/Library/PrivilegedHelperTools/eu.exelban.Stats.SMC.Helper",
-                when: "When Stats asks for it", signing: .developer(name: "Serhiy Mytrovtsiy", team: "RP2S87B72W"),
-                read: "Runs for the whole Mac, as root. It is signed by Serhiy Mytrovtsiy. It usually belongs to an app that needs to do something your account cannot.",
-                running: false, exit: StartupExit(code: 0)),
-            job("Ch", "ChatGPT Helper", "OpenAI", .launchAgent, "com.openai.chat.helper",
-                demoDate(2025, 6, 3), tone: 1, source: .sharedAgents,
-                program: "/Applications/ChatGPT.app/Contents/Helpers/ChatGPTHelper",
-                when: "At login", signing: .developer(name: "OpenAI", team: "2DC432GLL2"),
-                read: "Runs in your account. It is signed by OpenAI. Turning it off keeps the app; the app may only lose what this does in the background."),
-            job("Re", "redis", "Homebrew service", .launchAgent, "homebrew.mxcl.redis",
-                demoDate(2025, 10, 27), tone: 2, source: .userAgents, program: "/opt/homebrew/opt/redis/bin/redis-server",
-                arguments: ["/opt/homebrew/etc/redis.conf"], when: "At login, and kept running", signing: .adHoc,
-                read: homebrew, on: false, running: false),
+            job("Cs", "Cloudkeep Sync", "Cloudkeep", .launchAgent, "com.cloudkeep.sync.agent",
+                demoDate(2025, 3, 14), tone: 0, source: .sharedAgents,
+                program: "/Applications/Cloudkeep.app/Contents/Helpers/CloudkeepSync",
+                when: "At login, and kept running", signing: .developer(name: "Cloudkeep", team: "4C7L0UDK3P"),
+                read: "Runs in your account. It is signed by Cloudkeep. Turning it off keeps the app; the app may only lose what this does in the background."),
+            job("Tv", "Tidemark Video Helper", "Tidemark", .launchDaemon, "com.tidemark.video.helper",
+                demoDate(2025, 5, 19), tone: 1, source: .daemons,
+                program: "/Library/PrivilegedHelperTools/com.tidemark.video.helper",
+                when: "When Tidemark Video asks for it", signing: .developer(name: "Tidemark", team: "5T1D3M4RK7"),
+                read: daemonRead("Tidemark"), running: false, exit: StartupExit(code: 0)),
+            job("Im", "Inkjet Status Monitor", "Brightleaf Printers", .launchDaemon, "com.brightleaf.inkjet.monitor",
+                demoDate(2025, 8, 4), tone: 2, source: .daemons,
+                program: "/Library/Application Support/Brightleaf/InkjetMonitor",
+                when: "At startup, and kept running", signing: .developer(name: "Brightleaf Printers", team: "3BR1GHTL9F"),
+                read: daemonRead("Brightleaf Printers")),
+            job("Rh", "Roundtable Helper", "Roundtable", .launchAgent, "com.roundtable.meet.helper",
+                demoDate(2025, 10, 27), tone: 3, source: .userAgents,
+                program: "/Applications/Roundtable.app/Contents/Helpers/RoundtableHelper",
+                when: "At login", signing: .developer(name: "Roundtable", team: "2R0UNDT8BL"),
+                read: "Runs in your account. It is signed by Roundtable. Turning it off keeps the app; the app may only lose what this does in the background.",
+                on: false, running: false),
         ]
         return StartupReport(loginItems: loginItems, backgroundItems: backgroundItems, scannedAt: scanned)
     }

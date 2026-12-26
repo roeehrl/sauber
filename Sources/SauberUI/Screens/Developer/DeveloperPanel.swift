@@ -13,7 +13,7 @@ struct DeveloperPanel: View {
     var body: some View {
         // The bars of one panel share a scale: the biggest row fills the bar.
         let scale = group.rows.map(\.totalBytes).max() ?? 0
-        // The mockup's panels have their hairline border outside the rows, so the content
+        // The panels have their hairline border outside the rows, so the content
         // sits one point inside it.
         Panel(padding: 1) {
             VStack(spacing: 0) {
@@ -217,7 +217,7 @@ struct StaleBar: View {
 
 private extension View {
     /// Lifts text by a point. The system font sits a little lower in its line than the
-    /// design's, and this puts the words where the mockup has them beside the checkboxes.
+    /// design's, and this puts the words where they belong beside the checkboxes.
     func raised(_ points: CGFloat = 1) -> some View {
         offset(y: -points)
     }

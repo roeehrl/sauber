@@ -141,9 +141,15 @@ public final class AppModel {
     public var edition: Edition { context.env.edition }
     /// The sections this edition has. The App Store's has no Protection: nearly every check
     /// there asks a system tool, and it starts none.
-    public var visibleSections: [SectionID] {
+    public var availableSections: [SectionID] {
         SectionID.allCases.filter { $0 != .protection || edition.has(.malwareScan) }
     }
+    /// The sections in the sidebar. Most people have nothing of a developer's on their Mac,
+    /// so Developer is there once a scan has found some, or while it is open.
+    public var visibleSections: [SectionID] {
+        availableSections.filter { $0 != .developer || showsDeveloper }
+    }
+    var showsDeveloper: Bool { developer.totals.foundBytes > 0 || selection == .developer }
 
     /// What a section is called. In the App Store edition Maintenance has no tasks left, only
     /// the record of what Sauber removed, and is named after that.
@@ -293,7 +299,7 @@ public final class AppModel {
             heldLink = link
             return
         }
-        if case .section(let section) = screen, !visibleSections.contains(section) { return }
+        if case .section(let section) = screen, !availableSections.contains(section) { return }
         if case .settings(let tab) = screen, !visibleSettingsTabs.contains(tab) { return }
         try? route.go(in: self)
         if case .settings(let tab) = screen { openSettings(tab) }
@@ -323,8 +329,19 @@ public final class AppModel {
 
     // MARK: - What the Overview shows
 
-    /// The sections whose findings the Overview offers to clean, in the order it lists them.
+    /// The sections whose findings the Overview offers to clean, in the order they are cleaned.
     public var cleaningSections: [any CleaningSectionModel] { [developer, systemJunk, largeFiles] }
+    /// Those the Overview lists: the largest first once there are sizes, and Developer only
+    /// where something of it was found.
+    var listedSections: [any CleaningSectionModel] {
+        let listed: [any CleaningSectionModel] = [systemJunk, largeFiles] + (developer.totals.foundBytes > 0 ? [developer] : [])
+        guard phase != .ready, phase != .scanning else { return listed }
+        return listed.enumerated().sorted {
+            ($0.element.totals.foundBytes, $1.offset) > ($1.element.totals.foundBytes, $0.offset)
+        }.map(\.element)
+    }
+    /// What the scan that is running has found up to now. In the demo, one moment of a scan.
+    var foundSoFar: Int64 { context.isDemo ? 17_900_000_000 : safeBytes }
     /// The sections the Overview only reports on.
     public var checkedSections: [any SectionModel] { edition.has(.malwareScan) ? [applications, startup, protection] : [applications, startup] }
     /// Everything one scan looks at.
@@ -674,10 +691,10 @@ public final class AppModel {
 
     // MARK: - Demo
 
-    /// Fills every section with the sample data from the mockups and puts the Overview in
+    /// Fills every section with the sample data and puts the Overview in
     /// the given phase.
     public func loadDemo(_ phase: Phase) {
-        volume = .demo
+        volume = .startup(context.env)
         scannedSections.forEach { $0.loadDemo() }
         duplicates.loadDemo()
         maintenance.loadDemo()
@@ -703,12 +720,10 @@ public final class AppModel {
             let dev = developer.selectedBytes, junk = systemJunk.selectedBytes
             cleanSummary = CleanSummary(
                 freedBytes: dev + junk, removedItems: developer.selectedItems + systemJunk.selectedItems,
-                outcomes: [
-                    CleanOutcome(id: "dev", section: .developer, title: "Developer", freedBytes: dev,
-                                 removedItems: developer.selectedItems, skipped: nil, failures: []),
-                    CleanOutcome(id: "junk", section: .systemJunk, title: "System Junk", freedBytes: junk,
-                                 removedItems: systemJunk.selectedItems, skipped: nil, failures: []),
-                ], seconds: 38)
+                outcomes: cleaningSections.filter { $0.selectedBytes > 0 }.map {
+                    CleanOutcome(id: $0.section.rawValue, section: $0.section, title: $0.section.title,
+                                 freedBytes: $0.selectedBytes, removedItems: $0.selectedItems, skipped: nil, failures: [])
+                }, seconds: 38)
             volume.freeBytes += dev + junk
             lastClean = Date()
         }

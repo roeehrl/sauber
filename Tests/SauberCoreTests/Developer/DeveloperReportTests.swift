@@ -3,7 +3,7 @@ import Testing
 @testable import SauberCore
 
 @Suite struct DeveloperReportTests {
-    @Test func demoHasTheMockupsFigures() {
+    @Test func theSampleDataAddsUp() {
         let demo = DeveloperReport.demo()
         #expect(demo.totals.foundBytes == 267_800_000_000)
         #expect(demo.totals.safeBytes == 164_700_000_000)
@@ -14,7 +14,7 @@ import Testing
         #expect(demo.groups.map(\.title) == ["Package caches", "Containers", "Xcode", "Build folders", "AI tools"])
     }
 
-    @Test func demoRowsReadAsInTheMockup() throws {
+    @Test func demoRowsReadWell() throws {
         let demo = DeveloperReport.demo()
         let selection = demo.defaultSelection()
         func selected(_ id: DeveloperGroupID) -> Int64 {
@@ -145,7 +145,7 @@ import Testing
     }
 
     @Test func theDemoNeverReadsTheDiskOrStartsATool() async throws {
-        let context = AppContext.demo()
+        let context = AppContext.demo(developer: true)
         let report = await DeveloperScanner(context: context).scan()
         #expect(report.totals == DeveloperReport.demo().totals)
         let summary = await DeveloperCleaner(context: context).clean(report, selection: report.defaultSelection())

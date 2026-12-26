@@ -303,8 +303,6 @@ private struct RoutinePanel: View {
 
     /// The level below which Sauber warns, in words.
     private var lowSpaceNote: String {
-        // The sample data follows the mockup; the real setting is a size.
-        if app.context.isDemo { return "Below 10% of the disk" }
         return "Below \(Fmt.size(app.settings.value.lowSpaceBytes, app.units)) free"
     }
 

@@ -52,7 +52,7 @@ import Testing
     }
 
     @Test func theSidebarFollowsTheUnits() {
-        let app = AppModel(context: .demo())
+        let app = AppModel(context: .demo(developer: true))
         app.loadDemo(.results)
         #expect(app.sidebarBadge(for: .developer) == "267.8 GB")
         nonisolated(unsafe) var changed = false

@@ -44,10 +44,10 @@ public struct LiveFigures: Sendable, Equatable {
     /// Nothing known yet.
     public static let waiting = LiveFigures()
 
-    /// The figures in the mockup: 12% busy, 39 GB of 64 GB, 2.4 MB/s down and 0.3 up.
+    /// The sample figures: 12% busy, 11 GB of 16 GB, 2.4 MB/s down and 0.3 up.
     public static let demo = LiveFigures(
         processor: CPUUsage(user: 0.08, system: 0.04, idle: 0.88),
-        memory: MemoryUsage(usedBytes: 39 * StatsFormat.memoryGigabyte, totalBytes: 64 * StatsFormat.memoryGigabyte),
+        memory: MemoryUsage(usedBytes: 11 * StatsFormat.memoryGigabyte, totalBytes: 16 * StatsFormat.memoryGigabyte),
         network: NetworkRate(downBytesPerSecond: 2_400_000, upBytesPerSecond: 300_000),
         networkPeak: 8_000_000)
 

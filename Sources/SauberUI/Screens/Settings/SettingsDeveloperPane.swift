@@ -27,10 +27,13 @@ struct SettingsDeveloperPane: View {
                         SettingsChoices.dayOptions([7, 14, 30, 60, 90], current: settings.value.staleBuildFolderDays, title: SettingsChoices.days),
                         selection: $settings.value.staleBuildFolderDays, label: "A build folder is stale when untouched for")
                 }
-                SettingsRow(title: "A simulator is stale when not booted for", detail: "Xcode's simulator devices and their data") {
-                    SBMenuButton(
-                        SettingsChoices.dayOptions([30, 60, 90, 180], current: settings.value.staleSimulatorDays, title: SettingsChoices.days),
-                        selection: $settings.value.staleSimulatorDays, label: "A simulator is stale when not booted for")
+                // Reading the simulators takes a tool the App Store edition may not start.
+                if app.edition.has(.tools) {
+                    SettingsRow(title: "A simulator is stale when not booted for", detail: "Xcode's simulator devices and their data") {
+                        SBMenuButton(
+                            SettingsChoices.dayOptions([30, 60, 90, 180], current: settings.value.staleSimulatorDays, title: SettingsChoices.days),
+                            selection: $settings.value.staleSimulatorDays, label: "A simulator is stale when not booted for")
+                    }
                 }
             }
             SettingsGroup(

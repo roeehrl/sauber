@@ -1,9 +1,9 @@
 import Foundation
 
-/// The sample data of the mockup: 64 apps using 96.2 GB, two of them unused, six with an
-/// update, five leftovers. Nothing here is read from the disk.
+/// The sample data: 58 apps using 38.3 GB, three of them unused, five with an update, five
+/// leftovers. Apart from the browsers and Apple's own, the apps and their makers are invented.
+/// Nothing here is read from the disk.
 extension ApplicationsReport {
-    /// The figures in the mockups.
     public static func demo() -> ApplicationsReport {
         let scanned = demoDate
         let home = URL(fileURLWithPath: "/Users/you")
@@ -46,11 +46,13 @@ extension ApplicationsReport {
                 parts: custom ?? parts(name, id, total: bytes, store: source == .appStore), update: update, letters: letters)
         }
 
-        func update(_ name: String, _ id: String, _ from: String, _ to: String, _ channel: AppUpdate.Channel, cask: String = "") -> AppUpdateState {
+        func update(_ name: String, _ id: String, _ from: String, _ to: String, _ channel: AppUpdate.Channel) -> AppUpdateState {
+            // The App Store edition does not look for updates of other apps.
+            guard Edition.current.has(.appUpdates) else { return .upToDate }
             let action: AppUpdate.Action = switch channel {
             case .sparkle: .openApp(appURL(name))
             case .appStore: .appStore(URL(fileURLWithPath: "/System/Applications/App Store.app"))
-            case .homebrew: .brew("brew upgrade --cask \(cask)")
+            case .homebrew: .brew("brew upgrade --cask \(id)")
             }
             return .available(AppUpdate(
                 id: appURL(name).path, name: name, bundleID: id, installedVersion: from, availableVersion: to,
@@ -71,91 +73,84 @@ extension ApplicationsReport {
                     bytes: 2_100_000_000, selected: false),
         ]
 
-        // The nine apps the mockup shows, largest first.
+        // The nine largest, largest first.
         var apps: [InstalledApp] = [
-            app("Xcode", "com.apple.dt.Xcode", "27.2", "Apple", .appStore, 70_349_000_000,
-                opened: ago(hours: 2), installed: ago(months: 3), letters: "Xc"),
+            app("Tidemark Video", "com.tidemark.video", "7.2", "Tidemark", .direct, 9_850_000_000,
+                opened: ago(hours: 5), installed: ago(months: 20), letters: "Tv",
+                update: update("Tidemark Video", "com.tidemark.video", "7.2", "7.3", .sparkle)),
             app("iMovie", "com.apple.iMovieApp", "10.5", "Apple", .appStore, 6_408_024_000,
                 opened: ago(months: 14), installed: ago(months: 27), letters: "iM", unused: true, parts: iMovieParts),
-            app("Google Chrome", "com.google.Chrome", "143.0", "Google", .homebrew, 3_349_000_000,
-                opened: ago(hours: 1), installed: ago(months: 20), letters: "Ch",
-                update: update("Google Chrome", "com.google.Chrome", "143.0", "144.0", .homebrew, cask: "google-chrome")),
-            app("ChatGPT", "com.openai.chat", "1.2026.340", "OpenAI", .direct, 2_149_000_000,
-                opened: ago(days: 1), installed: ago(months: 11), letters: "Cg"),
+            app("Orchard Quest", "com.mosswood.orchardquest", "2.4", "Mosswood Games", .direct, 5_940_000_000,
+                opened: ago(months: 13), installed: ago(months: 14), letters: "Oq", unused: true),
+            app("Pixelbarn", "com.pixelbarn.photo", "3.4", "Pixelbarn", .direct, 3_349_000_000,
+                opened: ago(days: 1), installed: ago(months: 11), letters: "Pb"),
             app("GarageBand", "com.apple.garageband10", "10.5", "Apple", .appStore, 1_940_000_000,
                 opened: nil, installed: ago(months: 27), letters: "Gb", unused: true),
-            app("Blender", "org.blenderfoundation.blender", "5.0", "Blender Foundation", .homebrew, 1_649_000_000,
-                opened: ago(days: 21), installed: ago(months: 8), letters: "Bl",
-                update: update("Blender", "org.blenderfoundation.blender", "5.0", "5.1", .homebrew, cask: "blender")),
-            app("WhatsApp", "net.whatsapp.WhatsApp", "26.48", "WhatsApp", .appStore, 1_249_000_000,
-                opened: ago(hours: 3), installed: ago(months: 23), letters: "Wa"),
+            app("Google Chrome", "com.google.Chrome", "143.0", "Google", .direct, 1_649_000_000,
+                opened: ago(hours: 1), installed: ago(months: 20), letters: "Ch"),
             app("Keynote", "com.apple.iWork.Keynote", "15.1", "Apple", .appStore, 949_000_000,
                 opened: ago(months: 2), installed: ago(months: 27), letters: "Ke",
                 update: update("Keynote", "com.apple.iWork.Keynote", "15.1", "15.2", .appStore)),
-            app("Stats", "eu.exelban.Stats", "3.1", "Serhiy Mytrovtsiy", .direct, 149_900_000,
-                opened: ago(hours: 4), installed: ago(months: 21), letters: "St"),
+            app("Parley", "com.parley.chat", "26.48", "Parley", .direct, 742_000_000,
+                opened: ago(hours: 3), installed: ago(months: 23), letters: "Pa"),
+            app("Lumen Music", "com.lumen.music", "4.1", "Lumen", .direct, 412_000_000,
+                opened: ago(hours: 4), installed: ago(months: 21), letters: "Lm"),
         ]
 
-        // The other 55, all smaller than Stats and all opened within the last six months.
+        // The other 49, all smaller and all opened within the last six months.
         let others: [(String, String, String, String, AppSource)] = [
-            ("1Password", "com.1password.1password", "8.11", "AgileBits", .direct),
-            ("Affinity Photo 2", "com.seriflabs.affinityphoto2", "2.6", "Serif", .appStore),
-            ("Alfred", "com.runningwithcrayons.Alfred", "5.7", "Running with Crayons", .direct),
-            ("Arc", "company.thebrowser.Browser", "1.92", "The Browser Company", .direct),
-            ("Audacity", "org.audacityteam.audacity", "3.7", "Muse Group", .homebrew),
-            ("BBEdit", "com.barebones.bbedit", "15.5", "Bare Bones Software", .direct),
-            ("Bear", "net.shinyfrog.bear", "2.4", "Shiny Frog", .appStore),
-            ("Calibre", "net.kovidgoyal.calibre", "8.2", "Kovid Goyal", .homebrew),
-            ("CotEditor", "com.coteditor.CotEditor", "6.0", "Mineko Imanishi", .appStore),
-            ("Cyberduck", "ch.sudo.cyberduck", "9.1", "iterate", .direct),
-            ("Discord", "com.hnc.Discord", "0.0.340", "Discord", .direct),
-            ("Docker", "com.docker.docker", "4.52", "Docker", .direct),
-            ("Figma", "com.figma.Desktop", "125.3", "Figma", .direct),
-            ("Fork", "com.DanPristupov.Fork", "2.52", "Danil Pristupov", .direct),
-            ("GIMP", "org.gimp.gimp-3.0", "3.0", "The GIMP Team", .homebrew),
-            ("GitHub Desktop", "com.github.GitHubClient", "3.5", "GitHub", .direct),
-            ("HandBrake", "fr.handbrake.HandBrake", "1.10", "HandBrake Team", .homebrew),
-            ("IINA", "com.colliderli.iina", "1.4", "Collider", .homebrew),
-            ("Inkscape", "org.inkscape.Inkscape", "1.4", "Inkscape", .homebrew),
-            ("iTerm", "com.googlecode.iterm2", "3.7", "George Nachman", .direct),
-            ("Karabiner-Elements", "org.pqrs.Karabiner-Elements.Settings", "15.5", "Fumihiko Takayama", .direct),
-            ("Keka", "com.aone.keka", "1.5", "Jorge Garcia Armero", .appStore),
-            ("LibreOffice", "org.libreoffice.script", "25.8", "The Document Foundation", .direct),
-            ("Linear", "com.linear", "1.28", "Linear Orbit", .direct),
-            ("Logi Options+", "com.logi.optionsplus", "1.94", "Logitech", .direct),
-            ("Maccy", "org.p0deje.Maccy", "2.5", "Alex Rodionov", .homebrew),
-            ("Microsoft Excel", "com.microsoft.Excel", "16.104", "Microsoft", .appStore),
-            ("Microsoft Word", "com.microsoft.Word", "16.104", "Microsoft", .appStore),
-            ("MonitorControl", "app.monitorcontrol.MonitorControl", "4.3", "MonitorControl", .homebrew),
-            ("Notion", "notion.id", "5.2", "Notion Labs", .direct),
+            ("Almanac Calendar", "com.almanac.calendar", "5.1", "Almanac", .appStore),
+            ("Bakehouse", "com.bakehouse.recipes", "2.8", "Bakehouse", .appStore),
+            ("Birdwatch Log", "com.fernhill.birdwatch", "1.9", "Fernhill Software", .appStore),
+            ("Bluebell Mail", "com.bluebell.mail", "6.0", "Bluebell", .direct),
+            ("Bookbinder", "com.bookbinder.reader", "3.3", "Bookbinder", .direct),
+            ("Budget Jar", "com.budgetjar.mac", "4.2", "Budget Jar", .appStore),
+            ("Chess Garden", "com.mosswood.chessgarden", "1.6", "Mosswood Games", .appStore),
+            ("Clipboard Shelf", "com.fernhill.clipshelf", "2.5", "Fernhill Software", .direct),
+            ("Cloudkeep", "com.cloudkeep.sync", "9.1", "Cloudkeep", .direct),
+            ("Crossword Corner", "com.mosswood.crossword", "3.0", "Mosswood Games", .appStore),
+            ("Daybreak Weather", "com.daybreak.weather", "2.2", "Daybreak", .appStore),
+            ("Family Tree", "com.oldoak.familytree", "8.4", "Old Oak", .direct),
+            ("Firefox", "org.mozilla.firefox", "146.0", "Mozilla", .direct),
+            ("Fontcase", "com.fontcase.mac", "1.4", "Fontcase", .direct),
+            ("Free Video Converter", "com.freevideoconverter", "1.0", "No one has signed it", .direct),
+            ("Guitar Tuner", "com.lowstring.tuner", "1.8", "Low String", .appStore),
+            ("Hearth Recipes", "com.hearth.recipes", "2.1", "Hearth", .appStore),
+            ("Inkjet Assistant", "com.brightleaf.inkjet", "7.5", "Brightleaf Printers", .direct),
+            ("Inkwell Notes", "com.inkwell.notes", "5.2", "Inkwell", .direct),
+            ("Jigsaw Room", "com.mosswood.jigsaw", "1.3", "Mosswood Games", .appStore),
+            ("Keyring", "com.keyring.passwords", "8.11", "Keyring", .direct),
+            ("Lamplight", "com.lamplight.dimmer", "1.1", "Lamplight", .appStore),
+            ("Language Steps", "com.languagesteps.mac", "3.7", "Language Steps", .appStore),
+            ("Letterpress Studio", "com.letterpress.studio", "4.4", "Letterpress", .direct),
+            ("Meadow Timer", "com.fernhill.timer", "1.2", "Fernhill Software", .appStore),
+            ("Metronome Plus", "com.lowstring.metronome", "2.0", "Low String", .appStore),
+            ("Moodboard", "com.moodboard.mac", "2.6", "Moodboard", .appStore),
             ("Numbers", "com.apple.iWork.Numbers", "15.1", "Apple", .appStore),
-            ("OBS", "com.obsproject.obs-studio", "32.0", "OBS Project", .direct),
-            ("Obsidian", "md.obsidian", "1.10", "Dynalist", .direct),
-            ("OrbStack", "dev.kdrag0n.MacVirt", "2.1", "Orbital Labs", .homebrew),
             ("Pages", "com.apple.iWork.Pages", "15.1", "Apple", .appStore),
-            ("Pixelmator Pro", "com.pixelmatorteam.pixelmator.x", "4.1", "Apple", .appStore),
-            ("Postico", "at.eggerapps.Postico", "2.3", "Jakob Egger", .direct),
-            ("Proxyman", "com.proxyman.NSProxy", "5.26", "Proxyman", .direct),
-            ("Raycast", "com.raycast.macos", "1.104", "Raycast Technologies", .direct),
-            ("Rectangle", "com.knollsoft.Rectangle", "0.93", "Ryan Hanson", .direct),
-            ("Rowing Trainer", "com.northfield.RowingTrainer", "1.8", "Northfield Software", .direct),
-            ("Seat Planner", "com.northfield.SeatPlanner", "2.3", "Northfield Software", .direct),
-            ("Signal", "org.whispersystems.signal-desktop", "7.80", "Signal Messenger", .direct),
-            ("Sketch", "com.bohemiancoding.sketch3", "2026.1", "Sketch", .direct),
-            ("Slack", "com.tinyspeck.slackmacgap", "4.47", "Slack Technologies", .appStore),
-            ("Sublime Text", "com.sublimetext.4", "4.2", "Sublime HQ", .direct),
-            ("TablePlus", "com.tinyapp.TablePlus", "6.7", "TablePlus", .direct),
-            ("Tailscale", "io.tailscale.ipn.macos", "1.92", "Tailscale", .appStore),
-            ("Telegram", "ru.keepcoder.Telegram", "12.3", "Telegram", .appStore),
-            ("TestFlight", "com.apple.TestFlight", "4.1", "Apple", .appStore),
-            ("Tot", "com.iconfactory.Tot", "1.6", "The Iconfactory", .appStore),
-            ("Transmit", "com.panic.Transmit", "5.11", "Panic", .direct),
-            ("UTM", "com.utmapp.UTM", "4.7", "Turing Software", .homebrew),
-            ("Visual Studio Code", "com.microsoft.VSCode", "1.107", "Microsoft", .direct),
-            ("Zed", "dev.zed.Zed", "0.215", "Zed Industries", .direct),
+            ("Paperclip Scanner", "com.paperclip.scanner", "3.9", "Paperclip", .direct),
+            ("Pattern Knitter", "com.woolshop.knitter", "1.5", "Wool Shop", .appStore),
+            ("PDF Folder", "com.pdffolder.mac", "2.3", "Fernhill Software", .appStore),
+            ("Podcast Porch", "com.podcastporch.mac", "1.7", "Podcast Porch", .appStore),
+            ("Postcard Maker", "com.postcardmaker.mac", "2.9", "Letterpress", .appStore),
+            ("Quiet Hours", "com.quiethours.mac", "1.0", "Lamplight", .appStore),
+            ("Radio Attic", "com.radioattic.mac", "4.0", "Radio Attic", .direct),
+            ("Roundtable", "com.roundtable.meet", "6.2", "Roundtable", .direct),
+            ("Sheet Music Stand", "com.lowstring.stand", "2.2", "Low String", .appStore),
+            ("Sketch Pad Mini", "com.sketchpadmini.mac", "1.6", "Moodboard", .appStore),
+            ("Star Chart", "com.starchart.sky", "3.1", "Star Chart", .appStore),
+            ("Stopwatch Bar", "com.fernhill.stopwatch", "1.3", "Fernhill Software", .direct),
+            ("Study Cards", "com.studycards.mac", "2.4", "Language Steps", .appStore),
+            ("Sudoku Shelf", "com.mosswood.sudoku", "2.0", "Mosswood Games", .appStore),
+            ("Tax Folder", "com.taxfolder.mac", "26.1", "Budget Jar", .direct),
+            ("Tidy Desktop", "com.tidydesktop.mac", "1.4", "Tidy Desktop", .appStore),
+            ("Travel Journal", "com.wayfarer.journal", "2.7", "Wayfarer", .appStore),
+            ("Typing Coach", "com.typingcoach.mac", "1.9", "Language Steps", .appStore),
+            ("Wayfarer Maps", "com.wayfarer.maps", "5.5", "Wayfarer", .appStore),
+            ("Window Snap", "com.windowsnap.mac", "0.93", "Tidy Desktop", .direct),
         ]
         let withUpdates: [String: (String, AppUpdate.Channel)] = [
-            "iTerm": ("3.8", .sparkle), "Rectangle": ("0.94", .sparkle), "Pages": ("15.2", .appStore),
+            "Inkwell Notes": ("5.3", .sparkle), "Roundtable": ("6.3", .sparkle), "Pages": ("15.2", .appStore),
         ]
         for (i, (name, id, version, vendor, source)) in others.enumerated() {
             let bytes = Int64(149 - i % 10) * 1_000_000
@@ -169,26 +164,26 @@ extension ApplicationsReport {
             Leftover.Place(url: library("\(folder)/\(name)"), title: title, evidence: "~/Library/\(folder)/\(name)", bytes: bytes)
         }
         let leftovers = [
-            Leftover(id: "com.spotify.client", name: "Spotify", places: [
-                place("Application Support", "com.spotify.client", "App data", 1_100_000_000),
-                place("Caches", "com.spotify.client", "Caches", 286_000_000),
-                place("Preferences", "com.spotify.client.plist", "Preferences", 8_000),
+            Leftover(id: "com.skylark.radio", name: "Skylark Radio", places: [
+                place("Application Support", "com.skylark.radio", "App data", 1_100_000_000),
+                place("Caches", "com.skylark.radio", "Caches", 286_000_000),
+                place("Preferences", "com.skylark.radio.plist", "Preferences", 8_000),
             ], lastChanged: ago(months: 5)),
-            Leftover(id: "org.mozilla.firefox", name: "Firefox", places: [
-                place("Caches", "org.mozilla.firefox", "Caches", 318_000_000),
-                place("Saved Application State", "org.mozilla.firefox.savedState", "Saved state", 96_000),
-                place("Preferences", "org.mozilla.firefox.plist", "Preferences", 12_000),
+            Leftover(id: "com.cinder.mail", name: "Cinder Mail", places: [
+                place("Caches", "com.cinder.mail", "Caches", 318_000_000),
+                place("Saved Application State", "com.cinder.mail.savedState", "Saved state", 96_000),
+                place("Preferences", "com.cinder.mail.plist", "Preferences", 12_000),
             ], lastChanged: ago(months: 9)),
-            Leftover(id: "com.getdropbox.dropbox", name: "Dropbox", places: [
-                place("Application Support", "com.getdropbox.dropbox", "App data", 204_000_000),
-                place("Preferences", "com.getdropbox.dropbox.plist", "Preferences", 8_000),
+            Leftover(id: "com.boxcar.sync", name: "Boxcar Sync", places: [
+                place("Application Support", "com.boxcar.sync", "App data", 204_000_000),
+                place("Preferences", "com.boxcar.sync.plist", "Preferences", 8_000),
             ], lastChanged: ago(months: 13)),
-            Leftover(id: "com.skype.skype", name: "Skype", places: [
-                place("Caches", "com.skype.skype", "Caches", 88_000_000),
-                place("Preferences", "com.skype.skype.plist", "Preferences", 16_000),
+            Leftover(id: "com.chatterbox.calls", name: "Chatterbox", places: [
+                place("Caches", "com.chatterbox.calls", "Caches", 88_000_000),
+                place("Preferences", "com.chatterbox.calls.plist", "Preferences", 16_000),
             ], lastChanged: ago(months: 26)),
-            Leftover(id: "com.evernote.Evernote", name: "Evernote", places: [
-                place("Containers", "com.evernote.Evernote", "App data", 61_000_000),
+            Leftover(id: "com.leaflet.notes", name: "Leaflet Notes", places: [
+                place("Containers", "com.leaflet.notes", "App data", 61_000_000),
             ], lastChanged: ago(months: 18)),
         ]
 
@@ -198,7 +193,7 @@ extension ApplicationsReport {
         return report
     }
 
-    /// The day the mockups were drawn for: 26 December 2026, 09:41.
+    /// The day the sample data is of: 26 December 2026, 09:41.
     static var demoDate: Date {
         var c = DateComponents()
         c.year = 2026

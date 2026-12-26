@@ -72,7 +72,7 @@ public enum AccessProbe {
             self.stillGuarded = stillGuarded
         }
 
-        /// The state the mockups show: access granted, every folder readable.
+        /// The state in the sample data: access granted, every folder readable.
         public static func demo() -> Report {
             Report(
                 result: .granted,

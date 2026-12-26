@@ -77,7 +77,7 @@ public struct TrashStatus: Sendable, Equatable {
                             onlyChildren: seen.map { $0.names.union([".DS_Store"]) })
     }
 
-    /// The Trash in the mockup: 0.5 GB in 37 items, the oldest from October.
+    /// The Trash in the sample data: 0.5 GB in 37 items, the oldest from October.
     public static func demo(now: Date = Date()) -> TrashStatus {
         TrashStatus(bytes: 500_000_000, items: 37, oldest: lastOctober(before: now))
     }

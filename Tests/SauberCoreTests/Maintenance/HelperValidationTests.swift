@@ -7,7 +7,7 @@ import Testing
 
     @Test func labelsOfOtherVendorsPass() throws {
         try HelperValidator.checkLabel("com.tailscale.tailscaled")
-        try HelperValidator.checkLabel("dev.codonic.oarbank.oarbankd.update")
+        try HelperValidator.checkLabel("dev.example.harbor.harbord.update")
         try HelperValidator.checkLabel("homebrew.mxcl.postgresql_17")
         try HelperValidator.checkLabel("actions-runner.1")
     }

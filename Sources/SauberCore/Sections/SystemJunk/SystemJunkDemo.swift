@@ -1,10 +1,10 @@
 import Foundation
 
-// The sample data the mockup shows. Used by the demo, the screenshots and previews; nothing
-// in here is read from the disk.
+// The sample data: an ordinary Mac with invented apps. Used by the demo, the pictures and
+// previews; nothing in here is read from the disk.
 
 public extension SystemJunkReport {
-    /// The figures in the mockup: 18.6 GB in five kinds, 2,163 items.
+    /// 28.4 GB in five kinds, 2,163 items.
     static func demo() -> SystemJunkReport {
         demo(now: Date())
     }
@@ -25,7 +25,7 @@ public extension SystemJunkReport {
             path.hasPrefix("~/") ? home.appendingPathComponent(String(path.dropFirst(2))) : URL(fileURLWithPath: path)
         }
 
-        /// One sample row. `megabytes` is the size as the mockup prints it.
+        /// One sample row. `megabytes` is the size as the screen prints it.
         func row(
             _ kind: SystemJunkKindID, _ rule: Rule, _ title: String, _ path: String, megabytes: Int64,
             files: Int, changed: Date, oldest: Date, what: String, entries: Int = 1, folded: Bool = false,
@@ -47,27 +47,29 @@ public extension SystemJunkReport {
             row(.logs, logRule, title, path, megabytes: mb, files: files, changed: changed, oldest: oldest,
                 what: "Folder of log files")
         }
+        let everyones = Edition.current.has(.helper)
         let logs = [
-            log("Rowing Trainer", "~/Library/Logs/Rowing Trainer", 7_900, files: 14,
+            log("Cloudkeep", "~/Library/Logs/Cloudkeep", 1_900, files: 14,
                 changed: daysAgo(0, hour: 9, minute: 12), oldest: date(2025, 3, 2)),
-            log("CoreSimulator", "~/Library/Logs/CoreSimulator", 212, files: 386,
+            log("DiagnosticReports", "~/Library/Logs/DiagnosticReports", 214, files: 386,
                 changed: daysAgo(1), oldest: date(2025, 9, 14)),
-            log("DiagnosticReports", "~/Library/Logs/DiagnosticReports", 96, files: 241,
+            log("Parley", "~/Library/Logs/Parley", 96, files: 241,
                 changed: daysAgo(3), oldest: date(2025, 6, 30)),
-            log("Homebrew", "~/Library/Logs/Homebrew", 61, files: 118,
+            log("Pixelbarn", "~/Library/Logs/Pixelbarn", 61, files: 118,
                 changed: daysAgo(13), oldest: date(2025, 1, 19)),
-            log("JetBrains", "~/Library/Logs/JetBrains", 48, files: 72,
+            log("Tidemark Video", "~/Library/Logs/Tidemark Video", 48, files: 72,
                 changed: daysAgo(53), oldest: date(2025, 4, 8)),
-            log("Google", "~/Library/Logs/Google", 41, files: 57,
+            log("Google", "~/Library/Logs/Google", 31, files: 57,
                 changed: daysAgo(56), oldest: date(2025, 2, 11)),
-            log("Seat Planner", "~/Library/Logs/Seat Planner", 17, files: 9,
+            log("Lumen Music", "~/Library/Logs/Lumen Music", 17, files: 9,
                 changed: daysAgo(65), oldest: date(2025, 8, 3)),
-            log("com.apple.xcode", "~/Library/Logs/com.apple.dt.Xcode", 11, files: 6,
+            log("Free Video Converter", "~/Library/Logs/Free Video Converter", 11, files: 6,
                 changed: daysAgo(77), oldest: date(2025, 5, 22)),
-            row(.logs, logRule, "1,894 smaller logs", "~/Library/Logs", megabytes: 14, files: 2_310,
+            row(.logs, logRule, "1,894 smaller logs", "~/Library/Logs", megabytes: 22, files: 2_310,
                 changed: daysAgo(0, hour: 8, minute: 40), oldest: date(2024, 11, 6),
                 what: "1,894 small log files and folders", entries: 1_894, folded: true,
-                evidence: "~/Library/Logs and /Library/Logs"),
+                // The logs of the whole Mac are out of reach for the App Store edition.
+                evidence: everyones ? "~/Library/Logs and /Library/Logs" : "~/Library/Logs"),
         ]
 
         let cacheRule = SystemJunkRules.appCaches
@@ -76,23 +78,23 @@ public extension SystemJunkReport {
                 what: "Cache folder")
         }
         let caches = [
-            cache("Spotify", "~/Library/Caches/com.spotify.client", 2_100, files: 4_812,
+            cache("Lumen Music", "~/Library/Caches/com.lumen.music", 6_600, files: 4_812,
                   changed: daysAgo(1), oldest: date(2025, 2, 3)),
-            cache("Slack", "~/Library/Caches/com.tinyspeck.slackmacgap", 1_200, files: 2_946,
+            cache("Tidemark Video", "~/Library/Caches/com.tidemark.video", 3_800, files: 2_946,
                   changed: daysAgo(2), oldest: date(2025, 4, 17)),
-            cache("Rowing Trainer", "~/Library/Caches/Rowing Trainer", 870, files: 1_204,
+            cache("Parley", "~/Library/Caches/com.parley.chat", 2_400, files: 1_204,
                   changed: daysAgo(4), oldest: date(2025, 3, 2)),
-            cache("Figma", "~/Library/Caches/com.figma.Desktop", 640, files: 1_530,
+            cache("Pixelbarn", "~/Library/Caches/com.pixelbarn.photo", 1_100, files: 1_530,
                   changed: daysAgo(6), oldest: date(2025, 7, 21)),
-            cache("zoom.us", "~/Library/Caches/us.zoom.xos", 410, files: 388,
+            cache("Roundtable", "~/Library/Caches/com.roundtable.meet", 610, files: 388,
                   changed: daysAgo(13), oldest: date(2025, 5, 9)),
-            cache("WhatsApp", "~/Library/Caches/net.whatsapp.WhatsApp", 290, files: 2_071,
+            cache("Orchard Quest", "~/Library/Caches/com.mosswood.orchardquest", 420, files: 2_071,
                   changed: daysAgo(15), oldest: date(2025, 9, 28)),
-            cache("ChatGPT", "~/Library/Caches/com.openai.chat", 180, files: 644,
+            cache("Inkwell Notes", "~/Library/Caches/com.inkwell.notes", 190, files: 644,
                   changed: daysAgo(22), oldest: date(2025, 10, 12)),
-            cache("Seat Planner", "~/Library/Caches/Seat Planner", 94, files: 212,
+            cache("Wayfarer Maps", "~/Library/Caches/com.wayfarer.maps", 96, files: 212,
                   changed: daysAgo(65), oldest: date(2025, 8, 3)),
-            row(.appCaches, cacheRule, "237 smaller caches", "~/Library/Caches", megabytes: 116, files: 3_402,
+            row(.appCaches, cacheRule, "237 smaller caches", "~/Library/Caches", megabytes: 184, files: 3_402,
                 changed: daysAgo(0, hour: 8, minute: 55), oldest: date(2024, 10, 1),
                 what: "237 small cache folders and files", entries: 237, folded: true),
         ]
@@ -102,23 +104,23 @@ public extension SystemJunkReport {
                 what: what)
         }
         let updaters = [
-            row(.updaterLeftovers, SystemJunkRules.homebrewDownloads, "Homebrew downloads",
-                "~/Library/Caches/Homebrew/downloads", megabytes: 1_310, files: 164, changed: daysAgo(2),
-                oldest: date(2025, 6, 4), what: "Downloaded package archives"),
-            updater(SystemJunkRules.sparkle(folder: "~/Library/Caches/com.openai.chat/org.sparkle-project.Sparkle", owners: ["com.openai.chat"]),
-                    "ChatGPT", "~/Library/Caches/com.openai.chat/org.sparkle-project.Sparkle", 420, files: 3,
+            updater(SystemJunkRules.electronUpdater(folder: "~/Library/Caches/tidemark-video-updater", owners: []),
+                    "Tidemark Video", "~/Library/Caches/tidemark-video-updater", 2_900, files: 2,
+                    changed: daysAgo(2), oldest: date(2026, 6, 4), what: "Downloaded update"),
+            updater(SystemJunkRules.sparkle(folder: "~/Library/Caches/com.pixelbarn.photo/org.sparkle-project.Sparkle", owners: ["com.pixelbarn.photo"]),
+                    "Pixelbarn", "~/Library/Caches/com.pixelbarn.photo/org.sparkle-project.Sparkle", 1_250, files: 3,
                     changed: daysAgo(5), oldest: date(2026, 11, 2), what: "Sparkle update files"),
-            updater(SystemJunkRules.squirrel(folder: "~/Library/Caches/com.tinyspeck.slackmacgap.ShipIt", owners: ["com.tinyspeck.slackmacgap"]),
-                    "Slack", "~/Library/Caches/com.tinyspeck.slackmacgap.ShipIt", 260, files: 5,
+            updater(SystemJunkRules.squirrel(folder: "~/Library/Caches/com.parley.chat.ShipIt", owners: ["com.parley.chat"]),
+                    "Parley", "~/Library/Caches/com.parley.chat.ShipIt", 640, files: 5,
                     changed: daysAgo(9), oldest: date(2026, 10, 14), what: "Staged update"),
-            updater(SystemJunkRules.electronUpdater(folder: "~/Library/Caches/rowing-trainer-updater", owners: []),
-                    "Rowing Trainer", "~/Library/Caches/rowing-trainer-updater", 150, files: 2,
+            updater(SystemJunkRules.electronUpdater(folder: "~/Library/Caches/lumen-music-updater", owners: []),
+                    "Lumen Music", "~/Library/Caches/lumen-music-updater", 290, files: 2,
                     changed: daysAgo(13), oldest: date(2026, 12, 12), what: "Downloaded update"),
-            updater(SystemJunkRules.sparkle(folder: "~/Library/Caches/eu.exelban.Stats/org.sparkle-project.Sparkle", owners: ["eu.exelban.Stats"]),
-                    "Stats", "~/Library/Caches/eu.exelban.Stats/org.sparkle-project.Sparkle", 46, files: 2,
+            updater(SystemJunkRules.sparkle(folder: "~/Library/Caches/com.roundtable.meet/org.sparkle-project.Sparkle", owners: ["com.roundtable.meet"]),
+                    "Roundtable", "~/Library/Caches/com.roundtable.meet/org.sparkle-project.Sparkle", 98, files: 2,
                     changed: daysAgo(20), oldest: date(2026, 9, 30), what: "Sparkle update files"),
-            row(.updaterLeftovers, SystemJunkRules.homebrewDownloads, "7 smaller items", "~/Library/Caches",
-                megabytes: 14, files: 19, changed: daysAgo(30), oldest: date(2025, 12, 1),
+            row(.updaterLeftovers, SystemJunkRules.electronUpdater(folder: "~/Library/Caches", owners: []), "7 smaller items", "~/Library/Caches",
+                megabytes: 22, files: 19, changed: daysAgo(30), oldest: date(2025, 12, 1),
                 what: "7 small updater folders", entries: 7, folded: true),
         ]
 
@@ -128,18 +130,18 @@ public extension SystemJunkReport {
                        oldest: oldest, what: "Browser cache")
         }
         let browsers = [
-            browser("junk.browser.chrome", "~/Library/Caches/Google/Chrome", 940, files: 6_208,
+            browser("junk.browser.chrome", "~/Library/Caches/Google/Chrome", 2_600, files: 6_208,
                     changed: daysAgo(0, hour: 8, minute: 20), oldest: date(2025, 11, 20)),
-            browser("junk.browser.safari", "~/Library/Caches/com.apple.Safari", 520, files: 3_114,
+            browser("junk.browser.safari", "~/Library/Caches/com.apple.Safari", 1_700, files: 3_114,
                     changed: daysAgo(1), oldest: date(2025, 12, 5)),
-            browser("junk.browser.firefox", "~/Library/Caches/Firefox", 140, files: 1_876,
+            browser("junk.browser.firefox", "~/Library/Caches/Firefox", 400, files: 1_876,
                     changed: daysAgo(41), oldest: date(2025, 7, 7)),
         ]
 
         let thumbnailPath = "/private/var/folders/zz/sample/C/com.apple.quicklook.ThumbnailsAgent/com.apple.QuickLook.thumbnailcache"
         let thumbnailRule = SystemJunkRules.thumbnails(path: thumbnailPath)
         let thumbnails = [
-            row(.thumbnailCaches, thumbnailRule, thumbnailRule.title, thumbnailPath, megabytes: 500, files: 4,
+            row(.thumbnailCaches, thumbnailRule, thumbnailRule.title, thumbnailPath, megabytes: 700, files: 4,
                 changed: daysAgo(0, hour: 9, minute: 5), oldest: date(2025, 1, 6), what: "Quick Look thumbnail cache",
                 evidence: thumbnailRule.method.commandLine, method: thumbnailRule.method),
         ]
@@ -150,7 +152,8 @@ public extension SystemJunkReport {
                 SystemJunkKind(id: .appCaches, items: caches),
                 SystemJunkKind(id: .updaterLeftovers, items: updaters),
                 SystemJunkKind(id: .browserCaches, items: browsers),
-                SystemJunkKind(id: .thumbnailCaches, items: thumbnails),
+                // Clearing thumbnails takes a tool of macOS, which the App Store edition may not start.
+                SystemJunkKind(id: .thumbnailCaches, items: Edition.current.has(.tools) ? thumbnails : []),
             ],
             leftAlone: SystemJunkRules.leftAlone,
             trashBytes: 500 * .megabyte)

@@ -21,21 +21,21 @@ import Testing
             traces: [], deepScan: deepScan ?? noDeepScan, now: Date())
     }
 
-    @Test func theDemoIsTheMockup() {
+    @Test func theSampleDataReadsWell() {
         let demo = ProtectionReport.demo()
-        #expect(demo.headline == "No known malware in 64 apps")
+        #expect(demo.headline == "No known malware in 58 apps")
         #expect(demo.attention == Attention("Clear", tone: .accent))
-        #expect(demo.totals.items == 64)
+        #expect(demo.totals.items == 58)
         #expect(demo.totals.foundBytes == 0)
         #expect(demo.figure == "No known malware")
-        #expect(demo.summary(startupItems: 14, startupNote: "One unsigned startup script is worth a look.")
-            == "in 64 apps and 14 startup items. One unsigned startup script is worth a look.")
+        #expect(demo.summary(startupItems: 11, startupNote: "One unsigned startup script is worth a look.")
+            == "in 58 apps and 11 startup items. One unsigned startup script is worth a look.")
 
         #expect(demo.rules.detail == "Apple’s built-in malware rules, last updated 16 Dec")
         #expect(demo.rules.verdict == Attention("Up to date", tone: .accent))
         #expect(demo.remediator.detail == "Apple’s background scan ran today at 03:12 and found nothing")
         #expect(demo.remediator.verdict == Attention("Clear", tone: .accent))
-        #expect(demo.signatures.detail == "61 apps notarised or from the App Store, 3 signed by their developer")
+        #expect(demo.signatures.detail == "55 apps notarised or from the App Store, 3 signed by their developer")
         #expect(demo.signatures.verdict == Attention("Valid", tone: .accent))
 
         #expect(demo.protections.map(\.title) == ["Gatekeeper", "System Integrity Protection", "FileVault", "Security updates", "Firewall"])
@@ -232,7 +232,7 @@ import Testing
         let context = AppContext.demo()
         let scanner = ProtectionScanner(context: context, probes: probes)
         let report = await scanner.scan()
-        #expect(report.headline == "No known malware in 64 apps")
+        #expect(report.headline == "No known malware in 58 apps")
         let traces = await scanner.traces()
         #expect(traces.count == 4)
         #expect(asked.values.isEmpty)

@@ -30,7 +30,7 @@ public struct DiskMapScanner: Sendable {
 
     /// The same scan, reporting how much has been measured as it goes.
     public func scan(detail: @escaping @Sendable (DiskMapProgress) -> Void) async -> DiskMapReport {
-        if context.isDemo { return .demo() }
+        if context.isDemo { return .demo(developer: context.env.isDeveloperDemo) }
         let root = await tree(of: context.env.home, progress: detail)
         return DiskMapReport(root: root, volume: VolumeInfo.startup(context.env), units: context.settings.value.units)
     }
@@ -46,7 +46,7 @@ public struct DiskMapScanner: Sendable {
         let empty = DiskMapNode(id: url.path, name: url.lastPathComponent, path: url.path, unreadable: true)
         if context.isDemo {
             // The demo never touches the disk: it answers from the sample tree.
-            let demo = DiskMapDemo.tree()
+            let demo = context.env.isDeveloperDemo ? DiskMapDemo.developerTree() : DiskMapDemo.tree()
             return demo.trail(toPath: url.path).flatMap { demo.node(at: $0) } ?? empty
         }
         let env = context.env

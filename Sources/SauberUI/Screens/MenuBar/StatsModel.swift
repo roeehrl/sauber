@@ -33,7 +33,7 @@ public final class StatsModel {
         self.context = context
     }
 
-    /// The figures in the mockup. Nothing is read.
+    /// The sample figures. Nothing is read.
     public func loadDemo() {
         figures = .demo
         trash = .demo(now: context.env.now())

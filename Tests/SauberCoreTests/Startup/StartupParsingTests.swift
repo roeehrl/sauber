@@ -113,7 +113,7 @@ import Testing
         \tservices = {
         \t\t   79372      - \tactions.runner.example.mac-4
         \t\t       0      0 \tcom.google.GoogleUpdater.wake
-        \t\t   40463    -15 \tcom.seatwatch.app
+        \t\t   40463    -15 \tcom.fieldnotes.app
         \t}
 
         \tunmanaged processes = {
@@ -129,8 +129,8 @@ import Testing
         #expect(jobs.count == 3)
         #expect(jobs["actions.runner.example.mac-4"] == LaunchdJobState(pid: 79372, lastExit: nil))
         #expect(jobs["com.google.GoogleUpdater.wake"] == LaunchdJobState(pid: nil, lastExit: 0))
-        #expect(jobs["com.seatwatch.app"] == LaunchdJobState(pid: 40463, lastExit: -15))
-        #expect(jobs["com.seatwatch.app"]?.isRunning == true)
+        #expect(jobs["com.fieldnotes.app"] == LaunchdJobState(pid: 40463, lastExit: -15))
+        #expect(jobs["com.fieldnotes.app"]?.isRunning == true)
     }
 
     @Test func readsTheListCommand() {
@@ -195,16 +195,16 @@ import Testing
     }
 
     @Test func readsTheFieldsOfALegacyDaemon() throws {
-        let daemon = try #require(records.first { $0.identifier == "16.com.northfield.seatplanner.helper" })
-        #expect(daemon.name == "Seat Planner Helper")
+        let daemon = try #require(records.first { $0.identifier == "16.com.northfield.starprinter.helper" })
+        #expect(daemon.name == "Star Printer Helper")
         #expect(daemon.developerName == "Northfield Software")
         #expect(daemon.type == "legacy daemon")
         #expect(daemon.typeCode == 0x10010)
         #expect(daemon.flags == ["legacy"])
         #expect(daemon.isDaemon && daemon.isLegacy && !daemon.isAgent && !daemon.isLoginItem)
-        #expect(daemon.label == "com.northfield.seatplanner.helper")
-        #expect(daemon.absolutePath == "/Library/LaunchDaemons/com.northfield.seatplanner.helper.plist")
-        #expect(daemon.executablePath == "/Library/PrivilegedHelperTools/com.northfield.seatplanner.helper")
+        #expect(daemon.label == "com.northfield.starprinter.helper")
+        #expect(daemon.absolutePath == "/Library/LaunchDaemons/com.northfield.starprinter.helper.plist")
+        #expect(daemon.executablePath == "/Library/PrivilegedHelperTools/com.northfield.starprinter.helper")
         #expect(daemon.parentIdentifier == "Northfield Software")
         #expect(daemon.isOn)
     }
@@ -213,7 +213,7 @@ import Testing
         let developer = try #require(records.first { $0.type == "developer" })
         #expect(developer.url == nil)
         #expect(developer.absolutePath == nil)
-        #expect(developer.embeddedIdentifiers == ["16.com.northfield.seatplanner.helper"])
+        #expect(developer.embeddedIdentifiers == ["16.com.northfield.starprinter.helper"])
         #expect(developer.label == "Northfield Software")
     }
 

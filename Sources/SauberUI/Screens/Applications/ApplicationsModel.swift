@@ -129,7 +129,7 @@ public final class ApplicationsModel: SectionModel {
         let demo = ApplicationsReport.demo()
         report = demo
         partChoices = [:]
-        // The mockup shows the two unused apps ticked and iMovie in the inspector.
+        // The picture shows the unused apps ticked and iMovie in the inspector.
         selectedApps = Set(demo.unusedApps.map(\.id))
         selectedLeftovers = []
         focusedApp = demo.unusedApps.first?.id ?? demo.apps.first?.id

@@ -10,7 +10,11 @@ public struct StartupScreen: View {
 
     public init() {}
 
-    static let footnote = "Turning an item off keeps the app installed. It only stops starting on its own."
+    private var footnote: String {
+        app.startup.canChange
+            ? "Turning an item off keeps the app installed. It only stops starting on its own."
+            : "To turn an item off, use Login Items in System Settings. The app stays installed."
+    }
 
     public var body: some View {
         @Bindable var model = app.startup
@@ -24,10 +28,10 @@ public struct StartupScreen: View {
                     StartupInspector(model: model, report: report)
                 }
                 .frame(maxHeight: .infinity)
-                FooterBar(model.notice ?? Self.footnote)
+                FooterBar(model.notice ?? footnote)
             } else {
                 StartupNotScanned(model: model)
-                FooterBar(Self.footnote)
+                FooterBar(footnote)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in

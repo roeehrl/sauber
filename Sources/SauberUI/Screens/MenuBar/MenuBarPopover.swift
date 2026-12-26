@@ -78,7 +78,7 @@ private struct PopoverContent: View {
         .frame(width: MenuBarPopover.width, alignment: .leading)
         .background(WindowVisibility { visible in
             if visible {
-                // The demo's disk is the mockup's: there is nothing to read again.
+                // The demo's disk is made up: there is nothing to read again.
                 if !app.context.isDemo { app.refreshVolume() }
                 app.stats.start()
             } else {
@@ -117,12 +117,6 @@ private struct PopoverContent: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// What the scan that is running has found up to now. In the demo, the moment the
-    /// mockup of a scan shows.
-    private var foundSoFar: Int64 {
-        app.context.isDemo ? 112_400_000_000 : app.safeBytes
-    }
-
     /// Gigabytes one tile stands for on this disk.
     private var tileStep: Int {
         MenuBarTiles.gigabytesPerTile(totalBytes: app.volume.totalBytes, units: app.units)
@@ -137,7 +131,7 @@ private struct PopoverContent: View {
         case .scanning:
             // The same picture as the main window draws while it scans: what has been
             // looked at, what of it can go, and what is still to come.
-            let found = foundSoFar
+            let found = app.foundSoFar
             let examined = Int64(Double(v.usedBytes) * app.scanProgress)
             return [
                 (max(examined - found, 0), .keep, "examined"), (found, .safe, "clearable so far"),
@@ -208,7 +202,7 @@ private struct PopoverContent: View {
         case .ready:
             EmptyView()
         case .scanning:
-            figureRow(size(foundSoFar), "found so far") {
+            figureRow(size(app.foundSoFar), "found so far") {
                 HStack(spacing: 8) {
                     Spinner(size: 16)
                     Text("\(Int((app.scanProgress * 100).rounded()))%").font(.sb(13, .semibold)).tabular()
@@ -320,7 +314,7 @@ private struct PopoverContent: View {
         if let names, !names.isEmpty {
             detail = names.joined(separator: ", ")
         } else if app.context.isDemo {
-            detail = "backup-sync, Seat Planner Helper"
+            detail = "Free Video Converter, Pixelbarn Helper"
         } else {
             detail = app.startup.headline.isEmpty ? "Since the last scan" : app.startup.headline
         }
@@ -329,7 +323,7 @@ private struct PopoverContent: View {
 
     /// A newer Sauber that is waiting to be installed.
     private var updateNotice: (title: String, detail: String)? {
-        guard case .available(let version) = app.updates.notice else { return nil }
+        guard app.edition.has(.updater), case .available(let version) = app.updates.notice else { return nil }
         let described = ((app.updates as Any) as? any WaitingUpdateDescribing)?.waitingUpdateDetail
         let detail = described ?? (app.context.isDemo ? "Released 23 Dec, 18 MB" : "Install it from Settings")
         return ("Sauber \(version) is available", detail)

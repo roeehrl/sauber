@@ -3,7 +3,7 @@ import Testing
 @testable import SauberCore
 
 @Suite struct MaintenanceReportTests {
-    @Test func theSampleDataIsTheMockup() {
+    @Test func theSampleDataAddsUp() {
         let report = MaintenanceReport.demo()
 
         #expect(report.figure == "6 tasks")
@@ -18,7 +18,7 @@ import Testing
             "Verify startup disk", "Reset Quick Look cache",
         ])
         #expect(report.tasks.map(\.text) == [
-            "3 Time Machine snapshots hold 21.5 GB. macOS drops them within a day; this returns the space now.",
+            "3 Time Machine snapshots hold 6.2 GB. macOS drops them within a day; this returns the space now.",
             "For when a site that works everywhere else will not load here.",
             "For when search misses files you know exist. Rebuilding runs in the background and can take hours.",
             "For when apps cannot save into folders you own.",
@@ -26,7 +26,7 @@ import Testing
             "For when previews or thumbnails are blank or out of date.",
         ])
         #expect(report.tasks.map(\.meta) == [
-            "Frees up to 21.5 GB", "Never run", "Last run 4 months ago", "Never run", "No errors, 2 months ago", "Never run",
+            "Frees up to 6.2 GB", "Never run", "Last run 4 months ago", "Never run", "No errors, 2 months ago", "Never run",
         ])
         // Every task but the last is marked with a lock; only the first has something to give back.
         #expect(report.tasks.map(\.needsHelper) == [true, true, true, true, true, false])
@@ -34,10 +34,10 @@ import Testing
 
         #expect(report.activity.map(\.when) == ["Today, 09:41", "18 Dec", "24 Oct"])
         #expect(report.activity.map(\.what) == ["Scan", "Clean", "Verify startup disk"])
-        #expect(report.activity.map(\.result) == ["183.3 GB safe to clear", "41.6 GB cleared, 388 items", "No errors"])
+        #expect(report.activity.map(\.result) == ["28.4 GB safe to clear", "12.3 GB cleared, 388 items", "No errors"])
 
         #expect(report.snapshots?.count == 3)
-        #expect(report.snapshots?.bytes == 21_500_000_000)
+        #expect(report.snapshots?.bytes == 6_200_000_000)
         #expect(MaintenanceReport.summaryText == "that macOS will not run for you. None is needed often; each says when it helps.")
         #expect(MaintenanceReport.footnote == "Sauber leaves out tasks that no longer do anything on current macOS, such as periodic scripts and cache rebuilds.")
     }
@@ -118,7 +118,7 @@ import Testing
         #expect(report.snapshots?.count == 0)
         #expect(report.activity.count == 4)
         #expect(report.activity.first?.what == "Thin local snapshots")
-        #expect(report.activity.first?.result == "21.5 GB returned")
+        #expect(report.activity.first?.result == "6.2 GB returned")
         #expect(report.activity.first?.when == nil)
         // The other rows are as they were.
         #expect(report.task(.verifyDisk)?.meta == "No errors, 2 months ago")

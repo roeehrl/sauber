@@ -387,11 +387,11 @@ private final class Temporary: NSObject {
 }
 
 @Suite struct VersionAndVolumeTests {
-    @Test func theDemoDiskIsTheOneInTheMockups() {
+    @Test func theDemoDiskIsAnOrdinaryOne() {
         let v = VolumeInfo.demo
-        #expect(ByteFormat.string(v.totalBytes) == "994.7 GB")
-        #expect(ByteFormat.string(v.freeBytes) == "194.8 GB")
-        #expect(ByteFormat.string(v.usedBytes) == "799.9 GB")
+        #expect(ByteFormat.string(v.totalBytes) == "494.4 GB")
+        #expect(ByteFormat.string(v.freeBytes) == "41.2 GB")
+        #expect(ByteFormat.string(v.usedBytes) == "453.2 GB")
     }
 
     @Test func theDiskIsReadWithWhatMacOSCanClear() {

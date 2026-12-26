@@ -39,14 +39,15 @@ public struct DiskMapReport: SectionReport, Equatable {
         volume.usedBytes > 0 ? min(Double(root.bytes) / Double(volume.usedBytes), 1) : 0
     }
 
-    /// The figures in the mockups.
-    public static func demo() -> DiskMapReport {
-        DiskMapReport(root: DiskMapDemo.tree(), volume: .demo)
+    /// The sample data: an ordinary Mac's home folder, or a developer's.
+    public static func demo(developer: Bool = false) -> DiskMapReport {
+        DiskMapReport(
+            root: developer ? DiskMapDemo.developerTree() : DiskMapDemo.tree(), volume: developer ? .developerDemo : .demo)
     }
 
-    /// The block the mockup shows selected, as the ids that lead to it from the home folder
-    /// of `demo()`: Library, then Developer.
-    public static var demoSelection: [String] { DiskMapDemo.selection }
+    /// The block the picture shows selected, as the ids that lead to it from the home folder
+    /// of `demo()`: Library, then Caches or Developer.
+    public static func demoSelection(developer: Bool = false) -> [String] { DiskMapDemo.selection(developer: developer) }
 }
 
 /// A disk the map can show.

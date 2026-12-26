@@ -86,7 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
     override init() {
         let demo = CommandLine.arguments.contains("--demo")
-        model = AppModel(context: demo ? .demo() : .live(helper: HelperFactory.make()))
+        model = AppModel(context: demo ? .demo(developer: CommandLine.arguments.contains("--developer")) : .live(helper: HelperFactory.make()))
         if demo { model.loadDemo(.results) }
         super.init()
     }

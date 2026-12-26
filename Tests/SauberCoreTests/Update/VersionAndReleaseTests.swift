@@ -110,12 +110,12 @@ import Testing
         #expect(prose.noteLines == ["The first release.", "It cleans."])
     }
 
-    @Test func theDemoReleaseIsTheMockups() {
+    @Test func theSampleReleaseReadsWell() {
         let now = Date()
         let demo = Release.demo(now: now)
         #expect(demo.version == "1.5.0")
         #expect(demo.noteLines == [
-            "Developer finds Bun and Bazel caches.",
+            "Large & Old Files shows a picture of each file.",
             "Duplicates can replace extra copies with clones, so every file stays.",
             "Faster scans of folders with many small files.",
         ])
@@ -147,7 +147,7 @@ import Testing
         #expect(UpdateWording.capitalised("today at 09:44") == "Today at 09:44")
     }
 
-    @Test func theUpdatedSentenceIsTheMockups() {
+    @Test func theUpdatedSentenceReadsWell() {
         let now = date(2026, 12, 25, 12, 0)
         let done = InstalledUpdate(from: "1.4.2", to: "1.5.0", date: date(2026, 12, 25, 9, 44))
         #expect(UpdateWording.updated(done, now: now, calendar: calendar)

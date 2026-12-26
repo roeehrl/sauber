@@ -1,127 +1,166 @@
-# Sauber
+<p align="center"><img src="docs/assets/icon.png" width="112" alt=""></p>
+<h1 align="center">Sauber</h1>
+<p align="center"><b>See what's filling your Mac, and clear what's safe to clear.</b></p>
+<p align="center">
+  <a href="https://github.com/roeehrl/sauber/releases/latest"><b>Download for Mac</b></a>
+  · free and open source · macOS 27 or later, Apple silicon
+</p>
 
-A Mac cleaner for personal use. It shows what is using the disk, clears what is safe to
-clear, and leaves everything else alone.
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/overview-light.png">
+  <img src="docs/assets/overview-dark.png" alt="Sauber after a scan: the disk drawn as tiles, 28.4 GB of it safe to clear and 24.6 GB worth a look">
+</picture>
 
-The disk is drawn as tiles, one per gigabyte, in four states: keep, worth a look, safe to
-clear, free. One scan, one figure, one Clean button; every item says why it is safe and
-shows the folder or the exact command Sauber runs.
+Your Mac says the disk is full, and it is hard to tell why. Sauber draws the whole disk as
+one picture: what to keep, what is worth a look, what is safe to clear, and what is free.
+Then it tells you, in plain words, why each thing can go.
 
-## What it does
+- **One picture, one button.** Scan, look, choose Clean. Nothing is removed before that.
+- **It says why.** Every item explains what it is and what happens when it goes.
+- **It leaves your things alone.** Only what your Mac makes again is ticked for you. Your own
+  files are never ticked; if you choose one, it goes to the Trash and Sauber can put it back.
+- **No account, no analytics, no ads.**
 
-| Section | What it is for |
-|---|---|
-| Overview | One scan of the disk and one button that clears what is safe |
-| System Junk | Logs, app caches, browser caches, updater leftovers |
-| Developer | Package caches, Xcode data, stale build folders, containers, AI tool caches, git worktrees that are merged and left behind |
-| Large & Old Files | Big files you have not opened in a long time; they go to the Trash |
-| Duplicates | Identical files and near-identical photos; one copy always stays |
-| Applications | Uninstall with everything an app left behind, reset, leftovers, updates |
-| Startup Items | What runs at login and in the background, who signed it, on and off |
-| Maintenance | The few maintenance tasks that still do something on current macOS |
-| Disk Map | Every folder as a block, coloured by the same states |
-| Protection | A security check: XProtect, app signatures, startup items, optional ClamAV |
+## Start
 
-Also: a menu bar item, a weekly scan, an MCP server for agents, a log of everything removed, and an updater that
-verifies a release before it installs it.
+1. [Download the latest version](https://github.com/roeehrl/sauber/releases/latest), open it
+   and drag Sauber to Applications.
+2. Open Sauber. It asks for Full Disk Access, because macOS otherwise hides most of what
+   fills a disk. You can also scan without it and see less.
+3. Choose **Scan**. It takes about a minute and only reads.
+4. Look at what it found, and choose **Clean** if you agree.
 
-## Requirements
+## What else it does
 
-macOS 27, Apple silicon. Xcode 27.2 (Swift 6.4) to build.
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/large-files.png" alt="Large and old files, with the date each was last opened"><br>
+<b>Large &amp; Old Files.</b> Big things you have not opened for a year. Nothing is ticked for you.</td>
+<td width="50%"><img src="docs/assets/disk-map.png" alt="A map of the home folder, each folder a block"><br>
+<b>Disk Map.</b> Every folder as a block, as large as what it holds.</td>
+</tr>
+<tr>
+<td><img src="docs/assets/applications.png" alt="Apps with their size and when they were last opened"><br>
+<b>Applications.</b> Remove an app together with what it would leave behind.</td>
+<td><img src="docs/assets/startup.png" alt="What opens at login and runs in the background"><br>
+<b>Startup Items.</b> What starts by itself, who made it, and a switch to stop it.</td>
+</tr>
+</table>
 
-## Build and run
+There is also **Duplicates** (one copy always stays), **Maintenance** (the few tasks that
+still do something on a current Mac), a **Protection** check, a menu bar item, and a scan
+every week if you want one.
+
+## Questions
+
+**Will it delete my photos or documents?**
+Not unless you pick them yourself, and then they go to the Trash. Sauber refuses to touch
+photo libraries, mail, messages, passwords and cloud folders at all.
+
+**What does "safe to clear" mean?**
+Copies and leftovers that your Mac or an app makes again when it needs them, such as
+pictures a website already sent you once, old reports, and installers of updates that are
+long installed. These are deleted right away, because that is what gives the space back.
+
+**Will my Mac be faster?**
+Do not expect it. A nearly full disk does cause trouble, and Sauber helps with that. It is
+not a tune-up.
+
+**Why does it need Full Disk Access?**
+macOS keeps every app out of other apps' folders until you allow it. Without it Sauber cannot
+see most of what it could clear.
+
+**Does anything leave my Mac?**
+Nothing about your files. Sauber asks GitHub for new versions of itself if you say yes to
+that, and looks up whether your apps have updates. The Protection section can check a
+program with VirusTotal, which is off until you turn it on.
+
+**Is it a virus scanner?**
+No. The Protection check looks at Apple's own protections, at who signed your apps and at
+what starts by itself. Blocking malware is macOS's job.
+
+**Which Macs does it run on?**
+Apple silicon with macOS 27 or later.
+
+## How it keeps your files safe
+
+- Every removal goes through one checkpoint. It refuses protected places (keychains, mail,
+  messages, photo libraries, cloud folders, virtual machine disks, SSH keys and more), whole
+  top-level folders, and anything reached through a link.
+- Nothing is removed from an app that is running.
+- Every clean is written to a log, with each path and its size.
+- The helper tool, which some maintenance tasks need, does a short, fixed list of jobs and
+  checks each request again itself.
+- An update is installed only after its signature, checksum and developer have been checked.
+
+Found a security problem? Please see [SECURITY.md](SECURITY.md).
+
+## For developers
+
+If you build software on your Mac, a **Developer** section appears after a scan. It finds
+package caches, Xcode data, stale build folders, containers, the caches of AI tools, and git
+worktrees that are merged and left behind. Rows that hold data are marked and never selected.
+
+![The Developer section](docs/assets/developer.png)
+
+### The command line
 
 ```sh
-swift build                        # everything
-swift test                         # the tests
-scripts/build-app.sh               # dist/Sauber.app, ad hoc signed
-scripts/ci.sh test                 # what CI runs
-open dist/Sauber.app
+S=/Applications/Sauber.app/Contents/Resources/bin/sauber
+$S scan            # what a scan finds, as a table (--json for JSON)
+$S clean --dry-run # what a clean would remove, without removing it
+$S update --check  # whether a newer version exists
 ```
 
-```sh
-.build/debug/SauberApp --demo              # the app on sample data; touches nothing
-.build/debug/SauberApp --snapshot shots    # every screen drawn to a PNG
-```
+### Agents
 
-`scripts/build-app.sh` signs ad hoc unless `SIGN_IDENTITY` names a certificate. An ad hoc
-build runs, but macOS forgets Full Disk Access on every rebuild and the helper tool cannot
-be installed. Sign with a development or Developer ID certificate for daily use.
-
-## The command line
-
-The app carries a command, `Sauber.app/Contents/Resources/bin/sauber`:
-
-```sh
-sauber scan            # what a scan finds, as a table (--json for JSON)
-sauber clean --dry-run # what a clean would remove, without removing it
-sauber update --check  # whether a newer version exists
-```
-
-The weekly scan does not use it: its launch agent starts the app's own program with
-`--scheduled-scan`, without a window, so that it has the app's Full Disk Access and its
-notifications come from Sauber.
-
-## Agents
-
-Sauber is an MCP server: a coding agent or a chat assistant can scan, explain, clean and
-change settings with it, and show in the window what it is doing. Connect one in Settings,
-Agents, or add this to the client's list of servers:
+Sauber can be an MCP server: a coding agent or a chat assistant can then scan, explain and
+clean with it, and you see its work in the window. It is **off** until you turn it on or
+connect an agent in Settings, Agents. For a client that is not listed there:
 
 ```json
 { "mcpServers": { "sauber": {
     "command": "/Applications/Sauber.app/Contents/Resources/bin/sauber", "args": ["mcp"] } } }
 ```
 
-A connected agent can do everything you can do in Sauber and is not asked again. So can any
-program that runs as you and starts that command, with the access to the disk you gave Sauber.
-What stays: a preview before a clean, an uninstall or emptying the Trash, a `confirm` for what
-cannot be taken back, the checkpoint below, a **Stop** button while an agent works, and the switch in Settings that
-turns it all off. [docs/mcp.md](docs/mcp.md) has the design.
+Once it is on, a connected agent can do everything you can do in Sauber and is not asked
+again. So can any program that runs as you and starts that command. What stays: a preview
+before a clean, a `confirm` for what cannot be taken back, the checkpoint above, and a
+**Stop** button while an agent works. [docs/mcp.md](docs/mcp.md) has the design.
 
-## With LD Manager
+### With LD Manager
 
-[LD Manager](https://github.com/roeehrl/ldmanager) is the app for launch agents and daemons by
-the same maker. Sauber lists what starts on its own and can turn it off or remove it; LD
-Manager edits a job and says why one fails. With both installed, a job in Startup Items has
-**Open in LD Manager**, and LD Manager sends you to Sauber for the app a job belongs to or
-for what a removed app left behind. The two only open each other at the right place:
+[LD Manager](https://github.com/roeehrl/ldmanager), by the same maker, edits launch agents and
+daemons and says why one fails. With both installed, each opens the other at the right place:
 
 ```text
 sauber://startup?label=com.example.report
 sauber://applications?bundle=com.example.app
 ```
 
-## The Mac App Store edition
+### Build it
 
-`EDITION=appstore scripts/build-app.sh` builds a sandboxed Sauber that follows Apple's rules
-for the Mac App Store: it asks for your home folder once, starts no other program, and has no
-helper tool, updater, Protection or maintenance tasks. [docs/app-store.md](docs/app-store.md)
-says what differs and what is left to do before it can be submitted.
-
-## Safety
-
-- Only data that an app, a build or a download recreates is ever selected for you.
-- Your own files go to the Trash, and Sauber remembers where they were so it can put them
-  back. Caches are deleted.
-- Every removal goes through one checkpoint that refuses protected places (keychains, mail,
-  messages, photo libraries, cloud folders, virtual machine disks, SSH keys and more),
-  whole top-level folders, and anything reached through a link.
-- Nothing is removed from an app that is running.
-- The root helper does a short, fixed list of jobs, for administrators of the Mac only, and
-  checks its arguments again itself.
-- Every clean is written to a log with each path and its size.
-
-## Releasing
-
-Releases are finished on the maintainer's Mac; no signing secret leaves it.
+You need Xcode 27.2 (Swift 6.4). There are no other dependencies.
 
 ```sh
-scripts/make-release-key.sh     # once: creates the release key pair
-git tag v1.0.0 && git push --tags
-scripts/release.sh v1.0.0       # build, sign, notarize, checksum, upload a draft release
-scripts/update-check.sh v0.9.0  # prove that an older app updates itself
+swift test                                 # the tests
+.build/debug/SauberApp --demo              # the app on made-up data; touches nothing
+.build/debug/SauberApp --snapshot shots    # every screen drawn to a PNG
+scripts/build-app.sh                       # dist/Sauber.app, ad hoc signed
 ```
 
-See [docs/plan.md](docs/plan.md) for the plan, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-for how the code is laid out, and `design/mockups/` for the approved mockups.
+An ad hoc build runs, but macOS forgets Full Disk Access on every rebuild and the helper tool
+cannot be installed. For daily use, name a certificate in `SIGN_IDENTITY`.
+
+`EDITION=appstore scripts/build-app.sh` builds a sandboxed edition for the Mac App Store,
+which looks only inside your home folder. [docs/app-store.md](docs/app-store.md) says what
+differs. Releases are signed and notarized on the maintainer's Mac with `scripts/release.sh`.
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) says how the code is laid out, and
+[CONTRIBUTING.md](CONTRIBUTING.md) how to help.
+
+## Licence
+
+[Apache License 2.0](LICENSE). Mac, macOS, Finder, iMovie, GarageBand and Xcode are trademarks
+of Apple Inc. Other names belong to their owners. Sauber is not affiliated with any of them.
+The pictures show made-up data.

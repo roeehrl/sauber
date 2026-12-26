@@ -17,7 +17,7 @@ public struct ProtectionReport: SectionReport {
 
     /// `items` is the number of apps whose signature was checked.
     public var totals: SectionTotals
-    /// One line for the Overview: "No known malware in 64 apps".
+    /// One line for the Overview: "No known malware in 58 apps".
     public var headline: String
     /// "Clear", or the problem.
     public var attention: Attention?
@@ -158,7 +158,7 @@ public struct ProtectionReport: SectionReport {
         }
     }
 
-    /// The data in the mockups.
+    /// The sample data: the 58 apps of `ApplicationsReport.demo()`.
     public static func demo() -> ProtectionReport {
         let now = Date()
         let cal = Calendar.current
@@ -169,8 +169,8 @@ public struct ProtectionReport: SectionReport {
         let megabyte = Int64.megabyte
 
         var report = ProtectionReport(
-            totals: SectionTotals(foundBytes: 0, safeBytes: 0, reviewBytes: 0, items: 64),
-            headline: "No known malware in 64 apps",
+            totals: SectionTotals(foundBytes: 0, safeBytes: 0, reviewBytes: 0, items: 58),
+            headline: "No known malware in 58 apps",
             attention: Attention("Clear", tone: .accent))
         report.checkedAt = now.addingTimeInterval(-60)
         report.figure = "No known malware"
@@ -185,8 +185,8 @@ public struct ProtectionReport: SectionReport {
             detail: "Apple’s background scan ran today at 03:12 and found nothing",
             verdict: Attention("Clear", tone: .accent))
         report.signatures = SignatureSummary(
-            checked: 64, trusted: 61, developerSigned: 3, failing: [],
-            detail: "61 apps notarised or from the App Store, 3 signed by their developer",
+            checked: 58, trusted: 55, developerSigned: 3, failing: [],
+            detail: "55 apps notarised or from the App Store, 3 signed by their developer",
             verdict: Attention("Valid", tone: .accent))
         report.protections = [
             SystemProtection(.gatekeeper, .on),

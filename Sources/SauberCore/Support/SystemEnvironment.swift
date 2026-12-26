@@ -13,6 +13,8 @@ public struct SystemEnvironment: Sendable {
     public var root: URL
     /// The app is showing sample data; nothing is read from or changed on the disk.
     public var isDemo: Bool
+    /// The sample data is of a Mac with development tools, not of an ordinary one.
+    public var isDeveloperDemo = false
     /// Where command-line tools are looked up, in order.
     public var toolDirectories: [URL]
     public var runningBundleIDs: @Sendable () -> Set<String>
@@ -69,8 +71,10 @@ public struct SystemEnvironment: Sendable {
     }
 
     /// Sample data only: for the demo, screenshots and previews.
-    public static func demo() -> SystemEnvironment {
+    /// Without `developer` it is the Mac most people have, with nothing of a developer's.
+    public static func demo(developer: Bool = false) -> SystemEnvironment {
         var env = SystemEnvironment(home: URL(fileURLWithPath: "/Users/you"), isDemo: true)
+        env.isDeveloperDemo = developer
         env.edition = .current
         return env
     }

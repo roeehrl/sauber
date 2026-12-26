@@ -74,7 +74,8 @@ public final class DeveloperModel: CleaningSectionModel {
     public func loadDemo() {
         limits = [:]
         isTurnedOff = false
-        show(.demo())
+        // An ordinary Mac has nothing of this, so there is nothing to show.
+        show(context.env.isDeveloperDemo ? .demo() : DeveloperReport(groups: [], scope: .staleOnly))
     }
 
     private func noteProgress(_ what: String) {

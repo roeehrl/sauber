@@ -7,20 +7,39 @@ import Testing
 
     private func size(_ node: DiskMapNode?) -> String { ByteFormat.string(node?.bytes ?? -1) }
 
-    @Test func theDemoIsTheMockupsHomeFolder() {
+    @Test func theOrdinaryMacAgreesWithWhatTheSectionsFind() throws {
         let report = DiskMapReport.demo()
+        #expect(report.headline == "358.7 GB in your home folder")
+        #expect(Int((report.shareOfVolume * 100).rounded()) == 79)
+        #expect(report.root.sortedChildren.map(\.title) == [
+            "Pictures", "Library", "Movies", "Documents", "Music", "Downloads", "Desktop", "6 smaller items",
+        ])
+        #expect(!report.root.everyNode.contains { $0.section == .developer })
+        // What is worth a look is what Large & Old Files lists, and what is safe is what
+        // System Junk finds, apart from the thumbnails, which are not in the home folder.
+        #expect(report.totals.reviewBytes == LargeFilesReport.demo().totals.foundBytes)
+        let junk = SystemJunkReport.demo()
+        #expect(report.totals.safeBytes == junk.totals.safeBytes - junk[.thumbnailCaches].bytes)
+        #expect(report.root.node(at: DiskMapReport.demoSelection())?.path == home + "/Library/Caches")
+        for node in report.root.everyNode where !node.children.isEmpty {
+            #expect(node.children.reduce(0) { $0 + $1.bytes } == node.bytes, "\(node.id)")
+        }
+    }
+
+    @Test func aDevelopersHomeFolderAddsUp() {
+        let report = DiskMapReport.demo(developer: true)
         #expect(report.headline == "706.8 GB in your home folder")
         #expect(report.totals == SectionTotals(
             foundBytes: 706_800_000_000, safeBytes: 168_100_000_000, reviewBytes: 100_400_000_000, items: 14))
         #expect(report.attention == nil)
-        #expect(report.volume == .demo)
+        #expect(report.volume == .developerDemo)
         // "88% of what is on Macintosh HD"
         #expect(Int((report.shareOfVolume * 100).rounded()) == 88)
         #expect(report.root.path == home)
     }
 
-    @Test func theDemoListsTheMockupsItemsLargestFirst() {
-        let items = DiskMapReport.demo().root.sortedChildren
+    @Test func theDemoListsItsItemsLargestFirst() {
+        let items = DiskMapReport.demo(developer: true).root.sortedChildren
         #expect(items.map(\.title) == [
             "Projects", "Library", ".colima", "Movies", "Documents", "Pictures", ".gradle", "Downloads", ".android",
             "Music", ".cache", ".claude", "20 smaller items", "Desktop",
@@ -31,9 +50,9 @@ import Testing
         ])
     }
 
-    @Test func theSelectedBlockOfTheMockupIsDeveloper() throws {
-        let root = DiskMapReport.demo().root
-        let developer = try #require(root.node(at: DiskMapReport.demoSelection))
+    @Test func theSelectedBlockIsDeveloper() throws {
+        let root = DiskMapReport.demo(developer: true).root
+        let developer = try #require(root.node(at: DiskMapReport.demoSelection(developer: true)))
         #expect(developer.path == home + "/Library/Developer")
         #expect(size(developer) == "66.4 GB")
         #expect(ByteFormat.string(developer.safeBytes) == "42.7 GB")
@@ -43,8 +62,8 @@ import Testing
         #expect(developer.children.map(\.name) == ["Old simulators", "Simulators", "DerivedData", "Old device support", "Device support"])
     }
 
-    @Test func demoStatesAreTheMockups() throws {
-        let root = DiskMapReport.demo().root
+    @Test func demoStatesFollowTheSections() throws {
+        let root = DiskMapReport.demo(developer: true).root
         func node(_ path: String) throws -> DiskMapNode { try #require(root.node(atPath: home + "/" + path)) }
         #expect(try node("Library/Caches").uniformState == .safe)
         #expect(try node("Library/Caches").section == .systemJunk)
@@ -62,7 +81,7 @@ import Testing
     }
 
     @Test func everyDemoNodeAddsUp() {
-        let all = DiskMapReport.demo().root.everyNode
+        let all = DiskMapReport.demo(developer: true).root.everyNode
         #expect(Set(all.map(\.id)).count == all.count)
         for node in all {
             #expect(node.keepBytes + node.reviewBytes + node.safeBytes == node.bytes, "\(node.id)")
@@ -74,7 +93,7 @@ import Testing
     }
 
     @Test func aReportSurvivesBeingSaved() throws {
-        let report = DiskMapReport.demo()
+        let report = DiskMapReport.demo(developer: true)
         let data = try JSONEncoder().encode(report)
         #expect(try JSONDecoder().decode(DiskMapReport.self, from: data) == report)
     }
@@ -118,9 +137,9 @@ import Testing
     }
 
     @Test func findingAndReplacingNodes() throws {
-        let root = DiskMapReport.demo().root
+        let root = DiskMapReport.demo(developer: true).root
         let trail = try #require(root.trail(toPath: home + "/Library/Developer"))
-        #expect(trail == DiskMapReport.demoSelection)
+        #expect(trail == DiskMapReport.demoSelection(developer: true))
         #expect(root.node(at: [String]())?.id == root.id)
         #expect(root.node(at: ["nowhere"]) == nil)
         #expect(root.trail(toPath: "/elsewhere") == nil)

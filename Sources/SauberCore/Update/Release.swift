@@ -98,7 +98,7 @@ public struct Release: Sendable, Codable, Equatable {
             })
     }
 
-    /// The release in the mockups: Sauber 1.5.0, 18 MB, released on 23 December.
+    /// The release in the sample data: Sauber 1.5.0, 18 MB, released on 23 December.
     public static func demo(now: Date = Date()) -> Release {
         let year = Calendar.current.component(.year, from: now)
         let published = Calendar.current.date(from: DateComponents(year: year, month: 12, day: 23, hour: 10))
@@ -107,7 +107,7 @@ public struct Release: Sendable, Codable, Equatable {
             tag: "v1.5.0",
             pageURL: "https://github.com/\(AppInfo.repository)/releases/tag/v1.5.0",
             notes: """
-                - Developer finds Bun and Bazel caches.
+                - Large & Old Files shows a picture of each file.
                 - Duplicates can replace extra copies with clones, so every file stays.
                 - Faster scans of folders with many small files.
                 """,

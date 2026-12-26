@@ -241,15 +241,15 @@ import Testing
 }
 
 @Suite struct StatsFormatTests {
-    @Test func theDemoReadsAsInTheMockup() {
+    @Test func theSampleFiguresReadWell() {
         let f = LiveFigures.demo
         #expect(StatsFormat.percent(f.processor) == "12%")
         #expect(StatsFormat.idle(f.processor) == "88% idle")
-        #expect(StatsFormat.memoryUsed(f.memory) == "39 GB")
-        #expect(StatsFormat.memoryInstalled(f.memory) == "of 64 GB")
+        #expect(StatsFormat.memoryUsed(f.memory) == "11 GB")
+        #expect(StatsFormat.memoryInstalled(f.memory) == "of 16 GB")
         #expect(StatsFormat.networkValue(f.network) == "2.4 MB/s")
         #expect(StatsFormat.networkDetail(f.network) == "down, 0.3 up")
-        #expect(abs((f.memory?.fraction ?? 0) - 0.609) < 0.001)
+        #expect(abs((f.memory?.fraction ?? 0) - 0.6875) < 0.001)
     }
 
     @Test func busyAndIdleAddUpToOneHundred() {
@@ -302,7 +302,7 @@ import Testing
 }
 
 @Suite struct MenuBarTilesTests {
-    @Test func theMockupsDiskTakesFiveGigabytesATile() {
+    @Test func aOneTerabyteDiskTakesFiveGigabytesATile() {
         #expect(MenuBarTiles.gigabytesPerTile(totalBytes: 994_700_000_000) == 5)
         #expect(MenuBarTiles.tiles(totalBytes: 994_700_000_000) == 199)
         #expect(MenuBarTiles.columns(totalBytes: 994_700_000_000) == 29)

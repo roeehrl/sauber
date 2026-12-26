@@ -30,7 +30,7 @@ public protocol SectionModel: AnyObject, Sendable {
     var sidebarBadge: String? { get }
     /// Looks at the disk. Changes nothing.
     func scan() async
-    /// Fills the section with the sample data from the mockups.
+    /// Fills the section with the sample data.
     func loadDemo()
     /// The section is removing or changing something right now, so an update has to wait.
     var isWorking: Bool { get }

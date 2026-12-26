@@ -118,8 +118,8 @@ public final class AppContext: Sendable {
     }
 
     /// Sample data: nothing is read from or written to the disk.
-    public static func demo() -> AppContext {
-        memory(env: .demo())
+    public static func demo(developer: Bool = false) -> AppContext {
+        memory(env: .demo(developer: developer))
     }
 
     /// For tests: a stand-in system, with settings, log and journal kept in memory. What a

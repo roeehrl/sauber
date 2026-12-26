@@ -443,28 +443,23 @@ import Testing
 
     // MARK: - The demo
 
-    @Test func theDemoIsTheMockup() {
+    @Test func theSampleDataAddsUp() {
         let r = ApplicationsReport.demo()
-        #expect(r.apps.count == 64)
-        #expect(r.totals.items == 64)
-        #expect(ByteFormat.string(r.totals.foundBytes) == "96.2 GB")
-        #expect(ByteFormat.string(r.totals.reviewBytes) == "6.2 GB")
+        #expect(r.apps.count == 58)
+        #expect(r.totals.items == 58)
+        #expect(ByteFormat.string(r.totals.foundBytes) == "38.3 GB")
+        #expect(ByteFormat.string(r.totals.reviewBytes) == "12.2 GB")
         #expect(r.totals.safeBytes == 0)
-        #expect(r.headline == "6 updates · 2 not opened in 6 months")
-        #expect(r.attention == Attention("6 updates", tone: .neutral))
-        #expect(r.unusedApps.map(\.name) == ["iMovie", "GarageBand"])
-        #expect(r.updates.count == 6)
+        #expect(r.headline == "5 updates · 3 not opened in 6 months")
+        #expect(r.attention == Attention("5 updates", tone: .neutral))
+        #expect(r.unusedApps.map(\.name) == ["iMovie", "Orchard Quest", "GarageBand"])
+        #expect(r.updates.count == 5)
         #expect(r.leftovers.count == 5)
         #expect(r.apps.prefix(9).map(\.name) == [
-            "Xcode", "iMovie", "Google Chrome", "ChatGPT", "GarageBand", "Blender", "WhatsApp", "Keynote", "Stats",
+            "Tidemark Video", "iMovie", "Orchard Quest", "Pixelbarn", "GarageBand", "Google Chrome", "Keynote", "Parley",
+            "Lumen Music",
         ])
-        #expect(r.apps.prefix(9).map(\.letters) == ["Xc", "iM", "Ch", "Cg", "Gb", "Bl", "Wa", "Ke", "St"])
         #expect(r.apps.prefix(9).map(\.tone) == [0, 1, 2, 3, 0, 1, 2, 3, 0])
-        #expect(r.apps.prefix(9).map { ByteFormat.gigabytes($0.totalBytes) } == ["70.3", "6.4", "3.3", "2.1", "1.9", "1.6", "1.2", "0.9", "0.1"])
-        #expect(r.apps.prefix(9).map { "\($0.version) · \($0.vendor)" } == [
-            "27.2 · Apple", "10.5 · Apple", "143.0 · Google", "1.2026.340 · OpenAI", "10.5 · Apple",
-            "5.0 · Blender Foundation", "26.48 · WhatsApp", "15.1 · Apple", "3.1 · Serhiy Mytrovtsiy",
-        ])
 
         let iMovie = r.apps[1]
         #expect(iMovie.source == .appStore)
@@ -476,8 +471,8 @@ import Testing
         #expect(iMovie.parts.map { ByteFormat.string($0.bytes) } == ["3.8 GB", "412 MB", "96 MB", "24 KB", "2.1 GB"])
         #expect(iMovie.parts.map(\.selected) == [true, true, true, true, false])
         #expect(iMovie.parts.last?.isYourFiles == true)
-        // The two unused apps, as ticked in the mockup: 6.2 GB.
-        #expect(ByteFormat.string(r.unusedApps.reduce(0) { $0 + $1.defaultRemovalBytes }) == "6.2 GB")
+        // The unused apps, as ticked in the picture.
+        #expect(ByteFormat.string(r.unusedApps.reduce(0) { $0 + $1.defaultRemovalBytes }) == "12.2 GB")
         // The list is in the order it claims.
         #expect(r.apps.map(\.totalBytes) == r.apps.map(\.totalBytes).sorted(by: >))
     }
@@ -495,7 +490,7 @@ import Testing
                 return nil
             })
         let report = await ApplicationsScanner(context: .demo(), probes: probes).scan()
-        #expect(report.apps.count == 64)
+        #expect(report.apps.count == 58)
         #expect(await asked.values.isEmpty)
     }
 
@@ -512,14 +507,14 @@ import Testing
         let demo = ApplicationsReport.demo()
         let iMovie = demo.apps[1]
         let without = demo.removingApps([iMovie.id])
-        #expect(without.apps.count == 63)
+        #expect(without.apps.count == 57)
         #expect(without.totals.foundBytes == demo.totals.foundBytes - iMovie.totalBytes)
-        #expect(without.headline == "6 updates · 1 not opened in 6 months")
+        #expect(without.headline == "5 updates · 2 not opened in 6 months")
 
         let reset = demo.removingParts(["container", "caches", "preferences"], of: iMovie.id)
         let after = reset.app(iMovie.id)
         #expect(after?.parts.map(\.title) == ["iMovie.app", "iMovie Library"])
         #expect(reset.totals.foundBytes == demo.totals.foundBytes - 412_000_000 - 96_000_000 - 24_000)
-        #expect(demo.removingLeftovers(["com.spotify.client"]).leftovers.count == 4)
+        #expect(demo.removingLeftovers(["com.skylark.radio"]).leftovers.count == 4)
     }
 }

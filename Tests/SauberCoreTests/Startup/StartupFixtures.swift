@@ -267,18 +267,18 @@ enum BackgroundItemsFixture {
                       URL: (null)
                Generation: 0
       Embedded Item Identifiers:
-        #1: 16.com.northfield.seatplanner.helper
+        #1: 16.com.northfield.starprinter.helper
 
      #2:
                      UUID: 2C9E7D11-88A0-4B6E-8F0D-5A1B7C3E4D22
-                     Name: Seat Planner Helper
+                     Name: Star Printer Helper
            Developer Name: Northfield Software
                      Type: legacy daemon (0x10010)
                     Flags: [ legacy ] (0x1)
               Disposition: [enabled, allowed, visible, notified] (0xb)
-               Identifier: 16.com.northfield.seatplanner.helper
-                      URL: file:///Library/LaunchDaemons/com.northfield.seatplanner.helper.plist
-          Executable Path: /Library/PrivilegedHelperTools/com.northfield.seatplanner.helper
+               Identifier: 16.com.northfield.starprinter.helper
+                      URL: file:///Library/LaunchDaemons/com.northfield.starprinter.helper.plist
+          Executable Path: /Library/PrivilegedHelperTools/com.northfield.starprinter.helper
                Generation: 1
         Parent Identifier: Northfield Software
 
