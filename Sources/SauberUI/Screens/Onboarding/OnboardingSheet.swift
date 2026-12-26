@@ -18,7 +18,10 @@ public struct OnboardingSheet: View {
 
     public var body: some View {
         ZStack {
+            // Up to the window's edge, under the title bar too: the window has no bar of its
+            // own, and a strip left undimmed there looks cut off.
             Rectangle().fill(Self.scrim)
+                .ignoresSafeArea()
                 .contentShape(Rectangle())
                 .accessibilityHidden(true)
             sheet
