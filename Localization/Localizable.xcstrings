@@ -1,0 +1,207 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {},
+    "%@ cannot be changed" : {},
+    "%@ free of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ free of %2$@"
+          }
+        }
+      }
+    },
+    "%@ is open. Quit it to uninstall it." : {},
+    "%@ is stopped first. What it runs stays where it is, and the file can be put back from the Trash." : {},
+    "%@ is using Sauber" : {},
+    "%@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@%3$@"
+          }
+        }
+      }
+    },
+    "%@, cannot be changed" : {},
+    "%@. Sauber never removes it." : {},
+    "%lld" : {},
+    "%lld of %@ measured" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$@ measured"
+          }
+        }
+      }
+    },
+    "%lld of %lld checks passed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld checks passed"
+          }
+        }
+      }
+    },
+    "%lld percent" : {},
+    "%lld%%" : {},
+    "." : {},
+    "1 tile = %lld GB" : {},
+    "A free key comes with a VirusTotal account. Sauber keeps it in your Keychain, not in its settings file." : {},
+    "API key" : {},
+    "Adds this to the exclusions in Settings, so scans skip it" : {},
+    "Agent Settings…" : {},
+    "Agents" : {},
+    "Agents are stopped" : {},
+    "An app from the App Store sees only the folders you choose for it. Sauber needs your home folder: that is where caches, downloads and old files are." : {},
+    "Back to %@" : {},
+    "Browser history, recent items and saved Wi-Fi networks. Not checked yet." : {},
+    "Cancel" : {},
+    "Check again" : {},
+    "Check daily for new versions?" : {},
+    "Check for Updates…" : {},
+    "Checked %@. Check again" : {},
+    "Checking" : {},
+    "Clean %@" : {},
+    "Cleaning" : {},
+    "Clear" : {},
+    "Clear Marks" : {},
+    "Clearing" : {},
+    "Disconnect %@" : {},
+    "Do not suggest LD Manager again" : {},
+    "Do not suggest this again" : {},
+    "Done" : {},
+    "Edit this job, read its log and see why it fails" : {},
+    "Ends what runs for agents, after the item it is on, and lets them change and show nothing until you press Resume. Escape twice does the same." : {},
+    "Failed" : {},
+    "Full Disk Access" : {},
+    "GitHub token" : {},
+    "Helper tool" : {},
+    "Home folder" : {},
+    "Install the helper tool" : {},
+    "Installing Sauber %@" : {},
+    "Keep the next copy instead" : {},
+    "Left alone" : {},
+    "Let Agents Resume" : {},
+    "Let Sauber into your home folder" : {},
+    "Let Sauber see the whole disk" : {},
+    "Listing what is inside" : {},
+    "Login items could not be read. Sauber's helper tool reads them; it is installed in Maintenance." : {},
+    "Look up flagged files" : {},
+    "Map all of %@" : {},
+    "Marks an agent made" : {},
+    "Measuring again" : {},
+    "More about agents" : {},
+    "Move %@ to the Trash?" : {},
+    "Move to Trash" : {},
+    "Moves the app's data to the Trash and keeps the app" : {},
+    "No browser history, recent items or saved networks were found." : {},
+    "No item matches the search." : {},
+    "No places yet. Add a folder to scan." : {},
+    "Not scanned" : {},
+    "Nothing is selected." : {},
+    "Nothing is ticked here. This is what removing the spare copies would free." : {},
+    "Nothing starts on its own." : {},
+    "Nothing yet. Scans, cleans and maintenance tasks are listed here as they happen." : {},
+    "Off unless you turn it on" : {},
+    "Only the list of versions is fetched; nothing about you is sent." : {},
+    "Open" : {},
+    "Part of this folder could not be read." : {},
+    "Passed" : {},
+    "Paste the token" : {},
+    "Paste your VirusTotal API key" : {},
+    "Path" : {},
+    "Put back" : {},
+    "Read-only is enough. Kept in your Keychain." : {},
+    "Remove %@ from the list" : {},
+    "Remove data that cannot be recreated?" : {},
+    "Remove from the list" : {},
+    "Remove the helper tool" : {},
+    "Remove this mark" : {},
+    "Reopening" : {},
+    "Reveal in Finder" : {},
+    "Run" : {},
+    "Run %@" : {},
+    "Running" : {},
+    "Runs through the helper tool" : {},
+    "Sat 26 Dec  09:42" : {},
+    "Sauber" : {},
+    "Sauber %@ is available" : {},
+    "Sauber Settings" : {},
+    "Sauber could not open this folder." : {},
+    "Sauber could not read %@%@, so files there are not listed. Full Disk Access lets it look." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sauber could not read %1$@%2$@, so files there are not listed. Full Disk Access lets it look."
+          }
+        }
+      }
+    },
+    "Sauber icon" : {},
+    "Sauber icon with %@" : {},
+    "Sauber leaves this item alone" : {},
+    "Sauber sections" : {},
+    "Sauber%@" : {},
+    "Sauber, %@ free" : {},
+    "Scan progress" : {},
+    "Scan to see what can go." : {},
+    "Scanning only reads. It changes nothing." : {},
+    "See what opens at login and what runs in the background." : {},
+    "Select %@" : {},
+    "Select a file to see what Sauber knows about it." : {},
+    "Select a row to see why it is safe to clear and what happens to it." : {},
+    "Select a set to see its copies and which one stays." : {},
+    "Settings" : {},
+    "Settings sections" : {},
+    "Settings…" : {},
+    "Show the work" : {},
+    "Skipped: %@" : {},
+    "Step %lld. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld. %2$@"
+          }
+        }
+      }
+    },
+    "Stop Agents" : {},
+    "The App Store edition of Sauber shows startup items and cannot change them" : {},
+    "There is nothing left to put back." : {},
+    "To edit this job or find out why it fails, there is LD Manager. It is free and by the maker of Sauber." : {},
+    "VirusTotal API key" : {},
+    "What Sauber moved to the Trash goes back to where it was." : {},
+    "Working" : {},
+    "You selected %@. Sauber never selects these for you, because they hold data." : {},
+    "about %lld minutes left" : {},
+    "about %lld seconds left" : {},
+    "macOS keeps every app out of Mail, Messages, Safari and other apps’ data until you allow it. Without that, a scan misses most caches and cannot say what is filling your disk." : {},
+    "not selected" : {},
+    "of %@" : {},
+    "off" : {},
+    "on" : {},
+    "partly selected" : {},
+    "selected" : {},
+    "…" : {}
+  },
+  "version" : "1.0"
+}
