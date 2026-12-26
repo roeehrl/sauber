@@ -114,26 +114,26 @@ public struct DeepScanStatus: Sendable, Codable, Equatable {
         } else {
             text = L("Reads every file in the places you pick. ClamAV has no signatures yet: update them before the first scan.")
         }
-        guard let last else { return text + " " + L("Not run yet.") }
+        guard let last else { return text + Localization.gap + L("Not run yet.") }
         let when = ProtectionFormat.dayPhrase(last.finished, now: now)
         if let failure = last.failure {
             // The reason may or may not bring its own full stop; the sentence ends with one.
             let reason = failure.hasSuffix(".") ? String(failure.dropLast()) : failure
-            text += " " + L("The last run \(when) did not finish: \(reason).")
-            return last.findings.isEmpty ? text : text + " " + L("\(last.findings.count) findings so far.")
+            text += Localization.gap + L("The last run \(when) did not finish: \(reason).")
+            return last.findings.isEmpty ? text : text + Localization.gap + L("\(last.findings.count) findings so far.")
         }
         let found = last.findings.isEmpty ? L("nothing found") : L("\(last.findings.count) findings")
         let took = ProtectionFormat.duration(last.seconds)
         let files = L("\(last.filesScanned) files")
         if last.stopped {
-            text += " " + L("Last run \(when): stopped after \(took), \(found) so far.")
+            text += Localization.gap + L("Last run \(when): stopped after \(took), \(found) so far.")
         } else {
-            text += " " + L("Last run \(when): \(files) in \(took), \(found).")
+            text += Localization.gap + L("Last run \(when): \(files) in \(took), \(found).")
         }
         if last.unreadable > 0 {
-            text += " " + L("\(last.unreadable) files could not be read.")
+            text += Localization.gap + L("\(last.unreadable) files could not be read.")
         } else if last.hadErrors {
-            text += " " + L("Some files could not be read.")
+            text += Localization.gap + L("Some files could not be read.")
         }
         return text
     }
@@ -180,8 +180,8 @@ public struct ClamAV: Sendable {
             if status.installed {
                 let gone = found.count - present.count
                 status.summary += present.isEmpty
-                    ? " " + L("Nothing it flagged is there any more.")
-                    : " " + L("\(gone) flagged files are no longer there.")
+                    ? Localization.gap + L("Nothing it flagged is there any more.")
+                    : Localization.gap + L("\(gone) flagged files are no longer there.")
             }
         }
         return status

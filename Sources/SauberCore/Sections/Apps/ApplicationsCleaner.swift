@@ -310,7 +310,7 @@ public struct ApplicationsCleaner: Sendable {
         }
         if let failure = outcome?.failures.first {
             let hint = failure.localizedCaseInsensitiveContains("permission")
-                ? " " + L("Allow Sauber in System Settings, Privacy & Security, App Management, then try again.") : ""
+                ? Localization.gap + L("Allow Sauber in System Settings, Privacy & Security, App Management, then try again.") : ""
             return L("\(app.name) could not be moved to the Trash: \(failure)") + hint
         }
         return L("\(app.name) could not be moved to the Trash.")

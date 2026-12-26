@@ -447,6 +447,6 @@ public struct PrivacyTraceCleaner: Sendable {
             if toTrash { sentences.append(L("They are in the Trash until you empty it.")) }
         }
         sentences += left
-        return sentences.isEmpty ? L("Nothing was cleared.") : sentences.joined(separator: " ")
+        return sentences.isEmpty ? L("Nothing was cleared.") : sentences.joined(separator: Localization.gap)
     }
 }

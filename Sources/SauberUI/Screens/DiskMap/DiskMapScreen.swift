@@ -130,7 +130,7 @@ private struct DiskMapPane: View {
             let around = model.selection.count > 1 ? folder.node(at: model.selection.dropLast()) : nil
             sentences.append(around.map { L("\(selected.title) inside \($0.title) is selected.") } ?? L("\(selected.title) is selected."))
         }
-        return sentences.joined(separator: " ")
+        return sentences.joined(separator: Localization.gap)
     }
 }
 

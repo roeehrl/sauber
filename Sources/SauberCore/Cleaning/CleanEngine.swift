@@ -195,11 +195,12 @@ public struct CleanEngine: Sendable {
     }
 
     /// Runs the requests in order. With `dryRun` nothing is changed and the summary says what
-    /// would be freed.
+    /// would be freed. `logTask` marks the log entry for code that looks for it later.
     public func run(
         _ requests: [CleanRequest],
         dryRun: Bool = false,
         logTitle: String = L("Clean"),
+        logTask: String? = nil,
         progress: (@Sendable (CleanProgress) -> Void)? = nil
     ) async -> CleanSummary {
         let start = Date()
@@ -222,7 +223,7 @@ public struct CleanEngine: Sendable {
             await log.record(ActivityEntry(
                 kind: .clean, title: logTitle,
                 result: L("\(ByteFormat.string(summary.freedBytes)) cleared, \(summary.removedItems) items"),
-                bytes: summary.freedBytes, items: summary.removedItems, details: details))
+                bytes: summary.freedBytes, items: summary.removedItems, details: details, task: logTask))
         }
         return summary
     }

@@ -10,12 +10,7 @@ import SwiftUI
 /// Dates as these two screens show them. Files here were last touched long ago, so the year
 /// is always written: "3 Mar 2025".
 enum FileDate {
-    private static let dayFormat: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_GB")
-        f.dateFormat = "d MMM yyyy"
-        return f
-    }()
+    private static let dayFormat = LocalDate.formatter("d MMM yyyy")
 
     static func day(_ date: Date) -> String {
         dayFormat.string(from: date)

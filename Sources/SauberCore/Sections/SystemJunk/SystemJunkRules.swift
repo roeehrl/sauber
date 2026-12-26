@@ -270,6 +270,6 @@ public enum SystemJunkRules {
 public enum SystemJunkFormat {
     public static func size(_ bytes: Int64, units: ByteUnits = .decimal) -> String {
         let gb = ByteFormat.gigabytes(bytes, units: units)
-        return gb == "0.0" ? ByteFormat.string(bytes, units: units) : gb + " GB"
+        return gb == ByteFormat.number(0, decimals: 1) ? ByteFormat.string(bytes, units: units) : gb + " GB"
     }
 }

@@ -145,17 +145,17 @@ public final class DiskMapModel: SectionModel {
             guard let report else { return (figure, tail) }
             if trail.isEmpty {
                 let share = Self.percent(current.bytes, of: report.volume.usedBytes)
-                return (figure, L("in your home folder, \(share) of what is on \(report.volume.name).") + " " + tail)
+                return (figure, L("in your home folder, \(share) of what is on \(report.volume.name).") + Localization.gap + tail)
             }
             let share = Self.percent(current.bytes, of: report.root.bytes)
-            return (figure, L("in \(context.env.display(current.url)), \(share) of your home folder.") + " " + tail)
+            return (figure, L("in \(context.env.display(current.url)), \(share) of your home folder.") + Localization.gap + tail)
         case .volume:
-            if trail.isEmpty { return (figure, L("on \(volume.name).") + " " + tail) }
+            if trail.isEmpty { return (figure, L("on \(volume.name).") + Localization.gap + tail) }
             let share = Self.percent(current.bytes, of: tree?.bytes ?? 0)
             let place = current.path == context.env.home.path
                 ? L("in your home folder, \(share) of what is on \(volume.name).")
                 : L("in \(context.env.display(current.url)), \(share) of what is on \(volume.name).")
-            return (figure, place + " " + tail)
+            return (figure, place + Localization.gap + tail)
         }
     }
 
@@ -195,7 +195,7 @@ public final class DiskMapModel: SectionModel {
 
         if node.unreadable {
             sentences.append(L("Sauber could not open it, so this is only what could be measured."))
-            return sentences.joined(separator: " ")
+            return sentences.joined(separator: Localization.gap)
         }
         let safe = node.safeBytes, review = node.reviewBytes
         if node.bytes <= 0 {
@@ -220,7 +220,7 @@ public final class DiskMapModel: SectionModel {
         if node.unreadableInside > 0 {
             sentences.append(L("\(node.unreadableInside) folders in it could not be read, so it may be larger."))
         }
-        return sentences.joined(separator: " ")
+        return sentences.joined(separator: Localization.gap)
     }
 
     /// "88%", or "less than 1%" for a sliver.

@@ -23,7 +23,7 @@ extension CleanSummary {
                 ? L("\(first.title) could not be cleared: \(trimmed(why)).")
                 : L("\(failed.count) things could not be cleared, the first because \(trimmed(why))."))
         }
-        return parts.isEmpty ? nil : parts.joined(separator: " ")
+        return parts.isEmpty ? nil : parts.joined(separator: Localization.gap)
     }
 }
 
@@ -87,6 +87,6 @@ extension AppModel {
         } else {
             parts.append(L("Nothing was safe to clear."))
         }
-        return L("Weekly scan, \(day): \(parts.joined(separator: " "))")
+        return L("Weekly scan, \(day): \(parts.joined(separator: Localization.gap))")
     }
 }

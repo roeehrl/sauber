@@ -394,30 +394,16 @@ public nonisolated enum Fmt {
         if let y = cal.date(byAdding: .day, value: -1, to: now), cal.isDate(date, inSameDayAs: y) { return L("Yesterday") }
         let days = cal.dateComponents([.day], from: cal.startOfDay(for: date), to: cal.startOfDay(for: now)).day ?? 0
         if days > 1, days < 7 { return L("\(days) days ago") }
-        return dates(cal.component(.year, from: date) == cal.component(.year, from: now) ? "d MMM" : "d MMM yyyy").string(from: date)
+        return LocalDate.string(date, cal.component(.year, from: date) == cal.component(.year, from: now) ? "d MMM" : "d MMM yyyy")
     }
 
     /// "Today, 09:12" or "2 Mar 2025"
     public static func dayAndTime(_ date: Date?, now: Date = Date()) -> String {
         guard let date else { return "" }
         if Calendar.current.isDate(date, inSameDayAs: now) {
-            return L("Today, \(dates("HH:mm").string(from: date))")
+            return L("Today, \(LocalDate.string(date, "HH:mm"))")
         }
         return day(date, now: now)
-    }
-
-    /// Writes dates in this pattern in English, as Sauber always has. Another language gets
-    /// the same parts in its own order and with its own month names.
-    private static func dates(_ pattern: String) -> DateFormatter {
-        let f = DateFormatter()
-        if Localization.language == "en" {
-            f.locale = Locale(identifier: "en_GB")
-            f.dateFormat = pattern
-        } else {
-            f.locale = Locale(identifier: Localization.language)
-            f.setLocalizedDateFormatFromTemplate(pattern.replacingOccurrences(of: " ", with: ""))
-        }
-        return f
     }
 
     /// "1 minute ago", "3 hours ago", "2 days ago"

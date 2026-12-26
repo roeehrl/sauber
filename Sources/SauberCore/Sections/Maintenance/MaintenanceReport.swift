@@ -174,6 +174,15 @@ public struct MaintenanceReport: SectionReport {
     /// The title the clean engine gives its own record of the Quick Look reset. The task
     /// also writes a maintenance entry, which is the one "Recent activity" shows.
     public static let quickLookEngineTitle = L("Quick Look cache")
+    /// What marks that record, whatever language its title is in.
+    public static let quickLookEngineTask = "maintenance.quicklook.engine"
+
+    /// Whether a log entry is the clean engine's record of the Quick Look reset. An entry
+    /// from before entries were marked is known by its title.
+    public static func isQuickLookEngineEntry(_ entry: ActivityEntry) -> Bool {
+        guard entry.kind == .clean else { return false }
+        return entry.task.map { $0 == quickLookEngineTask } ?? (entry.title == quickLookEngineTitle)
+    }
 
     /// "6 tasks"
     public var figure: String {
@@ -318,9 +327,9 @@ public enum MaintenanceText {
         why.isEmpty ? L("Failed") : L("Failed: \(why)")
     }
 
-    /// Whether a result in the activity log is one of `failed`. The log keeps the words, in
-    /// the language they were written in, so English counts whatever the language is now.
-    public static func isFailure(_ result: String) -> Bool {
-        result.hasPrefix("Failed") || result == L("Failed") || result.hasPrefix(L("Failed: \("")"))
+    /// Whether a log entry is of a run that did not work. An entry says so itself. One
+    /// from before entries said so is read by its words, which were English.
+    public static func isFailure(_ entry: ActivityEntry) -> Bool {
+        entry.ok.map { !$0 } ?? entry.result.hasPrefix("Failed")
     }
 }

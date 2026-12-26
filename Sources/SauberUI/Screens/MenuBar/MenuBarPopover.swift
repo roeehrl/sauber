@@ -313,7 +313,7 @@ private struct PopoverContent: View {
     private var startupNotice: (title: String, detail: String)? {
         guard app.startup.phase == .ready else { return nil }
         let names = ((app.startup as Any) as? any NewStartupItemsNaming)?.newStartupItemNames
-        guard let count = names?.count ?? Self.count(in: app.startup.attention?.text, of: "new"), count > 0 else { return nil }
+        guard let count = names?.count ?? app.startup.report?.newCount, count > 0 else { return nil }
         let detail: String
         if let names, !names.isEmpty {
             detail = names.joined(separator: ", ")
@@ -439,14 +439,5 @@ private struct PopoverContent: View {
         app.openSettings(tab)
         openWindow(id: "settings")
         NSApp.activate()
-    }
-
-    /// The number in a flag such as "2 new" or "2 new items", or nil if the flag says
-    /// something else.
-    static func count(in text: String?, of word: String) -> Int? {
-        guard let text else { return nil }
-        let words = text.split(separator: " ")
-        guard words.count >= 2, words[1].lowercased() == word, let n = Int(words[0]), n >= 0 else { return nil }
-        return n
     }
 }

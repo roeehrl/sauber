@@ -136,7 +136,7 @@ public final class StatsModel {
             trashProblem = L("The Trash is not an ordinary folder")
             return
         }
-        let summary = await context.engine.run([request], logTitle: "Empty Trash")
+        let summary = await context.engine.run([request], logTitle: L("Empty Trash"))
         let failed = summary.outcomes.reduce(0) { $0 + $1.failures.count }
         trash = await TrashStatus.read(env)
         trashProblem = failed > 0 ? L("\(failed) items could not be deleted") : nil

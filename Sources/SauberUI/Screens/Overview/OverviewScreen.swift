@@ -260,7 +260,7 @@ extension AppModel {
     var totalTiles: Int { max(Int((totalGigabytes / gigabytesPerTile).rounded()), 1) }
 
     /// What one tile stands for: "1 tile = 0.5 GB".
-    var tileNote: String { L("1 tile = \(gigabytesPerTile.formatted(.number.locale(Locale(identifier: "en_US")).grouping(.never))) GB") }
+    var tileNote: String { L("1 tile = \(gigabytesPerTile.formatted(.number.locale(Locale(identifier: Localization.language == "en" ? "en_US" : Localization.language)).grouping(.never))) GB") }
 
     func tiles(_ parts: [(Int64, TileKind)]) -> [TileSegment] {
         let counts = TileLayout.tiles(for: parts.map { Double($0.0) }, total: totalTiles)
@@ -553,7 +553,7 @@ struct OverviewResults: View {
 
     private var sentence: String {
         // The weekly scan ran after this list was made.
-        if let note = app.scheduledScanNote { return note + " " + L("Rescan to see what is there now.") }
+        if let note = app.scheduledScanNote { return note + Localization.gap + L("Rescan to see what is there now.") }
         return app.reviewBytes > 0
             ? L("Another \(app.size(app.reviewBytes)) is worth a look. Nothing is removed until you choose Clean.")
             : L("Nothing is removed until you choose Clean.")
@@ -621,7 +621,7 @@ struct OverviewDone: View {
                     Tagline(text: L("\(app.size(freed)) cleared"))
                 } sub: {
                     // What was left alone matters more than where the rest went: that is at the foot then.
-                    HeroSentence(text: L("\(s.removedItems) items removed.") + " " + (remarks ?? app.cleanedWhereTo))
+                    HeroSentence(text: L("\(s.removedItems) items removed.") + Localization.gap + (remarks ?? app.cleanedWhereTo))
                         // A tool's own words can be longer than the two lines there are.
                         .help(remarks ?? "")
                 } trailing: {

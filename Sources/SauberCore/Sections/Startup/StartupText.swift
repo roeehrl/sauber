@@ -2,6 +2,10 @@ import Foundation
 
 /// The words and dates the Startup Items screen and the command line show.
 public enum StartupText {
+    /// The note of a scan that could not read the list of login items. The screen knows
+    /// the note by this, whatever language it is written in.
+    public static let loginItemsUnread = L("Login items could not be read without the helper tool.")
+
     // MARK: - Dates
 
     /// The "Added" column: "12 Dec" in the year of the scan, "Mar 2025" before it.
@@ -77,10 +81,7 @@ public enum StartupText {
     }
 
     private static func format(_ date: Date, _ pattern: String) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_GB")
-        f.dateFormat = pattern
-        return f.string(from: date)
+        LocalDate.string(date, pattern)
     }
 
     // MARK: - Paths and commands

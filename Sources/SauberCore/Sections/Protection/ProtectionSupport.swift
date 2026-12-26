@@ -5,10 +5,7 @@ public enum ProtectionFormat {
     /// "16 Dec", or "16 Dec 2025" when it is not this year.
     public static func day(_ date: Date, now: Date) -> String {
         let cal = Calendar.current
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_GB")
-        f.dateFormat = cal.component(.year, from: date) == cal.component(.year, from: now) ? "d MMM" : "d MMM yyyy"
-        return f.string(from: date)
+        return LocalDate.string(date, cal.component(.year, from: date) == cal.component(.year, from: now) ? "d MMM" : "d MMM yyyy")
     }
 
     /// "today", "yesterday" or "on 16 Dec", to follow a verb: "last run today".
@@ -35,10 +32,7 @@ public enum ProtectionFormat {
 
     /// "03:12"
     public static func time(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_GB")
-        f.dateFormat = "HH:mm"
-        return f.string(from: date)
+        LocalDate.string(date, "HH:mm")
     }
 
     /// "40 seconds", "11 minutes", "1 hour 5 minutes".
@@ -49,12 +43,6 @@ public enum ProtectionFormat {
         if minutes < 60 { return L("\(minutes) minutes") }
         let hours = minutes / 60, rest = minutes % 60
         return rest == 0 ? L("\(hours) hours") : L("\(hours) hours") + " " + L("\(rest) minutes")
-    }
-
-    /// "1 app", "64 apps", "2,871 sites". English only: a noun put together like this cannot
-    /// be translated, so text that is shown takes its count through `L("\(n) apps")` instead.
-    public static func plural(_ n: Int, _ singular: String, _ plural: String? = nil) -> String {
-        "\(ByteFormat.count(n)) \(n == 1 ? singular : (plural ?? singular + "s"))"
     }
 
     /// "Foo", "Foo and Bar", "Foo, Bar and 2 more".

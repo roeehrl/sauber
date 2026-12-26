@@ -7,6 +7,9 @@ public enum ByteUnits: String, Codable, Sendable, CaseIterable {
 }
 
 /// Sizes as Sauber shows them: "183.3 GB", "212 MB", "6.1 MB", "24 KB".
+///
+/// The numbers take the decimal and grouping marks of the language Sauber runs in
+/// ("183,3 GB" in German). The unit symbols are the same in every language.
 public enum ByteFormat {
     public static func string(_ bytes: Int64, units: ByteUnits = .decimal) -> String {
         let (value, unit) = parts(bytes, units: units)
@@ -42,14 +45,27 @@ public enum ByteFormat {
         formatter(decimals: 0).string(from: NSNumber(value: n)) ?? String(n)
     }
 
-    static func number(_ v: Double, decimals: Int) -> String {
+    /// A number with this many decimals, in the marks of the language: "6.1".
+    public static func number(_ v: Double, decimals: Int) -> String {
         formatter(decimals: decimals).string(from: NSNumber(value: v)) ?? String(v)
+    }
+
+    /// A number this file wrote, without a decimal that is nought: "1.0" reads "1" and
+    /// "2.5" stays as it is.
+    public static func whole(_ value: String) -> String {
+        let nought = (locale.decimalSeparator ?? ".") + "0"
+        return value.hasSuffix(nought) ? String(value.dropLast(nought.count)) : value
+    }
+
+    /// Whose marks the numbers take. English keeps the ones Sauber has always written.
+    private static var locale: Locale {
+        Localization.language == "en" ? Locale(identifier: "en_US") : Localization.chosen.locale
     }
 
     private static func formatter(decimals: Int) -> NumberFormatter {
         let f = NumberFormatter()
         f.numberStyle = .decimal
-        f.locale = Locale(identifier: "en_US")
+        f.locale = locale
         f.minimumFractionDigits = decimals
         f.maximumFractionDigits = decimals
         return f

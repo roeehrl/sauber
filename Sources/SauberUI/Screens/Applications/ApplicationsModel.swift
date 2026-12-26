@@ -232,7 +232,7 @@ public final class ApplicationsModel: SectionModel {
         case (false, true): L("\(updates) have updates.")
         case (false, false): L("All of them were opened in the last 6 months.")
         }
-        return text + " " + more
+        return text + Localization.gap + more
     }
 
     public func panelTitle() -> String {
@@ -274,7 +274,7 @@ public final class ApplicationsModel: SectionModel {
                 : takes(chosen) { $0.needsHelper }
                     ? L("Apps and their data go to the Trash; system files are deleted.")
                     : L("Apps and their data go to the Trash; your own files stay.")
-            return L("\(chosen.count) apps selected · \(size).") + " " + what
+            return L("\(chosen.count) apps selected · \(size).") + Localization.gap + what
         case .leftovers:
             let chosen = leftovers.filter { selectedLeftovers.contains($0.id) }
             guard !chosen.isEmpty else {
@@ -384,8 +384,8 @@ public final class ApplicationsModel: SectionModel {
                 ? L("Uninstall \(targets[0].name)?")
                 : L("Uninstall \(targets.count) apps?")
             var message = L("\(AppsFormat.names(targets.map(\.name))) and the ticked parts, \(size) in all, go to the Trash. You can put them back until you empty it.")
-            if takes(targets, \.isYourFiles) { message += " " + L("That includes files of your own that you ticked.") }
-            if takes(targets, \.needsHelper) { message += " " + L("The ticked files in /Library are deleted at once and cannot be put back.") }
+            if takes(targets, \.isYourFiles) { message += Localization.gap + L("That includes files of your own that you ticked.") }
+            if takes(targets, \.needsHelper) { message += Localization.gap + L("The ticked files in /Library are deleted at once and cannot be put back.") }
             return (title, message,
                     targets.count == 1 ? L("Uninstall") : L("Uninstall \(targets.count) Apps"))
         case .reset(let id):
@@ -450,7 +450,7 @@ public final class ApplicationsModel: SectionModel {
         selectedApps.subtract(removed)
         for id in removed { partChoices[id] = nil }
         var message = names.isEmpty ? "" : L("\(AppsFormat.names(names)) moved to the Trash · \(ByteFormat.string(bytes, units: context.settings.value.units)).")
-        if !problems.isEmpty { message += (message.isEmpty ? "" : " ") + problems.joined(separator: " ") }
+        if !problems.isEmpty { message += (message.isEmpty ? "" : Localization.gap) + problems.joined(separator: Localization.gap) }
         lastResult = message.isEmpty ? nil : message
         return Done(gone: removed, bytes: bytes, problems: problems)
     }
@@ -476,7 +476,7 @@ public final class ApplicationsModel: SectionModel {
         if let latest = report { report = latest.removingParts(gone, of: app.id) }
         partChoices[app.id] = nil
         var message = gone.isEmpty ? "" : L("\(app.name) was reset · \(ByteFormat.string(bytes, units: context.settings.value.units)) of its data moved to the Trash.")
-        if !problems.isEmpty { message += (message.isEmpty ? "" : " ") + problems.joined(separator: " ") }
+        if !problems.isEmpty { message += (message.isEmpty ? "" : Localization.gap) + problems.joined(separator: Localization.gap) }
         lastResult = message.isEmpty ? nil : message
         return Done(gone: gone, bytes: bytes, problems: problems)
     }
@@ -502,7 +502,7 @@ public final class ApplicationsModel: SectionModel {
         if let latest = report { report = latest.removingLeftovers(removed) }
         selectedLeftovers.subtract(removed)
         var message = removed.isEmpty ? "" : L("\(removed.count) leftovers moved to the Trash · \(ByteFormat.string(bytes, units: context.settings.value.units)).")
-        if !problems.isEmpty { message += (message.isEmpty ? "" : " ") + problems.joined(separator: " ") }
+        if !problems.isEmpty { message += (message.isEmpty ? "" : Localization.gap) + problems.joined(separator: Localization.gap) }
         lastResult = message.isEmpty ? nil : message
         return Done(gone: removed, bytes: bytes, problems: problems)
     }

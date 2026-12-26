@@ -52,7 +52,7 @@ struct SettingsExclusionsPane: View {
             let picked = await SettingsPicker.pick(
                 message: L("Choose what every scan should skip."), prompt: L("Exclude"), files: true)
             guard !picked.isEmpty else { return }
-            problem = app.settingsActions.exclude(picked).joined(separator: " ")
+            problem = app.settingsActions.exclude(picked).joined(separator: Localization.gap)
         }
     }
 }

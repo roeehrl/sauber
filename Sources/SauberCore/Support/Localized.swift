@@ -35,6 +35,10 @@ public enum Localization {
     /// The language in use: "en", "de", …
     public static var language: String { chosen.locale.identifier }
 
+    /// What goes between two sentences that follow each other: a space, and nothing in
+    /// Japanese and Chinese, which put none after a full stop.
+    public static var gap: String { ["ja", "zh-Hans"].contains(language) ? "" : " " }
+
     private static var isTesting: Bool {
         let name = ProcessInfo.processInfo.processName
         return name.contains("xctest") || name.contains("swiftpm-testing") || NSClassFromString("XCTestCase") != nil
