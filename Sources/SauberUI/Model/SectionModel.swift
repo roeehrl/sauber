@@ -61,14 +61,14 @@ public enum SettingsTab: String, Sendable, CaseIterable, Identifiable {
 
     public var title: String {
         switch self {
-        case .general: "General"
-        case .scanning: "Scanning"
-        case .developer: "Developer"
-        case .schedule: "Schedule"
-        case .menuBar: "Menu Bar"
-        case .exclusions: "Exclusions"
-        case .updates: "Updates"
-        case .agents: "Agents"
+        case .general: L("General")
+        case .scanning: L("Scanning")
+        case .developer: L("Developer")
+        case .schedule: L("Schedule")
+        case .menuBar: L("Menu Bar")
+        case .exclusions: L("Exclusions")
+        case .updates: L("Updates")
+        case .agents: L("Agents")
         }
     }
 

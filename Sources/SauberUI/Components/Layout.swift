@@ -390,39 +390,46 @@ public nonisolated enum Fmt {
     public static func day(_ date: Date?, now: Date = Date()) -> String {
         guard let date else { return "" }
         let cal = Calendar.current
-        if cal.isDate(date, inSameDayAs: now) { return "Today" }
-        if let y = cal.date(byAdding: .day, value: -1, to: now), cal.isDate(date, inSameDayAs: y) { return "Yesterday" }
+        if cal.isDate(date, inSameDayAs: now) { return L("Today") }
+        if let y = cal.date(byAdding: .day, value: -1, to: now), cal.isDate(date, inSameDayAs: y) { return L("Yesterday") }
         let days = cal.dateComponents([.day], from: cal.startOfDay(for: date), to: cal.startOfDay(for: now)).day ?? 0
-        if days > 1, days < 7 { return "\(days) days ago" }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_GB")
-        f.dateFormat = cal.component(.year, from: date) == cal.component(.year, from: now) ? "d MMM" : "d MMM yyyy"
-        return f.string(from: date)
+        if days > 1, days < 7 { return L("\(days) days ago") }
+        return dates(cal.component(.year, from: date) == cal.component(.year, from: now) ? "d MMM" : "d MMM yyyy").string(from: date)
     }
 
     /// "Today, 09:12" or "2 Mar 2025"
     public static func dayAndTime(_ date: Date?, now: Date = Date()) -> String {
         guard let date else { return "" }
         if Calendar.current.isDate(date, inSameDayAs: now) {
-            let f = DateFormatter()
-            f.locale = Locale(identifier: "en_GB")
-            f.dateFormat = "HH:mm"
-            return "Today, " + f.string(from: date)
+            return L("Today, \(dates("HH:mm").string(from: date))")
         }
         return day(date, now: now)
     }
 
+    /// Writes dates in this pattern in English, as Sauber always has. Another language gets
+    /// the same parts in its own order and with its own month names.
+    private static func dates(_ pattern: String) -> DateFormatter {
+        let f = DateFormatter()
+        if Localization.language == "en" {
+            f.locale = Locale(identifier: "en_GB")
+            f.dateFormat = pattern
+        } else {
+            f.locale = Locale(identifier: Localization.language)
+            f.setLocalizedDateFormatFromTemplate(pattern.replacingOccurrences(of: " ", with: ""))
+        }
+        return f
+    }
+
     /// "1 minute ago", "3 hours ago", "2 days ago"
     public static func ago(_ date: Date?, now: Date = Date()) -> String {
-        guard let date else { return "never" }
+        guard let date else { return L("never") }
         let s = max(now.timeIntervalSince(date), 0)
-        func unit(_ n: Int, _ name: String) -> String { "\(n) \(name)\(n == 1 ? "" : "s") ago" }
-        if s < 60 { return "just now" }
-        if s < 3600 { return unit(Int(s / 60), "minute") }
-        if s < 86_400 { return unit(Int(s / 3600), "hour") }
-        if s < 86_400 * 60 { return unit(Int(s / 86_400), "day") }
-        if s < 86_400 * 365 { return unit(Int(s / (86_400 * 30)), "month") }
-        return unit(Int(s / (86_400 * 365)), "year")
+        if s < 60 { return L("just now") }
+        if s < 3600 { return L("\(Int(s / 60)) minutes ago") }
+        if s < 86_400 { return L("\(Int(s / 3600)) hours ago") }
+        if s < 86_400 * 60 { return L("\(Int(s / 86_400)) days ago") }
+        if s < 86_400 * 365 { return L("\(Int(s / (86_400 * 30))) months ago") }
+        return L("\(Int(s / (86_400 * 365))) years ago")
     }
 
     public static func count(_ n: Int, _ singular: String, _ plural: String? = nil) -> String {
