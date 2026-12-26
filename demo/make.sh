@@ -1,14 +1,14 @@
 #!/bin/bash
 # Makes every picture and film of Sauber from its own sample data: the ones in the README, the
 # cards that links show, and the ones for the site. The app draws itself off screen, so
-# nothing of this Mac gets into them, and the same code gives the same pictures.
+# nothing of this Mac gets into them but the icons of the well-known apps in the sample. One that
+# is not installed gets a lettered tile.
 #
 #   demo/make.sh [stills|cards|films|voice|all]
 #
 # Everything lands in demo/out/, which Git ignores. `demo/make.sh install` then copies what
 # the README shows to docs/assets/. The sound of the narrated film is not in the repository: put
-# voice.mp3 and music.mp3 in demo/out/sound/. The app icons in the pictures are those of the apps
-# on this Mac; an app that is not installed gets a lettered tile. Needs ffmpeg and cwebp (brew install ffmpeg webp).
+# voice.mp3 and music.mp3 in demo/out/sound/. Needs ffmpeg and cwebp (brew install ffmpeg webp).
 #
 #   APP=/Applications/Sauber.app demo/make.sh    take the pictures of this build instead
 set -euo pipefail
