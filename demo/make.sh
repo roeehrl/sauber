@@ -28,7 +28,7 @@ if [ "$WHAT" = install ]; then
   cp "$OUT/films/hero-dark.gif" "$OUT/films/hero-light.gif" "$OUT/cards/social-card.png" docs/assets/
   exit
 fi
-case "$WHAT" in stills|cards|films|voice|all) ;; *) sed -n '2,15p' "$0"; exit 2 ;; esac
+case "$WHAT" in stills|cards|films|voice|all) ;; *) sed -n '2,13p' "$0"; exit 2 ;; esac
 
 mkdir -p "$OUT"
 swiftc -O demo/Compose.swift -o "$COMPOSE"
