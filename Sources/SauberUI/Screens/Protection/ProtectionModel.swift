@@ -86,7 +86,7 @@ public final class ProtectionModel: SectionModel {
         generation += 1
         let mine = generation
         let clearsBefore = clears
-        phase = .scanning("Reading Apple’s malware rules and scan results")
+        phase = .scanning(L("Reading Apple’s malware rules and scan results"))
         var found = await scanner.scan { [weak self] text in
             Task { @MainActor in
                 guard let self, self.generation == mine, self.phase.isScanning else { return }
@@ -144,14 +144,14 @@ public final class ProtectionModel: SectionModel {
         if context.isDemo {
             let bytes = chosen.reduce(Int64(0)) { $0 + ($1.bytes ?? 0) }
             for i in current.traces.indices where ids.contains(current.traces[i].id) {
-                current.traces[i].holds = "Cleared"
+                current.traces[i].holds = L("Cleared")
                 current.traces[i].bytes = current.traces[i].bytes == nil ? nil : 0
             }
             report = current
             selectedTraces.subtract(ids)
             notice = bytes > 0
-                ? "Cleared \(ByteFormat.string(bytes, units: context.settings.value.units)) of traces from \(ProtectionFormat.list(chosen.map(\.name), limit: 3))."
-                : "The traces of \(ProtectionFormat.list(chosen.map(\.name), limit: 3)) were cleared."
+                ? L("Cleared \(ByteFormat.string(bytes, units: context.settings.value.units)) of traces from \(ProtectionFormat.list(chosen.map(\.name), limit: 3)).")
+                : L("The traces of \(ProtectionFormat.list(chosen.map(\.name), limit: 3)) were cleared.")
             return CleanSummary(freedBytes: bytes, removedItems: chosen.count)
         }
         isClearing = true
@@ -182,7 +182,7 @@ public final class ProtectionModel: SectionModel {
                 finished: now, folders: context.settings.value.deepScanFolders, filesScanned: 412_880, seconds: 660)
             current.deepScan = DeepScanStatus.describe(installed: true, signaturesUpdated: now, last: last, now: now)
             report = current
-            notice = "The deep scan read 412,880 files and found nothing."
+            notice = L("The deep scan read \(412_880) files and found nothing.")
             return
         }
         guard current.deepScan.installed else { return }
@@ -220,13 +220,13 @@ public final class ProtectionModel: SectionModel {
         report?.deepScan = status
         report?.decide(now: context.env.now())
         if let failure = result.failure {
-            notice = "The deep scan did not finish: \(failure)"
+            notice = L("The deep scan did not finish: \(failure)")
         } else if result.stopped {
-            notice = "The deep scan was stopped."
+            notice = L("The deep scan was stopped.")
         } else if result.findings.isEmpty {
-            notice = "The deep scan read \(ProtectionFormat.plural(result.filesScanned, "file")) and found nothing."
+            notice = L("The deep scan read \(result.filesScanned) files and found nothing.")
         } else {
-            notice = "The deep scan flagged \(ProtectionFormat.plural(result.findings.count, "file")). Sauber leaves them where they are."
+            notice = L("The deep scan flagged \(result.findings.count) files. Sauber leaves them where they are.")
         }
         startLookups()
     }

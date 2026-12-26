@@ -15,56 +15,56 @@ struct SettingsSchedulePane: View {
         let weekly = s.weeklyScan
         VStack(spacing: 18) {
             if app.edition.has(.weeklyScan) { SettingsGroup(
-                title: "Weekly scan",
-                trailing: weekly ? "\(SettingsChoices.weekday(s.scheduleWeekday))s at \(SettingsChoices.hour(s.scheduleHour))" : "Off",
-                note: "The scan runs in the background and tells you what it found with a notification."
+                title: L("Weekly scan"),
+                trailing: weekly ? SettingsChoices.weekly(s.scheduleWeekday, hour: s.scheduleHour) : L("Off"),
+                note: L("The scan runs in the background and tells you what it found with a notification.")
             ) {
-                SettingsRow(first: true, title: "Scan every week", detail: "Runs on its own, also while Sauber is closed") {
-                    SBSwitch(setting(\.weeklyScan), label: "Scan every week")
+                SettingsRow(first: true, title: L("Scan every week"), detail: L("Runs on its own, also while Sauber is closed")) {
+                    SBSwitch(setting(\.weeklyScan), label: L("Scan every week"))
                 }
-                SettingsRow(title: "Day", dimmed: !weekly) {
+                SettingsRow(title: L("Day"), dimmed: !weekly) {
                     SBMenuButton(
-                        (1...7).map { (id: $0, title: SettingsChoices.weekday($0)) },
-                        selection: setting(\.scheduleWeekday), label: "Day of the weekly scan")
+                        (1...7).map { (id: $0, title: SettingsChoices.weekdayName($0)) },
+                        selection: setting(\.scheduleWeekday), label: L("Day of the weekly scan"))
                 }
-                SettingsRow(title: "Time", dimmed: !weekly) {
+                SettingsRow(title: L("Time"), dimmed: !weekly) {
                     SBMenuButton(
                         (0...23).map { (id: $0, title: SettingsChoices.hour($0)) },
-                        selection: setting(\.scheduleHour), label: "Time of the weekly scan")
+                        selection: setting(\.scheduleHour), label: L("Time of the weekly scan"))
                 }
                 SettingsRow(
-                    title: "After a scheduled scan",
+                    title: L("After a scheduled scan"),
                     detail: s.afterScheduledScan == .reportOnly
-                        ? "Nothing is removed until you open Sauber and choose Clean"
-                        : "Removes only what a scan selects for you: data that rebuilds itself",
+                        ? L("Nothing is removed until you open Sauber and choose Clean")
+                        : L("Removes only what a scan selects for you: data that rebuilds itself"),
                     dimmed: !weekly
                 ) {
                     SBMenuButton(
-                        [(id: SauberSettings.AfterScheduledScan.reportOnly, title: "Report only"), (id: .cleanSafe, title: "Clean what is safe")],
-                        selection: setting(\.afterScheduledScan), label: "After a scheduled scan")
+                        [(id: SauberSettings.AfterScheduledScan.reportOnly, title: L("Report only")), (id: .cleanSafe, title: L("Clean what is safe"))],
+                        selection: setting(\.afterScheduledScan), label: L("After a scheduled scan"))
                 }
             } }
-            SettingsGroup(title: "Free space") {
-                SettingsRow(first: true, title: "Warn when free space is low", detail: "A notification when \(app.volume.name) runs short") {
-                    SBSwitch(setting(\.warnWhenSpaceIsLow), label: "Warn when free space is low")
+            SettingsGroup(title: L("Free space")) {
+                SettingsRow(first: true, title: L("Warn when free space is low"), detail: L("A notification when \(app.volume.name) runs short")) {
+                    SBSwitch(setting(\.warnWhenSpaceIsLow), label: L("Warn when free space is low"))
                 }
                 SettingsRow(
-                    title: "Warn below", detail: "\(Fmt.size(app.volume.freeBytes, s.units)) is free now",
+                    title: L("Warn below"), detail: L("\(Fmt.size(app.volume.freeBytes, s.units)) is free now"),
                     dimmed: !s.warnWhenSpaceIsLow
                 ) {
                     SBMenuButton(
                         SettingsChoices.sizeOptions(
                             [(5, .gigabytes), (10, .gigabytes), (20, .gigabytes), (50, .gigabytes), (100, .gigabytes)],
                             current: s.lowSpaceBytes, units: s.units),
-                        selection: setting(\.lowSpaceBytes), label: "Warn below")
+                        selection: setting(\.lowSpaceBytes), label: L("Warn below"))
                 }
             }
             if !actions.scheduleProblem.isEmpty {
                 SettingsProblemLine(text: actions.scheduleProblem)
             } else if actions.scheduleIsMissing {
                 SettingsProblemLine(
-                    text: "The weekly scan is switched on, but macOS does not have it scheduled.",
-                    actionTitle: "Schedule Again"
+                    text: L("The weekly scan is switched on, but macOS does not have it scheduled."),
+                    actionTitle: L("Schedule Again")
                 ) {
                     Task { await actions.scheduleAgain() }
                 }
