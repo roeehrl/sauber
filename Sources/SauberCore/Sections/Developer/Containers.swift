@@ -308,12 +308,12 @@ struct ContainerScanner: Sendable {
     let context: AppContext
     let tools: DeveloperTools
 
-    static let notRunning = "Docker is not running, so there is nothing to clean here."
-    static let elsewhere = "Docker is connected to another computer, so nothing of it is offered."
-    static let unknownPlace = "Docker did not say which computer it is connected to, so nothing of it is offered."
-    static let noAnswer = "Docker did not answer in time, so nothing of it is offered."
-    static let noDetails = "Docker did not list what it holds one by one, so untagged images, stopped containers and unused volumes are not shown."
-    static let noContainers = "Docker did not describe its containers one by one, so none of them is offered."
+    static let notRunning = L("Docker is not running, so there is nothing to clean here.")
+    static let elsewhere = L("Docker is connected to another computer, so nothing of it is offered.")
+    static let unknownPlace = L("Docker did not say which computer it is connected to, so nothing of it is offered.")
+    static let noAnswer = L("Docker did not answer in time, so nothing of it is offered.")
+    static let noDetails = L("Docker did not list what it holds one by one, so untagged images, stopped containers and unused volumes are not shown.")
+    static let noContainers = L("Docker did not describe its containers one by one, so none of them is offered.")
     /// A container counts as left behind only after this long: a test run or a build may still want it.
     static let settle: TimeInterval = 86_400
 
@@ -464,16 +464,17 @@ struct ContainerScanner: Sendable {
     /// Sauber does not start Docker to look inside.
     func idleDisks() -> String? {
         let env = context.env
-        let disks = [
+        let places = [
             ("Docker Desktop", "~/Library/Containers/com.docker.docker/Data/vms/0/data/Docker.raw"),
             ("OrbStack", "~/Library/Group Containers/HUAQ24HBR6.dev.orbstack/data/data.img"),
         ]
-        let found = disks.compactMap { name, path -> String? in
+        let found = places.compactMap { name, path -> String? in
             let size = FSScan.measure(env.expand(path)).bytes
-            return size > 0 ? "\(name)'s disk takes \(ByteFormat.string(size))" : nil
+            return size > 0 ? L("\(name)'s disk takes \(ByteFormat.string(size))") : nil
         }
         guard !found.isEmpty else { return nil }
-        return "Docker is not running. \(found.joined(separator: ", ")). Start Docker to see what is inside; Sauber does not start it for you."
+        let disks = found.joined(separator: ", ")
+        return L("Docker is not running. \(disks). Start Docker to see what is inside; Sauber does not start it for you.")
     }
 
     /// The start of the IDs of the volumes' parts. The rest is the volume's name, and "@" with
@@ -517,25 +518,25 @@ struct ContainerScanner: Sendable {
                 why: why, whatHappens: whatHappens))
         }
 
-        row("images", "Unused images", ["image", "prune", "-f"],
+        row("images", L("Unused images"), ["image", "prune", "-f"],
             bytes: usage.untaggedImages?.bytes ?? 0, items: usage.untaggedImages?.count ?? 0,
-            why: "Images without a tag that no container uses. Most are what a newer build of the same image left behind.",
-            whatHappens: "Docker removes the unused images that have no tag. Images with a tag stay.")
+            why: L("Images without a tag that no container uses. Most are what a newer build of the same image left behind."),
+            whatHappens: L("Docker removes the unused images that have no tag. Images with a tag stay."))
 
-        let taggedWhy = "Images with a tag that no container uses. Docker can pull the ones that came from a registry again. Images you built, loaded or committed on this Mac may not be recoverable, so this is your call."
+        let taggedWhy = L("Images with a tag that no container uses. Docker can pull the ones that came from a registry again. Images you built, loaded or committed on this Mac may not be recoverable, so this is your call.")
         if let images = usage.unusedTaggedImages {
             // One by one, by the names found now: an image that came into use since stays.
             let parts = images.filter { $0.bytes > 0 }.sorted { $0.bytes > $1.bytes }.map { image in
-                part("image:" + image.id, image.names[0] + (image.names.count > 1 ? " and \(image.names.count - 1) more" : ""),
+                part("image:" + image.id, image.names.count > 1 ? L("\(image.names[0]) and \(image.names.count - 1) more") : image.names[0],
                      ["image", "rm"] + image.names, bytes: image.bytes, modified: image.created)
             }
-            many("taggedImages", "Unused tagged images", detail: "docker image rm <name>", parts: parts, why: taggedWhy,
-                 whatHappens: "Docker removes exactly the images that were found, by name. One that a container uses by then stays.")
+            many("taggedImages", L("Unused tagged images"), detail: "docker image rm <name>", parts: parts, why: taggedWhy,
+                 whatHappens: L("Docker removes exactly the images that were found, by name. One that a container uses by then stays."))
         } else {
             let tagged = usage.unusedTagged
-            row("taggedImages", "Unused tagged images", ["image", "prune", "-a", "-f"],
+            row("taggedImages", L("Unused tagged images"), ["image", "prune", "-a", "-f"],
                 bytes: tagged.bytes, items: tagged.items, safe: false, why: taggedWhy,
-                whatHappens: "Docker removes every image that no container uses, with or without a tag.")
+                whatHappens: L("Docker removes every image that no container uses, with or without a tag."))
         }
 
         // Stopped containers, each for the reason it looks left behind. `docker container
@@ -575,25 +576,25 @@ struct ContainerScanner: Sendable {
                 orphans[project] = nil
             }
 
-            row("neverStarted", "Containers that never started", ["container", "rm"] + never.map(\.id), detail: "docker container rm <id>",
+            row("neverStarted", L("Containers that never started"), ["container", "rm"] + never.map(\.id), detail: "docker container rm <id>",
                 bytes: bytes(never), items: never.count, always: true,
-                why: "They were created more than a day ago and never started, so nothing was ever written in them.",
-                whatHappens: "Docker removes exactly the containers that were found, by ID. Their images and volumes stay.")
-            row("tests", "Leftover test containers", ["container", "rm", "-v"] + tests.map(\.id), detail: "docker container rm -v <id>",
+                why: L("They were created more than a day ago and never started, so nothing was ever written in them."),
+                whatHappens: L("Docker removes exactly the containers that were found, by ID. Their images and volumes stay."))
+            row("tests", L("Leftover test containers"), ["container", "rm", "-v"] + tests.map(\.id), detail: "docker container rm -v <id>",
                 bytes: bytes(tests), items: tests.count, always: true,
-                why: "A test run made them (they carry the Testcontainers label) and did not clean up after itself. They stopped more than a day ago.",
-                whatHappens: "Docker removes exactly the containers that were found, by ID, with the nameless volumes they made. Named volumes and images stay.")
+                why: L("A test run made them (they carry the Testcontainers label) and did not clean up after itself. They stopped more than a day ago."),
+                whatHappens: L("Docker removes exactly the containers that were found, by ID, with the nameless volumes they made. Named volumes and images stay."))
 
             let gone = orphans.keys.sorted().map { project -> DeveloperPart in
                 let list = orphans[project] ?? []
-                return part("orphan:" + project, "Project \(project)", ["container", "rm"] + list.map(\.id), bytes: bytes(list),
+                return part("orphan:" + project, L("Project \(project)"), ["container", "rm"] + list.map(\.id), bytes: bytes(list),
                             items: list.count, modified: list.compactMap(\.lastActive).max())
             }
             let folders = orphans.keys.sorted().compactMap { orphans[$0]?.first?.projectFolder }.joined(separator: ", ")
-            many("orphans", gone.count == 1 ? "Containers of a project that is gone" : "Containers of projects that are gone",
-                 detail: "Started from \(folders)", parts: gone, holdsData: true,
-                 why: "They were started with Docker Compose from a folder that no longer exists, and none of them is running. A stopped container keeps the files that were written inside it.",
-                 whatHappens: "Docker removes exactly the containers that were found, by ID. Files written inside them are deleted too. Their images and volumes stay.")
+            many("orphans", gone.count == 1 ? L("Containers of a project that is gone") : L("Containers of projects that are gone"),
+                 detail: L("Started from \(folders)"), parts: gone, holdsData: true,
+                 why: L("They were started with Docker Compose from a folder that no longer exists, and none of them is running. A stopped container keeps the files that were written inside it."),
+                 whatHappens: L("Docker removes exactly the containers that were found, by ID. Files written inside them are deleted too. Their images and volumes stay."))
 
             // Old ones together by project, the rest one by one.
             var groups: [String: [DockerContainer]] = [:], order: [String] = []
@@ -604,45 +605,46 @@ struct ContainerScanner: Sendable {
             }
             let aged = order.map { key -> DeveloperPart in
                 let list = groups[key] ?? []
-                let title = list[0].project.map { "Project \($0)" } ?? list[0].name
+                let title = list[0].project.map { L("Project \($0)") } ?? list[0].name
                 return part("old:" + key, title, ["container", "rm"] + list.map(\.id), bytes: bytes(list), items: list.count,
                             modified: list.compactMap(\.lastActive).max())
             }
             let newest = long.compactMap(\.lastActive).max()
-            many("old", "Containers that stopped long ago",
-                 detail: newest.map { "Last stopped \(MaintenanceText.ago($0, now: now))" } ?? "docker container rm <id>",
+            many("old", L("Containers that stopped long ago"),
+                 detail: newest.map { L("Last stopped \(MaintenanceText.ago($0, now: now))") } ?? "docker container rm <id>",
                  parts: aged, holdsData: true,
-                 why: "They stopped more than \(staleDays) days ago and Docker does not start them again by itself. A stopped container keeps the files that were written inside it, and you can start it again.",
-                 whatHappens: "Docker removes exactly the containers that were found, by ID. Files written inside them are deleted too. Their images and volumes stay.")
+                 why: L("They stopped more than \(staleDays) days ago and Docker does not start them again by itself. A stopped container keeps the files that were written inside it, and you can start it again."),
+                 whatHappens: L("Docker removes exactly the containers that were found, by ID. Files written inside them are deleted too. Their images and volumes stay."))
         }
 
-        row("buildCache", "Build cache", ["builder", "prune", "-f"],
+        row("buildCache", L("Build cache"), ["builder", "prune", "-f"],
             bytes: usage.buildCache.reclaimableBytes, items: usage.buildCache.unused,
-            why: "Layers kept from earlier image builds. The next build makes them again.",
-            whatHappens: "Docker removes the build cache that nothing uses.")
+            why: L("Layers kept from earlier image builds. The next build makes them again."),
+            whatHappens: L("Docker removes the build cache that nothing uses."))
 
         // `docker volume prune` removes whatever is unused when it runs, and that includes the
         // volumes of containers removed a moment before. So the volumes found now are removed
         // one by one, by name, and Docker refuses any that came into use since.
         let volumes = (usage.unusedVolumes ?? []).filter { $0.bytes > 0 }.sorted { $0.bytes > $1.bytes }
-        many("volumes", "Unused volumes", detail: "docker volume rm <name>",
-             parts: volumes.map { part("volumes:" + $0.name, "Volume \($0.name.prefix(12))", ["volume", "rm", $0.name], bytes: $0.bytes) },
+        many("volumes", L("Unused volumes"), detail: "docker volume rm <name>",
+             parts: volumes.map { part("volumes:" + $0.name, L("Volume \(String($0.name.prefix(12)))"), ["volume", "rm", $0.name], bytes: $0.bytes) },
              holdsData: true,
-             why: "Volumes without a name that no container uses. Volumes keep what containers wrote: databases, uploads. Nothing recreates that.",
-             whatHappens: "Docker removes exactly the volumes that were found, by name. One that a container uses again stays.")
+             why: L("Volumes without a name that no container uses. Volumes keep what containers wrote: databases, uploads. Nothing recreates that."),
+             whatHappens: L("Docker removes exactly the volumes that were found, by name. One that a container uses again stays."))
         let own = (usage.unusedNamedVolumes ?? []).filter { $0.bytes > 0 }.sorted { $0.bytes > $1.bytes }
-        many("namedVolumes", "Unused named volumes", detail: "docker volume rm <name>",
+        many("namedVolumes", L("Unused named volumes"), detail: "docker volume rm <name>",
              parts: own.map { volume in
-                 part("namedVolumes:" + volume.name, volume.project.map { "\(volume.name) (project \($0))" } ?? volume.name,
+                 part("namedVolumes:" + volume.name, volume.project.map { L("\(volume.name) (project \($0))") } ?? volume.name,
                       ["volume", "rm", volume.name], bytes: volume.bytes)
              },
              holdsData: true,
-             why: "No container uses them, but somebody gave them a name, and they may hold a database. Nothing recreates what is in a volume, so Sauber never selects one for you.",
-             whatHappens: "Docker removes exactly the volumes that were found, by name. One that a container uses again stays.")
+             why: L("No container uses them, but somebody gave them a name, and they may hold a database. Nothing recreates what is in a volume, so Sauber never selects one for you."),
+             whatHappens: L("Docker removes exactly the volumes that were found, by name. One that a container uses again stays."))
 
+        // Two counts, so two pieces of text: how many are kept, and why.
         let kept: String? = keptCount == 0 ? nil
-            : "\(keptCount) stopped \(keptCount == 1 ? "container is" : "containers are") kept\(place.map { " in " + $0 } ?? ""): "
-                + "stopped in the last \(staleDays) days, or started again by Docker itself."
+            : (place.map { L("\(keptCount) stopped containers are kept in \($0):") } ?? L("\(keptCount) stopped containers are kept:"))
+                + " " + L("stopped in the last \(staleDays) days, or started again by Docker itself.")
         return (rows, kept)
     }
 
@@ -684,20 +686,23 @@ struct ContainerScanner: Sendable {
             guard measure.bytes > 0 else { continue }
             let arguments = ["delete", profile.name] + (withData ? ["--data"] : []) + ["-f"]
             parts.append(DeveloperPart(
-                id: "containers.colima." + profile.name, title: "Colima profile \(profile.name)", paths: folders,
+                id: "containers.colima." + profile.name, title: L("Colima profile \(profile.name)"), paths: folders,
                 method: .command(tool: "colima", arguments: arguments), bytes: measure.bytes,
                 items: max(measure.files, 1), modified: measure.newest))
         }
         guard !parts.isEmpty else { return nil }
         parts.sort { $0.bytes > $1.bytes }
         let commands = parts.compactMap(\.method.commandLine).joined(separator: "; ")
-        let used = parts.compactMap(\.modified).max().map { " Nothing in \(parts.count == 1 ? "it" : "them") changed since \(MaintenanceText.ago($0, now: env.now()))." } ?? ""
+        let used = parts.compactMap(\.modified).max().map { date -> String in
+            let ago = MaintenanceText.ago(date, now: env.now())
+            return " " + (parts.count == 1 ? L("Nothing in it changed since \(ago).") : L("Nothing in them changed since \(ago)."))
+        } ?? ""
         return DeveloperRow(
-            id: "containers.colima", title: parts.count == 1 ? "Stopped Colima profile" : "Stopped Colima profiles",
+            id: "containers.colima", title: parts.count == 1 ? L("Stopped Colima profile") : L("Stopped Colima profiles"),
             detail: commands, parts: parts, holdsData: true,
-            why: "A stopped profile still has its virtual disk, with every image and volume in it." + used,
+            why: L("A stopped profile still has its virtual disk, with every image and volume in it.") + used,
             whatHappens: withData
-                ? "Colima deletes each profile together with its disk."
-                : "Colima deletes each profile.")
+                ? L("Colima deletes each profile together with its disk.")
+                : L("Colima deletes each profile."))
     }
 }
