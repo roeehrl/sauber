@@ -146,13 +146,20 @@ swift build
 .build/debug/SauberApp --snapshot snapshots Developer   # writes snapshots/Developer.png
 ```
 
-The names are Main, Ready, Scanning, Done, SystemJunk, Developer, LargeFiles, Duplicates,
+The names are Main, Ready, Scanning, Done, SystemJunk, Why, Developer, LargeFiles, Duplicates,
 Applications, Startup, Maintenance, DiskMap, Protection, Onboarding, Light, MenuBar, Settings,
 Agents, Updates, UpdateInstalling and UpdateDone. A window is drawn at 1280 × 820 points,
 twice that in pixels. `SAUBER_EDITION=appStore` draws the App Store edition's.
 
 `.build/debug/SauberApp --demo` opens the app on the same sample data, and
-`--demo --developer` on a Mac with development tools.
+`--demo --developer` on a Mac with development tools. Its scan and its clean play in a few
+seconds and touch nothing.
+
+`demo/make.sh` makes the pictures and films of the README and the site from the same sample
+data (`Sauber --film` draws the moments, `demo/Compose.swift` cuts them together). After a
+change to a screen they show, run `demo/make.sh all` and `demo/make.sh install`, and look at
+what changed. The moving parts read `stillMoment` from the environment, so a frame is the same
+every time.
 
 ### The made-up Mac
 

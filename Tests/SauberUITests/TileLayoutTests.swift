@@ -24,4 +24,12 @@ import Testing
         #expect(counts[2] == 0)
         #expect(counts.reduce(0, +) == 995)
     }
+
+    @Test func clearedTilesEmptyOneAfterTheOther() {
+        let count = 57
+        #expect((0..<count).allSatisfy { TileLayout.emptied($0, of: count, at: 0) == 0 }, "all are still full")
+        #expect((0..<count).allSatisfy { TileLayout.emptied($0, of: count, at: 1) == 1 }, "none is left half full")
+        let halfway = (0..<count).map { TileLayout.emptied($0, of: count, at: 0.5) }
+        #expect(halfway == halfway.sorted(by: >) && halfway.first == 1 && halfway.last == 0)
+    }
 }

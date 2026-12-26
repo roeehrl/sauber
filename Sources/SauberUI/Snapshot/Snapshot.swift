@@ -12,6 +12,8 @@ public enum Snapshot {
         public let size: CGSize
         public let dark: Bool
         public let view: () -> AnyView
+        /// Where what moves on the screen stands.
+        public var moment = StillMoment()
     }
 
     /// Every screen. `scripts/ci.sh screens` checks that each of these is drawn.
@@ -41,14 +43,19 @@ public enum Snapshot {
             window("Main", .overview) { $0.updates.loadDemo(.updated) },
             window("Ready", .overview, phase: .ready) { $0.updates.loadDemo(.question) },
             window("Scanning", .overview, phase: .scanning) { $0.updates.loadDemo(.updated) },
-            window("Done", .overview, phase: .done) { $0.updates.loadDemo(.available) },
+            window("Done", .overview, phase: .done) { $0.updates.loadDemo(.updated) },
             window("SystemJunk", .systemJunk) { $0.updates.loadDemo(.updated) },
+            // The biggest app cache, and why it is safe to clear.
+            window("Why", .systemJunk) {
+                $0.updates.loadDemo(.updated)
+                $0.systemJunk.selectedKind = .appCaches
+            },
             window("Developer", .developer, developer: true) { $0.updates.loadDemo(.updated) },
             window("LargeFiles", .largeFiles) { $0.updates.loadDemo(.updated) },
             window("Duplicates", .duplicates) { $0.updates.loadDemo(.updated) },
             window("Applications", .applications) { $0.updates.loadDemo(.updated) },
             window("Startup", .startup) { $0.updates.loadDemo(.updated) },
-            window("Maintenance", .maintenance) { $0.updates.loadDemo(.updated) },
+            window("Maintenance", .maintenance) { $0.updates.loadDemo(.available) },
             window("DiskMap", .diskMap) { $0.updates.loadDemo(.updated) },
             window("Protection", .protection) { $0.updates.loadDemo(.updated) },
             window("Onboarding", .overview, phase: .ready) {
@@ -83,15 +90,74 @@ public enum Snapshot {
         var written: [URL] = []
         for shot in shots where names.isEmpty || names.contains(shot.name) {
             let url = directory.appendingPathComponent(shot.name + ".png")
-            try png(of: shot.view(), size: shot.size, dark: shot.dark).write(to: url)
+            try png(of: shot.view(), size: shot.size, dark: shot.dark, moment: shot.moment).write(to: url)
             written.append(url)
         }
         return written
     }
 
+    // MARK: - A film
+
+    /// The moments a film of the app is cut from: before a scan, the scan, what it found, why
+    /// one thing can go, the clean, and the user's own files. `demo/make.sh` makes the films.
+    static func filmShots(dark: Bool) -> [Shot] {
+        func moment(_ name: String, _ section: SectionID = .overview, phase: AppModel.Phase, _ still: StillMoment = StillMoment(),
+                    _ prepare: @escaping (AppModel) -> Void = { _ in }) -> Shot {
+            Shot(name: name, size: MainWindow.defaultSize, dark: dark, view: {
+                let app = demoModel(phase, dark: dark)
+                app.updates.loadDemo(.updated)
+                app.selection = section
+                prepare(app)
+                return AnyView(MainWindow().environment(app))
+            }, moment: still)
+        }
+        // 5 seconds of a scan and 0.9 of emptying, at 30 pictures a second.
+        let scan = (0..<150).map { frame in
+            let time = Double(frame) / 30
+            let sweep = UnitCurve.bezier(startControlPoint: UnitPoint(x: 0.4, y: 0), endControlPoint: UnitPoint(x: 0.6, y: 1))
+                .value(at: (time / 2.6).truncatingRemainder(dividingBy: 1))
+            return moment(String(format: "scan-%03d", frame), phase: .scanning,
+                          StillMoment(sweep: sweep, turn: (time / 0.9).truncatingRemainder(dividingBy: 1))) {
+                $0.showDemoScan(at: Double(frame) / 149)
+            }
+        }
+        let cleaning = (0..<27).map { frame in
+            moment(String(format: "cleaning-%03d", frame), phase: .cleaning, StillMoment(turn: Double(frame) / 27))
+        }
+        let done = (0..<28).map { frame in
+            moment(String(format: "done-%03d", frame), phase: .done,
+                   StillMoment(emptied: UnitCurve.easeInOut.value(at: Double(frame) / 27)))
+        }
+        let own = [false, true].map { ticked in
+            moment(ticked ? "own-ticked" : "own", .largeFiles, phase: .results) { app in
+                app.largeFiles.applySampleTicks()
+                app.largeFiles.setAllSelected(false)
+                if ticked, let old = app.largeFiles.files.first(where: { $0.name.hasSuffix("Installer.dmg") }) {
+                    app.largeFiles.toggle(old)
+                }
+            }
+        }
+        return [moment("ready", phase: .ready)] + scan + [
+            moment("results", phase: .results),
+            moment("logs", .systemJunk, phase: .results),
+            moment("why", .systemJunk, phase: .results) { $0.systemJunk.selectedKind = .appCaches },
+        ] + cleaning + done + own
+    }
+
+    /// Draws the film's moments into `directory`.
+    public static func renderFilm(to directory: URL, dark: Bool) throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        for shot in filmShots(dark: dark) {
+            try autoreleasepool {
+                try png(of: shot.view(), size: shot.size, dark: shot.dark, moment: shot.moment)
+                    .write(to: directory.appendingPathComponent(shot.name + ".png"))
+            }
+        }
+    }
+
     /// One view drawn into a PNG. The view is put in a window that is never shown.
-    public static func png(of view: AnyView, size: CGSize, dark: Bool) throws -> Data {
-        let hosting = NSHostingView(rootView: view.frame(width: size.width, height: size.height))
+    public static func png(of view: AnyView, size: CGSize, dark: Bool, moment: StillMoment = StillMoment()) throws -> Data {
+        let hosting = NSHostingView(rootView: view.environment(\.stillMoment, moment).frame(width: size.width, height: size.height))
         hosting.frame = NSRect(origin: .zero, size: size)
         let window = NSWindow(
             contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless], backing: .buffered, defer: false)

@@ -59,9 +59,12 @@ import Testing
 
     @Test func theDemoCleanEndsWithWhatItPromised() async {
         let app = AppModel(context: .demo())
+        app.demoPace = 0
         app.loadDemo(.results)
         await app.cleanSelected()
-        #expect(app.phase == .done)
+        #expect(app.phase == .done && app.cleanProgress == nil)
+        #expect(app.hasJustCleaned)
+        #expect(app.safeBytes == 0 && app.systemJunk.sidebarBadge == nil, "what was cleared is not offered again")
         #expect(app.cleanSummary?.removedItems == 2163)
         #expect(app.size(app.volume.freeBytes) == "69.6 GB")
     }
@@ -93,5 +96,38 @@ import Testing
         let app = AppModel(context: .demo())
         app.loadDemo(.results)
         #expect(app.applications.apps.allSatisfy { app.applications.icon(for: $0) == nil })
+    }
+
+    @Test func theDemoPlaysAScan() async {
+        let app = AppModel(context: .demo())
+        app.demoPace = 0
+        app.loadDemo(.ready)
+        app.startScan()
+        #expect(app.phase == .scanning && app.foundSoFar == 0)
+        while app.phase == .scanning { try? await Task.sleep(for: .milliseconds(5)) }
+        #expect(app.phase == .results)
+        #expect(app.size(app.safeBytes) == "28.4 GB")
+    }
+
+    @Test func aDemoScanThatIsStoppedStaysStopped() async {
+        let app = AppModel(context: .demo())
+        app.loadDemo(.ready)
+        app.startScan()
+        app.stopScan()
+        #expect(app.phase == .ready)
+        try? await Task.sleep(for: .milliseconds(120))
+        #expect(app.phase == .ready)
+    }
+
+    @Test func theDemosScanOnlyEverFindsMore() {
+        let moments = (0...100).map { DemoScan(progress: Double($0) / 100) }
+        #expect(moments.map(\.found) == moments.map(\.found).sorted())
+        #expect(moments.first?.found == 0 && moments.last?.found == 1)
+        #expect(moments.allSatisfy { !$0.activity.isEmpty && $0.secondsLeft >= 1 })
+        for section in SectionID.allCases { #expect(moments.last?.step(of: section) == .finished) }
+        // The Scanning picture.
+        let app = AppModel(context: .demo())
+        app.loadDemo(.scanning)
+        #expect(app.size(app.foundSoFar) == "17.9 GB" && app.secondsLeft == 25)
     }
 }

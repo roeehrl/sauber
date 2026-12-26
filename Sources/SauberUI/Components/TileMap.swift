@@ -65,13 +65,22 @@ public nonisolated enum TileLayout {
         return counts
     }
 
+    /// How empty the `index`th of `count` tiles is, from 0 to 1, when `progress` of the way
+    /// from "safe to clear" to "cleared" is done. They empty one after the other.
+    public static func emptied(_ index: Int, of count: Int, at progress: Double) -> Double {
+        guard count > 0 else { return 1 }
+        // The share of the time in which one tile changes.
+        let each = 0.25
+        return min(max((progress * (1 + each) - Double(index) / Double(count)) / each, 0), 1)
+    }
+
     public static func columns(total: Int, rows: Int) -> Int {
         max((total + rows - 1) / max(rows, 1), 1)
     }
 }
 
 /// The tile map itself. It takes the width it is given and keeps its proportions.
-public struct TileMap: View {
+public struct TileMap: View, Animatable {
     @Environment(\.theme) private var t
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -83,11 +92,18 @@ public struct TileMap: View {
     /// Outline of a "worth a look" tile as a share of the tile.
     let strokeRatio: CGFloat
     let sweeping: Bool
+    /// How far the tiles that were just cleared have emptied.
+    var emptied: Double
     let label: String
+
+    public nonisolated var animatableData: Double {
+        get { emptied }
+        set { emptied = newValue }
+    }
 
     public init(
         _ segments: [TileSegment], rows: Int = 17, tileRatio: CGFloat = 13.0 / 16.5, cornerRatio: CGFloat = 3.2 / 13.0,
-        strokeRatio: CGFloat = 1.4 / 13.0, sweeping: Bool = false, label: String
+        strokeRatio: CGFloat = 1.4 / 13.0, sweeping: Bool = false, emptied: Double = 1, label: String
     ) {
         self.segments = segments
         self.rows = rows
@@ -95,6 +111,7 @@ public struct TileMap: View {
         self.cornerRatio = cornerRatio
         self.strokeRatio = strokeRatio
         self.sweeping = sweeping
+        self.emptied = emptied
         self.label = label
     }
 
@@ -127,7 +144,7 @@ public struct TileMap: View {
         let radius = tile * cornerRatio
         var index = 0
         for seg in segments {
-            for _ in 0..<seg.count {
+            for position in 0..<seg.count {
                 let c = index / rows, r = index % rows
                 index += 1
                 let rect = CGRect(x: CGFloat(c) * pitch, y: CGFloat(r) * pitch, width: tile, height: tile)
@@ -143,8 +160,11 @@ public struct TileMap: View {
                     ctx.fill(inner, with: .color(t.accentSoft))
                     ctx.stroke(inner, with: .color(t.mark), lineWidth: sw)
                 case .freed:
+                    let gone = TileLayout.emptied(position, of: seg.count, at: emptied)
+                    if gone < 1 { ctx.fill(shape, with: .color(t.mark.opacity(1 - gone))) }
+                    guard gone > 0 else { continue }
                     let inner = Path(roundedRect: rect.insetBy(dx: 0.6, dy: 0.6), cornerRadius: max(radius - 0.5, 0.4), style: .continuous)
-                    ctx.stroke(inner, with: .color(t.accentLine), style: StrokeStyle(lineWidth: tile * 0.092, dash: [tile * 0.17, tile * 0.17]))
+                    ctx.stroke(inner, with: .color(t.accentLine.opacity(gone)), style: StrokeStyle(lineWidth: tile * 0.092, dash: [tile * 0.17, tile * 0.17]))
                 }
             }
         }
@@ -154,6 +174,7 @@ public struct TileMap: View {
 /// The band of light that crosses the tiles while a scan runs.
 private struct SweepBand: View {
     @Environment(\.theme) private var t
+    @Environment(\.stillMoment) private var still
     @State private var moving = false
 
     var body: some View {
@@ -167,8 +188,9 @@ private struct SweepBand: View {
             )
             .frame(width: w)
             .overlay(alignment: .trailing) { Rectangle().fill(t.mark).frame(width: 1.5) }
-            .offset(x: moving ? geo.size.width : -w)
+            .offset(x: still.map { -w + (geo.size.width + w) * $0.sweep } ?? (moving ? geo.size.width : -w))
             .onAppear {
+                guard still == nil else { return }
                 withAnimation(.timingCurve(0.4, 0, 0.6, 1, duration: 2.6).repeatForever(autoreverses: false)) { moving = true }
             }
         }
