@@ -386,6 +386,22 @@ public final class DiskMapModel: SectionModel {
         }
     }
 
+    /// Goes to a folder by its path, or to the closest one around it that the map has.
+    public func show(path: String) {
+        guard let tree else { return }
+        let wanted = context.env.expand(path).standardizedFileURL.path
+        var node = tree, trail: [String] = [], left: [String] = []
+        while let next = node.children.first(where: { !$0.path.isEmpty && (wanted == $0.path || wanted.hasPrefix($0.path + "/")) }) {
+            guard next.canZoom else {
+                left = [next.id]
+                break
+            }
+            trail.append(next.id)
+            node = next
+        }
+        show(trail, selecting: left)
+    }
+
     /// Follows a crumb of the path above the map.
     public func go(to crumb: Crumb) {
         switch crumb.target {

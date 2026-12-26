@@ -133,20 +133,26 @@ public final class ProtectionModel: SectionModel {
 
     /// Clears the ticked traces through the clean engine, then looks at them again.
     public func clearSelectedTraces() async {
-        let chosen = chosenTraces
-        guard !chosen.isEmpty, !isClearing, var current = report else { return }
+        await clear(traces: selectedTraces)
+    }
+
+    /// Clears these traces, whatever is ticked. Other ticks stay as they are.
+    @discardableResult
+    public func clear(traces ids: Set<String>) async -> CleanSummary {
+        let chosen = clearableTraces.filter { ids.contains($0.id) }
+        guard !chosen.isEmpty, !isClearing, var current = report else { return .nothing }
         if context.isDemo {
-            let bytes = chosenBytes
-            for i in current.traces.indices where selectedTraces.contains(current.traces[i].id) {
+            let bytes = chosen.reduce(Int64(0)) { $0 + ($1.bytes ?? 0) }
+            for i in current.traces.indices where ids.contains(current.traces[i].id) {
                 current.traces[i].holds = "Cleared"
                 current.traces[i].bytes = current.traces[i].bytes == nil ? nil : 0
             }
             report = current
-            selectedTraces = []
+            selectedTraces.subtract(ids)
             notice = bytes > 0
                 ? "Cleared \(ByteFormat.string(bytes, units: context.settings.value.units)) of traces from \(ProtectionFormat.list(chosen.map(\.name), limit: 3))."
                 : "The traces of \(ProtectionFormat.list(chosen.map(\.name), limit: 3)) were cleared."
-            return
+            return CleanSummary(freedBytes: bytes, removedItems: chosen.count)
         }
         isClearing = true
         clears += 1
@@ -154,9 +160,10 @@ public final class ProtectionModel: SectionModel {
         let fresh = await scanner.traces()
         report?.traces = fresh
         clears += 1
-        selectedTraces = []
+        selectedTraces.subtract(ids)
         notice = PrivacyTraceCleaner.describe(summary, traces: chosen, units: context.settings.value.units, toTrash: clearsToTrash)
         isClearing = false
+        return summary
     }
 
     // MARK: - Deep scan

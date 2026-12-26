@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
-# What CI runs (.oarbank/ci.toml). The same commands work on your own Mac:
+# What CI runs (.github/workflows/ci.yml). The same commands work on your own Mac:
 #
 #   scripts/ci.sh test      build everything and run the tests
-#   scripts/ci.sh app       build dist/Sauber.app and leave only what the screens need
-#                           (deletes .build when it runs in CI)
-#   scripts/ci.sh screens   draw every screen with the built app and check the pictures
+#   scripts/ci.sh app       build dist/Sauber.app
+#   scripts/ci.sh screens [folder]
+#                           draw every screen with the built app and check the pictures;
+#                           they stay in the folder if you name one
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-# Ends tests that have been silent for 40 seconds (all of them together take about ten) and
-# shows where they are stuck. Oarbank restarts a job that is idle for a minute, again and
-# again, so without this a stuck test would never be reported.
+# Ends tests that have been silent for two minutes (all of them together take about ten
+# seconds on a fast Mac) and shows where they are stuck, instead of waiting for the job's end.
 end_stuck_tests() {
   local log="$1" quiet=0 size=0 now pid
   while sleep 5; do
     now="$(stat -f %z "$log")"
     if [ "$now" != "$size" ]; then size="$now" quiet=0; else quiet=$((quiet + 5)); fi
-    [ "$quiet" -lt 40 ] && continue
+    [ "$quiet" -lt 120 ] && continue
     for pid in $(pgrep -U "$(id -u)" -f "^[^ ]*/swiftpm-testing-helper .*$ROOT/" || true); do
       echo "error: the tests are stuck: nothing for $quiet seconds" >>"$log.stuck"
       sample "$pid" 1 -mayDie 2>/dev/null | grep -E "Sauber" | sed -E 's/^[ +!:|]*//' |
@@ -55,8 +55,6 @@ run_tests() {
 
 build_app() {
   scripts/build-app.sh
-  # The virtual machine that draws the screens gets a copy of this whole folder.
-  if [ -n "${CI:-}" ]; then rm -rf .build; fi
 }
 
 # There is one screen per mockup, except Identity (the icon and the colours). A picture is
@@ -96,21 +94,21 @@ check_screens() {
 }
 
 draw_screens() {
-  local folder status=0
-  folder="$(mktemp -d -t sauber-screens)"
+  local keep="${1:-}" folder status=0
+  folder="${keep:-$(mktemp -d -t sauber-screens)}"
   dist/Sauber.app/Contents/MacOS/Sauber --snapshot "$folder" >/dev/null || status=$?
   if [ "$status" -eq 0 ]; then
     check_screens "$folder" || status=$?
   else
     echo "error: the app could not draw the screens (exit $status)"
   fi
-  rm -rf "$folder"
+  if [ -z "$keep" ]; then rm -rf "$folder"; fi
   return "$status"
 }
 
 case "${1:-}" in
   test) run_tests ;;
   app) build_app ;;
-  screens) draw_screens ;;
-  *) sed -n '2,8s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
+  screens) draw_screens "${2:-}" ;;
+  *) sed -n '2,10s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
 esac

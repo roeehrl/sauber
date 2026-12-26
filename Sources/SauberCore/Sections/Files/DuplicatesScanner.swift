@@ -187,7 +187,7 @@ public struct DuplicatesScanner: Sendable {
             .filter { safety.isSafe(URL(fileURLWithPath: $0.path), method: .trash) }
         let compared = Array(ordered.prefix(SimilarPhotos.maximumPhotos))
         let skipped = ordered.count - compared.count
-        guard compared.count > 1, !Task.isCancelled else { return ([], skipped) }
+        guard compared.count > 1, !Task.isCancelled, SimilarPhotos.works else { return ([], skipped) }
 
         let total = compared.count
         progress("Looking at \(ByteFormat.count(total)) photos")
@@ -198,7 +198,8 @@ public struct DuplicatesScanner: Sendable {
                 progress("Looking at photos · \(ByteFormat.count(done)) of \(ByteFormat.count(total))")
             }
         }
-        if Task.isCancelled { return ([], skipped) }
+        // Without an answer from Vision there is nothing to compare.
+        if Task.isCancelled || SimilarPhotos.gaveUp.withLock({ $0 }) { return ([], skipped) }
 
         // A group whose photos are all in one set of identical files is already listed there.
         var exactSetOf: [String: String] = [:]

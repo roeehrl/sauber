@@ -77,6 +77,7 @@ struct ProtectionCheckRow<Control: View>: View {
         .frame(minHeight: 51)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .agentPlace(.setting, title, value: detail)
     }
 }
 

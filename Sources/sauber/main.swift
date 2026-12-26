@@ -7,6 +7,7 @@ import SauberCore
 //   sauber scan [--json] [--scheduled]
 //   sauber clean (--dry-run | --yes) [--json]
 //   sauber update [--check] [--yes] [--json]
+//   sauber mcp
 //   sauber version
 //   sauber help [command]
 

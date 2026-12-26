@@ -16,7 +16,7 @@ public struct ApplicationsScreen: View {
         @Bindable var model = app.applications
         ScreenScaffold(SectionID.applications.title, tools: {
             SBSegmented(
-                ApplicationsModel.Tab.allCases.map { tab in
+                ApplicationsModel.Tab.allCases.filter { $0 != .updates || app.edition.has(.appUpdates) }.map { tab in
                     SBSegment(tab, tab.title, count: model.report == nil ? nil : ByteFormat.count(model.count(tab)))
                 },
                 selection: $model.tab, label: "Filter apps")
@@ -31,7 +31,10 @@ public struct ApplicationsScreen: View {
                     AppsInspector(model: model)
                 }
                 .frame(maxHeight: .infinity)
-                FooterBar(model.footerNote(units)) { footerButton(model) }
+                FooterBar(model.footerNote(units)) {
+                    PutBackButton()
+                    footerButton(model)
+                }
             }
         }
         .alert(

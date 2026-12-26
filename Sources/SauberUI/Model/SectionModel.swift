@@ -55,7 +55,7 @@ public protocol CleaningSectionModel: SectionModel {
 
 /// The tabs of the Settings window.
 public enum SettingsTab: String, Sendable, CaseIterable, Identifiable {
-    case general, scanning, developer, schedule, menuBar, exclusions, updates
+    case general, scanning, developer, schedule, menuBar, exclusions, updates, agents
 
     public var id: String { rawValue }
 
@@ -68,6 +68,7 @@ public enum SettingsTab: String, Sendable, CaseIterable, Identifiable {
         case .menuBar: "Menu Bar"
         case .exclusions: "Exclusions"
         case .updates: "Updates"
+        case .agents: "Agents"
         }
     }
 
@@ -80,6 +81,7 @@ public enum SettingsTab: String, Sendable, CaseIterable, Identifiable {
         case .menuBar: .screen
         case .exclusions: .filter
         case .updates: .download
+        case .agents: .terminal
         }
     }
 }

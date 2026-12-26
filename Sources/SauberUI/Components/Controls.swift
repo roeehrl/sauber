@@ -79,6 +79,7 @@ public struct SBSwitch: View {
         .accessibilityLabel(label)
         .accessibilityValue(isOn ? "on" : "off")
         .accessibilityAddTraits(.isToggle)
+        .agentPlace(.button, label, value: isOn ? "on" : "off")
     }
 }
 
@@ -131,6 +132,7 @@ public struct SBSegmented<ID: Hashable>: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
+                .agentPlace(.tab, seg.title, value: on ? "selected" : nil)
             }
         }
         .padding(2)
@@ -200,6 +202,7 @@ public struct SBMenuButton<ID: Hashable>: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .accessibilityLabel(label)
+        .agentPlace(.button, label, value: options.first { $0.id == selection }?.title)
     }
 }
 

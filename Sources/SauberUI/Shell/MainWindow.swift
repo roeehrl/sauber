@@ -26,8 +26,14 @@ private struct MainWindowBody: View {
         @Bindable var app = app
         HStack(spacing: 0) {
             Sidebar()
-            SectionView(section: app.selection)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            VStack(spacing: 0) {
+                if AgentBar.isNeeded(app.agents) {
+                    AgentBar().padding(.init(top: 8, leading: 37, bottom: 0, trailing: 37))
+                }
+                SectionView(section: app.selection)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .modifier(MarkedByAgents(view: app.context.isDemo ? nil : app.agents.window.main))
+            }
         }
         .background(t.bg)
         .ignoresSafeArea()
@@ -37,6 +43,15 @@ private struct MainWindowBody: View {
             }
         }
         .frame(minWidth: MainWindow.minimumSize.width, minHeight: MainWindow.minimumSize.height)
+    }
+}
+
+/// Agents can point in this part of the window. Not in the sample data's, where there are none.
+struct MarkedByAgents: ViewModifier {
+    let view: AgentWindow.View?
+
+    func body(content: Content) -> some View {
+        if let view { content.agentView(view) } else { content }
     }
 }
 

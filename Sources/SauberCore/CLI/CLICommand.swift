@@ -16,6 +16,8 @@ public enum CLICommand: Sendable, Equatable {
     case clean(mode: CleanMode, json: Bool)
     /// `sauber update …`: the arguments after "update", handed on as they are.
     case update(arguments: [String])
+    /// `sauber mcp`: the connection of an agent's client to the app.
+    case mcp
     case version
     /// `sauber help` or `sauber help scan`.
     case help(topic: String?)
@@ -52,9 +54,9 @@ public enum CLIExit: Int32, Sendable {
 /// Reads the arguments of the `sauber` command. Anything it does not know is an error:
 /// a mistyped flag must never be taken for "go ahead".
 public enum CLIParser {
-    public static let commands = ["scan", "clean", "update", "version", "help"]
+    public static let commands = ["scan", "clean", "update", "mcp", "version", "help"]
 
-    public static let usage = "usage: sauber <scan|clean|update|version|help> [options]"
+    public static let usage = "usage: sauber <scan|clean|update|mcp|version|help> [options]"
 
     /// The usage line of one command.
     public static func usage(of command: String) -> String {
@@ -62,8 +64,9 @@ public enum CLIParser {
         case "scan": "usage: sauber scan [--json] [--scheduled]"
         case "clean": "usage: sauber clean (--dry-run | --yes) [--json]"
         case "update": "usage: sauber update [--check] [--yes] [--json]"
+        case "mcp": "usage: sauber mcp"
         case "version": "usage: sauber version"
-        case "help": "usage: sauber help [scan|clean|update|version]"
+        case "help": "usage: sauber help [scan|clean|update|mcp|version]"
         default: usage
         }
     }
@@ -121,6 +124,10 @@ public enum CLIParser {
         case "update":
             // `sauber update` reads its own options.
             return .update(arguments: rest)
+        case "mcp":
+            if wantsHelp(rest) { return .help(topic: "mcp") }
+            try nothingMore(rest, command: "mcp")
+            return .mcp
         default:
             if first.hasPrefix("-") {
                 throw CLIUsageError("unknown option \"\(first)\"", usage: usage)
@@ -185,6 +192,15 @@ public enum CLIHelp {
               --yes         Install without asking.
               --json        Print what the check found as JSON. Installs nothing.
             """
+        case "mcp":
+            """
+            \(CLIParser.usage(of: "mcp"))
+
+            Lets an agent use Sauber. The agent's client starts this and talks to it over
+            standard input and output, in the Model Context Protocol. Sauber opens in the
+            background if it is closed. Settings, Agents in the app connects clients, and
+            turns this off.
+            """
         case "version":
             """
             \(CLIParser.usage(of: "version"))
@@ -209,6 +225,7 @@ public enum CLIHelp {
               clean --yes [--json]                Remove what is selected by default in System Junk
                                                   and Developer.
               update [--check] [--yes] [--json]   Check for a newer version and install it.
+              mcp                                 Connect an agent to the app. Started by the agent.
               version                             Print the version.
               help [command]                      Explain a command.
 

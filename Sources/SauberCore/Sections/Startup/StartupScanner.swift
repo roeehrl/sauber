@@ -43,7 +43,9 @@ public struct StartupScanner: Sendable {
         progress("Asking launchd what is turned off")
         let launchd = await LaunchdSnapshot.read(system)
         if !launchd.answered {
-            notes.append("launchd could not be asked, so the switches show what the files say.")
+            notes.append(context.env.edition.has(.startupControl)
+                ? "launchd could not be asked, so the switches show what the files say."
+                : "The list is read from the files: an app of the App Store cannot ask launchd what is running.")
         }
 
         progress("Login items")

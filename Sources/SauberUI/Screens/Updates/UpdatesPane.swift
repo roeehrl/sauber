@@ -147,7 +147,7 @@ private struct UpdateHead: View {
                 detail = "Installs \(then)"
             case .checking:
                 title = "Sauber \(m.currentVersion)"
-                detail = "Asking GitHub for the newest version."
+                detail = "Looking for the newest version."
             case .idle:
                 title = "Sauber \(m.currentVersion)"
                 if m.isNewer {
@@ -391,14 +391,12 @@ private struct UpdateDailyCheckGroup: View {
 
     var body: some View {
         let m = app.updates
-        let title = "Check GitHub once a day for new versions"
+        let title = "Check once a day for new versions"
         UpdateGroup(title: "Checking for new versions", trailing: UpdateWording.lastChecked(m.lastChecked)) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title).font(.sb(13, .medium)).lineLimit(1).frame(minHeight: 17)
-                    Text(app.context.isDemo
-                        ? "Only the release list is fetched; nothing about you is sent."
-                        : "Only the release list is fetched. The repository is private, so the check is signed in as you.")
+                    Text("Only the list of versions is fetched; nothing about you is sent.")
                         .font(.sb(12)).foregroundStyle(t.ink3).lineLimit(2).frame(minHeight: 17)
                 }
                 Spacer(minLength: 0)

@@ -18,6 +18,9 @@ public final class StartupModel: SectionModel {
     public var query = ""
     /// Something the last action has to say. Shown in the footer in place of the usual note.
     public private(set) var notice: String?
+    /// Counts up when the hint is closed, so the screen draws again: the settings store is
+    /// not observed.
+    private var hintChanges = 0
     /// The item an action is working on right now.
     public private(set) var busyID: String?
     public var isWorking: Bool { busyID != nil }
@@ -26,6 +29,32 @@ public final class StartupModel: SectionModel {
     /// System Settings was opened for the user to change something: look again when they
     /// come back.
     private var rescanWhenActive = false
+    /// Where LD Manager is on this Mac, or nil. See `LDManager`.
+    public private(set) var ldManager: URL?
+    /// LD Manager is here, but in a version from before it could be sent to a job. It updates
+    /// itself, so there is neither a button nor a suggestion until it has.
+    public private(set) var ldManagerIsTooOld = false
+    /// Looks for LD Manager. Tests put their own here.
+    @ObservationIgnored var findLDManager: () -> (app: URL?, isTooOld: Bool) = { StartupModel.findLDManager() }
+    /// Opens a link, in this app if one is named. Tests put their own here.
+    @ObservationIgnored var openURL: (URL, URL?) -> Void = { link, app in
+        guard let app else {
+            NSWorkspace.shared.open(link)
+            return
+        }
+        NSWorkspace.shared.open([link], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
+    }
+
+    /// The LD Manager that opens `ldmanager://` links: asked of Launch Services, and taken
+    /// only if it is LD Manager itself, so that another app that claims the links gets none.
+    private static func findLDManager() -> (app: URL?, isTooOld: Bool) {
+        let app = NSWorkspace.shared.urlsForApplications(toOpen: LDManager.probe)
+            .first { Bundle(url: $0)?.bundleIdentifier == LDManager.bundleID }
+        if let app { return (app, false) }
+        return (nil, NSWorkspace.shared.urlForApplication(withBundleIdentifier: LDManager.bundleID) != nil)
+    }
+    /// A job a link asked for before the items were read.
+    @ObservationIgnored private var wantedLabel: String?
 
     public init(context: AppContext) {
         self.context = context
@@ -49,6 +78,8 @@ public final class StartupModel: SectionModel {
         // A scan that was stopped half way knows only half: keep what was there before.
         if !Task.isCancelled { report = found }
         phase = report == nil ? .idle : .ready
+        lookForLDManager()
+        if let label = wantedLabel, report != nil { show(label: label) }
     }
 
     private func scanning(_ what: String) {
@@ -94,18 +125,26 @@ public final class StartupModel: SectionModel {
 
     /// The switch in the "Allowed" column.
     public func setEnabled(_ item: StartupItem, _ on: Bool) async {
-        guard busyID == nil, let current = report?.item(item.id), current.isOn != on else { return }
-        notice = nil
+        guard busyID == nil else { return }
         selectedID = item.id
+        if case .needsSystemSettings = await change(item.id, on) { openLoginItemsSettings() }
+    }
+
+    /// Turns an item on or off and says how it went. Nil when there was nothing to change or
+    /// another item is being changed. Opens nothing.
+    public func change(_ id: String, _ on: Bool) async -> StartupManager.Outcome? {
+        guard busyID == nil, let current = report?.item(id), current.isOn != on else { return nil }
+        notice = nil
         if context.isDemo {
             // Sample data: only the model changes.
-            report?.setOn(item.id, on)
-            return
+            report?.setOn(id, on)
+            return .changed(isOn: on, note: nil)
         }
-        busyID = item.id
+        busyID = id
         let outcome = await StartupManager(context: context).setEnabled(current, on)
         busyID = nil
         apply(outcome, to: current)
+        return outcome
     }
 
     /// The Remove button: asks first.
@@ -114,20 +153,24 @@ public final class StartupModel: SectionModel {
         pendingRemoval = item
     }
 
-    /// Stops the launch agent and moves its file to the Trash.
-    public func remove(_ item: StartupItem) async {
-        pendingRemoval = nil
-        guard busyID == nil, let current = report?.item(item.id), current.canRemove else { return }
+    /// Stops the launch agent and moves its file to the Trash. Where only the user can do it,
+    /// System Settings opens, unless `opensSettings` is off.
+    @discardableResult
+    public func remove(_ item: StartupItem, opensSettings: Bool = true) async -> StartupManager.Outcome? {
+        if pendingRemoval?.id == item.id { pendingRemoval = nil }
+        guard busyID == nil, let current = report?.item(item.id), current.canRemove else { return nil }
         notice = nil
         if context.isDemo {
             report?.remove(item.id)
             notice = "\(current.name) was stopped and its file moved to the Trash."
-            return
+            return .removed
         }
         busyID = item.id
         let outcome = await StartupManager(context: context).remove(current)
         busyID = nil
+        if opensSettings, case .needsSystemSettings = outcome { openLoginItemsSettings() }
         apply(outcome, to: current)
+        return outcome
     }
 
     private func apply(_ outcome: StartupManager.Outcome, to item: StartupItem) {
@@ -141,7 +184,6 @@ public final class StartupModel: SectionModel {
             notice = "\(item.name) was stopped and its file moved to the Trash."
         case .needsSystemSettings(let what):
             notice = what
-            openLoginItemsSettings()
         case .refused(let why), .failed(let why):
             notice = why
         }
@@ -169,6 +211,7 @@ public final class StartupModel: SectionModel {
     /// Sauber came to the front again. If the user was sent to System Settings, what is
     /// listed may be out of date.
     public func appBecameActive() {
+        lookForLDManager()
         guard rescanWhenActive, !context.isDemo, !phase.isScanning else { return }
         rescanWhenActive = false
         Task { await scan() }
@@ -176,5 +219,61 @@ public final class StartupModel: SectionModel {
 
     public func clearNotice() {
         notice = nil
+    }
+
+    /// Whether this edition can turn items on and off and remove them. The App Store's
+    /// cannot: that takes launchctl.
+    public var canChange: Bool { context.env.edition.has(.startupControl) }
+
+    // MARK: - LD Manager
+
+    /// Whether the line that suggests LD Manager belongs under this item: it is a launchd
+    /// job, LD Manager is not here, and the person has not closed the line.
+    public func suggestsLDManager(for item: StartupItem) -> Bool {
+        _ = hintChanges
+        return ldManager == nil && !ldManagerIsTooOld && LDManager.link(to: item) != nil && !context.settings.value.hidesLDManagerHint
+    }
+
+    /// Looks whether LD Manager is installed. Cheap: Launch Services knows.
+    public func lookForLDManager() {
+        let found: (app: URL?, isTooOld: Bool) = context.isDemo ? (nil, false) : findLDManager()
+        if found.app != ldManager { ldManager = found.app }
+        if found.isTooOld != ldManagerIsTooOld { ldManagerIsTooOld = found.isTooOld }
+    }
+
+    /// Shows the job in LD Manager, where it can be edited and where it says why it fails.
+    public func openInLDManager(_ item: StartupItem) {
+        guard !context.isDemo, let ldManager, let link = LDManager.link(to: item) else { return }
+        openURL(link, ldManager)
+    }
+
+    /// Opens the page LD Manager is downloaded from.
+    public func getLDManager() {
+        guard !context.isDemo else { return }
+        openURL(LDManager.downloadPage, nil)
+    }
+
+    public func hideLDManagerHint() {
+        context.settings.update { $0.hidesLDManagerHint = true }
+        hintChanges += 1
+    }
+
+    /// Selects the job with this launchd label, as a link from LD Manager asks. Before the
+    /// first look the items are read first; that changes nothing.
+    public func show(label: String) {
+        guard let report else {
+            wantedLabel = label
+            if !phase.isScanning, !context.isDemo { Task { await scan() } }
+            return
+        }
+        wantedLabel = nil
+        query = ""
+        if let item = report.items.first(where: { $0.label == label && $0.kind != .loginItem })
+            ?? report.items.first(where: { $0.label == label }) {
+            selectedID = item.id
+            notice = nil
+        } else {
+            notice = "Nothing with the label \(label) starts on its own here."
+        }
     }
 }

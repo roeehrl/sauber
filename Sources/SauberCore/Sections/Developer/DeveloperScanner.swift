@@ -29,6 +29,7 @@ public struct DeveloperScanner: Sendable {
         async let xcode = XcodeScanner(context: context).scan(progress: progress)
         async let builds = BuildFolderScanner(context: context, running: running).scan(progress: progress)
         async let ai = AIToolScanner(context: context, running: running).scan(progress: progress)
+        async let trees = WorktreeScanner(context: context, running: running).scan(progress: progress)
 
         let (p, c, x, b, a) = await (packages, containers, xcode, builds, ai)
         var notes = x.notes + b.notes
@@ -41,6 +42,7 @@ public struct DeveloperScanner: Sendable {
                 c,
                 DeveloperGroup(id: .xcode, rows: Self.markingInUse(x.rows, running)),
                 DeveloperGroup(id: .buildFolders, rows: b.rows),
+                await trees,
                 DeveloperGroup(id: .aiTools, rows: a),
             ],
             scope: settings.developerScope, staleBuildFolderDays: settings.staleBuildFolderDays,

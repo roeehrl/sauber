@@ -28,6 +28,7 @@ public struct LargeFilesScreen: View {
             }
             .frame(maxHeight: .infinity)
             FooterBar(model.footerNote) {
+                PutBackButton()
                 SBButton(model.trashTitle, kind: .primary, size: .large, icon: .trash) {
                     Task { await model.moveSelectedToTrash() }
                 }

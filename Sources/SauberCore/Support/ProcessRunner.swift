@@ -93,6 +93,9 @@ public enum ProcessRunner {
         _ executable: URL, _ arguments: [String], environment: [String: String]?, currentDirectory: URL?,
         timeout: TimeInterval, input: Data?, box: ProcessBox
     ) throws -> ProcessOutput {
+        // The App Store's Sauber starts no other program. Whatever asks is told so here,
+        // in one place, and goes on as it does when a tool is not installed.
+        guard Edition.current.has(.tools) else { throw ProcessRunnerError.cannotStart("this edition of Sauber starts no other program") }
         let process = Process()
         process.executableURL = executable
         process.arguments = arguments

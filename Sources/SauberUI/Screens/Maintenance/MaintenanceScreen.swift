@@ -16,7 +16,20 @@ public struct MaintenanceScreen: View {
 
     public var body: some View {
         let model = app.maintenance
-        ScreenScaffold(SectionID.maintenance.title) {
+        ScreenScaffold(app.title(of: .maintenance)) {
+            if !app.edition.has(.maintenance) {
+                // The App Store edition runs no system tools, so there are no tasks: what is
+                // left of this screen is the record of what Sauber removed.
+                let rows = model.report?.activity ?? []
+                SummaryLine(
+                    rows.isEmpty ? "Nothing yet" : Fmt.count(rows.count, "entry", "entries"),
+                    "Everything Sauber removes is written down here, with each path and its size.")
+                ActivityPanel(
+                    rows: Array(rows.prefix(14)),
+                    retentionDays: model.report?.logRetentionDays ?? app.settings.value.logRetentionDays)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                FooterBar("What went to the Trash can be put back from Large & Old Files, Duplicates and Applications.")
+            } else {
             SummaryLine(model.figure, MaintenanceReport.summaryText)
             HStack(alignment: .top, spacing: 14) {
                 // As many lines of activity as the window has room for; a window too short
@@ -25,7 +38,7 @@ public struct MaintenanceScreen: View {
                     mainColumn(activityRows: 8)
                     mainColumn(activityRows: 5)
                     mainColumn(activityRows: 3)
-                    ScrollView { mainColumn(activityRows: 3) }
+                    ScrollView { mainColumn(activityRows: 3) }.bringsAgentRows(model.tasks.map(\.id))
                 }
                 .frame(maxWidth: .infinity, alignment: .top)
                 VStack(spacing: 14) {
@@ -36,11 +49,12 @@ public struct MaintenanceScreen: View {
             }
             .frame(maxHeight: .infinity, alignment: .top)
             FooterBar(MaintenanceReport.footnote)
+            }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .task {
             await model.refresh()
-            await model.reconcileSchedule(app.settings.value)
+            if app.edition.has(.weeklyScan) { await model.reconcileSchedule(app.settings.value) }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             Task { await model.refresh() }
@@ -75,6 +89,8 @@ public struct MaintenanceScreen: View {
                             isNarrow: width < Self.narrowBelow,
                             run: { start(task.id) },
                             getHelper: { Task { await model.installHelper() } })
+                            .agentPlace(.row, task.title, id: task.id.rawValue)
+                            .id(task.id)
                     }
                 }
             }
@@ -273,7 +289,7 @@ private struct RoutinePanel: View {
                             set: { change(\.warnWhenSpaceIsLow, to: $0) }),
                         label: "Warn when free space is low")
                 }
-                if let problem = app.maintenance.scheduleProblem {
+                if let problem = [app.settingsActions.scheduleProblem, app.maintenance.scheduleProblem ?? ""].first(where: { !$0.isEmpty }) {
                     Hairline()
                     Text(problem).font(.sb(12)).foregroundStyle(t.amber)
                         .fixedSize(horizontal: false, vertical: true)
@@ -292,12 +308,8 @@ private struct RoutinePanel: View {
         return "Below \(Fmt.size(app.settings.value.lowSpaceBytes, app.units)) free"
     }
 
-    private func change<Value>(_ setting: WritableKeyPath<SauberSettings, Value>, to new: Value) {
-        let old = app.settings.value
-        app.settings.value[keyPath: setting] = new
-        let settings = app.settings.value
-        app.notificationsMayBeNeeded(from: old, to: settings)
-        Task { await app.maintenance.applySchedule(settings) }
+    private func change<Value: Sendable>(_ setting: WritableKeyPath<SauberSettings, Value> & Sendable, to new: Value) {
+        Task { await app.settingsActions.changeSchedule { $0[keyPath: setting] = new } }
     }
 }
 

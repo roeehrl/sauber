@@ -44,11 +44,13 @@ public struct ProtectionScreen: View {
             }
             .scrollIndicators(.automatic)
             .scrollBounceBehavior(.basedOnSize)
+            .bringsAgentRows(report.traces.map(\.id))
             FooterBar(model.notice ?? Self.footnote) { footerButtons }
         }
         .overlay {
             if let sheet { sheetView(sheet) }
         }
+        .holdsAgents(sheet != nil)
         .confirmationDialog(clearTitle, isPresented: $confirmsClear) {
             Button("Clear", role: .destructive) { Task { await model.clearSelectedTraces() } }
             Button("Cancel", role: .cancel) {}
@@ -465,7 +467,8 @@ private struct PlacesSheet: View {
     }
 
     private func remove(_ folder: String) {
-        app.settings.value.deepScanFolders.removeAll { $0 == folder }
+        let env = app.context.env
+        app.settingsActions.setDeepScanFolders(app.settings.value.deepScanFolders.filter { $0 != folder }.map(env.expand))
     }
 
     private func add() {
@@ -483,12 +486,8 @@ private struct PlacesSheet: View {
         panel.prompt = "Add"
         panel.message = "Choose folders for the deep scan to read."
         guard panel.runModal() == .OK else { return }
-        for url in panel.urls {
-            let shown = app.context.env.display(url)
-            if !app.settings.value.deepScanFolders.contains(shown) {
-                app.settings.value.deepScanFolders.append(shown)
-            }
-        }
+        let now = app.settings.value.deepScanFolders.map(app.context.env.expand)
+        app.settingsActions.setDeepScanFolders(now + panel.urls)
     }
 }
 

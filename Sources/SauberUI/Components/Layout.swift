@@ -22,6 +22,7 @@ public struct ScreenScaffold<Tools: View, Content: View>: View {
             HStack(spacing: 12) {
                 Text(title).font(.sb(15, .semibold)).kerning(-0.15)
                     .accessibilityAddTraits(.isHeader)
+                    .agentPlace(.heading, title, id: "screen")
                 if let subtitle { Text(subtitle).font(.sb(12.5)).foregroundStyle(t.ink3) }
                 Spacer(minLength: 0)
                 HStack(spacing: 8) { tools }
@@ -61,6 +62,7 @@ public struct SummaryLine: View {
         .padding(.top, 4)
         .padding(.bottom, 18)
         .accessibilityElement(children: .combine)
+        .agentPlace(.summary, "\(figure) \(text)", id: "screen")
     }
 }
 
@@ -115,6 +117,7 @@ public struct PanelHeader: View {
         HStack(spacing: 10) {
             if let icon { IconTile(icon, size: 28, tone: tone) }
             Text(title).font(.sb(13.5, .semibold)).lineLimit(1).accessibilityAddTraits(.isHeader)
+                .agentPlace(.heading, title)
             if let note { Text(note).font(.sb(12)).foregroundStyle(t.ink3).lineLimit(1) }
             Spacer(minLength: 0)
             Text(trailing).font(.sb(12)).foregroundStyle(t.ink3).tabular().lineLimit(1)
@@ -138,6 +141,7 @@ public struct SmallPanelHeader: View {
     public var body: some View {
         HStack {
             Text(title).font(.sb(12, .semibold)).foregroundStyle(t.ink2).accessibilityAddTraits(.isHeader)
+                .agentPlace(.heading, title)
             Spacer(minLength: 0)
             Text(trailing).font(.sb(11.5)).foregroundStyle(t.ink3).tabular()
         }
@@ -321,7 +325,7 @@ public struct SBTable<Row: Identifiable>: View {
                     Hairline()
                 }
                 if scrolls {
-                    ScrollView { body(widths) }
+                    ScrollView { body(widths) }.bringsAgentRows(rows.map(\.id))
                 } else {
                     body(widths)
                 }
@@ -329,6 +333,9 @@ public struct SBTable<Row: Identifiable>: View {
         }
         .frame(minHeight: scrolls ? 0 : CGFloat(rows.count) * rowHeight + (showsHeader ? 33 : 0))
     }
+
+    /// What an agent reads for a row: what it says it is, or else its id.
+    private func agentLabel(_ row: Row) -> String { (row as? any AgentNamed)?.agentName ?? "\(row.id)" }
 
     private func body(_ widths: [CGFloat]) -> some View {
         LazyVStack(spacing: 0) {
@@ -347,6 +354,7 @@ public struct SBTable<Row: Identifiable>: View {
                 .onTapGesture { onSelect?(row) }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(selection == row.id ? .isSelected : [])
+                .agentPlace(.row, agentLabel(row), id: "\(row.id)", value: selection == row.id ? "selected" : nil)
                 Hairline()
             }
         }

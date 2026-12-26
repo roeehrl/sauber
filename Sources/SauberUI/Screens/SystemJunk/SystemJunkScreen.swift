@@ -230,13 +230,14 @@ private struct JunkLeftAloneRow: View {
 // MARK: - Middle: the rows of the selected kind
 
 /// One row of the table, with everything its cells draw worked out beforehand.
-private struct JunkRow: Identifiable {
+private struct JunkRow: Identifiable, AgentNamed {
     let item: SystemJunkItem
     let state: CheckState
     let inspected: Bool
     let changed: String
     let size: String
     var id: String { item.id }
+    var agentName: String { item.title }
 }
 
 private struct JunkItemsPanel: View {

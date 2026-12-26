@@ -76,6 +76,7 @@ struct SettingsRow<Control: View>: View {
             .disabled(dimmed)
         }
         .accessibilityElement(children: .contain)
+        .agentPlace(.setting, title, value: dimmed ? "off" : nil)
     }
 }
 

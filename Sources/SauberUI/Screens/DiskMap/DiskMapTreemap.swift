@@ -5,6 +5,7 @@ import SwiftUI
 /// on show, and in them blocks coloured by state. A click selects, a double click opens.
 struct DiskMapTreemap: View {
     @Environment(\.theme) private var t
+    @Environment(\.agentBoard) private var board
 
     let folder: DiskMapNode
     /// The ids that lead from `folder` to the selected block.
@@ -31,10 +32,26 @@ struct DiskMapTreemap: View {
                         onClick(drawing.hit(tap.location) ?? [])
                     })
             )
+            .overlay(alignment: .topLeading) { places(drawing) }
         }
         .accessibilityElement()
         .accessibilityLabel(label)
         .accessibilityAddTraits(.isImage)
+    }
+
+    /// The blocks with a name, for agents: they are drawn, so there is no view to find.
+    @ViewBuilder private func places(_ drawing: DiskMapDrawing) -> some View {
+        if board != nil {
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(drawing.blocks.filter { !$0.title.isEmpty }.prefix(60).enumerated()), id: \.offset) { _, block in
+                    Color.clear
+                        .frame(width: max(block.rect.width, 1), height: max(block.rect.height, 1))
+                        .agentPlace(.area, block.title, id: folder.node(at: block.path)?.path, value: Fmt.size(block.bytes, units))
+                        .offset(x: block.rect.minX, y: block.rect.minY)
+                }
+            }
+            .allowsHitTesting(false)
+        }
     }
 
     // MARK: - Drawing

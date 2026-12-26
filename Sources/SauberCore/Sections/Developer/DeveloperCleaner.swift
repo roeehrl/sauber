@@ -43,7 +43,7 @@ public struct DeveloperCleaner: Sendable {
         // What is running, and what simctl, Docker and Colima say now, is only asked when
         // something selected depends on it.
         let needsRunning = parts.contains { part in
-            ["packages.", "build.", "ai."].contains { part.id.hasPrefix($0) } || part.id == Self.derivedDataPartID
+            ["packages.", "build.", "ai.", WorktreeScanner.rowPrefix].contains { part.id.hasPrefix($0) } || part.id == Self.derivedDataPartID
         }
         var running: [String]? = needsRunning && !dryRun ? await runningCommands() : []
         let env = context.env
@@ -65,6 +65,14 @@ public struct DeveloperCleaner: Sendable {
                 }
             } else if part.id == Self.derivedDataPartID || part.id.hasPrefix("packages.") {
                 if let why = Self.inUse(part, running: running) { skip(part, why) } else { requests.append(part.request()) }
+            } else if part.id.hasPrefix(WorktreeScanner.rowPrefix) {
+                // Asked again now: a program may have started in it since the scan. Whether
+                // something in it is unsaved, git checks itself when it removes it.
+                if folders.map({ part.paths.contains(where: $0.names) }) ?? true {
+                    skip(part, "a program is running in it")
+                } else {
+                    requests.append(part.request())
+                }
             } else if part.id.hasPrefix("build.") {
                 if let why = Self.buildFolderInUse(part, folders) { skip(part, why) } else { requests.append(part.request()) }
             } else if let why = state.problem(with: part) {

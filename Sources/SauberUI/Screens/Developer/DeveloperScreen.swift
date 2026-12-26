@@ -58,10 +58,7 @@ public struct DeveloperScreen: View {
     private func tools(_ model: DeveloperModel) -> some View {
         let scope = Binding<SauberSettings.DeveloperScope>(
             get: { model.scope },
-            set: { new in
-                app.settings.value.developerScope = new
-                model.applyScope(new)
-            })
+            set: { app.settingsActions.setDeveloperScope($0) })
         SBSegmented(
             [SBSegment(SauberSettings.DeveloperScope.staleOnly, "Stale only"), SBSegment(.everything, "Everything")],
             selection: scope, label: "What to select")
@@ -118,7 +115,7 @@ public struct DeveloperScreen: View {
     // MARK: - Panels
 
     private func panels(_ report: DeveloperReport, _ model: DeveloperModel) -> some View {
-        let left: [DeveloperGroupID] = [.packageCaches, .containers]
+        let left: [DeveloperGroupID] = [.packageCaches, .containers, .worktrees]
         let right: [DeveloperGroupID] = [.xcode, .buildFolders, .aiTools]
         return ScrollView {
             HStack(alignment: .top, spacing: 14) {
@@ -127,6 +124,7 @@ public struct DeveloperScreen: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
+        .bringsAgentRows(report.rows.map(\.id))
         .frame(maxHeight: .infinity, alignment: .top)
     }
 
