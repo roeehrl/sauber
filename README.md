@@ -17,8 +17,9 @@ Then it tells you, in plain words, why each thing can go.
 
 - **One picture, one button.** Scan, look, choose Clean. Nothing is removed before that.
 - **It says why.** Every item explains what it is and what happens when it goes.
-- **It leaves your things alone.** Only what your Mac makes again is ticked for you. Your own
-  files are never ticked; if you choose one, it goes to the Trash and Sauber can put it back.
+- **It leaves your things alone.** For a clean, only what your Mac makes again is ticked for
+  you. Your own files wait until you choose them, and then go to the Trash, where Sauber can put
+  them back. In Duplicates it ticks the spare copies of identical files; one always stays.
 - **No account, no analytics, no ads.**
 
 ## Start
@@ -54,8 +55,9 @@ every week if you want one.
 ## Questions
 
 **Will it delete my photos or documents?**
-Not unless you pick them yourself, and then they go to the Trash. Sauber refuses to touch
-photo libraries, mail, messages, passwords and cloud folders at all.
+Never on its own. Your own files move only when you choose the button for them, and then they
+go to the Trash. Sauber refuses to touch photo libraries, mail, messages, passwords and cloud
+folders at all.
 
 **What does "safe to clear" mean?**
 Copies and leftovers that your Mac or an app makes again when it needs them, such as
@@ -161,6 +163,6 @@ differs. Releases are signed and notarized on the maintainer's Mac with `scripts
 
 ## Licence
 
-[Apache License 2.0](LICENSE). Mac, macOS, Finder, iMovie, GarageBand and Xcode are trademarks
+[Apache License 2.0](LICENSE). Mac, macOS, Finder and Xcode are trademarks
 of Apple Inc. Other names belong to their owners. Sauber is not affiliated with any of them.
 The pictures show made-up data.
