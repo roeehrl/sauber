@@ -417,9 +417,9 @@ struct ContainerScanner: Sendable {
     }
 
     /// What one context offers.
-    private func rows(in place: String?) async -> (rows: [DeveloperRow], note: String?) {
+    private func rows(in place: String?) async -> (rows: [DeveloperRow], note: String?, kept: String?) {
         let (found, note) = await dockerUsage(context: place)
-        guard let usage = found else { return ([], note) }
+        guard let usage = found else { return ([], note, nil) }
         var notes: [String] = []
         if usage.unusedVolumes == nil || usage.untaggedImages == nil || usage.stoppedContainers == nil { notes.append(Self.noDetails) }
         var described: [DockerContainer]?
@@ -431,8 +431,7 @@ struct ContainerScanner: Sendable {
         let made = Self.rows(
             for: usage, containers: described, place: place, now: env.now(), staleDays: context.settings.value.staleBuildFolderDays,
             folderExists: { FSScan.exists(URL(fileURLWithPath: $0)) })
-        if let kept = made.kept { notes.append(kept) }
-        return (made.rows, notes.isEmpty ? nil : notes.joined(separator: " "))
+        return (made.rows, notes.isEmpty ? nil : notes.joined(separator: " "), made.kept)
     }
 
     func dockerRows(progress: @escaping @Sendable (String) -> Void = { _ in }) async -> (rows: [DeveloperRow], note: String?) {
@@ -441,18 +440,24 @@ struct ContainerScanner: Sendable {
         async let here = rows(in: nil)
         let places = await otherPlaces()
         // The other contexts are asked at the same time: each adds up its own disk.
-        let there = await withTaskGroup(of: (Int, [DeveloperRow]).self) { group -> [[DeveloperRow]] in
+        let there = await withTaskGroup(of: (Int, [DeveloperRow], String?).self) { group -> [([DeveloperRow], String?)] in
             for (index, place) in places.enumerated() {
-                group.addTask { (index, await self.rows(in: place).rows) }
+                group.addTask {
+                    let found = await self.rows(in: place)
+                    return (index, found.rows, found.kept)
+                }
             }
-            var found = [[DeveloperRow]](repeating: [], count: places.count)
-            for await (index, rows) in group { found[index] = rows }
+            var found = [([DeveloperRow], String?)](repeating: ([], nil), count: places.count)
+            for await (index, rows, kept) in group { found[index] = (rows, kept) }
             return found
         }
-        var (rows, note) = await here
-        rows += there.flatMap { $0 }
+        var (rows, note, kept) = await here
+        rows += there.flatMap(\.0)
         if note == Self.notRunning, let disks = idleDisks() { note = disks }
-        return (rows, note)
+        // What is kept is said for every Docker. Another one's trouble is not: it has no rows,
+        // and "Docker is not running" would read as if it were about the one in use.
+        let notes = [note, kept].compactMap { $0 } + there.compactMap(\.1)
+        return (rows, notes.isEmpty ? nil : notes.joined(separator: " "))
     }
 
     /// What to say when Docker is not running but its disk is there: the size, and that
