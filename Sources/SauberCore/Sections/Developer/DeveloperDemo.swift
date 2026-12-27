@@ -1,7 +1,7 @@
 import Foundation
 
 public extension DeveloperReport {
-    /// The sample figures: 267.8 GB found in five areas, 164.7 GB of it selected,
+    /// The sample figures: 267.8 GB found in six areas, 164.7 GB of it selected,
     /// 961 items.
     static func demo() -> DeveloperReport {
         let home = URL(fileURLWithPath: "/Users/you")
@@ -24,19 +24,11 @@ public extension DeveloperReport {
         }
 
         let packages = DeveloperGroup(id: .packageCaches, rows: [
-            cache("gradle", "Gradle", "~/.gradle/caches", 258, 212, folder: ".gradle/caches",
+            cache("gradle", "Gradle", "~/.gradle/caches", 146, 212, folder: ".gradle/caches",
                   closed: ["com.google.android.studio"]),
             cache("uv", "uv", "uv cache clean", 94, 96, folder: ".cache/uv", tool: "uv", arguments: ["cache", "clean"]),
-            cache("go", "Go build cache", "go clean -cache", 52, 58, folder: "Library/Caches/go-build",
-                  tool: "go", arguments: ["clean", "-cache"]),
-            cache("cocoapods", "CocoaPods", "pod cache clean --all", 46, 41, folder: "Library/Caches/CocoaPods",
-                  tool: "pod", arguments: ["cache", "clean", "--all"]),
-            cache("pnpm", "pnpm store", "pnpm store prune", 42, 187, folder: "Library/pnpm/store",
-                  tool: "pnpm", arguments: ["store", "prune"]),
             cache("playwright", "Playwright browsers", "~/Library/Caches/ms-playwright", 28, 6,
                   folder: "Library/Caches/ms-playwright"),
-            cache("npm", "npm", "npm cache clean --force", 18, 44, folder: ".npm/_cacache",
-                  tool: "npm", arguments: ["cache", "clean", "--force"]),
             cache("cargo", "Cargo registry", "~/.cargo/registry/cache", 17, 114, folder: ".cargo/registry/cache"),
         ])
 
@@ -51,19 +43,6 @@ public extension DeveloperReport {
                     method: .command(tool: "docker", arguments: arguments), bytes: gb(tenths), items: items)],
                 why: why, whatHappens: "Docker removes them itself.")
         }
-
-        // Seven volumes of the same size, 1.4 GB together.
-        let volumes = DeveloperRow(
-            id: "containers.volumes", title: "Unused volumes", detail: "docker volume rm <name>",
-            parts: (1...7).map { n in
-                let name = String(format: "%012x", 0x4a5d_90c1_0000 + n)
-                return DeveloperPart(
-                    id: "containers.volumes:" + name, title: "Volume \(name)", paths: [],
-                    method: .command(tool: "docker", arguments: ["volume", "rm", name]), bytes: gb(2))
-            },
-            holdsData: true,
-            why: "Volumes keep what containers wrote: databases, uploads. Nothing recreates that.",
-            whatHappens: "Docker removes exactly the volumes that were found, by name.")
 
         let colima = DeveloperRow(
             id: "containers.colima", title: "Stopped Colima profiles", detail: "colima delete build e2e",
@@ -89,8 +68,6 @@ public extension DeveloperReport {
             docker("tests", "Leftover test containers", "docker container rm -v <id>", 4, 9,
                    ["container", "rm", "-v", "3f9a61c0d2b7", "a81c5e09f4d3"],
                    why: "A test run made them (they carry the Testcontainers label) and did not clean up after itself. They stopped more than a day ago."),
-            docker("buildCache", "Build cache", "docker builder prune", 17, 12, ["builder", "prune", "-f"],
-                   why: "Layers kept from earlier image builds. The next build makes them again."),
             DeveloperRow(
                 id: "containers.old", title: "Containers that stopped long ago", detail: "Last stopped 4 months ago",
                 evidence: "docker container rm 7c2e90ab41f6 e05d3a9b77c1\ndocker container rm 19bd4f6e2a08",
@@ -105,8 +82,37 @@ public extension DeveloperReport {
                 holdsData: true,
                 why: "They stopped more than 30 days ago and Docker does not start them again by itself. A stopped container keeps the files that were written inside it, and you can start it again.",
                 whatHappens: "Docker removes exactly the containers that were found, by ID. Files written inside them are deleted too. Their images and volumes stay."),
-            volumes,
             colima,
+        ])
+
+        // Three worktrees agents left behind, whose branches are in main already, and one with work in it that is not saved.
+        let now = Date(timeIntervalSince1970: 1_798_277_400)
+        func worktree(
+            _ repository: String, _ branch: String, _ tenths: Int, _ items: Int, landed: Worktree.Landed? = nil, ahead: Int = 0,
+            unsaved: Int = 0, daysAgo: Int
+        ) -> DeveloperRow {
+            let name = "Projects/worktrees/\(repository)-\(branch.replacingOccurrences(of: "agent/", with: ""))"
+            let folder = url(name)
+            let tree = Worktree(
+                repository: url("Projects/\(repository)"), folder: folder, branch: branch, mainBranch: "origin/main",
+                isMerged: landed != nil, commitsAhead: ahead, unsavedFiles: unsaved, isLocked: false,
+                lastUsed: now.addingTimeInterval(-Double(daysAgo) * 86_400), landed: landed, ignoredFiles: 2)
+            let shown = "~/" + name
+            return DeveloperRow(
+                id: WorktreeScanner.rowPrefix + folder.path, title: "\(repository) · \(branch)",
+                detail: WorktreeScanner.detail(tree, now: now), evidence: shown, layout: .twoLine,
+                parts: [DeveloperPart(
+                    id: WorktreeScanner.rowPrefix + folder.path, title: "Worktree \(shown)", paths: [folder],
+                    method: .command(tool: "git", arguments: WorktreeScanner.removal(of: folder, in: tree.repository)),
+                    bytes: gb(tenths), items: items, stale: landed != nil && unsaved == 0, modified: tree.lastUsed)],
+                blocked: unsaved > 0 ? "Unsaved work" : nil, why: WorktreeScanner.why(tree, days: 30),
+                whatHappens: WorktreeScanner.whatHappens(tree))
+        }
+        let worktrees = DeveloperGroup(id: .worktrees, rows: [
+            worktree("shop", "agent/new-checkout", 124, 150, landed: .merged, daysAgo: 95),
+            worktree("shop", "agent/faster-search", 95, 110, landed: .squashed, daysAgo: 64),
+            worktree("recipes", "agent/dark-mode", 68, 82, landed: .merged, daysAgo: 48),
+            worktree("recipes", "agent/meal-planner", 14, 7, ahead: 4, unsaved: 3, daysAgo: 41),
         ])
 
         let devices = url("Library/Developer/CoreSimulator/Devices")
@@ -208,7 +214,7 @@ public extension DeveloperReport {
         ])
 
         return DeveloperReport(
-            groups: [packages, containers, xcode, builds, ai], scope: .staleOnly, staleBuildFolderDays: 30,
+            groups: [packages, containers, xcode, builds, worktrees, ai], scope: .staleOnly, staleBuildFolderDays: 30,
             staleSimulatorDays: 60)
     }
 }

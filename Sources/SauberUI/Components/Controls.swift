@@ -379,6 +379,7 @@ public struct KeyValueList: View {
 public struct Spinner: View {
     @Environment(\.theme) private var t
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.stillMoment) private var still
     let size: CGFloat
     @State private var turning = false
 
@@ -391,12 +392,12 @@ public struct Spinner: View {
             Circle().stroke(t.line2, lineWidth: size * 0.1)
             Circle().trim(from: 0, to: 0.25)
                 .stroke(t.accentText, style: StrokeStyle(lineWidth: size * 0.1, lineCap: .round))
-                .rotationEffect(.degrees(turning ? 360 : 0))
+                .rotationEffect(.degrees(still.map { $0.turn * 360 } ?? (turning ? 360 : 0)))
         }
         .padding(size * 0.14)
         .frame(width: size, height: size)
         .onAppear {
-            guard !reduceMotion else { return }
+            guard !reduceMotion, still == nil else { return }
             withAnimation(.linear(duration: 0.9).repeatForever(autoreverses: false)) { turning = true }
         }
         .accessibilityLabel("Working")

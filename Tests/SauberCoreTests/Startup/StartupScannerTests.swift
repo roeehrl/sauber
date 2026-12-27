@@ -592,7 +592,7 @@ import Testing
         #expect(demo.figure == "11 items")
         #expect(demo.summary == "start on their own. 4 open at login, 7 run in the background, and 2 are new since the last scan.")
 
-        #expect(demo.loginItems.map(\.name) == ["Cloudkeep", "Parley", "Lumen Music", "Roundtable"])
+        #expect(demo.loginItems.map(\.name) == ["WhatsApp", "Rectangle", "Stats", "Google Chrome"])
         #expect(demo.loginItems.map(\.isOn) == [true, true, true, false])
         #expect(demo.backgroundItems.count == 7)
         #expect(demo.items.filter(\.isNew).map(\.name) == ["Free Video Converter", "Pixelbarn Helper"])

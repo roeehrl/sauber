@@ -188,12 +188,11 @@ private struct StartupLists: View {
     }
 
     private var columns: [SBColumn<StartupItem>] {
-        let showsAppIcons = !model.context.isDemo
         let now = report.scannedAt
         return [
             SBColumn("Item", width: 0.43) { item in
                 HStack(spacing: 10) {
-                    StartupIcon(item: item, size: 28, showsAppIcon: showsAppIcons)
+                    StartupIcon(item: item, size: 28)
                     // Long names are cut in the middle: what tells two apart is often at the end.
                     TwoLine(item.name, item.vendor, monoDetail: false, spacing: 3.5)
                 }
@@ -245,10 +244,9 @@ private struct StartupIcon: View {
     @Environment(\.theme) private var t
     let item: StartupItem
     let size: CGFloat
-    let showsAppIcon: Bool
 
     var body: some View {
-        if showsAppIcon, let path = item.appPath, let image = StartupIconCache.icon(for: path) {
+        if let path = item.appPath, let image = StartupIconCache.icon(for: path) {
             Image(nsImage: image)
                 .resizable()
                 .interpolation(.high)

@@ -4,7 +4,8 @@ import SauberUI
 import SwiftUI
 import UserNotifications
 
-/// Start-up. `--snapshot <folder> [name …]` draws the screens to PNG files and quits;
+/// Start-up. `--snapshot <folder> [name …]` draws the screens to PNG files and quits, and
+/// `--film <folder> [light]` the moments of the demo film;
 /// `--demo` opens the app on sample data; `--agent` opens it without a window, for an agent; `--scheduled-scan` is the weekly scan, which the
 /// launch agent starts; without options it opens the app.
 @main
@@ -13,6 +14,7 @@ enum Main {
         usage: Sauber                               open the app
                Sauber --demo                        open it on sample data; touches nothing
                Sauber --snapshot <folder> [name …]  draw the screens to PNG files
+               Sauber --film <folder> [light]       draw the moments of the demo film to PNG files
                Sauber --scheduled-scan              the weekly scan: no window, a notification
 
         The command line tool is Sauber.app/Contents/Resources/bin/sauber.
@@ -23,11 +25,13 @@ enum Main {
         switch args.first {
         case "--snapshot" where args.count > 1:
             snapshot(to: args[1], names: Array(args.dropFirst(2)))
+        case "--film" where args.count == 2 || (args.count == 3 && args[2] == "light"):
+            film(to: args[1], dark: args.count == 2)
         case "--help", "-h":
             print(usage)
         case ScheduledScan.option where args.count == 1:
             scheduledScan()
-        case "--snapshot", ScheduledScan.option:
+        case "--snapshot", "--film", ScheduledScan.option:
             fail(usage, status: 2)
         // macOS and Xcode pass options of their own ("-psn_…", "-NSDocument…"): one dash.
         case let option? where option.hasPrefix("--") && !["--demo", AgentRelay.launchArgument].contains(option):
@@ -43,6 +47,15 @@ enum Main {
             for file in try Snapshot.render(to: URL(fileURLWithPath: folder), names: names) { print(file.path) }
         } catch {
             fail("snapshot failed: \(error)", status: 1)
+        }
+    }
+
+    private static func film(to folder: String, dark: Bool) {
+        NSApplication.shared.setActivationPolicy(.prohibited)
+        do {
+            try Snapshot.renderFilm(to: URL(fileURLWithPath: folder), dark: dark)
+        } catch {
+            fail("film failed: \(error)", status: 1)
         }
     }
 

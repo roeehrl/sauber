@@ -7,8 +7,10 @@
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/overview-light.png">
-  <img src="docs/assets/overview-dark.png" alt="Sauber after a scan: the disk drawn as tiles, 28.4 GB of it safe to clear and 24.6 GB worth a look">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/assets/overview-light.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/overview-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.gif">
+  <img src="docs/assets/hero-dark.gif" alt="Sauber scans a disk and draws it as tiles. 28.4 GB is safe to clear. It says why one item can go, then clears it, and 69.6 GB is free instead of 41.2 GB.">
 </picture>
 
 Your Mac says the disk is full, and it is hard to tell why. Sauber draws the whole disk as
@@ -21,6 +23,8 @@ Then it tells you, in plain words, why each thing can go.
   you. Your own files wait until you choose them, and then go to the Trash, where Sauber can put
   them back. In Duplicates it ticks the spare copies of identical files; one always stays.
 - **No account, no analytics, no ads.**
+
+<img src="docs/assets/why.png" alt="The cache of a music app, 6.6 GB. Beside it: why it is safe to clear, and what happens when it goes">
 
 ## Start
 
@@ -173,6 +177,7 @@ differs. Releases are signed and notarized on the maintainer's Mac with `scripts
 
 ## Licence
 
-[Apache License 2.0](LICENSE). Mac, macOS, Finder and Xcode are trademarks
-of Apple Inc. Other names belong to their owners. Sauber is not affiliated with any of them.
+[Apache License 2.0](LICENSE). Mac, macOS, Finder, iMovie, GarageBand, Keynote,
+Pages, Numbers and Xcode are trademarks of Apple Inc. Other names and app icons belong to their
+owners. Sauber is not affiliated with any of them.
 The pictures show made-up data.
