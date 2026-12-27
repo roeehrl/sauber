@@ -2614,6 +2614,8 @@ dati di analisi.</string>
 	<string>Sezioni di Sauber</string>
 	<key>Sauber sees nothing until you choose it</key>
 	<string>Sauber non vede nulla finché non la scegli</string>
+	<key>Sauber selects it once it has been left alone for a day.</key>
+	<string>Sauber lo seleziona dopo che è rimasto intatto per un giorno.</string>
 	<key>Sauber was updated while it was open. Quit and reopen it to use the helper tool</key>
 	<string>Sauber è stato aggiornato mentre era aperto. Esci e riaprilo per usare lo strumento di supporto</string>
 	<key>Sauber%@</key>

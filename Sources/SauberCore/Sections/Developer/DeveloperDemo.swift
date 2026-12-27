@@ -107,7 +107,7 @@ public extension DeveloperReport {
                     id: WorktreeScanner.rowPrefix + folder.path, title: L("Worktree \(shown)"), paths: [folder],
                     method: .command(tool: "git", arguments: WorktreeScanner.removal(of: folder, in: tree.repository)),
                     bytes: gb(tenths), items: items, stale: landed != nil && unsaved == 0, modified: tree.lastUsed)],
-                blocked: unsaved > 0 ? L("Unsaved work") : nil, why: WorktreeScanner.why(tree, days: 30),
+                blocked: unsaved > 0 ? L("Unsaved work") : nil, why: WorktreeScanner.why(tree),
                 whatHappens: WorktreeScanner.whatHappens(tree))
         }
         let worktrees = DeveloperGroup(id: .worktrees, rows: [

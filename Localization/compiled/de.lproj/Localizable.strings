@@ -2614,6 +2614,8 @@ keine Nutzungsanalyse.</string>
 	<string>Sauber-Bereiche</string>
 	<key>Sauber sees nothing until you choose it</key>
 	<string>Sauber sieht nichts, bis du ihn auswählst</string>
+	<key>Sauber selects it once it has been left alone for a day.</key>
+	<string>Sauber wählt es aus, sobald es einen Tag lang nicht angerührt wurde.</string>
 	<key>Sauber was updated while it was open. Quit and reopen it to use the helper tool</key>
 	<string>Sauber wurde aktualisiert, während es geöffnet war. Beende es und öffne es erneut, um das Hilfsprogramm zu verwenden</string>
 	<key>Sauber%@</key>

@@ -2614,6 +2614,8 @@ analytics.</key>
 	<string>Sauber 的各个部分</string>
 	<key>Sauber sees nothing until you choose it</key>
 	<string>在你选取之前 Sauber 什么也看不到</string>
+	<key>Sauber selects it once it has been left alone for a day.</key>
+	<string>闲置一天后，Sauber 会选中它。</string>
 	<key>Sauber was updated while it was open. Quit and reopen it to use the helper tool</key>
 	<string>Sauber 在打开时已被更新。退出并重新打开即可使用辅助工具</string>
 	<key>Sauber%@</key>
