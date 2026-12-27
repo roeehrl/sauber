@@ -3,7 +3,7 @@
 <p align="center"><b>See what's filling your Mac, and clear what's safe to clear.</b></p>
 <p align="center">
   <a href="https://github.com/roeehrl/sauber/releases/latest"><b>Download for Mac</b></a>
-  · free and open source · macOS 15 or later, Apple silicon
+  · free and open source · macOS 15 or later, Apple silicon and Intel
 </p>
 
 <picture>
@@ -88,7 +88,7 @@ No. The Protection check looks at Apple's own protections, at who signed your ap
 what starts by itself. Blocking malware is macOS's job.
 
 **Which Macs does it run on?**
-Apple silicon with macOS 15 or later.
+A Mac with Apple silicon or Intel, and macOS 15 or later.
 
 ## How it keeps your files safe
 

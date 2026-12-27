@@ -56,7 +56,7 @@ die() { printf 'release: %s\n' "$*" >&2; exit 1; }
 
 [ "$(uname -s)" = Darwin ] || die "run this on the maintainer's Mac"
 [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || die "$TAG is not a version tag like v1.5.0"
-for c in git swift swiftc openssl xcrun codesign security shasum ditto hdiutil spctl plutil; do
+for c in git swift swiftc openssl xcrun codesign security shasum ditto hdiutil spctl plutil lipo; do
   command -v "$c" >/dev/null || die "$c is required"
 done
 [ -x "$DMGBUILD" ] || die "dmgbuild is required: python3 -m venv ~/tools/dmgbuild-venv && ~/tools/dmgbuild-venv/bin/pip install dmgbuild"
@@ -148,6 +148,11 @@ signed_by_team "$APP"
 # Everything executable inside the app: the helper and the command.
 while IFS= read -r program; do
   signed_by_team "$program"
+  # A release is one app for both kinds of Mac. With one half missing, the other kind
+  # refuses to open it.
+  for a in arm64 x86_64; do
+    lipo -archs "$program" | tr ' ' '\n' | grep -qx "$a" || die "$(basename "$program") was not built for $a"
+  done
 done < <(find "$APP/Contents/MacOS" "$APP/Contents/Resources/bin" -type f -perm -u+x)
 cli="$APP/Contents/Resources/bin/sauber"
 [ -x "$cli" ] || die "the app has no sauber command"
