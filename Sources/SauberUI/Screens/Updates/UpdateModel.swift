@@ -421,6 +421,23 @@ public final class UpdateModel {
         }
     }
 
+    /// Opens Sauber again as it is and quits this copy: what macOS wants after Full Disk
+    /// Access is switched on. False when Sauber does not run from an app it can open.
+    @discardableResult
+    public func reopenAsIs() -> Bool {
+        do {
+            try updater.relaunch()
+        } catch {
+            return false
+        }
+        let quit = self.quit
+        Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            quit()
+        }
+        return true
+    }
+
     // MARK: - After an update
 
     /// The helper tool is part of the app, and is registered again after an update so macOS

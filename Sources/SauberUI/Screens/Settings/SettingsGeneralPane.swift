@@ -86,7 +86,12 @@ struct SettingsGeneralPane: View {
             case .unknown: Pill(L("Not known"))
             }
             SBButton(L("Open Settings"), size: .small) {
-                app.access.open(.fullDiskAccess)
+                // With access missing, or covering only some folders, the guide comes along.
+                if state == .granted, !partly {
+                    app.access.open(.fullDiskAccess)
+                } else {
+                    app.accessGuide.start()
+                }
             }
         }
     }

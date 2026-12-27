@@ -642,6 +642,8 @@
 	<string>允许</string>
 	<key>Allow %@</key>
 	<string>允许 %@</string>
+	<key>Allow Full Disk Access</key>
+	<string>允许完全磁盘访问权限</string>
 	<key>Allow Sauber in System Settings, Login Items &amp; Extensions</key>
 	<string>请在“系统设置”&gt;“登录项与扩展”中允许 Sauber</string>
 	<key>Allow Sauber in System Settings, Privacy &amp; Security, App Management, then try again.</key>
@@ -774,6 +776,8 @@
 	<string>8月</string>
 	<key>Available</key>
 	<string>可用版本</string>
+	<key>Back</key>
+	<string>返回</string>
 	<key>Back to %@</key>
 	<string>返回 %@</string>
 	<key>Below %@ free</key>
@@ -972,6 +976,8 @@
 	<string>只清除可安全清除的内容</string>
 	<key>Click +, pick Sauber, and confirm the warnings macOS shows.</key>
 	<string>点按 +，选择 Sauber，并确认 macOS 显示的警告。</string>
+	<key>Click Allow Full Disk Access. Sauber stays beside System Settings and shows the one switch.</key>
+	<string>点按“允许完全磁盘访问权限”。Sauber 会停留在“系统设置”旁边，并指出要打开的那个开关。</string>
 	<key>Click Choose Home Folder. It opens with your home folder selected.</key>
 	<string>点按“选取个人文件夹”。打开时已选中你的个人文件夹。</string>
 	<key>Click Let Sauber In, without choosing another folder.</key>
@@ -1206,6 +1212,8 @@
 	<string>已下载的更新</string>
 	<key>Downloading ClamAV’s current signatures with freshclam.</key>
 	<string>正在用 freshclam 下载 ClamAV 的最新特征库。</string>
+	<key>Drag into the Full Disk Access list</key>
+	<string>拖入“完全磁盘访问权限”列表</string>
 	<key>Duplicates</key>
 	<string>重复项</string>
 	<key>Each</key>
@@ -1442,8 +1450,12 @@
 	<string>Homebrew 服务</string>
 	<key>How to update</key>
 	<string>如何更新</string>
+	<key>I Turned It On</key>
+	<string>我已打开</string>
 	<key>If a check fails, nothing is installed and this version keeps running.</key>
 	<string>如果有检查未通过，则不会安装任何内容，当前版本继续运行。</string>
+	<key>If macOS asks, choose Quit &amp; Reopen. Sauber then goes on by itself.</key>
+	<string>如果 macOS 询问，请选择“退出并重新打开”。之后 Sauber 会自行继续。</string>
 	<key>Images with a tag that no container uses. Docker can pull the ones that came from a registry again. Images you built, loaded or committed on this Mac may not be recoverable, so this is your call.</key>
 	<string>没有容器使用的带标签镜像。来自镜像仓库的镜像 Docker 可以重新拉取。你在这台 Mac 上构建、载入或提交的镜像可能无法恢复，所以由你决定。</string>
 	<key>Images without a tag that no container uses. Most are what a newer build of the same image left behind.</key>
@@ -1956,6 +1968,8 @@
 	<string>没有与“%@”匹配的残留文件。</string>
 	<key>No leftovers. Sauber lists a folder only when it is sure no installed app uses it.</key>
 	<string>没有残留文件。只有在确定没有已安装的 App 使用某个文件夹时，Sauber 才会列出它。</string>
+	<key>No list of apps? Click Full Disk Access first.</key>
+	<string>没有看到 App 列表？请先点按“完全磁盘访问权限”。</string>
 	<key>No local Time Machine snapshots right now. macOS drops them within a day of making them.</key>
 	<string>目前没有本地时间机器快照。macOS 会在创建后一天内将其丢弃。</string>
 	<key>No login item matches the search.</key>
@@ -2306,6 +2320,8 @@ analytics.</key>
 	<string>快速启动快照和缓存</string>
 	<key>Quit Sauber</key>
 	<string>退出 Sauber</string>
+	<key>Quit Sauber and open it again. macOS lets an app in only after that.</key>
+	<string>请退出 Sauber 并重新打开。macOS 只有在此之后才会放行 App。</string>
 	<key>Quit and reopen Sauber to use it.</key>
 	<string>退出并重新打开 Sauber 即可使用。</string>
 	<key>Quit and reopen Sauber. The first scan starts on its own.</key>
@@ -2384,6 +2400,10 @@ analytics.</key>
 	<string>移除时间</string>
 	<key>Removes only what a scan selects for you: data that rebuilds itself</key>
 	<string>只移除扫描替你选中的内容：能自行重建的数据</string>
+	<key>Reopen Sauber</key>
+	<string>重新打开 Sauber</string>
+	<key>Reopen Sauber to finish.</key>
+	<string>重新打开 Sauber 以完成。</string>
 	<key>Reopen now</key>
 	<string>立即重新打开</string>
 	<key>Reopening</key>
@@ -2496,6 +2516,8 @@ analytics.</key>
 	<string>Sauber %@ 已安装。退出并重新打开 Sauber 即可使用。</string>
 	<key>Sauber Settings</key>
 	<string>Sauber 设置</string>
+	<key>Sauber can see the whole disk now.</key>
+	<string>Sauber 现在可以查看整个磁盘了。</string>
 	<key>Sauber cannot listen at %@: %@</key>
 	<string>Sauber 无法在 %@ 监听：%@</string>
 	<key>Sauber cannot read this without Full Disk Access</key>
@@ -2552,6 +2574,8 @@ analytics.</key>
 	<string>Sauber 图标</string>
 	<key>Sauber icon with %@</key>
 	<string>Sauber 图标，%@</string>
+	<key>Sauber is not in the list? Drag this icon into it.</key>
+	<string>列表中没有 Sauber？请将此图标拖入列表。</string>
 	<key>Sauber is not in the menu bar</key>
 	<string>Sauber 不在菜单栏中</string>
 	<key>Sauber is not running from its app, so nothing was changed</key>
@@ -3216,6 +3240,10 @@ analytics.</key>
 	<string>关闭 %@</string>
 	<key>Turn on %@</key>
 	<string>打开 %@</string>
+	<key>Turn on the switch next to Sauber.</key>
+	<string>打开 Sauber 旁边的开关。</string>
+	<key>Turn the switch on. The first scan starts on its own.</key>
+	<string>打开开关。首次扫描会自行开始。</string>
 	<key>Turned off by the organisation that manages this Mac</key>
 	<string>已被管理这台 Mac 的组织关闭</string>
 	<key>Turning an item off keeps the app installed. It only stops starting on its own.</key>
@@ -3726,6 +3754,8 @@ analytics.</key>
 	<string>macOS 不让 App Store 版 App 读取登录项列表。启动代理和守护进程列在下方。</string>
 	<key>macOS keeps the thumbnail cache closed to other apps, so Sauber cannot measure it. It is left alone.</key>
 	<string>macOS 不让其他 App 访问缩略图缓存，因此 Sauber 无法测量它。已保持原样。</string>
+	<key>macOS lets an app in only after it is opened again. Sauber picks up where it stopped.</key>
+	<string>macOS 只有在 App 重新打开后才会放行。Sauber 会从停下的地方继续。</string>
 	<key>macOS lets only you change this one. System Settings is open at Login Items: look for %@.</key>
 	<string>macOS 只允许你本人更改此项。“系统设置”已打开“登录项”：请查找 %@。</string>
 	<key>macOS logged no scan in the last day. It runs when the Mac is idle and plugged in</key>
@@ -3734,6 +3764,8 @@ analytics.</key>
 	<string>macOS 保护措施</string>
 	<key>macOS still keeps Sauber out of %@</key>
 	<string>macOS 仍不让 Sauber 访问 %@</string>
+	<key>macOS then asks what Sauber may reach. Choose Bypass System Protections, then Turn On Full Disk Access.</key>
+	<string>随后 macOS 会询问 Sauber 可以访问哪些内容。请选择“绕过系统保护”，然后选择“打开完全磁盘访问权限”。</string>
 	<key>measured so far in your home folder.</key>
 	<string>目前已在个人文件夹中测量。</string>
 	<key>measured so far on %@.</key>
