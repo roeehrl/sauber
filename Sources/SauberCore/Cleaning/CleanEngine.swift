@@ -36,10 +36,13 @@ public struct CleanRequest: Sendable, Identifiable {
     /// For `.deleteContents`: remove only the children with these names. What was added to
     /// the folder since they were listed stays.
     public var onlyChildren: Set<String>?
+    /// The request names a virtual machine or a disk of one, found and checked as such.
+    /// Without this `PathSafety` refuses those kinds of file.
+    public var removesMachineFiles: Bool
 
     public init(
         id: String, section: SectionID, title: String, paths: [URL], method: CleanMethod,
-        requiresClosedApps: [String] = [], onlyChildren: Set<String>? = nil
+        requiresClosedApps: [String] = [], onlyChildren: Set<String>? = nil, removesMachineFiles: Bool = false
     ) {
         self.id = id
         self.section = section
@@ -48,6 +51,7 @@ public struct CleanRequest: Sendable, Identifiable {
         self.method = method
         self.requiresClosedApps = requiresClosedApps
         self.onlyChildren = onlyChildren
+        self.removesMachineFiles = removesMachineFiles
     }
 }
 
@@ -143,8 +147,36 @@ public struct CleanEngine: Sendable {
     /// anything read off the disk.
     public static let allowedTools: Set<String> = [
         "xcrun", "go", "uv", "pnpm", "npm", "yarn", "bun", "pod", "brew", "docker", "colima", "cargo",
-        "gradle", "pip3", "flutter", "dart", "dotnet", "qlmanage", "git",
+        "gradle", "pip3", "flutter", "dart", "dotnet", "qlmanage", "git", "lume", "limactl", "tart",
     ]
+
+    /// The tools that keep virtual machines may be given one command each, to delete one
+    /// machine by its name: `lume delete <name> --storage <place> --force`,
+    /// `limactl delete <name>`, `tart delete <name>`. A name that could be read as an option
+    /// or a path is refused.
+    static func isAllowedMachineCommand(_ tool: String, _ arguments: [String]) -> Bool {
+        switch tool {
+        case "lume":
+            arguments.count == 5 && arguments[0] == "delete" && isPlainName(arguments[1])
+                && arguments[2] == "--storage" && isPlainName(arguments[3]) && arguments[4] == "--force"
+        case "limactl", "tart":
+            arguments.count == 2 && arguments[0] == "delete" && isPlainName(arguments[1])
+        default:
+            false
+        }
+    }
+
+    static let machineTools: Set<String> = ["lume", "limactl", "tart"]
+
+    /// A name that is safe as one argument of a command: it starts with a letter or a digit
+    /// and has only letters, digits, ".", "_" and "-" in it, so it is no option and no path.
+    public static func isPlainName(_ name: String) -> Bool {
+        guard let first = name.unicodeScalars.first, CharacterSet.alphanumerics.contains(first), name.count <= 128 else {
+            return false
+        }
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "._-"))
+        return name.unicodeScalars.allSatisfy(allowed.contains) && !name.contains("..")
+    }
 
     /// git can do anything to a repository, so a clean may give it one command only:
     /// `git -c status.showUntrackedFiles=all -C <repository> worktree remove <folder>`, without
@@ -195,11 +227,12 @@ public struct CleanEngine: Sendable {
     }
 
     /// Runs the requests in order. With `dryRun` nothing is changed and the summary says what
-    /// would be freed.
+    /// would be freed. `logTask` marks the log entry for code that looks for it later.
     public func run(
         _ requests: [CleanRequest],
         dryRun: Bool = false,
-        logTitle: String = "Clean",
+        logTitle: String = L("Clean"),
+        logTask: String? = nil,
         progress: (@Sendable (CleanProgress) -> Void)? = nil
     ) async -> CleanSummary {
         let start = Date()
@@ -221,8 +254,8 @@ public struct CleanEngine: Sendable {
         if !dryRun, !requests.isEmpty {
             await log.record(ActivityEntry(
                 kind: .clean, title: logTitle,
-                result: "\(ByteFormat.string(summary.freedBytes)) cleared, \(ByteFormat.count(summary.removedItems)) items",
-                bytes: summary.freedBytes, items: summary.removedItems, details: details))
+                result: L("\(ByteFormat.string(summary.freedBytes)) cleared, \(summary.removedItems) items"),
+                bytes: summary.freedBytes, items: summary.removedItems, details: details, task: logTask))
         }
         return summary
     }
@@ -234,7 +267,7 @@ public struct CleanEngine: Sendable {
 
         let open = request.requiresClosedApps.filter { env.isRunning($0) }
         if let first = open.first {
-            outcome.skipped = "\(appName(first)) is open"
+            outcome.skipped = L("\(appName(first)) is open")
             return outcome
         }
 
@@ -242,16 +275,20 @@ public struct CleanEngine: Sendable {
         switch request.method {
         case .command(let tool, let arguments):
             guard Self.allowedTools.contains(tool), let exe = env.tool(tool) else {
-                outcome.skipped = "\(tool) is not installed"
+                outcome.skipped = L("\(tool) is not installed")
                 return outcome
             }
             if tool == "git", !Self.isAllowedGit(arguments, paths: request.paths) {
-                outcome.skipped = "Sauber does not run that git command"
+                outcome.skipped = L("Sauber does not run that git command")
+                return outcome
+            }
+            if Self.machineTools.contains(tool), !Self.isAllowedMachineCommand(tool, arguments) {
+                outcome.skipped = L("Sauber does not run that \(tool) command")
                 return outcome
             }
             // The tool knows nothing about exclusions, so it may not run on a folder with one.
             if request.paths.contains(where: { SettingsPaths.touchesExclusion($0, exclusions: exclusions(), env: env) }) {
-                outcome.skipped = "Settings excludes something in it"
+                outcome.skipped = L("Settings excludes something in it")
                 return outcome
             }
             var before = FSMeasure.zero
@@ -259,14 +296,14 @@ public struct CleanEngine: Sendable {
                 let survey = FSScan.survey(path, volume: env.volume)
                 // Nor does it stop at a disk that is mounted in its folder.
                 if (try? safety.checkVolume(path)) == nil || !survey.mounts.isEmpty {
-                    outcome.skipped = "Another disk is mounted in it"
+                    outcome.skipped = L("Another disk is mounted in it")
                     return outcome
                 }
                 before.add(survey.size)
             }
             // Stopped while measuring: the sizes are not complete and nothing was started.
             if Task.isCancelled {
-                outcome.skipped = "Stopped"
+                outcome.skipped = L("Stopped")
                 return outcome
             }
             if dryRun {
@@ -278,7 +315,7 @@ public struct CleanEngine: Sendable {
                 let result = try await ProcessRunner.run(
                     exe, arguments, currentDirectory: URL(fileURLWithPath: "/"), timeout: 900)
                 if !result.ok {
-                    outcome.failures.append("\(tool) ended with status \(result.status): \(result.errorText.prefix(300))")
+                    outcome.failures.append(L("\(tool) ended with status \(String(result.status)): \(String(result.errorText.prefix(300)))"))
                 }
             } catch {
                 outcome.failures.append("\(error)")
@@ -297,7 +334,7 @@ public struct CleanEngine: Sendable {
             for url in request.paths {
                 if Task.isCancelled { break }
                 do {
-                    try safety.check(url, method: request.method)
+                    try safety.check(url, method: request.method, machineFiles: request.removesMachineFiles)
                 } catch {
                     outcome.failures.append("\(error)")
                     continue
@@ -325,7 +362,7 @@ public struct CleanEngine: Sendable {
                         }
                     }
                     if !isTrash, SettingsPaths.touchesExclusion(target, exclusions: exclusions(), env: env) {
-                        outcome.failures.append("\(env.display(target)): left alone, Settings excludes it or something in it")
+                        outcome.failures.append(L("\(env.display(target)): left alone, Settings excludes it or something in it"))
                         continue
                     }
                     let survey = FSScan.survey(target, volume: env.volume)
@@ -336,7 +373,7 @@ public struct CleanEngine: Sendable {
                     let shown = env.display(target)
                     if let mount = survey.mounts.first {
                         let place = env.display(URL(fileURLWithPath: mount))
-                        outcome.failures.append("\(shown): left alone, another disk is mounted in it at \(place)")
+                        outcome.failures.append(L("\(shown): left alone, another disk is mounted in it at \(place)"))
                         continue
                     }
                     if dryRun {
@@ -371,6 +408,8 @@ public struct CleanEngine: Sendable {
             "com.docker.docker": "Docker", "com.brave.Browser": "Brave",
             "org.mozilla.firefoxdeveloperedition": "Firefox Developer Edition", "org.mozilla.nightly": "Firefox Nightly",
             "com.vivaldi.Vivaldi": "Vivaldi", "com.operasoftware.Opera": "Opera", "org.chromium.Chromium": "Chromium",
+            "com.utmapp.UTM": "UTM", "com.parallels.desktop.console": "Parallels Desktop", "com.vmware.fusion": "VMware Fusion",
+            "org.virtualbox.app.VirtualBox": "VirtualBox", "codes.rambo.VirtualBuddy": "VirtualBuddy",
         ]
         return known[bundleID] ?? bundleID.split(separator: ".").last.map(String.init) ?? bundleID
     }

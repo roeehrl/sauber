@@ -1,7 +1,8 @@
 # Sauber: how the code is laid out
 
-Sauber is a native Mac app (Swift 6, SwiftUI, macOS 27). This page is the working agreement
-for anyone adding to it.
+Sauber is a native Mac app (Swift 6, SwiftUI). It runs on macOS 15 and later and is built
+with the current Xcode and the macOS 27 SDK. This page is the working agreement for anyone
+adding to it.
 
 Sauber is for everyone with a Mac, not only for people who build software. Write for a reader
 who does not know what a cache is, and keep what only developers have (`Sections/Developer`)
@@ -138,6 +139,10 @@ Rules of the road:
 - **Fail closed.** If a check errors or times out, leave the thing alone and say so.
 - **Degrade, do not fail.** A folder that cannot be read without Full Disk Access is
   reported as such; the rest of the scan goes on.
+- **It runs on macOS 15.** What only a newer macOS has goes behind `if #available` in one
+  helper that says what an older system gets instead (`sbLineHeight` in `Theme.swift`,
+  `observing` in `Model/Observing.swift`), not at each place it is used. The same holds for
+  a command-line tool's newer options: try them, and fall back to what macOS 15 has.
 
 ## Looking at a screen
 

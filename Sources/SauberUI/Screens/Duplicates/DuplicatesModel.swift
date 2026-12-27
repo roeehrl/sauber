@@ -85,7 +85,7 @@ public final class DuplicatesModel: SectionModel {
         }
         keepRule = context.settings.value.keepDuplicate
         lastResult = nil
-        phase = .scanning("Listing files")
+        phase = .scanning(L("Listing files"))
         let (texts, feed) = AsyncStream<String>.makeStream(bufferingPolicy: .bufferingNewest(1))
         async let found = Self.run(DuplicatesScanner(context: context), feed)
         for await text in texts {
@@ -95,7 +95,7 @@ public final class DuplicatesModel: SectionModel {
         guard !Task.isCancelled else {
             // A stopped scan has compared only some of the files: show what was there before.
             phase = report == nil ? .idle : .ready
-            lastResult = "The scan was stopped."
+            lastResult = L("The scan was stopped.")
             return
         }
         show(result)
@@ -261,47 +261,76 @@ public final class DuplicatesModel: SectionModel {
     public var summaryText: String {
         switch tab {
         case .exact:
-            if exactSets.isEmpty { return "No file is here more than once." }
+            if exactSets.isEmpty { return L("No file is here more than once.") }
             if totals.items == 0 {
-                return "in copies that share their storage or may be needed where they are. None is selected for you."
+                return L("in copies that share their storage or may be needed where they are. None is selected for you.")
             }
-            return "in copies you do not need. One copy of every file always stays."
+            return L("in copies you do not need. One copy of every file always stays.")
         case .similar:
-            if similarSets.isEmpty { return "No photos that look alike were found." }
-            return "in photos that look alike. Nothing here is selected for you, and one photo of every set always stays."
+            if similarSets.isEmpty { return L("No photos that look alike were found.") }
+            return L("in photos that look alike. Nothing here is selected for you, and one photo of every set always stays.")
         }
     }
 
     public var panelTitle: String {
         let n = sets.count
-        let sets = "\(ByteFormat.count(n)) \(n == 1 ? "set" : "sets")"
-        return tab == .exact ? "\(sets) of identical files" : "\(sets) of similar photos"
+        return tab == .exact ? L("\(n) sets of identical files") : L("\(n) sets of similar photos")
     }
 
     public var panelNote: String {
-        tab == .exact ? "Compared byte for byte" : "Compared by what they show"
+        tab == .exact ? L("Compared byte for byte") : L("Compared by what they show")
     }
 
     public var panelCount: String {
         guard let report else { return "" }
-        return tab == .exact ? Fmt.count(report.exactFiles, "file") : Fmt.count(report.similarPhotos, "photo")
+        return tab == .exact ? L("\(report.exactFiles) files") : L("\(report.similarPhotos) photos")
     }
 
-    private var noun: (one: String, many: String) { tab == .exact ? ("copy", "copies") : ("photo", "photos") }
+    /// What a list holds, copies of files or photos, and the sentences that count them.
+    private enum Words {
+        case copies, photos
+
+        func moving(_ n: Int) -> String {
+            self == .copies ? L("Moving \(n) copies to the Trash.") : L("Moving \(n) photos to the Trash.")
+        }
+
+        var tickSome: String {
+            self == .copies
+                ? L("Nothing is selected. Tick the copies you want to remove.")
+                : L("Nothing is selected. Tick the photos you want to remove.")
+        }
+
+        func selected(_ n: Int, _ size: String) -> String {
+            self == .copies
+                ? L("\(n) copies selected · \(size). They go to the Trash.")
+                : L("\(n) photos selected · \(size). They go to the Trash.")
+        }
+
+        func moved(_ n: Int, _ size: String) -> String {
+            self == .copies ? L("\(n) copies moved to the Trash · \(size).") : L("\(n) photos moved to the Trash · \(size).")
+        }
+
+        func stayed(_ n: Int, why: String?) -> String {
+            guard let why else { return self == .copies ? L("\(n) copies stayed.") : L("\(n) photos stayed.") }
+            return self == .copies ? L("\(n) copies stayed: \(why).") : L("\(n) photos stayed: \(why).")
+        }
+    }
+
+    private var noun: Words { tab == .exact ? .copies : .photos }
 
     /// The line at the foot of the screen.
     public var footerNote: String {
         let (count, bytes) = selection
-        if isCleaning { return "Moving \(Fmt.count(moving, noun.one, noun.many)) to the Trash." }
+        if isCleaning { return noun.moving(moving) }
         if let lastResult { return lastResult }
         guard report != nil, !sets.isEmpty else { return "" }
-        guard count > 0 else { return "Nothing is selected. Tick the \(noun.many) you want to remove." }
-        return "\(Fmt.count(count, noun.one, noun.many)) selected · \(CopySize.string(bytes, units: units)). \(count == 1 ? "It goes" : "They go") to the Trash."
+        guard count > 0 else { return noun.tickSome }
+        return noun.selected(count, CopySize.string(bytes, units: units))
     }
 
     public var trashTitle: String {
         let count = selection.copies
-        return count == 0 ? "Move to Trash" : "Move \(ByteFormat.count(count)) to Trash"
+        return count == 0 ? L("Move to Trash") : L("Move \(ByteFormat.count(count)) to Trash")
     }
 
     public var canTrash: Bool { selection.copies > 0 && !isCleaning && !phase.isScanning }
@@ -321,7 +350,7 @@ public final class DuplicatesModel: SectionModel {
     public func move(copies ids: Set<String>) async -> (summary: CleanSummary, refused: [String]) {
         var refused: [String] = []
         var summary = CleanSummary()
-        for (list, words) in [(exactSets, ("copy", "copies")), (similarSets, ("photo", "photos"))] {
+        for (list, words) in [(exactSets, Words.copies), (similarSets, Words.photos)] {
             var plan = DuplicatePlan(sets: list, keep: keepRule)
             var wanted: [DuplicateSet] = []
             for set in list {
@@ -337,7 +366,7 @@ public final class DuplicatesModel: SectionModel {
         return (summary, refused)
     }
 
-    private func move(_ sets: [DuplicateSet], _ plan: DuplicatePlan, _ noun: (one: String, many: String)) async -> CleanSummary {
+    private func move(_ sets: [DuplicateSet], _ plan: DuplicatePlan, _ noun: Words) async -> CleanSummary {
         let marked = sets.flatMap { plan.removals(in: $0) }
         guard !marked.isEmpty, !isCleaning, !phase.isScanning else { return .nothing }
 
@@ -353,9 +382,9 @@ public final class DuplicatesModel: SectionModel {
         moving = marked.count
         // The disk is looked at again first: a set whose kept copy changed is left alone.
         let removal = await Task.detached { plan.removal(for: sets, checkingDisk: true) }.value
-        var summary = await context.engine.run(removal.requests, logTitle: "Duplicates")
+        var summary = await context.engine.run(removal.requests, logTitle: L("Duplicates"))
         summary.outcomes += removal.skipped.map {
-            CleanOutcome(id: "kept", section: .duplicates, title: "Duplicates", skipped: $0)
+            CleanOutcome(id: "kept", section: .duplicates, title: L("Duplicates"), skipped: $0)
         }
         // Only what really left its place comes off the list, and only what Sauber was asked
         // to move counts as moved: a copy may have vanished on its own since the scan.
@@ -368,7 +397,7 @@ public final class DuplicatesModel: SectionModel {
 
     /// `sets` are the ones the move was about, whichever list is showing by now.
     private func finish(
-        _ sets: [DuplicateSet], _ noun: (one: String, many: String), gone: Set<String>, moved: Set<String>, marked: Int,
+        _ sets: [DuplicateSet], _ noun: Words, gone: Set<String>, moved: Set<String>, marked: Int,
         summary: CleanSummary, skipped: [String]
     ) {
         // What the move gave back, counted the way the table counts it: copies that share
@@ -378,12 +407,11 @@ public final class DuplicatesModel: SectionModel {
         exactPlan.prune(to: exactSets)
         similarPlan.prune(to: similarSets)
 
-        var text = moved.isEmpty ? "Nothing was moved."
-            : "\(Fmt.count(moved.count, noun.one, noun.many)) moved to the Trash · \(CopySize.string(freed, units: units))."
+        var text = moved.isEmpty ? L("Nothing was moved.") : noun.moved(moved.count, CopySize.string(freed, units: units))
         let left = marked - gone.count
         if left > 0 {
             let why = skipped.first ?? summary.outcomes.compactMap { $0.skipped ?? $0.failures.first }.first
-            text += " \(Fmt.count(left, noun.one, noun.many)) stayed" + (why.map { ": \($0)." } ?? ".")
+            text += Localization.gap + noun.stayed(left, why: why)
         }
         lastResult = text
     }
@@ -398,7 +426,7 @@ nonisolated enum CopySize {
         let megabytes = Double(max(bytes, 0)) / (step * step)
         guard megabytes >= 0.9995, megabytes < 99.95 else { return ByteFormat.string(bytes, units: units) }
         let tenths = (megabytes * 10).rounded() / 10
-        let text = tenths == tenths.rounded() ? String(Int(tenths)) : String(format: "%.1f", tenths)
+        let text = tenths == tenths.rounded() ? String(Int(tenths)) : ByteFormat.number(tenths, decimals: 1)
         return "\(text) MB"
     }
 }

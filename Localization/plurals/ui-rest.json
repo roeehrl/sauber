@@ -1,0 +1,14 @@
+{
+  "%lld things were left alone, the first because %@.": "%lld thing was left alone, because %@.",
+  "%lld things could not be cleared, the first because %@.": "%lld thing could not be cleared, because %@.",
+  "%lld items back where they were": "%lld item back where they were",
+  "%lld days ago": "%lld day ago",
+  "%lld minutes ago": "%lld minute ago",
+  "%lld hours ago": "%lld hour ago",
+  "%lld months ago": "%lld month ago",
+  "%lld years ago": "%lld year ago",
+  "Moving %lld files to the Trash": "Moving %lld file to the Trash",
+  "Moving %lld copies to the Trash": "Moving %lld copy to the Trash",
+  "Uninstalling %lld apps": "Uninstalling %lld app",
+  "Removing %lld leftovers": "Removing %lld leftover"
+}

@@ -156,7 +156,7 @@ struct ProtectionCommandBox: View {
         HStack(spacing: 8) {
             Text(command).font(.sbMono(12)).foregroundStyle(t.ink).lineLimit(1).textSelection(.enabled)
             Spacer(minLength: 0)
-            SBButton(copied ? "Copied" : "Copy", size: .small, action: copy)
+            SBButton(copied ? L("Copied") : L("Copy"), size: .small, action: copy)
         }
         .padding(.leading, 11)
         .padding(.trailing, 5)
@@ -195,7 +195,7 @@ struct ProtectionSheetFrame<Content: View>: View {
                     Hairline()
                     HStack {
                         Spacer(minLength: 0)
-                        SBButton("Done", kind: .primary, action: close)
+                        SBButton(L("Done"), kind: .primary, action: close)
                             .keyboardShortcut(.defaultAction)
                     }
                     .padding(.horizontal, 14)
@@ -239,7 +239,7 @@ struct ProtectionFindingRow: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                SBButton("Reveal", size: .small, icon: .reveal, action: reveal)
+                SBButton(L("Reveal"), size: .small, icon: .reveal, action: reveal)
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 11)

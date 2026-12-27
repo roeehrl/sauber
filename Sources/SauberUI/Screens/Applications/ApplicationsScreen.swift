@@ -19,8 +19,8 @@ public struct ApplicationsScreen: View {
                 ApplicationsModel.Tab.allCases.filter { $0 != .updates || app.edition.has(.appUpdates) }.map { tab in
                     SBSegment(tab, tab.title, count: model.report == nil ? nil : ByteFormat.count(model.count(tab)))
                 },
-                selection: $model.tab, label: "Filter apps")
-            SBSearchField($model.search, placeholder: model.tab == .leftovers ? "Search leftovers" : "Search apps", width: 170)
+                selection: $model.tab, label: L("Filter apps"))
+            SBSearchField($model.search, placeholder: model.tab == .leftovers ? L("Search leftovers") : L("Search apps"), width: 170)
         }) {
             if model.report == nil {
                 AppsNotScanned(model: model)
@@ -57,13 +57,13 @@ public struct ApplicationsScreen: View {
         switch model.tab {
         case .all, .unused:
             let n = model.selectedRemovableApps.count
-            SBButton(n == 0 ? "Uninstall" : "Uninstall \(n) \(n == 1 ? "App" : "Apps")", kind: .primary, size: .large, icon: .trash) {
+            SBButton(n == 0 ? L("Uninstall") : L("Uninstall \(n) Apps"), kind: .primary, size: .large, icon: .trash) {
                 model.askToUninstallSelected()
             }
             .disabled(n == 0 || model.isBusy)
         case .leftovers:
             let n = model.leftovers.filter { model.isSelected($0) }.count
-            SBButton(n == 0 ? "Move to Trash" : "Move \(n) to Trash", kind: .primary, size: .large, icon: .trash) {
+            SBButton(n == 0 ? L("Move to Trash") : L("Move \(n) to Trash"), kind: .primary, size: .large, icon: .trash) {
                 model.askToRemoveSelectedLeftovers()
             }
             .disabled(n == 0 || model.isBusy)
@@ -81,9 +81,9 @@ private struct AppsNotScanned: View {
 
     var body: some View {
         let scanning = model.phase.isScanning
-        SummaryLine(scanning ? "Reading apps" : "Not scanned", scanning
-            ? "Measuring each app with its data and asking for updates."
-            : "A scan lists every app with its data, the unused ones, leftovers and updates.")
+        SummaryLine(scanning ? L("Reading apps") : L("Not scanned"), scanning
+            ? L("Measuring each app with its data and asking for updates.")
+            : L("A scan lists every app with its data, the unused ones, leftovers and updates."))
         Panel {
             VStack(spacing: 14) {
                 if case .scanning(let what) = model.phase {
@@ -92,14 +92,14 @@ private struct AppsNotScanned: View {
                 } else {
                     IconTile(.window, size: 44)
                     Text("Scanning only reads. It changes nothing.").font(.sb(12.5)).foregroundStyle(t.ink3)
-                    SBButton("Scan Applications", kind: .accentGhost) {
+                    SBButton(L("Scan Applications"), kind: .accentGhost) {
                         Task { await model.scan() }
                     }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        FooterBar("Apps are read from /Applications and ~/Applications. Apps that are part of macOS are never offered for removal.")
+        FooterBar(L("Apps are read from /Applications and ~/Applications. Apps that are part of macOS are never offered for removal."))
     }
 }
 
@@ -146,29 +146,29 @@ private struct AppsListPanel: View {
         let focused = model.inspectedApp?.id
         if rows.isEmpty {
             EmptyList(text: model.search.isEmpty
-                ? (model.tab == .unused ? "Every app was opened in the last 6 months." : "No apps were found.")
-                : "No app matches “\(model.search)”.")
+                ? (model.tab == .unused ? L("Every app was opened in the last 6 months.") : L("No apps were found."))
+                : L("No app matches “\(model.search)”."))
         } else {
             SBTable(
                 columns: [
                     SBColumn("", width: 0.06) { app in
-                        SBCheckbox(CheckState(model.isSelected(app)), label: "Select \(app.name)") { model.toggle(app) }
+                        SBCheckbox(CheckState(model.isSelected(app)), label: L("Select \(app.name)")) { model.toggle(app) }
                             .disabled(!app.isRemovable)
                             .opacity(app.isRemovable ? 1 : 0.35)
-                            .help(app.protection.map { "\($0). Sauber never removes it." }
-                                ?? (app.isRunning ? "\(app.name) is open. Quit it to uninstall it." : "Select \(app.name)"))
+                            .help(app.protection.map { L("\($0). Sauber never removes it.") }
+                                ?? (app.isRunning ? L("\(app.name) is open. Quit it to uninstall it.") : L("Select \(app.name)")))
                     },
-                    SBColumn("App", width: 0.42) { app in
+                    SBColumn(L("App"), width: 0.42) { app in
                         AppCell(image: model.icon(for: app), letters: app.letters, tone: app.tone,
                                 name: app.name, detail: "\(app.version) · \(app.vendor)")
                     },
-                    SBColumn("Last opened", width: 0.19) { app in
+                    SBColumn(L("Last opened"), width: 0.19) { app in
                         Num(AppsFormat.lastOpened(app.lastOpened, now: model.scanned))
                     },
-                    SBColumn("Status", width: 0.15) { app in
+                    SBColumn(L("Status"), width: 0.15) { app in
                         AppStatusPill(app: app)
                     },
-                    SBColumn("With data", width: 0.18, alignment: .trailing) { app in
+                    SBColumn(L("With data"), width: 0.18, alignment: .trailing) { app in
                         Num(AppsFormat.columnSize(app.totalBytes, units), strong: app.id == focused)
                     },
                 ],
@@ -185,27 +185,27 @@ private struct AppsListPanel: View {
         let focused = model.inspectedLeftover?.id
         if rows.isEmpty {
             EmptyList(text: model.search.isEmpty
-                ? "No leftovers. Sauber lists a folder only when it is sure no installed app uses it."
-                : "No leftover matches “\(model.search)”.")
+                ? L("No leftovers. Sauber lists a folder only when it is sure no installed app uses it.")
+                : L("No leftover matches “\(model.search)”."))
         } else {
             SBTable(
                 columns: [
                     SBColumn("", width: 0.06) { item in
-                        SBCheckbox(CheckState(model.isSelected(item)), label: "Select \(item.id)") { model.toggle(item) }
+                        SBCheckbox(CheckState(model.isSelected(item)), label: L("Select \(item.id)")) { model.toggle(item) }
                     },
-                    SBColumn("Left behind by", width: 0.42) { item in
+                    SBColumn(L("Left behind by"), width: 0.42) { item in
                         HStack(spacing: 10) {
                             IconTile(.box, size: 28)
                             TwoLine(item.name, item.id, spacing: 3.5)
                         }
                     },
-                    SBColumn("Last changed", width: 0.19) { item in
+                    SBColumn(L("Last changed"), width: 0.19) { item in
                         Num(item.lastChanged.map { AppsFormat.ago($0, now: model.scanned) } ?? "")
                     },
-                    SBColumn("Where", width: 0.15) { item in
-                        Num(Fmt.count(item.places.count, "place"))
+                    SBColumn(L("Where"), width: 0.15) { item in
+                        Num(L("\(item.places.count) places"))
                     },
-                    SBColumn("Size", width: 0.18, alignment: .trailing) { item in
+                    SBColumn(L("Size"), width: 0.18, alignment: .trailing) { item in
                         Num(Fmt.size(item.bytes, units), strong: item.id == focused)
                     },
                 ],
@@ -222,26 +222,26 @@ private struct AppsListPanel: View {
         let focused = model.inspectedApp?.id
         if rows.isEmpty {
             EmptyList(text: model.search.isEmpty
-                ? "No updates were found for the apps Sauber can ask about."
-                : "No update matches “\(model.search)”.")
+                ? L("No updates were found for the apps Sauber can ask about.")
+                : L("No update matches “\(model.search)”."))
         } else {
             SBTable(
                 columns: [
-                    SBColumn("App", width: 0.44) { app in
+                    SBColumn(L("App"), width: 0.44) { app in
                         AppCell(image: model.icon(for: app), letters: app.letters, tone: app.tone,
                                 name: app.name, detail: app.vendor)
                     },
-                    SBColumn("Installed", width: 0.18) { app in
+                    SBColumn(L("Installed"), width: 0.18) { app in
                         Num(app.version)
                     },
-                    SBColumn("Available", width: 0.18) { app in
-                        Num(app.update.update?.availableVersion ?? "Not known", strong: app.update.update != nil && app.id == focused)
+                    SBColumn(L("Available"), width: 0.18) { app in
+                        Num(app.update.update?.availableVersion ?? L("Not known"), strong: app.update.update != nil && app.id == focused)
                     },
-                    SBColumn("From", width: 0.20, alignment: .trailing) { app in
+                    SBColumn(L("From"), width: 0.20, alignment: .trailing) { app in
                         if let update = app.update.update {
                             Pill(update.channel.label, tone: .accent)
                         } else {
-                            Pill("Could not check", tone: .amber)
+                            Pill(L("Could not check"), tone: .amber)
                         }
                     },
                 ],
@@ -311,13 +311,13 @@ private struct AppStatusPill: View {
         // The stack keeps the column's place in the row when there is nothing to say.
         ZStack(alignment: .leading) {
             if app.protection != nil {
-                Pill("Kept", icon: .lock)
+                Pill(L("Kept"), icon: .lock)
             } else if app.isUnused {
-                Pill("Unused", tone: .amber)
+                Pill(L("Unused"), tone: .amber)
             } else if app.update.update != nil {
-                Pill("Update", tone: .accent)
+                Pill(L("Update (there is one)"), tone: .accent)
             } else if app.isRunning {
-                Pill("Open")
+                Pill(L("Open (it is running)"))
             }
         }
     }
@@ -385,12 +385,12 @@ private struct AppInspector: View {
         Inspector(width: 300) {
             AppHeader(image: model.icon(for: app), letters: app.letters, tone: app.tone, name: app.name, detail: detail)
             KeyValueList([
-                ("Last opened", AppsFormat.monthAndYear(app.lastOpened, now: model.scanned)),
-                ("Installed", AppsFormat.monthAndYear(app.installed, now: model.scanned, never: "Not known")),
+                (L("Last opened"), AppsFormat.monthAndYear(app.lastOpened, now: model.scanned)),
+                (L("Installed"), AppsFormat.monthAndYear(app.installed, now: model.scanned, never: L("Not known"))),
             ])
             Hairline()
             VStack(alignment: .leading, spacing: 4) {
-                Eyebrow("What goes")
+                Eyebrow(L("What goes"))
                 ViewThatFits(in: .vertical) {
                     parts
                     ScrollView { parts }
@@ -401,10 +401,10 @@ private struct AppInspector: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         } actions: {
-            SBButton("Reset", expands: true) { model.askToReset(app) }
+            SBButton(L("Reset"), expands: true) { model.askToReset(app) }
                 .disabled(!model.canReset(app) || model.isBusy)
                 .help("Moves the app's data to the Trash and keeps the app")
-            SBButton("Uninstall", kind: .danger, icon: .trash, expands: true) { model.askToUninstall(app) }
+            SBButton(L("Uninstall"), kind: .danger, icon: .trash, expands: true) { model.askToUninstall(app) }
                 .disabled(!app.isRemovable || model.isBusy)
         }
     }
@@ -418,11 +418,11 @@ private struct AppInspector: View {
 
     /// Why the buttons are off, when they are.
     private var note: String? {
-        if let why = app.protection { return "\(why). Sauber never removes it." }
-        if app.isRunning { return "\(app.name) is open. Quit it to uninstall or reset it." }
-        if app.hasOtherCopy { return "Another copy of \(app.name) is installed and uses the same data, so the data stays." }
+        if let why = app.protection { return L("\(why). Sauber never removes it.") }
+        if app.isRunning { return L("\(app.name) is open. Quit it to uninstall or reset it.") }
+        if app.hasOtherCopy { return L("Another copy of \(app.name) is installed and uses the same data, so the data stays.") }
         if app.needsAdministrator {
-            return "\(app.name) belongs to the administrator of this Mac. To uninstall it, drag it to the Trash in Finder, which asks for your password."
+            return L("\(app.name) belongs to the administrator of this Mac. To uninstall it, drag it to the Trash in Finder, which asks for your password.")
         }
         return nil
     }
@@ -434,7 +434,7 @@ private struct AppInspector: View {
                     state: CheckState(part.kind == .bundle ? app.protection == nil : model.isSelected(part, of: app)),
                     enabled: model.canToggle(part, of: app) || (part.kind == .bundle && app.protection == nil),
                     title: part.title, evidence: part.evidence,
-                    size: part.bytes == 0 && part.blocked != nil ? "Not read" : Fmt.size(part.bytes, units),
+                    size: part.bytes == 0 && part.blocked != nil ? L("Not read") : Fmt.size(part.bytes, units),
                     pill: pill(part), help: part.blocked ?? part.paths.map { model.context.env.display($0) }.joined(separator: "\n")
                 ) {
                     model.toggle(part, of: app)
@@ -444,10 +444,10 @@ private struct AppInspector: View {
     }
 
     private func pill(_ part: AppPart) -> (String, Tone, Icon?)? {
-        if part.blocked != nil { return ("Kept", .neutral, .lock) }
-        if part.isYourFiles { return ("Your files", .amber, nil) }
-        if part.holdsData { return ("Holds data", .amber, nil) }
-        return part.needsHelper ? ("System", .neutral, nil) : nil
+        if part.blocked != nil { return (L("Kept"), .neutral, .lock) }
+        if part.isYourFiles { return (L("Your files"), .amber, nil) }
+        if part.holdsData { return (L("Holds data"), .amber, nil) }
+        return part.needsHelper ? (L("System"), .neutral, nil) : nil
     }
 }
 
@@ -466,7 +466,7 @@ private struct PartRow: View {
     var body: some View {
         HStack(spacing: 10) {
             if let state {
-                SBCheckbox(state, label: "Remove \(title)", action: action)
+                SBCheckbox(state, label: L("Remove \(title)"), action: action)
                     .disabled(!enabled)
                     .opacity(enabled ? 1 : 0.35)
             }
@@ -495,23 +495,23 @@ private struct LeftoverInspector: View {
         Inspector(width: 300) {
             InspectorHeader(.box, name: item.name, kind: item.id)
             KeyValueList([
-                ("Last changed", AppsFormat.monthAndYear(item.lastChanged, now: model.scanned, never: "Not known")),
-                ("Size", Fmt.size(item.bytes, units)),
+                (L("Last changed"), AppsFormat.monthAndYear(item.lastChanged, now: model.scanned, never: L("Not known"))),
+                (L("Size"), Fmt.size(item.bytes, units)),
             ])
             Hairline()
             VStack(alignment: .leading, spacing: 4) {
-                Eyebrow("What goes")
+                Eyebrow(L("What goes"))
                 ViewThatFits(in: .vertical) {
                     places
                     ScrollView { places }
                 }
             }
-            NoteBlock("Sauber's read", "No app with this ID is installed or running, nothing starts it, and nothing in it has changed for two weeks or more. It goes to the Trash, so you can put it back.")
+            NoteBlock(L("Sauber's read"), L("No app with this ID is installed or running, nothing starts it, and nothing in it has changed for two weeks or more. It goes to the Trash, so you can put it back."))
         } actions: {
-            SBIconButton(.reveal, label: "Reveal in Finder") {
+            SBIconButton(.reveal, label: L("Reveal in Finder")) {
                 if let first = item.places.first { model.reveal(first.url) }
             }
-            SBButton("Move to Trash", kind: .danger, icon: .trash, expands: true) { model.askToRemove(item) }
+            SBButton(L("Move to Trash"), kind: .danger, icon: .trash, expands: true) { model.askToRemove(item) }
                 .disabled(model.isBusy)
         }
     }
@@ -538,12 +538,12 @@ private struct UpdateInspector: View {
                       detail: [app.vendor, app.source.label].compactMap { $0 }.joined(separator: " · "))
             if let update = app.update.update {
                 KeyValueList([
-                    ("Installed", update.installedVersion),
-                    ("Available", update.availableVersion),
-                    ("From", update.channel.label),
+                    (L("Installed"), update.installedVersion),
+                    (L("Available"), update.availableVersion),
+                    (L("From"), update.channel.label),
                 ])
                 Hairline()
-                NoteBlock("How to update", how(update))
+                NoteBlock(L("How to update"), how(update))
                 if case .brew(let command) = update.action {
                     Text(command).font(.sbMono(11.5)).foregroundStyle(t.ink).textSelection(.enabled)
                         .padding(.horizontal, 10).padding(.vertical, 8)
@@ -551,15 +551,15 @@ private struct UpdateInspector: View {
                         .background(t.well, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
             } else if case .unknown(let why) = app.update {
-                KeyValueList([("Installed", app.version), ("Available", "Not known")])
+                KeyValueList([(L("Installed"), app.version), (L("Available"), L("Not known"))])
                 Hairline()
-                NoteBlock("Could not check", "\(why). That is not the same as up to date: Sauber simply does not know. The next scan asks again.")
+                NoteBlock(L("Could not check"), L("\(why). That is not the same as up to date: Sauber simply does not know. The next scan asks again."))
             }
         } actions: {
             if let update = app.update.update {
                 SBButton(model.updateActionTitle(update), kind: .accentGhost, expands: true) { model.startUpdate(update) }
             } else {
-                SBButton("Reveal", icon: .reveal, expands: true) { model.reveal(app.url) }
+                SBButton(L("Reveal"), icon: .reveal, expands: true) { model.reveal(app.url) }
             }
         }
     }
@@ -567,11 +567,11 @@ private struct UpdateInspector: View {
     private func how(_ update: AppUpdate) -> String {
         switch update.action {
         case .openApp:
-            "\(update.name) updates itself. Open it and it offers the new version, or choose Check for Updates in its menu."
+            L("\(update.name) updates itself. Open it and it offers the new version, or choose Check for Updates in its menu.")
         case .appStore:
-            "The App Store installs this update. Sauber opens the app's page there."
+            L("The App Store installs this update. Sauber opens the app's page there.")
         case .brew:
-            "Homebrew installed \(update.name), so Homebrew updates it. Run this in Terminal:"
+            L("Homebrew installed \(update.name), so Homebrew updates it. Run this in Terminal:")
         }
     }
 }

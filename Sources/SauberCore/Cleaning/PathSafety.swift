@@ -12,13 +12,13 @@ public enum SafetyError: Error, Sendable, Equatable, CustomStringConvertible {
 
     public var description: String {
         switch self {
-        case .notAbsolute(let p): "\(p) is not a full path"
-        case .traversal(let p): "\(p) contains \"..\""
-        case .outsideAllowedPlaces(let p): "\(p) is outside the places Sauber cleans"
-        case .protected(let p): "\(p) is protected and is never removed"
-        case .tooBroad(let p): "\(p) is a whole top-level folder"
-        case .leavesItsFolder(let p): "\(p) leads through a link to somewhere else"
-        case .anotherVolume(let p): "\(p) is on another disk, which Sauber does not clean"
+        case .notAbsolute(let p): L("\(p) is not a full path")
+        case .traversal(let p): L("\(p) contains \"..\"")
+        case .outsideAllowedPlaces(let p): L("\(p) is outside the places Sauber cleans")
+        case .protected(let p): L("\(p) is protected and is never removed")
+        case .tooBroad(let p): L("\(p) is a whole top-level folder")
+        case .leavesItsFolder(let p): L("\(p) leads through a link to somewhere else")
+        case .anotherVolume(let p): L("\(p) is on another disk, which Sauber does not clean")
         }
     }
 }
@@ -49,8 +49,14 @@ public struct PathSafety: Sendable {
         "vmwarevm", "pvm", "utm", "qcow2", "vmdk", "vdi", "raw",
     ]
 
-    /// Throws unless `url` may be removed with `method`.
-    public func check(_ url: URL, method: CleanMethod) throws {
+    /// The protected types that are a virtual machine or a disk of one. A request that
+    /// names such a thing as a machine, on a row that lists machines, may remove it; every
+    /// other rule still finds it protected.
+    public static let machineExtensions: Set<String> = ["vmwarevm", "pvm", "utm", "qcow2", "vmdk", "vdi"]
+
+    /// Throws unless `url` may be removed with `method`. With `machineFiles` the thing
+    /// itself may be a virtual machine or its disk; nothing inside one ever is.
+    public func check(_ url: URL, method: CleanMethod, machineFiles: Bool = false) throws {
         let path = url.path
         guard path.hasPrefix("/") else { throw SafetyError.notAbsolute(path) }
         guard !url.pathComponents.contains("..") else { throw SafetyError.traversal(path) }
@@ -78,7 +84,7 @@ public struct PathSafety: Sendable {
         let real = parent.appendingPathComponent(std.lastPathComponent)
 
         for candidate in [std, real] {
-            try checkPlace(candidate, method: method, displayed: path)
+            try checkPlace(candidate, method: method, displayed: path, machineFiles: machineFiles)
         }
         if std.path != real.path, relative(real, to: homeResolved) == nil, !isAllowedOutsideHome(real, method: method) {
             throw SafetyError.leavesItsFolder(path)
@@ -97,15 +103,15 @@ public struct PathSafety: Sendable {
         guard volume == expected else { throw SafetyError.anotherVolume(url.path) }
     }
 
-    public func isSafe(_ url: URL, method: CleanMethod) -> Bool {
-        (try? check(url, method: method)) != nil
+    public func isSafe(_ url: URL, method: CleanMethod, machineFiles: Bool = false) -> Bool {
+        (try? check(url, method: method, machineFiles: machineFiles)) != nil
     }
 
     // MARK: - Rules
 
     private var homeResolved: URL { env.home.resolvingSymlinksInPath() }
 
-    private func checkPlace(_ url: URL, method: CleanMethod, displayed: String) throws {
+    private func checkPlace(_ url: URL, method: CleanMethod, displayed: String, machineFiles: Bool = false) throws {
         let rel = relative(url, to: env.home) ?? relative(url, to: homeResolved)
         guard let rel else {
             guard isAllowedOutsideHome(url, method: method) else { throw SafetyError.outsideAllowedPlaces(displayed) }
@@ -118,9 +124,17 @@ public struct PathSafety: Sendable {
         for p in Self.protectedHomePaths.map({ $0.lowercased() }) where joined == p || joined.hasPrefix(p + "/") {
             throw SafetyError.protected(displayed)
         }
-        for part in rel {
+        for (i, part) in rel.enumerated() {
             let ext = (part as NSString).pathExtension.lowercased()
-            if Self.protectedExtensions.contains(ext) { throw SafetyError.protected(displayed) }
+            guard Self.protectedExtensions.contains(ext) else { continue }
+            // Only the machine itself, whole, and never by emptying it.
+            let isTheMachine = machineFiles && i == rel.count - 1 && method != .deleteContents
+                && Self.machineExtensions.contains(ext)
+            // "~/Library/Containers/com.utmapp.UTM" is an app's container that happens to
+            // end like a machine. UTM keeps its machines in there.
+            let isContainer = machineFiles && i == 2 && rel.count > 3 && rel[0].lowercased() == "library"
+                && rel[1].lowercased() == "containers"
+            if !isTheMachine, !isContainer { throw SafetyError.protected(displayed) }
         }
         // Apple's own containers hold app data. Only their cache folders may be emptied.
         let low = rel.map { $0.lowercased() }

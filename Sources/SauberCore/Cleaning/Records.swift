@@ -31,13 +31,20 @@ public struct ActivityEntry: Sendable, Codable, Identifiable, Equatable {
     public var details: [ActivityDetail]
     /// The agent that asked for it, or nil when the user did.
     public var by: String?
+    /// What it was, in a word that is the same in every language, where code has to find
+    /// the entry again: the id of a maintenance task. The title is for people and changes
+    /// with the language.
+    public var task: String?
+    /// Whether it worked, where that is known. The result says so in words.
+    public var ok: Bool?
 
     /// Set around the work an agent asked for, so that whatever it writes to the log says so.
     @TaskLocal public static var agent: String?
 
     public init(
         id: UUID = UUID(), date: Date = Date(), kind: Kind, title: String, result: String,
-        bytes: Int64? = nil, items: Int? = nil, details: [ActivityDetail] = [], by: String? = ActivityEntry.agent
+        bytes: Int64? = nil, items: Int? = nil, details: [ActivityDetail] = [], by: String? = ActivityEntry.agent,
+        task: String? = nil, ok: Bool? = nil
     ) {
         self.id = id
         self.date = date
@@ -48,6 +55,8 @@ public struct ActivityEntry: Sendable, Codable, Identifiable, Equatable {
         self.items = items
         self.details = details
         self.by = by
+        self.task = task
+        self.ok = ok
     }
 }
 
@@ -172,8 +181,8 @@ public actor TrashJournal {
         case gone, occupied(String)
         public var description: String {
             switch self {
-            case .gone: "It is no longer in the Trash"
-            case .occupied(let p): "Something else is at \(p) now"
+            case .gone: L("It is no longer in the Trash")
+            case .occupied(let p): L("Something else is at \(p) now")
             }
         }
     }

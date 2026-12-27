@@ -2,11 +2,15 @@ import Foundation
 
 /// The words and dates the Startup Items screen and the command line show.
 public enum StartupText {
+    /// The note of a scan that could not read the list of login items. The screen knows
+    /// the note by this, whatever language it is written in.
+    public static let loginItemsUnread = L("Login items could not be read without the helper tool.")
+
     // MARK: - Dates
 
     /// The "Added" column: "12 Dec" in the year of the scan, "Mar 2025" before it.
     public static func added(_ date: Date?, now: Date) -> String {
-        guard let date else { return "Unknown" }
+        guard let date else { return L("Unknown") }
         let cal = Calendar.current
         let sameYear = cal.component(.year, from: date) == cal.component(.year, from: now)
         return format(date, sameYear ? "d MMM" : "MMM yyyy")
@@ -14,7 +18,7 @@ public enum StartupText {
 
     /// The "Added" line of the inspector: "12 Dec 2026".
     public static func addedInFull(_ date: Date?) -> String {
-        guard let date else { return "Unknown" }
+        guard let date else { return L("Unknown") }
         return format(date, "d MMM yyyy")
     }
 
@@ -24,32 +28,47 @@ public enum StartupText {
         let cal = Calendar.current
         let days = cal.dateComponents([.day], from: cal.startOfDay(for: date), to: cal.startOfDay(for: now)).day ?? 0
         guard days >= 0 else { return nil }
-        func some(_ n: Int, _ unit: String) -> String { n == 1 ? "a \(unit) ago" : "\(word(n)) \(unit)s ago" }
         switch days {
-        case 0: return "today"
-        case 1: return "yesterday"
-        case 2...6: return some(days, "day")
-        case 7...27: return some(days / 7, "week")
-        case 28...364: return some(max(days / 30, 1), "month")
-        default: return some(days / 365, "year")
+        case 0: return L("today")
+        case 1: return L("yesterday")
+        case 2...6: return daysAgo[days - 2]
+        case 7...27: return weeksAgo[days / 7 - 1]
+        case 28...364: return monthsAgo[max(days / 30, 1) - 1]
+        default:
+            let years = days / 365
+            return years <= yearsAgo.count ? yearsAgo[years - 1] : L("\(years) years ago")
         }
     }
+
+    // Small numbers are written as words, and every language forms "two weeks ago" in its
+    // own way, so each one is a text of its own.
+    private static let daysAgo = [L("two days ago"), L("three days ago"), L("four days ago"), L("five days ago"), L("six days ago")]
+    private static let weeksAgo = [L("a week ago"), L("two weeks ago"), L("three weeks ago")]
+    private static let monthsAgo = [
+        L("a month ago"), L("two months ago"), L("three months ago"), L("four months ago"), L("five months ago"),
+        L("six months ago"), L("seven months ago"), L("eight months ago"), L("nine months ago"), L("ten months ago"),
+        L("eleven months ago"), L("twelve months ago"),
+    ]
+    private static let yearsAgo = [
+        L("a year ago"), L("two years ago"), L("three years ago"), L("four years ago"), L("five years ago"),
+        L("six years ago"), L("seven years ago"), L("eight years ago"), L("nine years ago"), L("ten years ago"),
+        L("eleven years ago"), L("twelve years ago"),
+    ]
 
     /// "just now", "14 minutes ago", "3 hours ago", "2 days ago".
     public static func ago(_ date: Date, now: Date) -> String {
         let s = max(now.timeIntervalSince(date), 0)
-        func unit(_ n: Int, _ name: String) -> String { "\(n) \(name)\(n == 1 ? "" : "s") ago" }
-        if s < 60 { return "just now" }
-        if s < 3600 { return unit(Int(s / 60), "minute") }
-        if s < 86_400 { return unit(Int(s / 3600), "hour") }
-        return unit(Int(s / 86_400), "day")
+        if s < 60 { return L("just now") }
+        if s < 3600 { return L("\(Int(s / 60)) minutes ago") }
+        if s < 86_400 { return L("\(Int(s / 3600)) hours ago") }
+        return L("\(Int(s / 86_400)) days ago")
     }
 
     /// How an item last ended: "0", "0, 14 minutes ago", "Stopped by signal 15". Nil when
     /// launchd has nothing to say about it.
     public static func lastExit(_ item: StartupItem, now: Date) -> String? {
         guard let exit = item.lastExit else { return nil }
-        let code = exit.code < 0 ? "Stopped by signal \(-exit.code)" : String(exit.code)
+        let code = exit.code < 0 ? L("Stopped by signal \(-exit.code)") : String(exit.code)
         guard let date = exit.date else { return code }
         return "\(code), \(ago(date, now: now))"
     }
@@ -57,20 +76,12 @@ public enum StartupText {
     /// The last line of the inspector's facts: "Status · Running now" for a job that is
     /// running, otherwise "Last exit · 0, 14 minutes ago". Nil when neither is known.
     public static func state(_ item: StartupItem, now: Date) -> (label: String, value: String)? {
-        if item.isRunning, item.kind != .loginItem { return ("Status", "Running now") }
-        return lastExit(item, now: now).map { ("Last exit", $0) }
+        if item.isRunning, item.kind != .loginItem { return (L("Status"), L("Running now")) }
+        return lastExit(item, now: now).map { (L("Last exit"), $0) }
     }
 
     private static func format(_ date: Date, _ pattern: String) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_GB")
-        f.dateFormat = pattern
-        return f.string(from: date)
-    }
-
-    private static func word(_ n: Int) -> String {
-        let words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
-        return n >= 0 && n < words.count ? words[n] : String(n)
+        LocalDate.string(date, pattern)
     }
 
     // MARK: - Paths and commands

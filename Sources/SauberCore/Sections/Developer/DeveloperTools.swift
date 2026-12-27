@@ -86,6 +86,7 @@ enum RunningCommands {
             guard parts.count == 2, let pid = pid_t(parts[0]) else { continue }
             let arguments = String(parts[1])
             found.append(arguments)
+            found += openDisks(pid)
             guard let folder = workingFolder(pid), folder != "/" else { continue }
             found.append(folder + "/")
             found += relativePaths(in: arguments, folder: folder)
@@ -115,6 +116,41 @@ enum RunningCommands {
             let length = proc_pidpath(pid, &buffer, UInt32(buffer.count))
             return length > 0 ? String(decoding: buffer.prefix(Int(length)), as: UTF8.self) : nil
         }
+    }
+
+    /// The disk images a program has open. A virtual machine that Apple's own framework
+    /// runs names its disk nowhere on a command line; the open file is the one sign of it.
+    /// Empty when macOS does not say (another user's program).
+    private static func openDisks(_ pid: pid_t) -> [String] {
+        let size = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, nil, 0)
+        guard size > 0 else { return [] }
+        let stride = MemoryLayout<proc_fdinfo>.stride
+        // Room to spare for files opened in between.
+        var fds = [proc_fdinfo](repeating: proc_fdinfo(), count: Int(size) / stride + 16)
+        let got = proc_pidinfo(pid, PROC_PIDLISTFDS, 0, &fds, Int32(fds.count * stride))
+        guard got > 0 else { return [] }
+        var out: [String] = []
+        for fd in fds.prefix(Int(got) / stride) where fd.proc_fdtype == UInt32(PROX_FDTYPE_VNODE) {
+            var info = vnode_fdinfowithpath()
+            let length = Int32(MemoryLayout<vnode_fdinfowithpath>.size)
+            guard proc_pidfdinfo(pid, fd.proc_fd, PROC_PIDFDVNODEPATHINFO, &info, length) == length else { continue }
+            let path = withUnsafeBytes(of: &info.pvip.vip_path) { raw in
+                String(decoding: raw.prefix { $0 != 0 }, as: UTF8.self)
+            }
+            if isDisk(path) { out.append(path) }
+        }
+        return out
+    }
+
+    /// Whether an open file is the disk of a virtual machine or an emulator, by its name.
+    /// Programs and the system keep files with such names open too, in their own folders.
+    static func isDisk(_ path: String) -> Bool {
+        guard path.hasPrefix("/Users/") || path.hasPrefix("/Volumes/") else { return false }
+        guard !path.contains(".app/") else { return false }
+        let name = FSScan.lastName(path).lowercased()
+        if ["datadisk", "diffdisk", "basedisk"].contains(name) { return true }
+        let ext = name.split(separator: ".").last.map(String.init) ?? ""
+        return name.contains(".") && ["img", "qcow2", "qcow", "vmdk", "vdi", "vhd", "vhdx", "hdd", "hds", "raw"].contains(ext)
     }
 
     /// The folder a program works in, or nil when macOS does not say (another user's).
@@ -244,13 +280,15 @@ enum DeveloperApps {
             "com.apple.dt.Xcode": "Xcode", "com.google.android.studio": "Android Studio",
             "com.jetbrains.intellij": "IntelliJ IDEA", "com.jetbrains.intellij.ce": "IntelliJ IDEA",
             "com.apple.iphonesimulator": "Simulator", "com.openai.codex": "Codex", "com.docker.docker": "Docker",
+            "com.utmapp.UTM": "UTM", "com.parallels.desktop.console": "Parallels Desktop", "com.vmware.fusion": "VMware Fusion",
+            "org.virtualbox.app.VirtualBox": "VirtualBox", "codes.rambo.VirtualBuddy": "VirtualBuddy",
         ]
         return known[bundleID] ?? bundleID.split(separator: ".").last.map(String.init) ?? bundleID
     }
 
     /// "Xcode is open" for the first of `bundleIDs` that is running, or nil.
     static func blocked(_ bundleIDs: [String], _ env: SystemEnvironment) -> String? {
-        bundleIDs.first { env.isRunning($0) }.map { "\(name($0)) is open" }
+        bundleIDs.first { env.isRunning($0) }.map { L("\(name($0)) is open") }
     }
 }
 

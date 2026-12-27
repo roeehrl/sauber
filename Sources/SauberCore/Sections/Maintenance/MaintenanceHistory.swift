@@ -37,10 +37,13 @@ public struct MaintenanceHistory: Sendable, Codable, Equatable {
     public func merged(with entries: [ActivityEntry]) -> MaintenanceHistory {
         var merged = self
         for id in MaintenanceTaskID.allCases {
-            guard let entry = entries.filter({ $0.kind == .maintenance && $0.title == id.title }).max(by: { $0.date < $1.date })
+            // An entry names its task. One from before entries did is known by its title.
+            guard let entry = entries
+                .filter({ $0.kind == .maintenance && ($0.task.map { $0 == id.rawValue } ?? ($0.title == id.title)) })
+                .max(by: { $0.date < $1.date })
             else { continue }
             if let known = merged[id], known.date >= entry.date { continue }
-            merged[id] = MaintenanceRun(date: entry.date, result: entry.result, ok: !entry.result.hasPrefix("Failed"))
+            merged[id] = MaintenanceRun(date: entry.date, result: entry.result, ok: !MaintenanceText.isFailure(entry))
         }
         return merged
     }

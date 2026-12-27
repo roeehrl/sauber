@@ -73,7 +73,7 @@ public struct TrashStatus: Sendable, Equatable {
         let trash = location(env)
         // `isFolder` does not follow a link: a link to a folder is not a folder.
         guard FSScan.isFolder(trash) else { return nil }
-        return CleanRequest(id: "trash", section: .systemJunk, title: "Trash", paths: [trash], method: .deleteContents,
+        return CleanRequest(id: "trash", section: .systemJunk, title: L("Trash"), paths: [trash], method: .deleteContents,
                             onlyChildren: seen.map { $0.names.union([".DS_Store"]) })
     }
 
@@ -97,19 +97,18 @@ public struct TrashStatus: Sendable, Equatable {
     public func size(units: ByteUnits = .decimal) -> String {
         let tenth = Int64(MenuBarTiles.gigabyte(units) / 10)
         guard bytes >= tenth else { return ByteFormat.string(bytes, units: units) }
-        return ByteFormat.gigabytes(bytes, units: units) + " GB"
+        return ByteFormat.gigabytes(bytes, units: units) + " " + ByteFormat.unit(.gb)
     }
 
     /// "Trash holds 0.5 GB"
     public func title(units: ByteUnits = .decimal) -> String {
-        "Trash holds \(size(units: units))"
+        L("Trash holds \(size(units: units))")
     }
 
     /// "37 items, oldest from October"
     public func detail(now: Date = Date()) -> String {
-        let count = "\(ByteFormat.count(items)) \(items == 1 ? "item" : "items")"
-        guard let since = Self.since(oldest, now: now) else { return count }
-        return items == 1 ? "\(count), from \(since)" : "\(count), oldest from \(since)"
+        guard let since = Self.since(oldest, now: now) else { return L("\(items) items") }
+        return L("\(items) items, oldest from \(since)")
     }
 
     /// A day as a rough "since when": "today", "this month", "October", "October 2024".
@@ -119,15 +118,11 @@ public struct TrashStatus: Sendable, Equatable {
         // user's time zone still decides where a day ends.
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = .current
-        if cal.isDate(date, inSameDayAs: now) { return "today" }
+        if cal.isDate(date, inSameDayAs: now) { return L("today") }
         let months = cal.dateComponents([.month], from: startOfMonth(date, cal), to: startOfMonth(now, cal)).month ?? 0
-        if months <= 0 { return "this month" }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_GB")
-        f.calendar = cal
+        if months <= 0 { return L("this month") }
         // A month name alone is clear for the last eleven months. After that it needs its year.
-        f.dateFormat = months < 12 ? "MMMM" : "MMMM yyyy"
-        return f.string(from: date)
+        return LocalDate.formatter(months < 12 ? "MMMM" : "MMMM yyyy", calendar: cal).string(from: date)
     }
 
     private static func startOfMonth(_ date: Date, _ cal: Calendar) -> Date {

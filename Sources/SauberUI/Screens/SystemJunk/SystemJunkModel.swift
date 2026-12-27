@@ -239,7 +239,7 @@ public final class SystemJunkModel: CleaningSectionModel {
         }
         let scanner = SystemJunkScanner(context: context)
         let plan = await scanner.cleanRequests(for: rows)
-        var summary = await context.engine.run(plan.requests, dryRun: dryRun, logTitle: "Clean System Junk") { progress in
+        var summary = await context.engine.run(plan.requests, dryRun: dryRun, logTitle: L("Clean System Junk")) { progress in
             Task { @MainActor in self.noteProgress(progress) }
         }
         summary.outcomes += plan.held
@@ -314,12 +314,12 @@ public final class SystemJunkModel: CleaningSectionModel {
         let failed = lastClean.outcomes.filter { !$0.failures.isEmpty }.count
         var parts: [String] = []
         if let first = skipped.first {
-            parts.append(skipped.count == 1 ? "1 item was skipped: \(first)." : "\(ByteFormat.count(skipped.count)) items were skipped: \(first), and more.")
+            parts.append(L("\(skipped.count) items were skipped: \(first), and more."))
         }
         if failed > 0 {
-            parts.append(failed == 1 ? "1 item could not be removed completely." : "\(ByteFormat.count(failed)) items could not be removed completely.")
+            parts.append(L("\(failed) items could not be removed completely."))
         }
-        return parts.isEmpty ? nil : parts.joined(separator: " ")
+        return parts.isEmpty ? nil : parts.joined(separator: Localization.gap)
     }
 
     // MARK: - Reveal and exclude

@@ -12,14 +12,14 @@ public struct StartupScreen: View {
 
     private var footnote: String {
         app.startup.canChange
-            ? "Turning an item off keeps the app installed. It only stops starting on its own."
-            : "To turn an item off, use Login Items in System Settings. The app stays installed."
+            ? L("Turning an item off keeps the app installed. It only stops starting on its own.")
+            : L("To turn an item off, use Login Items in System Settings. The app stays installed.")
     }
 
     public var body: some View {
         @Bindable var model = app.startup
         ScreenScaffold(SectionID.startup.title, tools: {
-            SBSearchField($model.query, placeholder: "Search items", width: 180)
+            SBSearchField($model.query, placeholder: L("Search items"), width: 180)
         }) {
             if let report = model.report {
                 SummaryLine(report.figure, report.summary)
@@ -38,7 +38,8 @@ public struct StartupScreen: View {
             model.appBecameActive()
         }
         .alert(
-            "Move \(model.pendingRemoval.map { ($0.displayPath as NSString).lastPathComponent } ?? "this item") to the Trash?",
+            model.pendingRemoval.map { L("Move \(($0.displayPath as NSString).lastPathComponent) to the Trash?") }
+                ?? L("Move this item to the Trash?"),
             isPresented: Binding(get: { model.pendingRemoval != nil }, set: { if !$0 { model.pendingRemoval = nil } }),
             presenting: model.pendingRemoval
         ) { item in
@@ -59,18 +60,18 @@ private struct StartupNotScanned: View {
     let model: StartupModel
 
     var body: some View {
-        SummaryLine("Startup items", "have not been looked at yet. Looking only reads; it changes nothing.")
+        SummaryLine(L("Startup items"), L("have not been looked at yet. Looking only reads; it changes nothing."))
         Panel {
             VStack(spacing: 14) {
                 if case .scanning(let what) = model.phase {
                     Spinner(size: 20)
-                    Text(what.isEmpty ? "Looking at what starts on its own" : what)
+                    Text(what.isEmpty ? L("Looking at what starts on its own") : what)
                         .font(.sb(12.5)).foregroundStyle(t.ink2)
                 } else {
                     IconTile(.power, size: 36)
                     Text("See what opens at login and what runs in the background.")
                         .font(.sb(12.5)).foregroundStyle(t.ink2)
-                    SBButton("Look for Startup Items", kind: .glass, icon: .search) {
+                    SBButton(L("Look for Startup Items"), kind: .glass, icon: .search) {
                         Task { await model.scan() }
                     }
                 }
@@ -106,8 +107,8 @@ private struct StartupLists: View {
                 let rows = Self.rows(height: geo.size.height, login: login.count, background: background.count)
                 VStack(spacing: 0) {
                     PanelHeader(
-                        "Opens at login", note: report.notes.first { $0.hasPrefix("Login items: ") },
-                        trailing: !report.loginItemsRead && login.isEmpty ? "Not read" : count(login.count, shown: rows.login))
+                        L("Opens at login"), note: report.loginNote,
+                        trailing: !report.loginItemsRead && login.isEmpty ? L("Not read") : count(login.count, shown: rows.login))
                     if login.isEmpty {
                         loginPlaceholder
                     } else {
@@ -115,10 +116,10 @@ private struct StartupLists: View {
                     }
                     Hairline().padding(.top, 4)
                     PanelHeader(
-                        "Runs in the background", note: backgroundNote,
+                        L("Runs in the background"), note: backgroundNote,
                         trailing: count(background.count, shown: rows.background))
                     if background.isEmpty {
-                        placeholder(model.isSearching ? "No background item matches the search." : "Nothing runs in the background.")
+                        placeholder(model.isSearching ? L("No background item matches the search.") : L("Nothing runs in the background."))
                     } else {
                         table(background, rows: rows.background)
                     }
@@ -142,28 +143,28 @@ private struct StartupLists: View {
     }
 
     private func count(_ count: Int, shown: Int) -> String {
-        let items = Fmt.count(count, "item")
-        return count > shown ? "\(items) · \(count - shown) more below" : items
+        let items = L("\(count) items")
+        return count > shown ? items + " · " + L("\(count - shown) more below") : items
     }
 
     /// What the scan could not look at, apart from login items, which have their own line.
     private var backgroundNote: String? {
-        report.notes.first { !$0.hasPrefix("Login items") }
+        report.notes.first { $0 != report.loginNote && $0 != StartupText.loginItemsUnread }
     }
 
     @ViewBuilder private var loginPlaceholder: some View {
         if model.isSearching {
-            placeholder("No login item matches the search.")
+            placeholder(L("No login item matches the search."))
         } else if report.loginItemsRead {
-            placeholder("Nothing opens at login.")
+            placeholder(L("Nothing opens at login."))
         } else if !model.canChange {
-            placeholder("macOS keeps the list of login items from apps of the App Store. Launch agents and daemons are below.")
+            placeholder(L("macOS keeps the list of login items from apps of the App Store. Launch agents and daemons are below."))
         } else {
             HStack(spacing: 8) {
                 Text("Login items could not be read. Sauber's helper tool reads them; it is installed in Maintenance.")
                     .font(.sb(12.5)).foregroundStyle(t.ink3).lineLimit(2)
                 Spacer(minLength: 0)
-                SBRowLink("Maintenance") { app.selection = .maintenance }
+                SBRowLink(L("Maintenance")) { app.selection = .maintenance }
             }
             .padding(.horizontal, 14)
             .frame(height: Self.pitch)
@@ -190,23 +191,23 @@ private struct StartupLists: View {
     private var columns: [SBColumn<StartupItem>] {
         let now = report.scannedAt
         return [
-            SBColumn("Item", width: 0.43) { item in
+            SBColumn(L("Item"), width: 0.43) { item in
                 HStack(spacing: 10) {
                     StartupIcon(item: item, size: 28)
                     // Long names are cut in the middle: what tells two apart is often at the end.
                     TwoLine(item.name, item.vendor, monoDetail: false, spacing: 3.5)
                 }
             },
-            SBColumn("Kind", width: 0.28) { item in
+            SBColumn(L("Kind"), width: 0.28) { item in
                 HStack(spacing: 8) {
                     Num(item.kind.title)
-                    if item.isNew { Pill("New", tone: .amber) }
+                    if item.isNew { Pill(L("New"), tone: .amber) }
                 }
             },
-            SBColumn("Added", width: 0.15) { item in
+            SBColumn(L("Added"), width: 0.15) { item in
                 Num(StartupText.added(item.added, now: now))
             },
-            SBColumn("Allowed", width: 0.14, alignment: .trailing) { item in
+            SBColumn(L("Allowed"), width: 0.14, alignment: .trailing) { item in
                 StartupSwitch(model: model, item: item)
             },
         ]
@@ -224,14 +225,14 @@ private struct StartupSwitch: View {
             SBIcon(.lock, size: 15)
                 .foregroundStyle(t.ink3)
                 .frame(width: 36, height: 22)
-                .help(model.canChange ? "Sauber leaves this item alone" : "The App Store edition of Sauber shows startup items and cannot change them")
+                .help(model.canChange ? L("Sauber leaves this item alone") : L("The App Store edition of Sauber shows startup items and cannot change them"))
                 .accessibilityLabel("\(item.name) cannot be changed")
         } else {
             SBSwitch(
                 Binding(
                     get: { item.isOn },
                     set: { on in Task { await model.setEnabled(item, on) } }),
-                label: "Allow \(item.name)"
+                label: L("Allow \(item.name)")
             )
             .disabled(model.busyID != nil)
             .opacity(model.busyID == item.id ? 0.5 : 1)
@@ -293,29 +294,29 @@ private struct StartupInspector: View {
             Inspector(width: 300) {
                 InspectorHeader(
                     look.icon, name: item.name,
-                    kind: "\(item.kind.title) · \(item.runsCommand ? "command" : item.signing.word)",
+                    kind: "\(item.kind.title) · \(item.runsCommand ? L("command") : item.signing.word)",
                     path: item.displayPath, tone: look.tone)
                 StartupFacts(item: item, now: report.scannedAt)
                 Hairline()
-                NoteBlock("Sauber's read", item.read)
+                NoteBlock(L("Sauber's read"), item.read)
                 if model.ldManager != nil, LDManager.link(to: item) != nil {
-                    SBButton("Open in LD Manager", kind: .glass, icon: .sliders, expands: true) { model.openInLDManager(item) }
+                    SBButton(L("Open in LD Manager"), kind: .glass, icon: .sliders, expands: true) { model.openInLDManager(item) }
                         .help("Edit this job, read its log and see why it fails")
                 } else if model.suggestsLDManager(for: item) {
                     LDManagerHint(model: model)
                 }
             } actions: {
-                SBButton("Reveal", kind: .glass, icon: .reveal, expands: true) { model.reveal(item) }
+                SBButton(L("Reveal"), kind: .glass, icon: .reveal, expands: true) { model.reveal(item) }
                 if item.canRemove, model.canChange {
-                    SBButton("Remove", kind: .danger, icon: .trash, expands: true) { model.askToRemove(item) }
+                    SBButton(L("Remove"), kind: .danger, icon: .trash, expands: true) { model.askToRemove(item) }
                         .disabled(model.busyID != nil)
                 } else if item.control == .systemSettings || !model.canChange {
-                    SBButton("Login Items", kind: .glass, icon: .gear, expands: true) { model.openLoginItemsSettings() }
+                    SBButton(L("Login Items"), kind: .glass, icon: .gear, expands: true) { model.openLoginItemsSettings() }
                 }
             }
         } else {
             Inspector(width: 300) {
-                Text(model.isSearching ? "No item matches the search." : "Nothing starts on its own.")
+                Text(model.isSearching ? L("No item matches the search.") : L("Nothing starts on its own."))
                     .font(.sb(12.5)).foregroundStyle(t.ink3)
             } actions: {
                 EmptyView()
@@ -360,7 +361,7 @@ private struct LDManagerHint: View {
                 .help("Do not suggest this again")
                 .accessibilityLabel("Do not suggest LD Manager again")
             }
-            SBButton("Get LD Manager", icon: .reveal) { model.getLDManager() }
+            SBButton(L("Get LD Manager"), icon: .reveal) { model.getLDManager() }
         }
     }
 }
@@ -374,16 +375,16 @@ private struct StartupFacts: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            row("Runs") {
-                Text(item.runs.isEmpty ? "Not readable" : item.runs)
+            row(L("Runs")) {
+                Text(item.runs.isEmpty ? L("Not readable") : item.runs)
                     .font(.sbMono(11)).foregroundStyle(t.ink)
                     .lineLimit(4).truncationMode(.middle)
                     .multilineTextAlignment(.trailing)
                     .textSelection(.enabled)
             }
-            row("When") { value(item.when) }
-            row("Added") { value(StartupText.addedInFull(item.added)) }
-            row("Signed by") { value(item.runsCommand ? "No file to check" : item.signing.signedBy) }
+            row(L("When")) { value(item.when) }
+            row(L("Added")) { value(StartupText.addedInFull(item.added)) }
+            row(L("Signed by")) { value(item.runsCommand ? L("No file to check") : item.signing.signedBy) }
             if let state = StartupText.state(item, now: now) {
                 row(state.label) { value(state.value) }
             }

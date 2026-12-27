@@ -233,7 +233,7 @@ struct OverviewLayout<Tools: View, Hero: View, Map: View, Left: View, Right: Vie
     @ViewBuilder let footer: Footer
 
     var body: some View {
-        ScreenScaffold("Overview", tools: { tools }) {
+        ScreenScaffold(L("Overview"), tools: { tools }) {
             hero
             map
             Legend(legend, note: app.tileNote).padding(.top, 14)
@@ -253,14 +253,14 @@ extension AppModel {
 
     /// What the Developer section holds, for its row.
     var developerDetail: String {
-        edition.has(.tools) ? "Simulators, package caches, stale build folders" : "Package caches, stale build folders"
+        edition.has(.tools) ? L("Simulators, package caches, stale build folders") : L("Package caches, stale build folders")
     }
 
     /// Whole tiles for the disk.
     var totalTiles: Int { max(Int((totalGigabytes / gigabytesPerTile).rounded()), 1) }
 
     /// What one tile stands for: "1 tile = 0.5 GB".
-    var tileNote: String { "1 tile = \(gigabytesPerTile.formatted(.number.locale(Locale(identifier: "en_US")).grouping(.never))) GB" }
+    var tileNote: String { L("1 tile = \(gigabytesPerTile.formatted(.number.locale(Locale(identifier: Localization.language == "en" ? "en_US" : Localization.language)).grouping(.never))) GB") }
 
     func tiles(_ parts: [(Int64, TileKind)]) -> [TileSegment] {
         let counts = TileLayout.tiles(for: parts.map { Double($0.0) }, total: totalTiles)
@@ -274,11 +274,11 @@ struct DuplicatesRow: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        ClearRow(first: false, icon: .copies, tone: .neutral, title: "Duplicates",
-                 detail: "The same file more than once. This has a scan of its own") {
+        ClearRow(first: false, icon: .copies, tone: .neutral, title: L("Duplicates"),
+                 detail: L("The same file more than once. This has a scan of its own")) {
             StatusDot(.idle)
         } action: {
-            SBRowLink("Open") { app.selection = .duplicates }
+            SBRowLink(L("Open")) { app.selection = .duplicates }
         }
     }
 }
@@ -294,40 +294,40 @@ struct OverviewReady: View {
         OverviewLayout(
             tools: {},
             hero: {
-                OverviewHero(eyebrow: "\(v.name) · \(app.scheduledScan.map { "weekly scan \(Fmt.ago($0.result.date))" } ?? "not scanned yet")") {
-                    BigFigure(number: app.gb(v.usedBytes), unit: "GB")
-                    Tagline(text: "in use of \(app.size(v.totalBytes))")
+                OverviewHero(eyebrow: "\(v.name) · \(app.scheduledScan.map { L("weekly scan \(Fmt.ago($0.result.date))") } ?? L("not scanned yet"))") {
+                    BigFigure(number: app.gb(v.usedBytes), unit: ByteFormat.unit(.gb))
+                    Tagline(text: L("in use of \(app.size(v.totalBytes))"))
                 } sub: {
                     HeroSentence(text: app.scheduledScanNote
-                        ?? "\(app.size(v.freeBytes)) is free. A scan shows what is safe to clear and what deserves a look.")
+                        ?? L("\(app.size(v.freeBytes)) is free. A scan shows what is safe to clear and what deserves a look."))
                 } trailing: {
-                    SBButton(app.edition == .appStore ? "Scan your home folder" : "Scan \(v.name)", kind: .primary, size: .large) { app.startScan() }
+                    SBButton(app.edition == .appStore ? L("Scan your home folder") : L("Scan \(v.name)"), kind: .primary, size: .large) { app.startScan() }
                 }
             },
             map: {
                 TileMap(app.tiles([(v.usedBytes, .keep), (v.freeBytes, .free)]),
-                        label: "Disk map of \(v.name): \(app.size(v.usedBytes)) in use, \(app.size(v.freeBytes)) free")
+                        label: L("Disk map of \(v.name): \(app.size(v.usedBytes)) in use, \(app.size(v.freeBytes)) free"))
             },
-            legend: [LegendItem(.keep, "In use", app.size(v.usedBytes)), LegendItem(.free, "Free", app.size(v.freeBytes))],
+            legend: [LegendItem(.keep, L("In use"), app.size(v.usedBytes)), LegendItem(.free, L("Free"), app.size(v.freeBytes))],
             left: {
-                SmallPanelHeader("Space to clear")
-                waiting(true, .sparkle, "System Junk", "Logs, app caches, browser caches, updater leftovers")
-                waiting(false, .archive, "Large & Old Files", "Big files you have not opened in a long time")
+                SmallPanelHeader(L("Space to clear"))
+                waiting(true, .sparkle, L("System Junk"), L("Logs, app caches, browser caches, updater leftovers"))
+                waiting(false, .archive, L("Large & Old Files"), L("Big files you have not opened in a long time"))
                 DuplicatesRow()
             },
             right: {
-                SmallPanelHeader("Also checked")
-                HealthRow(first: true, icon: .window, title: "Applications", detail: app.edition.has(.appUpdates) ? "Updates, unused apps, leftovers" : "Unused apps and leftovers",
+                SmallPanelHeader(L("Also checked"))
+                HealthRow(first: true, icon: .window, title: L("Applications"), detail: app.edition.has(.appUpdates) ? L("Updates, unused apps, leftovers") : L("Unused apps and leftovers"),
                           action: { app.selection = .applications }) {}
-                HealthRow(first: false, icon: .power, title: "Startup Items", detail: "What runs at login and in the background",
+                HealthRow(first: false, icon: .power, title: L("Startup Items"), detail: L("What runs at login and in the background"),
                           action: { app.selection = .startup }) {}
                 if app.edition.has(.malwareScan) {
-                    HealthRow(first: false, icon: .shield, title: "Protection", detail: "Known malware and suspicious launch items",
+                    HealthRow(first: false, icon: .shield, title: L("Protection"), detail: L("Known malware and suspicious launch items"),
                               action: { app.selection = .protection }) {}
                 }
             },
             footer: {
-                FooterBar("A full scan takes about a minute on this Mac. Scanning only reads; it changes nothing.", height: 68)
+                FooterBar(L("A full scan takes about a minute on this Mac. Scanning only reads; it changes nothing."), height: 68)
             })
     }
 
@@ -357,9 +357,9 @@ struct OverviewScanning: View {
         OverviewLayout(
             tools: {},
             hero: {
-                OverviewHero(eyebrow: "Scanning \(v.name)") {
-                    BigFigure(number: app.gb(found), unit: "GB")
-                    Tagline(text: "found so far")
+                OverviewHero(eyebrow: L("Scanning \(v.name)")) {
+                    BigFigure(number: app.gb(found), unit: ByteFormat.unit(.gb))
+                    Tagline(text: L("found so far"))
                 } sub: {
                     Text(app.currentActivity)
                         .font(.sbMono(12)).foregroundStyle(t.ink3).lineLimit(1).truncationMode(.middle)
@@ -370,34 +370,34 @@ struct OverviewScanning: View {
             map: {
                 TileMap(app.tiles([(keptSoFar, .keep), (found, .safe), (pending, .pending), (v.freeBytes, .free)]),
                         sweeping: true,
-                        label: "Disk map while scanning: \(app.size(examined)) examined, \(app.size(found)) of it clearable, \(app.size(pending)) still to scan, \(app.size(v.freeBytes)) free")
+                        label: L("Disk map while scanning: \(app.size(examined)) examined, \(app.size(found)) of it clearable, \(app.size(pending)) still to scan, \(app.size(v.freeBytes)) free"))
             },
             legend: [
-                LegendItem(.keep, "Examined", app.size(examined)), LegendItem(.safe, "Clearable so far", app.size(found)),
-                LegendItem(.pending, "Still to scan", app.size(pending)), LegendItem(.free, "Free", app.size(v.freeBytes)),
+                LegendItem(.keep, L("Examined"), app.size(examined)), LegendItem(.safe, L("Clearable so far"), app.size(found)),
+                LegendItem(.pending, L("Still to scan"), app.size(pending)), LegendItem(.free, L("Free"), app.size(v.freeBytes)),
             ],
             left: {
-                SmallPanelHeader("Space to clear", trailing: "\(left) of \(areas.count) areas left")
-                scanRow(true, app.systemJunk, .sparkle, "System Junk", busyText: "Logs, app caches, browser caches, updater leftovers")
-                scanRow(false, app.largeFiles, .archive, "Large & Old Files", busyText: "Waiting for the file index")
+                SmallPanelHeader(L("Space to clear"), trailing: L("\(left) of \(areas.count) areas left"))
+                scanRow(true, app.systemJunk, .sparkle, L("System Junk"), busyText: L("Logs, app caches, browser caches, updater leftovers"))
+                scanRow(false, app.largeFiles, .archive, L("Large & Old Files"), busyText: L("Waiting for the file index"))
                 if areas.count > 2 {
-                    scanRow(false, app.developer, .code, "Developer", busyText: "Measuring build folders")
+                    scanRow(false, app.developer, .code, L("Developer"), busyText: L("Measuring build folders"))
                 } else {
                     DuplicatesRow()
                 }
             },
             right: {
-                SmallPanelHeader("Also checked")
-                checkRow(true, app.applications, .window, "Applications")
-                checkRow(false, app.startup, .power, "Startup Items")
+                SmallPanelHeader(L("Also checked"))
+                checkRow(true, app.applications, .window, L("Applications"))
+                checkRow(false, app.startup, .power, L("Startup Items"))
                 if app.edition.has(.malwareScan) {
-                    checkRow(false, app.protection, .shield, "Protection")
+                    checkRow(false, app.protection, .shield, L("Protection"))
                 }
             },
             footer: {
                 // What the weekly scan had to say stays on screen while Sauber looks again.
-                FooterBar(app.scheduledScanNote ?? "You can keep working. Sauber only reads during a scan.", height: 68) {
-                    SBButton("Stop", size: .large, icon: .stop) { app.stopScan() }
+                FooterBar(app.scheduledScanNote ?? L("You can keep working. Sauber only reads during a scan."), height: 68) {
+                    SBButton(L("Stop"), size: .large, icon: .stop) { app.stopScan() }
                 }
             })
     }
@@ -409,7 +409,7 @@ struct OverviewScanning: View {
                 Text("\(pct)%").font(.sb(21, .semibold)).kerning(-0.42).tabular()
                 Spacer(minLength: 0)
                 if let s = app.secondsLeft {
-                    Text(s >= 90 ? "about \(Int((Double(s) / 60).rounded())) minutes left" : "about \(s) seconds left")
+                    Text(s >= 90 ? L("about \(Int((Double(s) / 60).rounded())) minutes left") : L("about \(s) seconds left"))
                         .font(.sb(11.5)).foregroundStyle(t.ink3)
                 }
             }
@@ -446,16 +446,16 @@ struct OverviewScanning: View {
         let kind = status(m)
         let live: String = switch m.phase {
         case .ready: app.size(m.totals.foundBytes)
-        case .scanning: m.totals.foundBytes > 0 ? "\(app.size(m.totals.foundBytes)) so far" : "Scanning"
-        case .idle: "Queued"
-        case .failed: "Could not scan"
+        case .scanning: m.totals.foundBytes > 0 ? L("\(app.size(m.totals.foundBytes)) so far") : L("Scanning")
+        case .idle: L("Queued")
+        case .failed: L("Could not scan")
         }
         let right = if !app.context.isDemo {
             live
         } else {
             switch kind {
-            case .idle: "Queued"
-            case .busy: m.section == .systemJunk ? "\(app.size(app.foundSoFar)) so far" : "Scanning"
+            case .idle: L("Queued")
+            case .busy: m.section == .systemJunk ? L("\(app.size(app.foundSoFar)) so far") : L("Scanning")
             case .done: app.size(m.totals.foundBytes)
             }
         }
@@ -470,16 +470,16 @@ struct OverviewScanning: View {
         let kind = status(m)
         let live: String = switch m.phase {
         case .ready: m.headline
-        case .scanning(let what): what.isEmpty ? "Checking" : what
-        case .idle: "Queued"
+        case .scanning(let what): what.isEmpty ? L("Checking") : what
+        case .idle: L("Queued")
         case .failed(let why): why
         }
         let detail = if !app.context.isDemo {
             live
         } else {
             switch kind {
-            case .idle: "Queued"
-            case .busy: m.section == .applications ? "Reading 58 apps" : "Checking"
+            case .idle: L("Queued")
+            case .busy: m.section == .applications ? L("Reading \(58) apps") : L("Checking")
             case .done: m.headline
             }
         }
@@ -501,29 +501,29 @@ struct OverviewResults: View {
         let cleaning = app.phase == .cleaning
         OverviewLayout(
             tools: {
-                SBButton("Rescan", icon: .refresh) { app.startScan() }.disabled(cleaning)
+                SBButton(L("Rescan"), icon: .refresh) { app.startScan() }.disabled(cleaning)
             },
             hero: {
-                OverviewHero(eyebrow: "\(v.name) · scanned \(Fmt.ago(app.lastScan))") {
-                    BigFigure(number: app.gb(app.safeBytes), unit: "GB")
-                    Tagline(text: "safe to clear")
+                OverviewHero(eyebrow: "\(v.name) · " + L("scanned \(Fmt.ago(app.lastScan))")) {
+                    BigFigure(number: app.gb(app.safeBytes), unit: ByteFormat.unit(.gb))
+                    Tagline(text: L("safe to clear"))
                 } sub: {
                     HeroSentence(text: sentence)
                 } trailing: {
-                    BeforeAfter(beforeLabel: "Free now", before: app.size(v.freeBytes),
-                                afterLabel: "After cleaning", after: app.size(app.freeAfterCleaning))
+                    BeforeAfter(beforeLabel: L("Free now"), before: app.size(v.freeBytes),
+                                afterLabel: L("After cleaning"), after: app.size(app.freeAfterCleaning))
                 }
             },
             map: {
                 TileMap(app.tiles([(app.keepBytes, .keep), (app.reviewBytes, .review), (app.safeBytes, .safe), (v.freeBytes, .free)]),
-                        label: "Disk map of \(v.name): \(app.size(app.keepBytes)) to keep, \(app.size(app.reviewBytes)) worth a look, \(app.size(app.safeBytes)) safe to clear, \(app.size(v.freeBytes)) free")
+                        label: L("Disk map of \(v.name): \(app.size(app.keepBytes)) to keep, \(app.size(app.reviewBytes)) worth a look, \(app.size(app.safeBytes)) safe to clear, \(app.size(v.freeBytes)) free"))
             },
             legend: [
-                LegendItem(.keep, "Keep", app.size(app.keepBytes)), LegendItem(.review, "Worth a look", app.size(app.reviewBytes)),
-                LegendItem(.safe, "Safe to clear", app.size(app.safeBytes)), LegendItem(.free, "Free", app.size(v.freeBytes)),
+                LegendItem(.keep, L("Keep"), app.size(app.keepBytes)), LegendItem(.review, L("Worth a look"), app.size(app.reviewBytes)),
+                LegendItem(.safe, L("Safe to clear"), app.size(app.safeBytes)), LegendItem(.free, L("Free"), app.size(v.freeBytes)),
             ],
             left: {
-                SmallPanelHeader("Space to clear", trailing: "\(app.size(app.safeBytes)) selected")
+                SmallPanelHeader(L("Space to clear"), trailing: L("\(app.size(app.safeBytes)) selected"))
                 let areas = app.listedSections
                 ForEach(Array(areas.enumerated()), id: \.element.section) { index, m in
                     foundRow(index == 0, m)
@@ -531,21 +531,21 @@ struct OverviewResults: View {
                 if areas.count < 3 { DuplicatesRow() }
             },
             right: {
-                SmallPanelHeader("Also checked")
-                health(true, app.applications, .window, "Applications")
-                health(false, app.startup, .power, "Startup Items")
+                SmallPanelHeader(L("Also checked"))
+                health(true, app.applications, .window, L("Applications"))
+                health(false, app.startup, .power, L("Startup Items"))
                 if app.edition.has(.malwareScan) {
-                    health(false, app.protection, app.protection.attention?.tone == .accent ? .shieldCheck : .shield, "Protection")
+                    health(false, app.protection, app.protection.attention?.tone == .accent ? .shieldCheck : .shield, L("Protection"))
                 }
             },
             footer: {
                 FooterBar(footerNote, height: 68) {
-                    SBButton("Review everything", size: .large) { app.selection = app.listedSections.first?.section ?? .systemJunk }.disabled(cleaning)
+                    SBButton(L("Review everything"), size: .large) { app.selection = app.listedSections.first?.section ?? .systemJunk }.disabled(cleaning)
                     if cleaning {
                         HStack(spacing: 10) { Spinner(size: 16); Text("Cleaning").font(.sb(14, .semibold)) }
                             .padding(.horizontal, 22).frame(height: 40)
                     } else {
-                        SBButton("Clean \(app.size(app.safeBytes))", kind: .primary, size: .large) {
+                        SBButton(L("Clean \(app.size(app.safeBytes))"), kind: .primary, size: .large) {
                             if app.selectedRowsHoldingData.isEmpty {
                                 Task { await app.cleanSelected() }
                             } else {
@@ -569,15 +569,15 @@ struct OverviewResults: View {
 
     private var sentence: String {
         // The weekly scan ran after this list was made.
-        if let note = app.scheduledScanNote { return note + " Rescan to see what is there now." }
+        if let note = app.scheduledScanNote { return note + Localization.gap + L("Rescan to see what is there now.") }
         return app.reviewBytes > 0
-            ? "Another \(app.size(app.reviewBytes)) is worth a look. Nothing is removed until you choose Clean."
-            : "Nothing is removed until you choose Clean."
+            ? L("Another \(app.size(app.reviewBytes)) is worth a look. Nothing is removed until you choose Clean.")
+            : L("Nothing is removed until you choose Clean.")
     }
 
     private var footerNote: String {
-        if app.phase == .cleaning { return "Clearing \(app.cleanProgress?.title ?? "")…" }
-        if let busy = app.sectionAtWork { return "\(busy.title) is being scanned or cleaned. You can clean here when that is done." }
+        if app.phase == .cleaning { return L("Clearing \(app.cleanProgress?.title ?? "")…") }
+        if let busy = app.sectionAtWork { return L("\(busy.title) is being scanned or cleaned. You can clean here when that is done.") }
         return app.cleanConsequence
     }
 
@@ -585,21 +585,21 @@ struct OverviewResults: View {
         let title = m.section.title
         let (icon, detail): (Icon, String) = switch m.section {
         case .developer: (.code, app.developerDetail)
-        case .systemJunk: (.sparkle, "Logs, app caches, browser caches, updater leftovers")
+        case .systemJunk: (.sparkle, L("Logs, app caches, browser caches, updater leftovers"))
         default: (.archive, m.headline)
         }
         let state = m.selectionState
         let found = m.totals.foundBytes
         let sub: String = switch state {
-        case .on: "all of it"
-        case .mixed: "of \(app.size(found)) found"
-        case .off: found > 0 ? "your call" : "nothing found"
+        case .on: L("all of it")
+        case .mixed: L("of \(app.size(found)) found")
+        case .off: found > 0 ? L("your call") : L("nothing found")
         }
         return ClearRow(
             first: first, icon: icon, tone: state == .off ? .neutral : .accent, title: title, detail: detail,
             size: app.size(state == .off ? found : m.selectedBytes), sub: sub, strong: state != .off
         ) {
-            SBCheckbox(state, label: "Include \(title)") { m.setAllSelected(state == .off) }
+            SBCheckbox(state, label: L("Include \(title)")) { m.setAllSelected(state == .off) }
         } action: {
             SBRowLink { app.selection = m.section }
         }
@@ -640,31 +640,31 @@ struct OverviewDone: View {
         OverviewLayout(
             tools: {},
             hero: {
-                OverviewHero(eyebrow: "Finished in \(Fmt.count(max(Int(s.seconds.rounded()), 1), "second"))") {
+                OverviewHero(eyebrow: L("Finished in \(max(Int(s.seconds.rounded()), 1)) seconds")) {
                     Text("Sauber\(Text(".").foregroundStyle(t.accentText))")
                         .font(.sb(60, .semibold)).kerning(-2.4).lineLimit(1).fixedSize()
-                    Tagline(text: "\(app.size(freed)) cleared")
+                    Tagline(text: L("\(app.size(freed)) cleared"))
                 } sub: {
                     // What was left alone matters more than where the rest went: that is at the foot then.
-                    HeroSentence(text: "\(Fmt.count(s.removedItems, "item")) removed. " + (remarks ?? app.cleanedWhereTo))
+                    HeroSentence(text: L("\(s.removedItems) items removed.") + Localization.gap + (remarks ?? app.cleanedWhereTo))
                         // A tool's own words can be longer than the two lines there are.
                         .help(remarks ?? "")
                 } trailing: {
-                    BeforeAfter(beforeLabel: "Free before", before: app.size(app.freeBeforeClean),
-                                afterLabel: "Free now", after: app.size(v.freeBytes))
+                    BeforeAfter(beforeLabel: L("Free before"), before: app.size(app.freeBeforeClean),
+                                afterLabel: L("Free now"), after: app.size(v.freeBytes))
                 }
             },
             map: {
                 TileMap(app.tiles([(keep, .keep), (app.reviewBytes, .review), (freed, .freed), (app.freeBeforeClean, .free)]),
                         emptied: emptied,
-                        label: "Disk map after cleaning: \(app.size(keep)) kept, \(app.size(app.reviewBytes)) still worth a look, \(app.size(freed)) cleared \(ago), \(app.size(app.freeBeforeClean)) already free")
+                        label: L("Disk map after cleaning: \(app.size(keep)) kept, \(app.size(app.reviewBytes)) still worth a look, \(app.size(freed)) cleared \(ago), \(app.size(app.freeBeforeClean)) already free"))
             },
             legend: [
-                LegendItem(.keep, "Keep", app.size(keep)), LegendItem(.review, "Worth a look", app.size(app.reviewBytes)),
-                LegendItem(.freed, "Cleared \(ago)", app.size(freed)), LegendItem(.free, "Free before", app.size(app.freeBeforeClean)),
+                LegendItem(.keep, L("Keep"), app.size(keep)), LegendItem(.review, L("Worth a look"), app.size(app.reviewBytes)),
+                LegendItem(.freed, L("Cleared \(ago)"), app.size(freed)), LegendItem(.free, L("Free before"), app.size(app.freeBeforeClean)),
             ],
             left: {
-                SmallPanelHeader("Cleared", trailing: app.size(freed))
+                SmallPanelHeader(L("Cleared"), trailing: app.size(freed))
                 // The sections something was cleared in. With none, the one people know.
                 let went = [SectionID.developer, .systemJunk, .largeFiles].filter { s.freed(in: $0) > 0 || s.items(in: $0) > 0 }
                 ForEach(Array((went.isEmpty ? [.systemJunk] : went).enumerated()), id: \.element) { index, section in
@@ -672,41 +672,41 @@ struct OverviewDone: View {
                 }
                 // There is room for three rows.
                 if went.count < 3 {
-                    ClearRow(first: false, icon: .doc, tone: .neutral, title: "Cleaning log",
-                             detail: "Every path removed, with sizes, kept for \(app.settings.value.logRetentionDays) days") {
+                    ClearRow(first: false, icon: .doc, tone: .neutral, title: L("Cleaning log"),
+                             detail: L("Every path removed, with sizes, kept for \(app.settings.value.logRetentionDays) days")) {
                         StatusDot(.idle)
                     } action: {
-                        SBRowLink("Open") { app.selection = .maintenance }
+                        SBRowLink(L("Open")) { app.selection = .maintenance }
                     }
                 }
                 if went.count < 2 { DuplicatesRow() }
             },
             right: {
-                SmallPanelHeader("Next")
+                SmallPanelHeader(L("Next"))
                 let more = max(app.developerFoundBeforeClean - s.freed(in: .developer), 0)
                 if more > 0 {
-                    HealthRow(first: true, icon: .code, title: "\(app.size(more)) more in Developer",
-                              detail: "Fresh build folders and idle container disks", action: { app.selection = .developer }) {}
+                    HealthRow(first: true, icon: .code, title: L("\(app.size(more)) more in Developer"),
+                              detail: L("Fresh build folders and idle container disks"), action: { app.selection = .developer }) {}
                 }
-                HealthRow(first: more <= 0, icon: .archive, title: "\(app.size(app.largeFiles.totals.foundBytes)) in Large & Old Files",
-                          detail: "\(Fmt.count(app.largeFiles.totals.items, "file")) waiting for your call",
+                HealthRow(first: more <= 0, icon: .archive, title: L("\(app.size(app.largeFiles.totals.foundBytes)) in Large & Old Files"),
+                          detail: L("\(app.largeFiles.totals.items) files waiting for your call"),
                           action: { app.selection = .largeFiles }) {}
                 if more <= 0 {
-                    HealthRow(first: false, icon: .window, title: "Applications", detail: app.applications.headline,
+                    HealthRow(first: false, icon: .window, title: L("Applications"), detail: app.applications.headline,
                               action: { app.selection = .applications }) {}
                 }
                 if app.edition.has(.weeklyScan) {
-                    HealthRow(first: false, icon: .calendar, title: "Scan every week", detail: scheduleText,
+                    HealthRow(first: false, icon: .calendar, title: L("Scan every week"), detail: scheduleText,
                               action: { app.openSettings(.schedule) }) {
-                        Pill(app.settings.value.weeklyScan ? "On" : "Off", tone: app.settings.value.weeklyScan ? .accent : .neutral)
+                        Pill(app.settings.value.weeklyScan ? L("On") : L("Off"), tone: app.settings.value.weeklyScan ? .accent : .neutral)
                     }
                 }
             },
             footer: {
                 FooterBar(remarks == nil || s.removedItems == 0
-                    ? "Sauber never empties the Trash or deletes your documents on its own." : app.cleanedWhereTo, height: 68) {
-                    SBButton("Scan again", size: .large, icon: .refresh) { app.finishClean() }
-                    SBButton("Done", kind: .primary, size: .large) { app.finishClean() }
+                    ? L("Sauber never empties the Trash or deletes your documents on its own.") : app.cleanedWhereTo, height: 68) {
+                    SBButton(L("Scan again"), size: .large, icon: .refresh) { app.finishClean() }
+                    SBButton(L("Done"), kind: .primary, size: .large) { app.finishClean() }
                 }
             })
             .onAppear {
@@ -716,20 +716,21 @@ struct OverviewDone: View {
 
     private var scheduleText: String {
         let s = app.settings.value
-        let days = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"]
+        let days = [L("Sundays"), L("Mondays"), L("Tuesdays"), L("Wednesdays"), L("Thursdays"), L("Fridays"), L("Saturdays")]
         let day = days[min(max(s.scheduleWeekday - 1, 0), 6)]
-        return "\(day) at \(String(format: "%02d:00", s.scheduleHour)), \(s.afterScheduledScan == .reportOnly ? "report only" : "clears what is safe")"
+        let time = String(format: "%02d:00", s.scheduleHour)
+        return s.afterScheduledScan == .reportOnly ? L("\(day) at \(time), report only") : L("\(day) at \(time), clears what is safe")
     }
 
     private func cleared(_ first: Bool, _ section: SectionID, _ s: CleanSummary) -> some View {
         let bytes = s.freed(in: section)
         let (icon, detail): (Icon, String) = switch section {
         case .developer: (.code, app.developerDetail)
-        case .systemJunk: (.sparkle, "Logs, app caches, browser caches, updater leftovers")
-        default: (.archive, "Moved to the Trash")
+        case .systemJunk: (.sparkle, L("Logs, app caches, browser caches, updater leftovers"))
+        default: (.archive, L("Moved to the Trash"))
         }
         return ClearRow(first: first, icon: icon, tone: bytes > 0 ? .accent : .neutral, title: section.title, detail: detail,
-                        size: app.size(bytes), sub: Fmt.count(s.items(in: section), "item")) {
+                        size: app.size(bytes), sub: L("\(s.items(in: section)) items")) {
             StatusDot(bytes > 0 ? .done : .idle)
         } action: {
             Color.clear.frame(width: 8)

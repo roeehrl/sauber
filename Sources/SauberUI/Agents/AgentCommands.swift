@@ -34,13 +34,13 @@ enum AgentCommands {
         ) { call in
             let app = call.app
             guard let section = call.text("section").flatMap(SectionID.init), let model = app.model(for: section) else {
-                return try await call.job("Scanning this Mac", stop: { app.stopScan() }) {
+                return try await call.job("Scanning this Mac", shown: L("Scanning this Mac"), stop: { app.stopScan() }) {
                     app.startScan()
                     while app.phase == .scanning { try? await Task.sleep(for: .milliseconds(100)) }
                     return overviewFigures(app)
                 }
             }
-            return try await call.job("Scanning \(section.title)") {
+            return try await call.job("Scanning \(section.title)", shown: L("Scanning \(section.title)")) {
                 // A scan that does nothing because one is under way counts once that ends.
                 await AppModel.look(model)
                 if case .failed(let why) = model.phase { throw AgentRefusal(.failed, why) }
@@ -150,7 +150,7 @@ enum AgentCommands {
             guard case .clean(let junk, let developer, let files) = try call.service.plans.take(call.required("plan"), for: "clean.run").work
             else { throw AgentRefusal(.stalePlan, "Make a new preview.") }
             let app = call.app
-            return try await call.job("Cleaning") {
+            return try await call.job("Cleaning", shown: L("Cleaning")) {
                 var summary = CleanSummary()
                 if !developer.isEmpty { summary.merge(await app.developer.clean(developer)) }
                 if !junk.isEmpty, !Task.isCancelled { summary.merge(await app.systemJunk.clean(ids: junk)) }
@@ -182,7 +182,7 @@ enum AgentCommands {
             guard case .emptyTrash(let seen) = try call.service.plans.take(call.required("plan"), for: "trash.empty").work
             else { throw AgentRefusal(.stalePlan, "Call trash.status again.") }
             let app = call.app
-            return try await call.job("Emptying the Trash") {
+            return try await call.job("Emptying the Trash", shown: L("Emptying the Trash")) {
                 await app.stats.emptyTrash(confirmed: seen)
                 if let problem = app.stats.trashProblem { throw AgentRefusal(.failed, problem) }
                 return ["deleted_items": .count(seen.items), "bytes": .int(seen.bytes), "size": .string(ByteFormat.string(seen.bytes, units: app.units))]

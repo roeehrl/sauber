@@ -15,10 +15,10 @@ public final class ApplicationsModel: SectionModel {
 
         public var title: String {
             switch self {
-            case .all: "All"
-            case .unused: "Unused"
-            case .leftovers: "Leftovers"
-            case .updates: "Updates"
+            case .all: L("All")
+            case .unused: L("Unused")
+            case .leftovers: L("Leftovers")
+            case .updates: L("Updates")
             }
         }
     }
@@ -87,7 +87,7 @@ public final class ApplicationsModel: SectionModel {
             loadDemo()
             return
         }
-        phase = .scanning("Reading the Applications folders")
+        phase = .scanning(L("Reading the Applications folders"))
         let scanner = ApplicationsScanner(context: context)
         let found = await scanner.scan { [weak self] text in
             Task { @MainActor in self?.noteProgress(text) }
@@ -121,7 +121,7 @@ public final class ApplicationsModel: SectionModel {
             focusedLeftover = left.id
             lastResult = nil
         } else {
-            lastResult = "No app with the ID \(bundle) is installed, and none left anything behind."
+            lastResult = L("No app with the ID \(bundle) is installed, and none left anything behind.")
         }
     }
 
@@ -219,73 +219,72 @@ public final class ApplicationsModel: SectionModel {
     // MARK: - The words at the top and the bottom
 
     public var summaryFigure: String {
-        Fmt.count(apps.count, "app")
+        L("\(apps.count) apps")
     }
 
     public func summaryText(_ units: ByteUnits) -> String {
         guard let report else { return "" }
         let unused = report.unusedApps.count, updates = report.updates.count
-        var text = "using \(ByteFormat.string(report.totals.foundBytes, units: units)) with their data."
-        let unusedText = unused == 1 ? "1 has not been opened in 6 months" : "\(ByteFormat.count(unused)) have not been opened in 6 months"
-        let updateText = updates == 1 ? "1 has an update" : "\(ByteFormat.count(updates)) have updates"
-        switch (unused > 0, updates > 0) {
-        case (true, true): text += " \(unusedText); \(updateText)."
-        case (true, false): text += " \(unusedText)."
-        case (false, true): text += " \(updateText.prefix(1).uppercased() + updateText.dropFirst())."
-        case (false, false): text += " All of them were opened in the last 6 months."
+        let text = L("using \(ByteFormat.string(report.totals.foundBytes, units: units)) with their data.")
+        // Each case is a whole sentence, so that a language can order and inflect it as it needs.
+        let more = switch (unused > 0, updates > 0) {
+        case (true, true): L("\(unused) have not been opened in 6 months; \(L("\(updates) have updates")).")
+        case (true, false): L("\(unused) have not been opened in 6 months.")
+        case (false, true): L("\(updates) have updates.")
+        case (false, false): L("All of them were opened in the last 6 months.")
         }
-        return text
+        return text + Localization.gap + more
     }
 
     public func panelTitle() -> String {
         switch tab {
-        case .all: "All apps"
-        case .unused: "Unused apps"
-        case .leftovers: "Leftovers"
-        case .updates: "Updates"
+        case .all: L("All apps")
+        case .unused: L("Unused apps")
+        case .leftovers: L("Leftovers")
+        case .updates: L("Updates")
         }
     }
 
     public func panelNote(_ units: ByteUnits) -> String {
         switch tab {
-        case .all: return "\(Fmt.count(visibleApps.count, "app")) · largest first"
-        case .unused: return "\(Fmt.count(visibleApps.count, "app")) · not opened in 6 months"
+        case .all: return "\(L("\(visibleApps.count) apps")) · \(L("largest first"))"
+        case .unused: return "\(L("\(visibleApps.count) apps")) · \(L("not opened in 6 months"))"
         case .leftovers:
             let rows = visibleLeftovers
-            return "\(Fmt.count(rows.count, "leftover")) · \(ByteFormat.string(rows.reduce(0) { $0 + $1.bytes }, units: units))"
+            return "\(L("\(rows.count) leftovers")) · \(ByteFormat.string(rows.reduce(0) { $0 + $1.bytes }, units: units))"
         case .updates:
             let failed = visibleUpdates.filter(\.update.isUnknown).count
-            let found = Fmt.count(visibleUpdates.count - failed, "update")
-            return failed > 0 ? "\(found) · \(ByteFormat.count(failed)) could not be checked" : found
+            let found = L("\(visibleUpdates.count - failed) updates")
+            return failed > 0 ? "\(found) · \(L("\(failed) could not be checked"))" : found
         }
     }
 
     public func footerNote(_ units: ByteUnits) -> String {
-        if isWorking { return "Moving to the Trash…" }
-        if case .scanning(let what) = phase { return what.isEmpty ? "Scanning again…" : "Scanning again. \(what)" }
+        if isWorking { return L("Moving to the Trash…") }
+        if case .scanning(let what) = phase { return what.isEmpty ? L("Scanning again…") : L("Scanning again. \(what)") }
         if let lastResult { return lastResult }
         switch tab {
         case .all, .unused:
             let chosen = selectedRemovableApps
             guard !chosen.isEmpty else {
-                return "Tick the apps to uninstall. Apps and their data go to the Trash; your own files stay."
+                return L("Tick the apps to uninstall. Apps and their data go to the Trash; your own files stay.")
             }
             let size = ByteFormat.string(chosen.reduce(0) { $0 + selectedBytes($1) }, units: units)
             let what = takes(chosen) { $0.isYourFiles }
-                ? "Apps, their data and the files of yours that you ticked go to the Trash."
+                ? L("Apps, their data and the files of yours that you ticked go to the Trash.")
                 : takes(chosen) { $0.needsHelper }
-                    ? "Apps and their data go to the Trash; system files are deleted."
-                    : "Apps and their data go to the Trash; your own files stay."
-            return "\(Fmt.count(chosen.count, "app")) selected · \(size). \(what)"
+                    ? L("Apps and their data go to the Trash; system files are deleted.")
+                    : L("Apps and their data go to the Trash; your own files stay.")
+            return L("\(chosen.count) apps selected · \(size).") + Localization.gap + what
         case .leftovers:
             let chosen = leftovers.filter { selectedLeftovers.contains($0.id) }
             guard !chosen.isEmpty else {
-                return "Files of apps that are no longer installed. None is ticked for you; what you tick goes to the Trash."
+                return L("Files of apps that are no longer installed. None is ticked for you; what you tick goes to the Trash.")
             }
             let size = ByteFormat.string(chosen.reduce(0) { $0 + $1.bytes }, units: units)
-            return "\(Fmt.count(chosen.count, "leftover")) selected · \(size). They go to the Trash, where you can put them back."
+            return L("\(chosen.count) leftovers selected · \(size). They go to the Trash, where you can put them back.")
         case .updates:
-            return "Sauber does not install other apps' updates. Each app updates itself, through the App Store or through Homebrew."
+            return L("Sauber does not install other apps' updates. Each app updates itself, through the App Store or through Homebrew.")
         }
     }
 
@@ -383,22 +382,22 @@ public final class ApplicationsModel: SectionModel {
             let targets = ids.compactMap { report?.app($0) }
             let size = ByteFormat.string(targets.reduce(0) { $0 + selectedBytes($1) }, units: units)
             let title = targets.count == 1
-                ? "Uninstall \(targets[0].name)?"
-                : "Uninstall \(Fmt.count(targets.count, "app"))?"
-            var message = "\(AppsFormat.names(targets.map(\.name))) and the ticked parts, \(size) in all, go to the Trash. You can put them back until you empty it."
-            if takes(targets, \.isYourFiles) { message += " That includes files of your own that you ticked." }
-            if takes(targets, \.needsHelper) { message += " The ticked files in /Library are deleted at once and cannot be put back." }
+                ? L("Uninstall \(targets[0].name)?")
+                : L("Uninstall \(targets.count) apps?")
+            var message = L("\(AppsFormat.names(targets.map(\.name))) and the ticked parts, \(size) in all, go to the Trash. You can put them back until you empty it.")
+            if takes(targets, \.isYourFiles) { message += Localization.gap + L("That includes files of your own that you ticked.") }
+            if takes(targets, \.needsHelper) { message += Localization.gap + L("The ticked files in /Library are deleted at once and cannot be put back.") }
             return (title, message,
-                    targets.count == 1 ? "Uninstall" : "Uninstall \(targets.count) Apps")
+                    targets.count == 1 ? L("Uninstall") : L("Uninstall \(targets.count) Apps"))
         case .reset(let id):
-            let name = report?.app(id)?.name ?? "the app"
-            return ("Reset \(name)?", "Its data goes to the Trash and \(name) stays. It starts again as new. Your own files are not touched.", "Reset")
+            let name = report?.app(id)?.name ?? L("the app")
+            return (L("Reset \(name)?"), L("Its data goes to the Trash and \(name) stays. It starts again as new. Your own files are not touched."), L("Reset"))
         case .leftovers(let ids):
             let targets = leftovers.filter { ids.contains($0.id) }
             let size = ByteFormat.string(targets.reduce(0) { $0 + $1.bytes }, units: units)
-            return ("Move \(Fmt.count(targets.count, "leftover")) to the Trash?",
-                    "\(size) of files whose app is no longer installed. You can put them back until you empty the Trash.",
-                    "Move to Trash")
+            return (L("Move \(targets.count) leftovers to the Trash?"),
+                    L("\(size) of files whose app is no longer installed. You can put them back until you empty the Trash."),
+                    L("Move to Trash"))
         }
     }
 
@@ -451,8 +450,8 @@ public final class ApplicationsModel: SectionModel {
         if let latest = report { report = latest.removingApps(removed) }
         selectedApps.subtract(removed)
         for id in removed { partChoices[id] = nil }
-        var message = names.isEmpty ? "" : "\(AppsFormat.names(names)) moved to the Trash · \(ByteFormat.string(bytes, units: context.settings.value.units))."
-        if !problems.isEmpty { message += (message.isEmpty ? "" : " ") + problems.joined(separator: " ") }
+        var message = names.isEmpty ? "" : L("\(AppsFormat.names(names)) moved to the Trash · \(ByteFormat.string(bytes, units: context.settings.value.units)).")
+        if !problems.isEmpty { message += (message.isEmpty ? "" : Localization.gap) + problems.joined(separator: Localization.gap) }
         lastResult = message.isEmpty ? nil : message
         return Done(gone: removed, bytes: bytes, problems: problems)
     }
@@ -477,8 +476,8 @@ public final class ApplicationsModel: SectionModel {
         }
         if let latest = report { report = latest.removingParts(gone, of: app.id) }
         partChoices[app.id] = nil
-        var message = gone.isEmpty ? "" : "\(app.name) was reset · \(ByteFormat.string(bytes, units: context.settings.value.units)) of its data moved to the Trash."
-        if !problems.isEmpty { message += (message.isEmpty ? "" : " ") + problems.joined(separator: " ") }
+        var message = gone.isEmpty ? "" : L("\(app.name) was reset · \(ByteFormat.string(bytes, units: context.settings.value.units)) of its data moved to the Trash.")
+        if !problems.isEmpty { message += (message.isEmpty ? "" : Localization.gap) + problems.joined(separator: Localization.gap) }
         lastResult = message.isEmpty ? nil : message
         return Done(gone: gone, bytes: bytes, problems: problems)
     }
@@ -503,8 +502,8 @@ public final class ApplicationsModel: SectionModel {
         }
         if let latest = report { report = latest.removingLeftovers(removed) }
         selectedLeftovers.subtract(removed)
-        var message = removed.isEmpty ? "" : "\(Fmt.count(removed.count, "leftover")) moved to the Trash · \(ByteFormat.string(bytes, units: context.settings.value.units))."
-        if !problems.isEmpty { message += (message.isEmpty ? "" : " ") + problems.joined(separator: " ") }
+        var message = removed.isEmpty ? "" : L("\(removed.count) leftovers moved to the Trash · \(ByteFormat.string(bytes, units: context.settings.value.units)).")
+        if !problems.isEmpty { message += (message.isEmpty ? "" : Localization.gap) + problems.joined(separator: Localization.gap) }
         lastResult = message.isEmpty ? nil : message
         return Done(gone: removed, bytes: bytes, problems: problems)
     }
@@ -514,9 +513,9 @@ public final class ApplicationsModel: SectionModel {
     /// What the button for an update says.
     public func updateActionTitle(_ update: AppUpdate) -> String {
         switch update.action {
-        case .openApp: "Open \(update.name)"
-        case .appStore: "Open App Store"
-        case .brew: "Copy Command"
+        case .openApp: L("Open \(update.name)")
+        case .appStore: L("Open App Store")
+        case .brew: L("Copy Command")
         }
     }
 
@@ -524,20 +523,20 @@ public final class ApplicationsModel: SectionModel {
     /// Store, or the Homebrew command on the clipboard. Sauber installs nothing itself.
     public func startUpdate(_ update: AppUpdate) {
         guard !context.isDemo else {
-            lastResult = "This is sample data: nothing was opened."
+            lastResult = L("This is sample data: nothing was opened.")
             return
         }
         switch update.action {
         case .openApp(let url):
             NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration(), completionHandler: nil)
-            lastResult = "\(update.name) is opening. It offers the update itself, or choose Check for Updates in its menu."
+            lastResult = L("\(update.name) is opening. It offers the update itself, or choose Check for Updates in its menu.")
         case .appStore(let url):
             NSWorkspace.shared.open(url)
             lastResult = nil
         case .brew(let command):
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(command, forType: .string)
-            lastResult = "Copied. Paste it into Terminal to update \(update.name)."
+            lastResult = L("Copied. Paste it into Terminal to update \(update.name).")
         }
     }
 

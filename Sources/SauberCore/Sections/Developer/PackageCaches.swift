@@ -28,53 +28,53 @@ struct PackageCacheRule: Sendable {
         PackageCacheRule(
             id: "gradle", title: "Gradle", defaultFolder: "~/.gradle/caches",
             requiresClosedApps: ["com.google.android.studio", "com.jetbrains.intellij", "com.jetbrains.intellij.ce"],
-            why: "Downloaded dependencies and build caches. Gradle fetches them again on the next build.",
-            whatHappens: "Running Gradle daemons are stopped, then the folder is emptied. Android Studio has to be closed."),
+            why: L("Downloaded dependencies and build caches. Gradle fetches them again on the next build."),
+            whatHappens: L("Running Gradle daemons are stopped, then the folder is emptied. Android Studio has to be closed.")),
         PackageCacheRule(
             id: "uv", title: "uv", tool: "uv", locate: ["cache", "dir"], defaultFolder: "~/.cache/uv",
             clean: ["cache", "clean"],
-            why: "Wheels and source builds uv downloaded. It fetches them again when an environment needs them.",
-            whatHappens: "uv empties its own cache."),
+            why: L("Wheels and source builds uv downloaded. It fetches them again when an environment needs them."),
+            whatHappens: L("uv empties its own cache.")),
         PackageCacheRule(
-            id: "go", title: "Go build cache", tool: "go", locate: ["env", "GOCACHE"],
+            id: "go", title: L("Go build cache"), tool: "go", locate: ["env", "GOCACHE"],
             defaultFolder: "~/Library/Caches/go-build", clean: ["clean", "-cache"],
-            why: "Compiled packages from earlier builds. The next build compiles them again.",
-            whatHappens: "Go empties its own build cache."),
+            why: L("Compiled packages from earlier builds. The next build compiles them again."),
+            whatHappens: L("Go empties its own build cache.")),
         PackageCacheRule(
             id: "cocoapods", title: "CocoaPods", tool: "pod", defaultFolder: "~/Library/Caches/CocoaPods",
             clean: ["cache", "clean", "--all"],
-            why: "Pods downloaded for earlier installs. `pod install` downloads them again.",
-            whatHappens: "CocoaPods empties its own cache."),
+            why: L("Pods downloaded for earlier installs. `pod install` downloads them again."),
+            whatHappens: L("CocoaPods empties its own cache.")),
         PackageCacheRule(
-            id: "pnpm", title: "pnpm store", tool: "pnpm", locate: ["store", "path"],
+            id: "pnpm", title: L("pnpm store"), tool: "pnpm", locate: ["store", "path"],
             defaultFolder: "~/Library/pnpm/store", clean: ["store", "prune"],
-            why: "Packages in the store that no project links to any more. pnpm downloads them again if one does.",
-            whatHappens: "pnpm removes the packages nothing uses. Packages your projects use stay."),
+            why: L("Packages in the store that no project links to any more. pnpm downloads them again if one does."),
+            whatHappens: L("pnpm removes the packages nothing uses. Packages your projects use stay.")),
         PackageCacheRule(
-            id: "playwright", title: "Playwright browsers", defaultFolder: "~/Library/Caches/ms-playwright",
+            id: "playwright", title: L("Playwright browsers"), defaultFolder: "~/Library/Caches/ms-playwright",
             removesOnly: PlaywrightBuilds.isBuild,
-            why: "Browser builds Playwright downloaded for tests. `playwright install` downloads them again.",
-            whatHappens: "The browser builds are removed. Saved sessions and browser profiles beside them stay."),
+            why: L("Browser builds Playwright downloaded for tests. `playwright install` downloads them again."),
+            whatHappens: L("The browser builds are removed. Saved sessions and browser profiles beside them stay.")),
         PackageCacheRule(
             id: "npm", title: "npm", tool: "npm", locate: ["config", "get", "cache"], subfolder: "_cacache",
             defaultFolder: "~/.npm/_cacache",
             clean: ["cache", "clean", "--force"],
-            why: "Package downloads npm keeps to save time. It downloads them again when needed.",
-            whatHappens: "npm empties its own cache."),
+            why: L("Package downloads npm keeps to save time. It downloads them again when needed."),
+            whatHappens: L("npm empties its own cache.")),
         PackageCacheRule(
-            id: "cargo", title: "Cargo registry", defaultFolder: "~/.cargo/registry/cache",
-            why: "Downloaded crate archives. Cargo downloads them again on the next build. Installed programs and toolchains are not touched.",
-            whatHappens: "The folder is emptied."),
+            id: "cargo", title: L("Cargo registry"), defaultFolder: "~/.cargo/registry/cache",
+            why: L("Downloaded crate archives. Cargo downloads them again on the next build. Installed programs and toolchains are not touched."),
+            whatHappens: L("The folder is emptied.")),
         PackageCacheRule(
             id: "yarn", title: "Yarn", tool: "yarn", locate: ["cache", "dir"],
             defaultFolder: "~/Library/Caches/Yarn", clean: ["cache", "clean"],
-            why: "Package downloads Yarn keeps to save time. It downloads them again when needed.",
-            whatHappens: "Yarn empties its own cache."),
+            why: L("Package downloads Yarn keeps to save time. It downloads them again when needed."),
+            whatHappens: L("Yarn empties its own cache.")),
         PackageCacheRule(
             id: "bun", title: "Bun", tool: "bun", locate: ["pm", "cache"],
             defaultFolder: "~/.bun/install/cache", clean: ["pm", "cache", "rm"],
-            why: "Package downloads Bun keeps to save time. It downloads them again when needed.",
-            whatHappens: "Bun empties its own cache."),
+            why: L("Package downloads Bun keeps to save time. It downloads them again when needed."),
+            whatHappens: L("Bun empties its own cache.")),
     ]
 }
 
@@ -144,7 +144,7 @@ struct PackageCacheScanner: Sendable {
             }.sorted { $0.lastPathComponent < $1.lastPathComponent }
         }
 
-        let blocked = rule.requiresClosedApps.first { env.isRunning($0) }.map { "\(DeveloperApps.name($0)) is open" }
+        let blocked = rule.requiresClosedApps.first { env.isRunning($0) }.map { L("\(DeveloperApps.name($0)) is open") }
 
         // What the clean frees. Most caches go whole; pnpm keeps what is in use.
         let measure = rule.id == "pnpm" ? Self.unreferenced(in: folder)
@@ -183,7 +183,7 @@ struct PackageCacheScanner: Sendable {
             id: "packages." + rule.id, title: rule.title, detail: evidence,
             evidence: removed?.map(env.display).joined(separator: "\n"), parts: [part], safe: true,
             blocked: blocked, why: rule.why,
-            whatHappens: usesTool || rule.tool == nil ? rule.whatHappens : "The folder is emptied.")
+            whatHappens: usesTool || rule.tool == nil ? rule.whatHappens : L("The folder is emptied."))
     }
 
     /// Whether a folder can be a cache at all. A tool names the folder it was told to use,

@@ -12,9 +12,9 @@ public struct Sidebar: View {
 
     private static let groups: [(String?, [(SectionID, Icon)])] = [
         (nil, [(.overview, .tiles)]),
-        ("Clean", [(.systemJunk, .sparkle), (.developer, .code), (.largeFiles, .archive), (.duplicates, .copies)]),
-        ("Manage", [(.applications, .window), (.startup, .power), (.maintenance, .sliders)]),
-        ("Inspect", [(.diskMap, .treemap), (.protection, .shield)]),
+        (L("Clean"), [(.systemJunk, .sparkle), (.developer, .code), (.largeFiles, .archive), (.duplicates, .copies)]),
+        (L("Manage"), [(.applications, .window), (.startup, .power), (.maintenance, .sliders)]),
+        (L("Inspect"), [(.diskMap, .treemap), (.protection, .shield)]),
     ]
 
     public var body: some View {
@@ -61,10 +61,11 @@ private struct NavRow: View {
         } label: {
             HStack(spacing: 0) {
                 SBIcon(icon, size: 17).foregroundStyle(on ? t.accentText : t.ink3).padding(.trailing, 10)
-                Text(app.title(of: section)).font(.sb(13, .medium)).foregroundStyle(on ? t.ink : t.ink2).lineLimit(1).fixedSize().layoutPriority(1)
+                Text(app.title(of: section)).font(.sb(13, .medium)).foregroundStyle(on ? t.ink : t.ink2).lineLimit(1).minimumScaleFactor(0.86).truncationMode(.tail)
+                    .help(app.title(of: section))
                 Spacer(minLength: 6)
                 if app.phase != .ready, app.phase != .scanning, let badge = app.sidebarBadge(for: section) {
-                    Text(badge).font(.sb(11.5)).foregroundStyle(on ? t.ink2 : t.ink3).tabular().lineLimit(1).fixedSize()
+                    Text(badge).font(.sb(11.5)).foregroundStyle(on ? t.ink2 : t.ink3).tabular().lineLimit(1).fixedSize().layoutPriority(1)
                 }
             }
             .padding(.horizontal, 10)
@@ -108,8 +109,8 @@ private struct UpdateSlot: View {
                 Text("Check daily for new versions?").font(.sb(12)).foregroundStyle(t.ink2)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
-                    smallButton("Yes") { app.updates.answer(true) }
-                    smallButton("No") { app.updates.answer(false) }
+                    smallButton(L("Yes")) { app.updates.answer(true) }
+                    smallButton(L("No")) { app.updates.answer(false) }
                 }
             }
             .padding(.horizontal, 10)

@@ -21,7 +21,7 @@ extension AgentCommands {
                 throw AgentRefusal.notFound("\"\(stranger)\" is not among the files Sauber found. Only those can be moved.")
             }
             guard !ids.isEmpty else { throw AgentRefusal.badRequest("Name at least one file.") }
-            return try await call.job("Moving \(Fmt.count(ids.count, "file")) to the Trash") {
+            return try await call.job("Moving \(Fmt.count(ids.count, "file")) to the Trash", shown: L("Moving \(ids.count) files to the Trash")) {
                 await model.clean(ids: ids).json(call.app.units)
             }
         },
@@ -66,7 +66,7 @@ extension AgentCommands {
                 throw AgentRefusal.notFound("\"\(stranger)\" is not among the copies Sauber found. Only those can be moved.")
             }
             guard !ids.isEmpty else { throw AgentRefusal.badRequest("Name at least one copy.") }
-            return try await call.job("Moving \(Fmt.count(ids.count, "copy", "copies")) to the Trash") {
+            return try await call.job("Moving \(Fmt.count(ids.count, "copy", "copies")) to the Trash", shown: L("Moving \(ids.count) copies to the Trash")) {
                 let done = await model.move(copies: ids)
                 return done.summary.json(call.app.units).adding(done.refused.isEmpty ? [:] : ["refused": .strings(done.refused)])
             }
@@ -161,7 +161,7 @@ extension AgentCommands {
         ) { call in
             try call.requireIdle()
             guard case .uninstall(let wanted) = try call.service.plans.take(call.required("plan"), for: "apps.uninstall").work else { throw AgentRefusal(.stalePlan, "Make a new preview.") }
-            return try await call.job("Uninstalling \(Fmt.count(wanted.count, "app"))") {
+            return try await call.job("Uninstalling \(Fmt.count(wanted.count, "app"))", shown: L("Uninstalling \(wanted.count) apps")) {
                 try finished(await call.app.applications.uninstall(wanted), "uninstalled", call.app.units)
             }
         },
@@ -171,7 +171,7 @@ extension AgentCommands {
         ) { call in
             try call.requireIdle()
             guard case .reset(let id, let parts) = try call.service.plans.take(call.required("plan"), for: "apps.reset").work else { throw AgentRefusal(.stalePlan, "Make a new preview.") }
-            return try await call.job("Resetting an app") {
+            return try await call.job("Resetting an app", shown: L("Resetting an app")) {
                 try finished(await call.app.applications.reset(id, parts: parts), "removed_parts", call.app.units)
             }
         },
@@ -181,7 +181,7 @@ extension AgentCommands {
         ) { call in
             try call.requireIdle()
             guard case .leftovers(let ids) = try call.service.plans.take(call.required("plan"), for: "apps.remove_leftovers").work else { throw AgentRefusal(.stalePlan, "Make a new preview.") }
-            return try await call.job("Removing \(Fmt.count(ids.count, "leftover"))") {
+            return try await call.job("Removing \(Fmt.count(ids.count, "leftover"))", shown: L("Removing \(ids.count) leftovers")) {
                 try finished(await call.app.applications.removeLeftovers(ids), "removed", call.app.units)
             }
         },
@@ -401,7 +401,7 @@ extension AgentCommands {
             guard model.canRun(task) else {
                 throw AgentRefusal(.unavailable, "\(task.title) needs the helper tool, which is not installed (\(model.helper.rawValue)). helper.install sets it up; macOS then asks the person to allow it.")
             }
-            return try await call.job(task.title) {
+            return try await call.job(task.title, shown: task.title) {
                 guard let outcome = await model.run(id) else { throw AgentRefusal(.busy, "\(task.title) is already running.") }
                 guard outcome.ok else { throw AgentRefusal(.failed, outcome.result) }
                 return .fields(["result": .string(outcome.result), "bytes": outcome.bytes > 0 ? .int(outcome.bytes) : nil])
@@ -445,7 +445,7 @@ extension AgentCommands {
             let depth = min(max(call.number("depth") ?? 2, 1), 4), least = Int64(call.number("min_bytes") ?? 100_000_000)
             let scanner = DiskMapScanner(context: app.context)
             // Only reads, and touches nothing the window shows, so it need not wait its turn.
-            return try await call.job("Measuring \(env.display(folder))", exclusive: false) {
+            return try await call.job("Measuring \(env.display(folder))", shown: L("Measuring \(env.display(folder))"), exclusive: false) {
                 let tree = await scanner.tree(of: folder, levels: depth)
                 try Task.checkCancellation()
                 guard !tree.unreadable else { throw AgentRefusal(.failed, "macOS does not let Sauber read \(env.display(folder)).") }
@@ -522,7 +522,7 @@ extension AgentCommands {
             }
             guard model.deepActivity == .idle else { throw AgentRefusal(.busy, "A deep scan or a signature update is running.") }
             guard !call.app.settings.value.deepScanFolders.isEmpty else { throw AgentRefusal(.unavailable, "No folders are chosen for the deep scan. settings.set can name them in deepScanFolders.") }
-            return try await call.job("Deep scan", exclusive: false, stop: { model.stopDeepScan() }) {
+            return try await call.job("Deep scan", shown: L("Deep scan"), exclusive: false, stop: { model.stopDeepScan() }) {
                 model.startDeepScan()
                 while model.isDeepScanning { try? await Task.sleep(for: .milliseconds(200)) }
                 let last = model.report?.deepScan.last
@@ -548,7 +548,7 @@ extension AgentCommands {
             try requireScan(model)
             guard model.report?.deepScan.installed == true else { throw AgentRefusal(.unavailable, "ClamAV is not installed.") }
             guard model.deepActivity == .idle else { throw AgentRefusal(.busy, "A deep scan or a signature update is running.") }
-            return try await call.job("Updating signatures", exclusive: false) {
+            return try await call.job("Updating signatures", shown: L("Updating signatures"), exclusive: false) {
                 await model.updateSignatures()
                 return .fields(["result": .text(model.notice), "updated": .date(model.report?.deepScan.signaturesUpdated)])
             }
@@ -582,7 +582,7 @@ extension AgentCommands {
         ) { call in
             try call.requireIdle()
             guard case .traces(let ids) = try call.service.plans.take(call.required("plan"), for: "protection.clear_traces").work else { throw AgentRefusal(.stalePlan, "Make a new preview.") }
-            return try await call.job("Clearing traces") { await call.app.protection.clear(traces: ids).json(call.app.units) }
+            return try await call.job("Clearing traces", shown: L("Clearing traces")) { await call.app.protection.clear(traces: ids).json(call.app.units) }
         },
         ]
     }

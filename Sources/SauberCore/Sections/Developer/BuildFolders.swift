@@ -483,9 +483,9 @@ struct BuildFolderScanner: Sendable {
     func problem(with folder: URL) -> String? {
         let env = context.env
         if !DeveloperPaths.isInside(folder, env.home) {
-            return "\(env.display(folder)) is outside your home folder, so build folders in it are not listed."
+            return L("\(env.display(folder)) is outside your home folder, so build folders in it are not listed.")
         }
-        return FSScan.isFolder(folder) ? nil : "\(env.display(folder)) was not found, so build folders in it are not listed."
+        return FSScan.isFolder(folder) ? nil : L("\(env.display(folder)) was not found, so build folders in it are not listed.")
     }
 
     private var chosenFolders: [URL] {
@@ -528,7 +528,7 @@ struct BuildFolderScanner: Sendable {
             let name = folder.url.lastPathComponent
             let part = DeveloperPart(
                 id: "build.\(folder.kind.rawValue):" + folder.url.path,
-                title: "\(name) in \(env.display(folder.url.deletingLastPathComponent()))",
+                title: L("\(name) in \(env.display(folder.url.deletingLastPathComponent()))"),
                 paths: [folder.url], method: method, bytes: measure.bytes, items: max(measure.files, 1), stale: stale,
                 modified: folder.projectModified)
             byKind[folder.kind, default: []].append((folder, part))
@@ -542,17 +542,17 @@ struct BuildFolderScanner: Sendable {
                 id: Self.rowID(kind), title: Self.title(kind, sorted.map(\.folder)),
                 detail: Self.detail(kind, sorted.map(\.folder)),
                 evidence: sorted.prefix(4).map { env.display($0.folder.url) }.joined(separator: "\n")
-                    + (sorted.count > 4 ? "\nand \(ByteFormat.count(sorted.count - 4)) more" : ""),
+                    + (sorted.count > 4 ? "\n" + L("and \(sorted.count - 4) more") : ""),
                 layout: .bar, parts: sorted.map(\.part), freshIsSafe: true, showsTotal: true,
                 why: Self.why(kind, days: settings.staleBuildFolderDays),
                 whatHappens: settings.cacheRemoval == .trash
-                    ? "The folders go to the Trash. Source files are not touched."
-                    : "The folders are deleted. Source files are not touched."))
+                    ? L("The folders go to the Trash. Source files are not touched.")
+                    : L("The folders are deleted. Source files are not touched.")))
         }
         rows.sort { $0.totalBytes > $1.totalBytes }
 
         let notes = chosenFolders.compactMap(problem(with:)) + result.unreadable.map {
-            "\(env.display($0)) could not be read, so build folders in it are not listed."
+            L("\(env.display($0)) could not be read, so build folders in it are not listed.")
         } + (checkouts.isEmpty ? [] : [Self.repositoryNote(checkouts.map { env.display($0.url) })])
         return (rows, notes)
     }
@@ -573,9 +573,9 @@ struct BuildFolderScanner: Sendable {
 
     static func repositoryNote(_ shown: [String]) -> String {
         guard let first = shown.first, shown.count > 1 else {
-            return "\(shown.first ?? "") has a source code repository in it, so it is not listed."
+            return L("\(shown.first ?? "") has a source code repository in it, so it is not listed.")
         }
-        return "\(ByteFormat.count(shown.count)) build folders have a source code repository in them, so they are not listed. One is \(first)."
+        return L("\(shown.count) build folders have a source code repository in them, so they are not listed. One is \(first).")
     }
 
     static func rowID(_ kind: BuildFolderKind) -> String {
@@ -606,25 +606,26 @@ struct BuildFolderScanner: Sendable {
         for f in folders where !languages.contains(f.language) { languages.append(f.language) }
         let language: String = switch languages.count {
         case 1: languages[0]
-        case 2 where kind == .target: languages.sorted().reversed().joined(separator: " and ")
-        default: "Mixed"
+        // The two in the order they were always named: "Rust and Maven".
+        case 2 where kind == .target: L("\(languages.max() ?? "") and \(languages.min() ?? "")")
+        default: L("Mixed")
         }
         let n = folders.count
-        let unit: String = switch kind {
-        case .target: n == 1 ? "project" : "projects"
-        case .nodeModules, .output: n == 1 ? "folder" : "folders"
-        case .venv: n == 1 ? "environment" : "environments"
+        let count: String = switch kind {
+        case .target: L("\(n) projects")
+        case .nodeModules, .output: L("\(n) folders")
+        case .venv: L("\(n) environments")
         }
-        return "\(language) · \(ByteFormat.count(n)) \(unit)"
+        return "\(language) · \(count)"
     }
 
     static func why(_ kind: BuildFolderKind, days: Int) -> String {
         let what: String = switch kind {
-        case .target: "Compiled output. The next build makes it again."
-        case .nodeModules: "Installed packages. `npm install` puts them back."
-        case .output: "Build output. The next build makes it again."
-        case .venv: "Python environments. They are made again from the project's requirements."
+        case .target: L("Compiled output. The next build makes it again.")
+        case .nodeModules: L("Installed packages. `npm install` puts them back.")
+        case .output: L("Build output. The next build makes it again.")
+        case .venv: L("Python environments. They are made again from the project's requirements.")
         }
-        return what + " Selected where the project was not touched for \(days) days and nothing runs from it."
+        return what + Localization.gap + L("Selected where the project was not touched for \(days) days and nothing runs from it.")
     }
 }

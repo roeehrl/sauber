@@ -390,39 +390,32 @@ public nonisolated enum Fmt {
     public static func day(_ date: Date?, now: Date = Date()) -> String {
         guard let date else { return "" }
         let cal = Calendar.current
-        if cal.isDate(date, inSameDayAs: now) { return "Today" }
-        if let y = cal.date(byAdding: .day, value: -1, to: now), cal.isDate(date, inSameDayAs: y) { return "Yesterday" }
+        if cal.isDate(date, inSameDayAs: now) { return L("Today") }
+        if let y = cal.date(byAdding: .day, value: -1, to: now), cal.isDate(date, inSameDayAs: y) { return L("Yesterday") }
         let days = cal.dateComponents([.day], from: cal.startOfDay(for: date), to: cal.startOfDay(for: now)).day ?? 0
-        if days > 1, days < 7 { return "\(days) days ago" }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_GB")
-        f.dateFormat = cal.component(.year, from: date) == cal.component(.year, from: now) ? "d MMM" : "d MMM yyyy"
-        return f.string(from: date)
+        if days > 1, days < 7 { return L("\(days) days ago") }
+        return LocalDate.string(date, cal.component(.year, from: date) == cal.component(.year, from: now) ? "d MMM" : "d MMM yyyy")
     }
 
     /// "Today, 09:12" or "2 Mar 2025"
     public static func dayAndTime(_ date: Date?, now: Date = Date()) -> String {
         guard let date else { return "" }
         if Calendar.current.isDate(date, inSameDayAs: now) {
-            let f = DateFormatter()
-            f.locale = Locale(identifier: "en_GB")
-            f.dateFormat = "HH:mm"
-            return "Today, " + f.string(from: date)
+            return L("Today, \(LocalDate.string(date, "HH:mm"))")
         }
         return day(date, now: now)
     }
 
     /// "1 minute ago", "3 hours ago", "2 days ago"
     public static func ago(_ date: Date?, now: Date = Date()) -> String {
-        guard let date else { return "never" }
+        guard let date else { return L("never") }
         let s = max(now.timeIntervalSince(date), 0)
-        func unit(_ n: Int, _ name: String) -> String { "\(n) \(name)\(n == 1 ? "" : "s") ago" }
-        if s < 60 { return "just now" }
-        if s < 3600 { return unit(Int(s / 60), "minute") }
-        if s < 86_400 { return unit(Int(s / 3600), "hour") }
-        if s < 86_400 * 60 { return unit(Int(s / 86_400), "day") }
-        if s < 86_400 * 365 { return unit(Int(s / (86_400 * 30)), "month") }
-        return unit(Int(s / (86_400 * 365)), "year")
+        if s < 60 { return L("just now") }
+        if s < 3600 { return L("\(Int(s / 60)) minutes ago") }
+        if s < 86_400 { return L("\(Int(s / 3600)) hours ago") }
+        if s < 86_400 * 60 { return L("\(Int(s / 86_400)) days ago") }
+        if s < 86_400 * 365 { return L("\(Int(s / (86_400 * 30))) months ago") }
+        return L("\(Int(s / (86_400 * 365))) years ago")
     }
 
     public static func count(_ n: Int, _ singular: String, _ plural: String? = nil) -> String {

@@ -332,18 +332,18 @@ public struct DuplicatePlan: Sendable, Equatable {
                   let kept = set.copies.first(where: { $0.id == keptID })
             else { continue }
             if checkingDisk, !kept.isUnchangedOnDisk() {
-                out.skipped.append("\(set.name): the copy that stays has changed since the scan, so nothing was removed")
+                out.skipped.append(L("\(set.name): the copy that stays has changed since the scan, so nothing was removed"))
                 continue
             }
             let keptFile = checkingDisk ? FileIdentity.number(path: kept.path) : nil
             if checkingDisk, keptFile == nil { continue }
             for copy in going {
                 if checkingDisk, FileIdentity.number(path: copy.path) == keptFile {
-                    out.skipped.append("\(copy.displayPath) is now the same file as the copy that stays and was left alone")
+                    out.skipped.append(L("\(copy.displayPath) is now the same file as the copy that stays and was left alone"))
                     continue
                 }
                 if checkingDisk, !copy.isUnchangedOnDisk() {
-                    out.skipped.append("\(copy.displayPath) has changed since the scan and was left alone")
+                    out.skipped.append(L("\(copy.displayPath) has changed since the scan and was left alone"))
                     continue
                 }
                 out.requests.append(CleanRequest(
@@ -406,12 +406,15 @@ public struct DuplicatesReport: SectionReport {
 
     /// "125 copies in 87 sets"
     public static func headline(copies: Int, sets: Int) -> String {
-        guard sets > 0 else { return "No identical files found" }
+        guard sets > 0 else { return L("No identical files found") }
         // Sets whose copies share their storage or are part of something: nothing is proposed.
         guard copies > 0 else {
-            return "\(ByteFormat.count(sets)) \(sets == 1 ? "set" : "sets") of identical files, nothing selected"
+            return L("\(sets) sets of identical files, nothing selected")
         }
-        return "\(ByteFormat.count(copies)) \(copies == 1 ? "copy" : "copies") in \(ByteFormat.count(sets)) \(sets == 1 ? "set" : "sets")"
+        // Two counts: the sets are worded on their own, with their "in", so that each count
+        // gets the forms its language has for it.
+        let inSets = L("in \(sets) sets")
+        return L("\(copies) copies \(inSets)")
     }
 
     /// How many files are in the sets of identical files.

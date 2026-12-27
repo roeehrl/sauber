@@ -83,7 +83,7 @@ public final class LargeFilesModel: CleaningSectionModel {
             return
         }
         let before = phase
-        phase = .scanning("Looking for large files")
+        phase = .scanning(L("Looking for large files"))
         let (texts, feed) = AsyncStream<String>.makeStream(bufferingPolicy: .bufferingNewest(1))
         async let found = Self.run(LargeFilesScanner(context: context), feed)
         for await text in texts {
@@ -156,7 +156,7 @@ public final class LargeFilesModel: CleaningSectionModel {
     /// "41 files · largest first"
     public var countLine: String {
         let count = isFiltered ? visibleFiles.count : max(totals.items, files.count)
-        return "\(Fmt.count(count, "file")) · largest first"
+        return L("\(count) files · largest first")
     }
 
     /// The file the inspector explains: the focused row, or the first one shown.
@@ -179,21 +179,21 @@ public final class LargeFilesModel: CleaningSectionModel {
         let base = report?.minimumBytes ?? context.settings.value.largeFileMinimumBytes
         let units = context.settings.value.units
         let steps = [2, 5, 10].map { base * $0 }
-        return [(nil, "Over \(FilePhrases.sizeFloor(base, units: units))")]
-            + steps.map { (Optional($0), "Over \(FilePhrases.sizeFloor($0, units: units))") }
+        return [(nil, L("Over \(FilePhrases.sizeFloor(base, units: units))"))]
+            + steps.map { (Optional($0), L("Over \(FilePhrases.sizeFloor($0, units: units))")) }
     }
 
     public var ageOptions: [(id: Int?, title: String)] {
         let base = report?.minimumDays ?? context.settings.value.oldFileMinimumDays
         let steps = [730, 1095, 1825].filter { $0 > base }
-        return [(nil, "Unopened for \(FilePhrases.ageCounted(days: base))")]
-            + steps.map { (Optional($0), "Unopened for \(FilePhrases.ageCounted(days: $0))") }
+        return [(nil, L("Unopened for \(FilePhrases.ageCounted(days: base))"))]
+            + steps.map { (Optional($0), L("Unopened for \(FilePhrases.ageCounted(days: $0))")) }
     }
 
     public var kindOptions: [(id: FileKind?, title: String)] {
         let present = Set(files.map(\.kind))
         let kinds = FileKind.allCases.filter { present.contains($0) }.sorted { $0.title < $1.title }
-        return [(nil, "All kinds")] + kinds.map { (Optional($0), $0.title) }
+        return [(nil, L("All kinds"))] + kinds.map { (Optional($0), $0.title) }
     }
 
     // MARK: - Sentences
@@ -205,34 +205,33 @@ public final class LargeFilesModel: CleaningSectionModel {
     /// The sentence beside the big figure.
     public var summaryText: String {
         guard let report else {
-            return phase.isScanning ? "Looking for big files you have not opened in a long time."
-                : "Not scanned yet."
+            return phase.isScanning ? L("Looking for big files you have not opened in a long time.")
+                : L("Not scanned yet.")
         }
         let size = FilePhrases.sizeFloor(report.minimumBytes, units: context.settings.value.units)
         let age = FilePhrases.age(days: report.minimumDays)
-        guard totals.items > 0 else { return "No files over \(size) have gone unopened for \(age)." }
-        return "in \(Fmt.count(totals.items, "file")) over \(size) that you have not opened for \(age). Nothing here is selected for you."
+        guard totals.items > 0 else { return L("No files over \(size) have gone unopened for \(age).") }
+        return L("in \(totals.items) files over \(size) that you have not opened for \(age). Nothing here is selected for you.")
     }
 
     /// The line at the foot of the screen.
     public var footerNote: String {
-        if isCleaning { return "Moving \(Fmt.count(moving, "file")) to the Trash." }
+        if isCleaning { return L("Moving \(moving) files to the Trash.") }
         if let lastResult { return lastResult }
         guard !selected.isEmpty else {
-            return files.isEmpty ? "" : "Nothing is selected. Tick the files you no longer need."
+            return files.isEmpty ? "" : L("Nothing is selected. Tick the files you no longer need.")
         }
         let size = ByteFormat.string(selectedBytes, units: context.settings.value.units)
-        let they = selected.count == 1 ? "It goes" : "They go"
-        let them = selected.count == 1 ? "it" : "them"
         // A ticked file stays ticked when a filter hides it, so the line says when that is so.
         let shown = Set(visibleFiles.map(\.id))
         let hidden = selected.subtracting(shown).count
-        let aside = hidden > 0 ? " (\(ByteFormat.count(hidden)) not shown by the filters)" : ""
-        return "\(Fmt.count(selected.count, "file")) selected · \(size)\(aside). \(they) to the Trash, so you can put \(them) back."
+        return hidden > 0
+            ? L("\(selected.count) files selected · \(size) (\(ByteFormat.count(hidden)) not shown by the filters). They go to the Trash, so you can put them back.")
+            : L("\(selected.count) files selected · \(size). They go to the Trash, so you can put them back.")
     }
 
     public var trashTitle: String {
-        selected.isEmpty ? "Move to Trash" : "Move \(ByteFormat.count(selected.count)) to Trash"
+        selected.isEmpty ? L("Move to Trash") : L("Move \(ByteFormat.count(selected.count)) to Trash")
     }
 
     public var canTrash: Bool { !selected.isEmpty && !isCleaning && !phase.isScanning }
@@ -269,7 +268,7 @@ public final class LargeFilesModel: CleaningSectionModel {
         // A file that changed since the scan is not the one the user ticked: it stays.
         let report = report
         let removal = await Task.detached { report?.removal(of: ids) }.value ?? (requests: [], changed: [])
-        let summary = await context.engine.run(removal.requests, dryRun: dryRun, logTitle: "Large & Old Files")
+        let summary = await context.engine.run(removal.requests, dryRun: dryRun, logTitle: L("Large & Old Files"))
         guard !dryRun else { return summary }
 
         // Only what really left its place comes off the list, and only what Sauber was asked
@@ -295,12 +294,12 @@ public final class LargeFilesModel: CleaningSectionModel {
         report?.remove(gone)
         selected.subtract(gone)
         if let focusedID, gone.contains(focusedID) { self.focusedID = nil }
-        var text = moved == 0 ? "Nothing was moved."
-            : "\(Fmt.count(moved, "file")) moved to the Trash · \(size). Put \(moved == 1 ? "it" : "them") back from there if you change your mind."
+        var text = moved == 0 ? L("Nothing was moved.")
+            : L("\(moved) files moved to the Trash · \(size). Put them back from there if you change your mind.")
         if failures > 0 {
             let why = summary.outcomes.compactMap { $0.skipped ?? $0.failures.first }.first
-                ?? changed.first.map { "\($0) has changed since the scan" }
-            text += " \(Fmt.count(failures, "file")) could not be moved" + (why.map { ": \($0)." } ?? ".")
+                ?? changed.first.map { L("\($0) has changed since the scan") }
+            text += Localization.gap + (why.map { L("\(failures) files could not be moved: \($0).") } ?? L("\(failures) files could not be moved."))
         }
         lastResult = text
     }

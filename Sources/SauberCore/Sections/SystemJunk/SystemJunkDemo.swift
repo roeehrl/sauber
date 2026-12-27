@@ -45,7 +45,7 @@ public extension SystemJunkReport {
         let logRule = SystemJunkRules.logs
         func log(_ title: String, _ path: String, _ mb: Int64, files: Int, changed: Date, oldest: Date) -> SystemJunkItem {
             row(.logs, logRule, title, path, megabytes: mb, files: files, changed: changed, oldest: oldest,
-                what: "Folder of log files")
+                what: L("Folder of log files"))
         }
         let everyones = Edition.current.has(.helper)
         let logs = [
@@ -65,17 +65,17 @@ public extension SystemJunkReport {
                 changed: daysAgo(65), oldest: date(2025, 8, 3)),
             log("Free Video Converter", "~/Library/Logs/Free Video Converter", 11, files: 6,
                 changed: daysAgo(77), oldest: date(2025, 5, 22)),
-            row(.logs, logRule, "1,894 smaller logs", "~/Library/Logs", megabytes: 22, files: 2_310,
+            row(.logs, logRule, SystemJunkRules.smaller(.logs, count: 1_894), "~/Library/Logs", megabytes: 22, files: 2_310,
                 changed: daysAgo(0, hour: 8, minute: 40), oldest: date(2024, 11, 6),
-                what: "1,894 small log files and folders", entries: 1_894, folded: true,
+                what: SystemJunkRules.smallThings(.logs, count: 1_894), entries: 1_894, folded: true,
                 // The logs of the whole Mac are out of reach for the App Store edition.
-                evidence: everyones ? "~/Library/Logs and /Library/Logs" : "~/Library/Logs"),
+                evidence: everyones ? L("~/Library/Logs and /Library/Logs") : "~/Library/Logs"),
         ]
 
         let cacheRule = SystemJunkRules.appCaches
         func cache(_ title: String, _ path: String, _ mb: Int64, files: Int, changed: Date, oldest: Date) -> SystemJunkItem {
             row(.appCaches, cacheRule, title, path, megabytes: mb, files: files, changed: changed, oldest: oldest,
-                what: "Cache folder")
+                what: L("Cache folder"))
         }
         let caches = [
             cache("Lumen Music", "~/Library/Caches/com.lumen.music", 6_600, files: 4_812,
@@ -94,9 +94,9 @@ public extension SystemJunkReport {
                   changed: daysAgo(22), oldest: date(2025, 10, 12)),
             cache("Wayfarer Maps", "~/Library/Caches/com.wayfarer.maps", 96, files: 212,
                   changed: daysAgo(65), oldest: date(2025, 8, 3)),
-            row(.appCaches, cacheRule, "237 smaller caches", "~/Library/Caches", megabytes: 184, files: 3_402,
+            row(.appCaches, cacheRule, SystemJunkRules.smaller(.appCaches, count: 237), "~/Library/Caches", megabytes: 184, files: 3_402,
                 changed: daysAgo(0, hour: 8, minute: 55), oldest: date(2024, 10, 1),
-                what: "237 small cache folders and files", entries: 237, folded: true),
+                what: SystemJunkRules.smallThings(.appCaches, count: 237), entries: 237, folded: true),
         ]
 
         func updater(_ rule: Rule, _ title: String, _ path: String, _ mb: Int64, files: Int, changed: Date, oldest: Date, what: String) -> SystemJunkItem {
@@ -106,28 +106,28 @@ public extension SystemJunkReport {
         let updaters = [
             updater(SystemJunkRules.electronUpdater(folder: "~/Library/Caches/tidemark-video-updater", owners: []),
                     "Tidemark Video", "~/Library/Caches/tidemark-video-updater", 2_900, files: 2,
-                    changed: daysAgo(2), oldest: date(2026, 6, 4), what: "Downloaded update"),
+                    changed: daysAgo(2), oldest: date(2026, 6, 4), what: L("Downloaded update")),
             updater(SystemJunkRules.sparkle(folder: "~/Library/Caches/com.pixelbarn.photo/org.sparkle-project.Sparkle", owners: ["com.pixelbarn.photo"]),
                     "Pixelbarn", "~/Library/Caches/com.pixelbarn.photo/org.sparkle-project.Sparkle", 1_250, files: 3,
-                    changed: daysAgo(5), oldest: date(2026, 11, 2), what: "Sparkle update files"),
+                    changed: daysAgo(5), oldest: date(2026, 11, 2), what: L("Sparkle update files")),
             updater(SystemJunkRules.squirrel(folder: "~/Library/Caches/com.parley.chat.ShipIt", owners: ["com.parley.chat"]),
                     "Parley", "~/Library/Caches/com.parley.chat.ShipIt", 640, files: 5,
-                    changed: daysAgo(9), oldest: date(2026, 10, 14), what: "Staged update"),
+                    changed: daysAgo(9), oldest: date(2026, 10, 14), what: L("Staged update")),
             updater(SystemJunkRules.electronUpdater(folder: "~/Library/Caches/lumen-music-updater", owners: []),
                     "Lumen Music", "~/Library/Caches/lumen-music-updater", 290, files: 2,
-                    changed: daysAgo(13), oldest: date(2026, 12, 12), what: "Downloaded update"),
+                    changed: daysAgo(13), oldest: date(2026, 12, 12), what: L("Downloaded update")),
             updater(SystemJunkRules.sparkle(folder: "~/Library/Caches/com.roundtable.meet/org.sparkle-project.Sparkle", owners: ["com.roundtable.meet"]),
                     "Roundtable", "~/Library/Caches/com.roundtable.meet/org.sparkle-project.Sparkle", 98, files: 2,
-                    changed: daysAgo(20), oldest: date(2026, 9, 30), what: "Sparkle update files"),
-            row(.updaterLeftovers, SystemJunkRules.electronUpdater(folder: "~/Library/Caches", owners: []), "7 smaller items", "~/Library/Caches",
+                    changed: daysAgo(20), oldest: date(2026, 9, 30), what: L("Sparkle update files")),
+            row(.updaterLeftovers, SystemJunkRules.electronUpdater(folder: "~/Library/Caches", owners: []), SystemJunkRules.smaller(.updaterLeftovers, count: 7), "~/Library/Caches",
                 megabytes: 22, files: 19, changed: daysAgo(30), oldest: date(2025, 12, 1),
-                what: "7 small updater folders", entries: 7, folded: true),
+                what: SystemJunkRules.smallThings(.updaterLeftovers, count: 7), entries: 7, folded: true),
         ]
 
         func browser(_ id: String, _ path: String, _ mb: Int64, files: Int, changed: Date, oldest: Date) -> SystemJunkItem {
             let rule = SystemJunkRules.browsers.first { $0.id == id } ?? SystemJunkRules.browsers[0]
             return row(.browserCaches, rule, rule.title, path, megabytes: mb, files: files, changed: changed,
-                       oldest: oldest, what: "Browser cache")
+                       oldest: oldest, what: L("Browser cache"))
         }
         let browsers = [
             browser("junk.browser.chrome", "~/Library/Caches/Google/Chrome", 2_600, files: 6_208,
@@ -142,7 +142,7 @@ public extension SystemJunkReport {
         let thumbnailRule = SystemJunkRules.thumbnails(path: thumbnailPath)
         let thumbnails = [
             row(.thumbnailCaches, thumbnailRule, thumbnailRule.title, thumbnailPath, megabytes: 700, files: 4,
-                changed: daysAgo(0, hour: 9, minute: 5), oldest: date(2025, 1, 6), what: "Quick Look thumbnail cache",
+                changed: daysAgo(0, hour: 9, minute: 5), oldest: date(2025, 1, 6), what: L("Quick Look thumbnail cache"),
                 evidence: thumbnailRule.method.commandLine, method: thumbnailRule.method),
         ]
 

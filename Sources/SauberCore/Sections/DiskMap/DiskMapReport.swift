@@ -27,10 +27,10 @@ public struct DiskMapReport: SectionReport, Equatable {
         self.totals = SectionTotals(
             foundBytes: root.bytes, safeBytes: root.safeBytes, reviewBytes: root.reviewBytes,
             items: root.sortedChildren.count)
-        self.headline = "\(ByteFormat.string(root.bytes, units: units)) in your home folder"
+        self.headline = L("\(ByteFormat.string(root.bytes, units: units)) in your home folder")
         let unread = root.unreadableInside + (root.unreadable ? 1 : 0)
         self.attention = unread > 0
-            ? Attention(unread == 1 ? "1 folder not read" : "\(ByteFormat.count(unread)) folders not read", tone: .amber)
+            ? Attention(L("\(unread) folders not read"), tone: .amber)
             : nil
     }
 

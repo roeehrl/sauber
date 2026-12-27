@@ -16,8 +16,8 @@ public struct DiskMapScreen: View {
             SBMenuButton(
                 model.volumes.map { (id: $0.id, title: $0.name) },
                 selection: Binding(get: { model.volume.id }, set: { model.choose(volume: $0) }),
-                label: "Disk")
-            SBButton("Rescan", icon: .refresh) {
+                label: L("Disk"))
+            SBButton(L("Rescan"), icon: .refresh) {
                 Task { await model.rescan() }
             }
             .disabled(model.phase.isScanning)
@@ -53,15 +53,15 @@ private struct DiskMapPane: View {
                 if model.isListingDeeper || (model.phase.isScanning && model.current != nil) {
                     HStack(spacing: 6) {
                         Spinner(size: 14)
-                        Text(model.isListingDeeper ? "Listing what is inside" : "Measuring again")
+                        Text(model.isListingDeeper ? L("Listing what is inside") : L("Measuring again"))
                             .font(.sb(12)).foregroundStyle(t.ink3).lineLimit(1)
                     }
                     .fixedSize()
                 }
                 HStack(spacing: 16) {
-                    key(.keep, "Keep")
-                    key(.review, "Worth a look")
-                    key(.safe, "Safe to clear")
+                    key(.keep, L("Keep"))
+                    key(.review, L("Worth a look"))
+                    key(.safe, L("Safe to clear"))
                 }
                 .fixedSize()
             }
@@ -83,7 +83,7 @@ private struct DiskMapPane: View {
                     folder: folder, selection: model.selection, units: app.units, label: mapLabel(folder),
                     onClick: { model.click($0) }, onOpen: { model.zoom(into: $0) })
             } else {
-                message(folder.unreadable ? "Sauber could not open this folder." : "Nothing in this folder takes space.")
+                message(folder.unreadable ? L("Sauber could not open this folder.") : L("Nothing in this folder takes space."))
             }
         } else if case .failed(let why) = model.phase {
             message(why)
@@ -94,7 +94,7 @@ private struct DiskMapPane: View {
                     Text(what).font(.sbMono(12)).foregroundStyle(t.ink3).lineLimit(1).truncationMode(.middle)
                 }
                 if let p = model.progress, p.total > 0 {
-                    Text("\(p.finished) of \(Fmt.count(p.total, "folder")) measured")
+                    Text(L("\(ByteFormat.count(p.finished)) of \(p.total) folders measured"))
                         .font(.sb(12)).foregroundStyle(t.ink3).tabular()
                 }
             }
@@ -118,19 +118,19 @@ private struct DiskMapPane: View {
 
     /// The map in words, for a screen reader.
     private func mapLabel(_ folder: DiskMapNode) -> String {
-        let title = model.currentTitle == "Home" ? "the home folder" : model.currentTitle
-        var text = "Treemap of \(title)."
+        var sentences = [model.currentTitle == L("Home") ? L("Treemap of the home folder.") : L("Treemap of \(model.currentTitle).")]
         let items = model.items
         if let first = items.first {
-            text += " \(first.title) is the largest block at \(Fmt.size(first.bytes, app.units))"
-            if items.count > 1 { text += ", then \(items[1].title) at \(Fmt.size(items[1].bytes, app.units))" }
-            text += "."
+            let size = Fmt.size(first.bytes, app.units)
+            sentences.append(items.count > 1
+                ? L("\(first.title) is the largest block at \(size), then \(items[1].title) at \(Fmt.size(items[1].bytes, app.units)).")
+                : L("\(first.title) is the largest block at \(size)."))
         }
         if let selected = model.selected {
             let around = model.selection.count > 1 ? folder.node(at: model.selection.dropLast()) : nil
-            text += around.map { " \(selected.title) inside \($0.title) is selected." } ?? " \(selected.title) is selected."
+            sentences.append(around.map { L("\(selected.title) inside \($0.title) is selected.") } ?? L("\(selected.title) is selected."))
         }
-        return text
+        return sentences.joined(separator: Localization.gap)
     }
 }
 
@@ -165,7 +165,7 @@ private struct DiskMapCrumbs: View {
                         label(crumb).font(.sb(12.5)).foregroundStyle(t.ink2).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .help(crumb.isDisk ? "Map all of \(crumb.title)" : "Back to \(crumb.title)")
+                    .help(crumb.isDisk ? L("Map all of \(crumb.title)") : L("Back to \(crumb.title)"))
                 }
             }
         }
@@ -194,7 +194,7 @@ private struct DiskMapList: View {
         let items = model.items
         let largest = items.first?.bytes ?? 0
         VStack(spacing: 0) {
-            PanelHeader(model.currentTitle, note: "Largest first", trailing: items.isEmpty ? "" : Fmt.count(items.count, "item"))
+            PanelHeader(model.currentTitle, note: L("Largest first"), trailing: items.isEmpty ? "" : L("\(items.count) items"))
             ScrollView {
                 VStack(spacing: 2) {
                     ForEach(items) { node in
@@ -231,7 +231,7 @@ private struct DiskMapRow: View {
                     Text(node.title).font(.sb(13, .medium)).foregroundStyle(t.ink).lineLimit(1).truncationMode(.middle)
                     if node.unreadable || node.unreadableInside > 0 {
                         SBIcon(.lock, size: 12).foregroundStyle(t.ink3)
-                            .help(node.unreadable ? "Sauber could not open this folder." : "Part of this folder could not be read.")
+                            .help(node.unreadable ? L("Sauber could not open this folder.") : L("Part of this folder could not be read."))
                     }
                     Spacer(minLength: 0)
                     Text(size).font(.sb(12)).foregroundStyle(t.ink2).tabular().lineLimit(1).fixedSize()
@@ -275,10 +275,10 @@ private struct DiskMapFooter: View {
             }
             Spacer(minLength: 0)
             if model.focus != nil {
-                SBButton("Reveal", size: .large, icon: .reveal) { model.reveal() }
+                SBButton(L("Reveal"), size: .large, icon: .reveal) { model.reveal() }
                     .disabled(path.isEmpty)
                 if let section = model.focusSection {
-                    SBButton("Open in \(section.title)", kind: .primary, size: .large) { app.selection = section }
+                    SBButton(L("Open in \(section.title)"), kind: .primary, size: .large) { app.selection = section }
                 }
             }
         }

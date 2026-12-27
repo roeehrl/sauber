@@ -28,7 +28,7 @@ public struct DeveloperCleaner: Sendable {
     /// changed and the summary says what would be freed.
     public func clean(
         _ report: DeveloperReport, selection: [String: DeveloperSelection], dryRun: Bool = false,
-        logTitle: String = "Clean Developer",
+        logTitle: String = L("Clean Developer"),
         progress: (@Sendable (CleanProgress) -> Void)? = nil
     ) async -> CleanSummary {
         let parts = report.selectedParts(selection)
@@ -43,7 +43,10 @@ public struct DeveloperCleaner: Sendable {
         // What is running, and what simctl, Docker and Colima say now, is only asked when
         // something selected depends on it.
         let needsRunning = parts.contains { part in
-            ["packages.", "build.", "ai.", WorktreeScanner.rowPrefix].contains { part.id.hasPrefix($0) } || part.id == Self.derivedDataPartID
+            [
+                "packages.", "build.", "ai.", WorktreeScanner.rowPrefix, VirtualMachineScanner.partPrefix, "emulators.",
+                ContainerScanner.orphanDiskPrefix,
+            ].contains { part.id.hasPrefix($0) } || part.id == Self.derivedDataPartID
         }
         var running: [String]? = needsRunning && !dryRun ? await runningCommands() : []
         let env = context.env
@@ -54,7 +57,7 @@ public struct DeveloperCleaner: Sendable {
         for part in parts {
             if part.method.isCommand, let excluded = part.paths.first(where: exclusions.touches) {
                 // The engine cannot see what a tool's own command removes.
-                skip(part, "an exclusion in Settings protects \(env.display(excluded))")
+                skip(part, L("an exclusion in Settings protects \(env.display(excluded))"))
             } else if dryRun {
                 requests.append(part.request())
             } else if part.id == Self.gradlePartID {
@@ -69,15 +72,29 @@ public struct DeveloperCleaner: Sendable {
                 // Asked again now: a program may have started in it since the scan. Whether
                 // something in it is unsaved, git checks itself when it removes it.
                 if folders.map({ part.paths.contains(where: $0.names) }) ?? true {
-                    skip(part, "a program is running in it")
+                    skip(part, L("a program is running in it"))
                 } else if let operation = part.paths.lazy.compactMap(WorktreeScanner.operation(in:)).first {
                     // git removes a worktree in the middle of a rebase or a bisect without a word.
-                    skip(part, "\(operation.lowercased()) is in progress in it")
+                    // "A rebase" in the middle of a sentence: only its first letter changes.
+                    skip(part, L("\(operation.prefix(1).lowercased() + operation.dropFirst()) is in progress in it"))
                 } else {
                     requests.append(part.request())
                 }
             } else if part.id.hasPrefix("build.") {
                 if let why = Self.buildFolderInUse(part, folders) { skip(part, why) } else { requests.append(part.request()) }
+            } else if VirtualMachineScanner.kind(of: part) != nil {
+                // Asked again now: a machine may have been started since the scan.
+                let machines = VirtualMachineScanner(context: context, running: running)
+                if let why = machines.problem(with: part, listings: state.machines) { skip(part, why) } else { requests.append(part.request()) }
+            } else if part.id.hasPrefix(EmulatorScanner.snapshotPrefix) || part.id.hasPrefix(EmulatorScanner.devicePrefix) {
+                if let why = EmulatorScanner(context: context, running: running).problem(with: part) {
+                    skip(part, why)
+                } else {
+                    requests.append(part.request())
+                }
+            } else if part.id.hasPrefix(ContainerScanner.orphanDiskPrefix) {
+                let why = ContainerScanner(context: context).orphanDiskProblem(part, profiles: state.profiles, running: running)
+                if let why { skip(part, why) } else { requests.append(part.request()) }
             } else if let why = state.problem(with: part) {
                 skip(part, why)
             } else if part.id.hasPrefix("ai.sessions:") || part.id.hasPrefix("ai.models:") {
@@ -97,6 +114,7 @@ public struct DeveloperCleaner: Sendable {
             settleDryRun(&summary, parts: parts)
         } else {
             await settleDocker(&summary, parts: parts)
+            settleRuntimes(&summary, parts: parts)
         }
         summary.outcomes += skipped
         summary.freedBytes = summary.outcomes.reduce(0) { $0 + $1.freedBytes }
@@ -109,40 +127,40 @@ public struct DeveloperCleaner: Sendable {
     /// Why a package cache or DerivedData must be left alone, or nil when nothing runs from
     /// it. Xcode itself is checked by the engine; a build started in Terminal is not an app.
     static func inUse(_ part: DeveloperPart, running: [String]?) -> String? {
-        guard let running else { return "Sauber could not check which programs are running" }
+        guard let running else { return L("Sauber could not check which programs are running") }
         if part.id == derivedDataPartID, RunningCommands.hasProgram("xcodebuild", in: running) {
-            return "xcodebuild is running"
+            return L("xcodebuild is running")
         }
         if part.id == gradlePartID {
-            if RunningCommands.hasGradleBuild(running) { return "a Gradle build is running" }
+            if RunningCommands.hasGradleBuild(running) { return L("a Gradle build is running") }
             // An idle daemon is stopped right before the clean.
             if RunningCommands.hasGradleDaemon(running) { return nil }
         }
         // `uv run` holds a lock on the cache for as long as the program it started runs, and
         // `uv cache clean` waits for that lock.
         if part.id == uvPartID, let uv = ["uv", "uvx"].first(where: { RunningCommands.hasProgram($0, in: running) }) {
-            return "\(uv) is running"
+            return L("\(uv) is running")
         }
         // pnpm keeps what is in use itself.
         guard part.id != "packages.pnpm" else { return nil }
         let text = CommandText(running)
         // For a command the first path is the cache. What Sauber removes itself is all of them.
         let paths = part.method.isCommand ? Array(part.paths.prefix(1)) : part.paths
-        return paths.contains(where: text.names) ? "a running program uses it" : nil
+        return paths.contains(where: text.names) ? L("a running program uses it") : nil
     }
 
     /// Why a build folder must stay: something runs from it, a background job starts from it,
     /// a repository was checked out in it, or, if it was offered as stale, its project was
     /// worked on since the scan.
     static func buildFolderInUse(_ part: DeveloperPart, _ commands: CommandText?) -> String? {
-        guard let commands else { return "Sauber could not check which programs are running" }
+        guard let commands else { return L("Sauber could not check which programs are running") }
         for path in part.paths {
-            if commands.names(path) { return "a program runs from it" }
-            if BuildFolderFinder.holdsRepository(path) { return "it has a source code repository in it" }
+            if commands.names(path) { return L("a program runs from it") }
+            if BuildFolderFinder.holdsRepository(path) { return L("it has a source code repository in it") }
             guard part.stale else { continue }
-            if commands.names(path.deletingLastPathComponent()) { return "its project is in use" }
+            if commands.names(path.deletingLastPathComponent()) { return L("its project is in use") }
             if let modified = part.modified, BuildFolderFinder.changed(path, since: modified) {
-                return "its project changed since the scan"
+                return L("its project changed since the scan")
             }
         }
         return nil
@@ -151,11 +169,11 @@ public struct DeveloperCleaner: Sendable {
     /// Conversations are not moved away from under the agent that is writing them, nor models
     /// from under the program that runs them.
     private func ownerInUse(_ part: DeveloperPart, running: [String]?) -> String? {
-        guard let running else { return "Sauber could not check which programs are running" }
+        guard let running else { return L("Sauber could not check which programs are running") }
         let path = String(part.id.drop { $0 != ":" }.dropFirst())
         let programs = AIToolScanner.sessionFolders.first { $0.path == path }?.programs
             ?? AIToolScanner.modelFolders.first { $0.path == path }?.programs ?? []
-        return programs.first { RunningCommands.hasProgram($0, in: running) }.map { "\($0) is running" }
+        return programs.first { RunningCommands.hasProgram($0, in: running) }.map { L("\($0) is running") }
     }
 
     /// What the tools say right before a clean about the things they own.
@@ -163,24 +181,42 @@ public struct DeveloperCleaner: Sendable {
         /// Nil when simctl was not asked or did not answer.
         var devices: [SimulatorDevice]?
         var profiles: [ColimaProfile]?
+        var runtimes: [SimulatorRuntime]?
+        /// What Lume, Lima and Tart say they have, for the ones that were asked.
+        var machines = MachineListings()
         /// Why Docker must not be told to remove anything, by context ("" is the current one).
         var dockerProblems: [String: String] = [:]
 
         func problem(with part: DeveloperPart) -> String? {
             if part.id.hasPrefix("xcode.simulators.") {
-                guard let devices else { return "the simulators could not be listed again" }
+                guard let devices else { return L("the simulators could not be listed again") }
                 let udid = part.id.dropFirst("xcode.simulators.".count)
-                guard let device = devices.first(where: { $0.udid == udid }) else { return "it is no longer there" }
-                if device.state != "Shutdown" { return "it is running" }
+                guard let device = devices.first(where: { $0.udid == udid }) else { return L("it is no longer there") }
+                if device.state != "Shutdown" { return L("it is running") }
                 if part.stale, let used = device.lastUsed, let known = part.modified,
                    used > known.addingTimeInterval(1) {
-                    return "it was used since the scan"
+                    return L("it was used since the scan")
+                }
+            } else if part.id.hasPrefix(XcodeScanner.runtimePrefix) {
+                guard let runtimes else { return L("the simulator runtimes could not be listed again") }
+                let key = part.id.dropFirst(XcodeScanner.runtimePrefix.count)
+                guard let runtime = runtimes.first(where: { $0.key == key }) else { return L("it is no longer there") }
+                guard runtime.state == "Ready", runtime.deletable else { return L("it cannot be deleted right now") }
+                guard let devices else { return L("the simulators could not be listed again") }
+                let made = devices.filter { $0.runtimeID == runtime.identifier }
+                if made.contains(where: { $0.state != "Shutdown" }) { return L("a simulator that uses it is running") }
+                // It was offered as unused. Chosen by hand, it may go with simulators made for it.
+                if part.stale {
+                    if !made.isEmpty { return L("a simulator was made for it since the scan") }
+                    if let used = runtime.lastUsed, let known = part.modified, used > known.addingTimeInterval(1) {
+                        return L("it was used since the scan")
+                    }
                 }
             } else if part.id.hasPrefix("containers.colima.") {
-                guard let profiles else { return "the Colima profiles could not be listed again" }
+                guard let profiles else { return L("the Colima profiles could not be listed again") }
                 let name = part.id.dropFirst("containers.colima.".count)
-                guard let profile = profiles.first(where: { $0.name == name }) else { return "it is no longer there" }
-                if !profile.isStopped { return "it is running" }
+                guard let profile = profiles.first(where: { $0.name == name }) else { return L("it is no longer there") }
+                if !profile.isStopped { return L("it is running") }
             } else if DeveloperCleaner.isDocker(part) {
                 return dockerProblems[ContainerScanner.place(of: part) ?? ""]
             }
@@ -190,11 +226,17 @@ public struct DeveloperCleaner: Sendable {
 
     private func currentState(for parts: [DeveloperPart]) async -> CurrentState {
         var state = CurrentState()
-        if parts.contains(where: { $0.id.hasPrefix("xcode.simulators.") }) {
+        let hasRuntimes = parts.contains { $0.id.hasPrefix(XcodeScanner.runtimePrefix) }
+        if hasRuntimes || parts.contains(where: { $0.id.hasPrefix("xcode.simulators.") }) {
             state.devices = await XcodeScanner(context: context).listDevices()
         }
-        if parts.contains(where: { $0.id.hasPrefix("containers.colima.") }) {
+        if hasRuntimes { state.runtimes = await XcodeScanner(context: context).listRuntimes() }
+        if parts.contains(where: { $0.id.hasPrefix("containers.colima.") || $0.id.hasPrefix(ContainerScanner.orphanDiskPrefix) }) {
             state.profiles = await ContainerScanner(context: context).colimaProfiles()
+        }
+        let kinds = Set(parts.compactMap(VirtualMachineScanner.kind(of:)).filter { $0.tool != nil })
+        if !kinds.isEmpty {
+            state.machines = await VirtualMachineScanner(context: context).listings(only: kinds)
         }
         for place in Set(parts.filter(Self.isDocker).map { ContainerScanner.place(of: $0) ?? "" }) {
             state.dockerProblems[place] = await ContainerScanner(context: context).dockerProblem(context: place.isEmpty ? nil : place)
@@ -208,7 +250,7 @@ public struct DeveloperCleaner: Sendable {
     /// alone, or nil when it may be emptied. A build in progress is never interrupted: only
     /// daemons that sit idle between builds are told to stop.
     private func stopGradleDaemons(_ running: inout [String]?, _ part: DeveloperPart) async -> String? {
-        guard let commands = running else { return "Sauber could not check for a running Gradle daemon" }
+        guard let commands = running else { return L("Sauber could not check for a running Gradle daemon") }
         if let why = Self.inUse(part, running: commands) { return why }
         guard RunningCommands.hasGradleDaemon(commands) else { return nil }
 
@@ -217,9 +259,9 @@ public struct DeveloperCleaner: Sendable {
         var asked = false
         if context.env.tool("gradle") != nil {
             let stop = CleanRequest(
-                id: "packages.gradle.stop", section: .developer, title: "Stop Gradle daemons", paths: [],
+                id: "packages.gradle.stop", section: .developer, title: L("Stop Gradle daemons"), paths: [],
                 method: .command(tool: "gradle", arguments: ["--stop"]))
-            _ = await context.engine.run([stop], logTitle: "Stop Gradle daemons")
+            _ = await context.engine.run([stop], logTitle: L("Stop Gradle daemons"))
             asked = true
         }
         for daemon in RunningCommands.gradleDaemons(commands) {
@@ -230,15 +272,15 @@ public struct DeveloperCleaner: Sendable {
                 gradle, ["--stop"], environment: environment, currentDirectory: URL(fileURLWithPath: "/"), timeout: 30)
             asked = true
         }
-        guard asked else { return "A Gradle daemon is running and gradle is not installed to stop it" }
+        guard asked else { return L("A Gradle daemon is running and gradle is not installed to stop it") }
 
         // A daemon takes a moment to exit, and Kotlin's own daemon, which runs from jars in
         // the cache, a little longer. What is still there after that keeps the cache.
         let deadline = ContinuousClock.now + daemonWait
         while true {
             running = await runningCommands()
-            guard let now = running else { return "Sauber could not check for a running Gradle daemon" }
-            let why = RunningCommands.hasGradleDaemon(now) ? "A Gradle daemon is still running" : Self.inUse(part, running: now)
+            guard let now = running else { return L("Sauber could not check for a running Gradle daemon") }
+            let why = RunningCommands.hasGradleDaemon(now) ? L("A Gradle daemon is still running") : Self.inUse(part, running: now)
             guard let why else { return nil }
             if ContinuousClock.now >= deadline { return why }
             try? await Task.sleep(for: .milliseconds(250))
@@ -265,24 +307,24 @@ public struct DeveloperCleaner: Sendable {
     /// The request for a part of "Agent caches and logs", checked once more against what is
     /// running now: time has passed since the scan.
     private func agentRequest(_ part: DeveloperPart, running: [String]?) -> Result<CleanRequest, Reason> {
-        guard let running else { return .failure(Reason(text: "Sauber could not check which agents are running")) }
+        guard let running else { return .failure(Reason(text: L("Sauber could not check which agents are running"))) }
         let env = context.env
         let path = String(part.id.dropFirst("ai.caches:".count))
         var request = part.request()
 
         if part.paths.contains(where: FolderContents.holdsBrowserProfile) {
-            return .failure(Reason(text: "it has a browser profile with sign-ins in it"))
+            return .failure(Reason(text: L("it has a browser profile with sign-ins in it")))
         }
         if let folder = AIToolScanner.cacheFolders.first(where: { $0.path == path }), let program = folder.program {
             if RunningCommands.hasProgram(program, in: running) || RunningCommands.uses(env.expand(folder.path), in: running) {
-                return .failure(Reason(text: "\(program) is running"))
+                return .failure(Reason(text: L("\(program) is running")))
             }
         }
         if let folder = AIToolScanner.versionFolders.first(where: { $0.path == path }) {
             // An update since the scan may have moved the command to another version, too.
             let old = Set(AIToolScanner(context: context, running: running).oldVersions(folder).map(\.path))
             request.paths = request.paths.filter { old.contains($0.path) }
-            if request.paths.isEmpty { return .failure(Reason(text: "Every old version is in use")) }
+            if request.paths.isEmpty { return .failure(Reason(text: L("Every old version is in use"))) }
         }
         return .success(request)
     }
@@ -298,6 +340,17 @@ public struct DeveloperCleaner: Sendable {
             guard let part = commands[summary.outcomes[i].id] else { continue }
             summary.outcomes[i].freedBytes = part.bytes
             summary.outcomes[i].removedItems = part.items
+        }
+    }
+
+    /// A simulator runtime is kept by the system, in no folder the engine could measure.
+    /// When simctl reported no error, what it said the runtime takes is what was freed.
+    private func settleRuntimes(_ summary: inout CleanSummary, parts: [DeveloperPart]) {
+        let runtimes = Dictionary(uniqueKeysWithValues: parts.filter { $0.id.hasPrefix(XcodeScanner.runtimePrefix) }.map { ($0.id, $0) })
+        for i in summary.outcomes.indices where summary.outcomes[i].skipped == nil && summary.outcomes[i].failures.isEmpty {
+            guard let part = runtimes[summary.outcomes[i].id] else { continue }
+            summary.outcomes[i].freedBytes = part.bytes
+            summary.outcomes[i].removedItems = 1
         }
     }
 

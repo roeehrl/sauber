@@ -143,10 +143,10 @@ public enum UpdateCLI {
     /// A check as the app's Settings names it.
     public static func name(_ step: UpdateCheckStep) -> String {
         switch step {
-        case .releaseSignature: "Release signature"
-        case .checksum: "Checksum"
-        case .developer: "Apple developer"
-        case .notarization: "Notarization"
+        case .releaseSignature: L("Release signature")
+        case .checksum: L("Checksum")
+        case .developer: L("Apple developer")
+        case .notarization: L("Notarization")
         }
     }
 }

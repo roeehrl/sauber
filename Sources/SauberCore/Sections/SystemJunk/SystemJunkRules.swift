@@ -19,18 +19,18 @@ public enum SystemJunkRules {
 
     public static let logs = Rule(
         id: "junk.logs", section: .systemJunk, group: SystemJunkKindID.logs.rawValue,
-        title: "Logs", targets: [.children("~/Library/Logs")], method: .deleteContents,
-        why: "Logs record what an app did. The app starts new ones the next time it runs, so the only thing you lose is history you were not reading.",
-        whatHappens: "Deleted right away. Logs never go to the Trash.",
+        title: L("Logs"), targets: [.children("~/Library/Logs")], method: .deleteContents,
+        why: L("Logs record what an app did. The app starts new ones the next time it runs, so the only thing you lose is history you were not reading."),
+        whatHappens: L("Deleted right away. Logs never go to the Trash."),
         foldBelowBytes: foldBelowBytes)
 
     // MARK: - App caches
 
     public static let appCaches = Rule(
         id: "junk.caches", section: .systemJunk, group: SystemJunkKindID.appCaches.rawValue,
-        title: "App caches", targets: [.children("~/Library/Caches")], method: .deleteContents,
-        why: "A cache holds copies an app made to work faster: downloaded pictures, compiled pages, lookups. The app fills it again as you use it.",
-        whatHappens: "Deleted right away. The app may take a moment longer the first time it opens.",
+        title: L("App caches"), targets: [.children("~/Library/Caches")], method: .deleteContents,
+        why: L("A cache holds copies an app made to work faster: downloaded pictures, compiled pages, lookups. The app fills it again as you use it."),
+        whatHappens: L("Deleted right away. The app may take a moment longer the first time it opens."),
         foldBelowBytes: foldBelowBytes)
 
     /// Caches below `~/Library/Caches` that the Developer section lists with its own rules, or
@@ -88,10 +88,10 @@ public enum SystemJunkRules {
 
     // MARK: - Browser caches
 
-    private static let browserWhy =
-        "Copies of pages, pictures and scripts the browser kept to load sites faster. History, cookies, passwords and open tabs are stored elsewhere and are not touched."
+    private static let browserWhy = L(
+        "Copies of pages, pictures and scripts the browser kept to load sites faster. History, cookies, passwords and open tabs are stored elsewhere and are not touched.")
     private static let browserWhat =
-        "Deleted right away. Sites load from the network once, then are cached again."
+        L("Deleted right away. Sites load from the network once, then are cached again.")
 
     private static func browser(_ key: String, _ title: String, bundleIDs: [String], _ folders: [String]) -> Rule {
         Rule(
@@ -135,32 +135,32 @@ public enum SystemJunkRules {
 
     // MARK: - Updater leftovers
 
-    private static let updaterWhy =
-        "Files an updater downloaded to install a new version. Once the update is in, nothing uses them; if one is still needed, the updater downloads it again."
+    private static let updaterWhy = L(
+        "Files an updater downloaded to install a new version. Once the update is in, nothing uses them; if one is still needed, the updater downloads it again.")
     private static let updaterWhat =
-        "Deleted right away. Your apps stay on the version they are on."
+        L("Deleted right away. Your apps stay on the version they are on.")
 
     public static let homebrewDownloads = Rule(
         id: "junk.updater.homebrew", section: .systemJunk, group: SystemJunkKindID.updaterLeftovers.rawValue,
-        title: "Homebrew downloads", targets: [.path("~/Library/Caches/Homebrew/downloads")], method: .deleteContents,
-        why: "Archives Homebrew downloaded to install or upgrade packages. Installed packages do not need them; Homebrew downloads an archive again when it does.",
-        whatHappens: "Deleted right away. Installed packages are not touched.")
+        title: L("Homebrew downloads"), targets: [.path("~/Library/Caches/Homebrew/downloads")], method: .deleteContents,
+        why: L("Archives Homebrew downloaded to install or upgrade packages. Installed packages do not need them; Homebrew downloads an archive again when it does."),
+        whatHappens: L("Deleted right away. Installed packages are not touched."))
 
     /// Updaters that always use the same folder.
     public static let fixedUpdaters: [Rule] = [
         homebrewDownloads,
         Rule(
             id: "junk.updater.firefox", section: .systemJunk, group: SystemJunkKindID.updaterLeftovers.rawValue,
-            title: "Firefox updates", targets: [.path("~/Library/Caches/Mozilla/updates")], method: .deleteContents,
+            title: L("Firefox updates"), targets: [.path("~/Library/Caches/Mozilla/updates")], method: .deleteContents,
             why: updaterWhy, whatHappens: updaterWhat, requiresClosedApps: firefoxes),
         Rule(
             id: "junk.updater.microsoft", section: .systemJunk, group: SystemJunkKindID.updaterLeftovers.rawValue,
-            title: "Microsoft AutoUpdate downloads", targets: [.path("~/Library/Caches/com.microsoft.autoupdate2")],
+            title: L("Microsoft AutoUpdate downloads"), targets: [.path("~/Library/Caches/com.microsoft.autoupdate2")],
             method: .deleteContents, why: updaterWhy, whatHappens: updaterWhat,
             requiresClosedApps: ["com.microsoft.autoupdate2"]),
         Rule(
             id: "junk.updater.zoom", section: .systemJunk, group: SystemJunkKindID.updaterLeftovers.rawValue,
-            title: "Zoom installer", targets: [.path("~/Library/Application Support/zoom.us/AutoUpdater")],
+            title: L("Zoom installer"), targets: [.path("~/Library/Application Support/zoom.us/AutoUpdater")],
             method: .deleteContents, why: updaterWhy, whatHappens: updaterWhat, requiresClosedApps: ["us.zoom.xos"]),
     ]
 
@@ -174,7 +174,7 @@ public enum SystemJunkRules {
     private static func found(_ key: String, folder: String, owners: [String]) -> Rule {
         Rule(
             id: "junk.updater.\(key):\(folder)", section: .systemJunk,
-            group: SystemJunkKindID.updaterLeftovers.rawValue, title: "Update files",
+            group: SystemJunkKindID.updaterLeftovers.rawValue, title: L("Update files"),
             targets: [.path(folder)], method: .deleteContents, why: updaterWhy, whatHappens: updaterWhat,
             requiresClosedApps: owners)
     }
@@ -210,25 +210,25 @@ public enum SystemJunkRules {
     public static func thumbnails(path: String) -> Rule {
         Rule(
             id: "junk.thumbnails.quicklook", section: .systemJunk,
-            group: SystemJunkKindID.thumbnailCaches.rawValue, title: "Quick Look thumbnails",
+            group: SystemJunkKindID.thumbnailCaches.rawValue, title: L("Quick Look thumbnails"),
             targets: [.path(path)], method: .command(tool: "qlmanage", arguments: ["-r", "cache"]),
-            why: "Small previews Finder and Quick Look drew for your files. macOS draws them again when a folder is opened.",
-            whatHappens: "Sauber runs the system's own reset, qlmanage -r cache. Icons in big folders appear a moment later the first time.")
+            why: L("Small previews Finder and Quick Look drew for your files. macOS draws them again when a folder is opened."),
+            whatHappens: L("Sauber runs the system's own reset, qlmanage -r cache. Icons in big folders appear a moment later the first time."))
     }
 
     // MARK: - System folders (root helper)
 
     public static let systemWhy =
-        "Caches and logs that system services wrote outside your home folder. macOS and the services write new ones as they run."
+        L("Caches and logs that system services wrote outside your home folder. macOS and the services write new ones as they run.")
     public static let systemWhat =
-        "Cleared by Sauber's helper tool, which keeps its own short list of folders. Deleted right away."
-    public static let systemEvidence = "/Library/Logs, /private/var/log and /Library/Caches"
+        L("Cleared by Sauber's helper tool, which keeps its own short list of folders. Deleted right away.")
+    public static let systemEvidence = L("/Library/Logs, /private/var/log and /Library/Caches")
 
     // MARK: - Words
 
     /// What the rows say happens when Settings sends caches to the Trash instead.
     public static let trashWhatHappens =
-        "Moved to the Trash, as chosen in Settings. The space is free once you empty the Trash."
+        L("Moved to the Trash, as chosen in Settings. The space is free once you empty the Trash.")
 
     /// Every rule that does not depend on what is installed.
     public static var fixed: [Rule] { [logs, appCaches] + browsers + fixedUpdaters }
@@ -236,12 +236,32 @@ public enum SystemJunkRules {
     /// What this section sees and leaves alone. The Trash is listed with its size by the
     /// screen; it is never selected and never emptied here.
     public static let leftAlone: [SystemJunkNote] = [
-        SystemJunkNote(id: "languages", title: "Language files", detail: "Small gain, and updates put them back."),
-        SystemJunkNote(id: "versions", title: "Document versions", detail: "Deleting them erases file history."),
-        SystemJunkNote(id: trashNoteID, title: "Trash", detail: "Holds your files. Yours to empty."),
+        SystemJunkNote(id: "languages", title: L("Language files"), detail: L("Small gain, and updates put them back.")),
+        SystemJunkNote(id: "versions", title: L("Document versions"), detail: L("Deleting them erases file history.")),
+        SystemJunkNote(id: trashNoteID, title: L("Trash"), detail: L("Holds your files. Yours to empty.")),
     ]
 
     public static let trashNoteID = "trash"
+
+    /// The title of the row many small things of a kind are folded into: "1,894 smaller logs".
+    /// `held`: the ones an open app holds back. Browsers and thumbnails are never folded.
+    static func smaller(_ kind: SystemJunkKindID, count: Int, held: Bool = false) -> String {
+        switch kind {
+        case .logs: held ? L("\(count) smaller logs in use") : L("\(count) smaller logs")
+        case .appCaches, .thumbnailCaches, .browserCaches:
+            held ? L("\(count) smaller caches in use") : L("\(count) smaller caches")
+        case .updaterLeftovers: held ? L("\(count) smaller items in use") : L("\(count) smaller items")
+        }
+    }
+
+    /// What that row stands for, for the inspector: "1,894 small log files and folders".
+    static func smallThings(_ kind: SystemJunkKindID, count: Int) -> String {
+        switch kind {
+        case .logs: L("\(count) small log files and folders")
+        case .appCaches, .thumbnailCaches, .browserCaches: L("\(count) small cache folders and files")
+        case .updaterLeftovers: L("\(count) small updater folders")
+        }
+    }
 }
 
 /// Sizes as this section's kind list shows them: in gigabytes with one decimal, so the
@@ -250,6 +270,6 @@ public enum SystemJunkRules {
 public enum SystemJunkFormat {
     public static func size(_ bytes: Int64, units: ByteUnits = .decimal) -> String {
         let gb = ByteFormat.gigabytes(bytes, units: units)
-        return gb == "0.0" ? ByteFormat.string(bytes, units: units) : gb + " GB"
+        return gb == ByteFormat.number(0, decimals: 1) ? ByteFormat.string(bytes, units: units) : gb + " GB"
     }
 }

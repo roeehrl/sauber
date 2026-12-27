@@ -53,8 +53,8 @@ public struct LargeFilesScanner: Sendable {
         // Files with several names (hard links) are listed under the first one met.
         var linked = Set<UInt64>()
 
-        progress("Looking for large files")
-        let unreadable = FileWalker(context: context).walk(enteringFolder: { progress("Looking in \($0)") }) { entry in
+        progress(L("Looking for large files"))
+        let unreadable = FileWalker(context: context).walk(enteringFolder: { progress(L("Looking in \($0)")) }) { entry in
             // The cheap checks first: most files are small, and most big ones are in use.
             guard entry.bytes >= minimumBytes, entry.modified <= cutoff else { return }
             let url = entry.url

@@ -121,11 +121,17 @@ public final class DeveloperModel: CleaningSectionModel {
 
     public var selectedBytes: Int64 { report?.selectedBytes(selection) ?? 0 }
     public var selectedItems: Int { report?.selectedItems(selection) ?? 0 }
+    /// The part of what is selected that is on another disk than the startup disk: a
+    /// virtual machine on an external drive. Clearing it wins no space on the Mac.
+    public var selectedBytesOnOtherDisks: Int64 {
+        guard let report else { return 0 }
+        return report.selectedBytes(selection) - report.selectedStartupBytes(selection)
+    }
 
     public var selectionState: CheckState {
         let selected = selectedBytes
         if selected == 0 { return .off }
-        return selected < totals.foundBytes ? .mixed : .on
+        return selected - selectedBytesOnOtherDisks < totals.foundBytes ? .mixed : .on
     }
 
     /// On: back to what Sauber selects for you. Off: nothing selected.

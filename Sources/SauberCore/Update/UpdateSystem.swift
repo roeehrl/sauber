@@ -77,12 +77,13 @@ public enum DiskImage {
 
     /// Mounts `image` at `mountPoint`, read-only and hidden. macOS 27 has
     /// `diskutil image attach` for this and deprecates `hdiutil attach`, which stays as the
-    /// fallback.
+    /// fallback, and is what mounts the image on a macOS whose diskutil has no `image`.
     public static func attach(_ image: URL, at mountPoint: URL) async throws {
         let first = try? await ProcessRunner.run(
             diskutil, ["image", "attach", "--readOnly", "--nobrowse", "--mountPoint", mountPoint.path, image.path],
             timeout: 120)
-        if first?.ok == true { return }
+        // An older diskutil does not know `image`; only a mounted image counts as done.
+        if first?.ok == true, isMountPoint(mountPoint) { return }
         try Task.checkCancellation()
         let second: ProcessOutput
         do {
@@ -95,7 +96,7 @@ public enum DiskImage {
         guard second.ok else {
             // The reason is the last line; before it hdiutil says that it is deprecated.
             let reason = second.errorText.split(whereSeparator: \.isNewline).last.map(String.init)
-            throw UpdateError.imageFailed(reason ?? "hdiutil ended with status \(second.status)")
+            throw UpdateError.imageFailed(reason ?? L("hdiutil ended with status \(String(second.status))"))
         }
     }
 

@@ -14,6 +14,8 @@ struct SimulatorDevice: Sendable, Equatable {
     var isAvailable: Bool
     var lastUsed: Date?
     var dataPath: String?
+    /// "com.apple.CoreSimulator.SimRuntime.iOS-27-2", as simctl names the runtime.
+    var runtimeID = ""
 
     /// Reads simctl's answer. Nil when it is not the JSON Sauber knows.
     static func parse(_ data: Data) -> [SimulatorDevice]? {
@@ -37,8 +39,9 @@ struct SimulatorDevice: Sendable, Equatable {
             for d in listing.devices[runtime] ?? [] {
                 let used = d.lastUsedAt.flatMap { plain.date(from: $0) ?? fractional.date(from: $0) }
                 out.append(SimulatorDevice(
-                    udid: d.udid, name: d.name ?? "Simulator", runtime: runtimeName(runtime),
-                    state: d.state ?? "", isAvailable: d.isAvailable ?? true, lastUsed: used, dataPath: d.dataPath))
+                    udid: d.udid, name: d.name ?? L("Simulator"), runtime: runtimeName(runtime),
+                    state: d.state ?? "", isAvailable: d.isAvailable ?? true, lastUsed: used, dataPath: d.dataPath,
+                    runtimeID: runtime))
             }
         }
         return out
@@ -108,8 +111,9 @@ struct XcodeScanner: Sendable {
         async let derived = derivedData(progress: progress)
         async let sims = simulators(progress: progress)
         async let support = deviceSupport(progress: progress)
-        let (a, b, c) = await (derived, sims, support)
-        return ([a, b.row, c].compactMap { $0 }, b.note.map { [$0] } ?? [])
+        async let systems = runtimes(progress: progress)
+        let (a, b, c, d) = await (derived, sims, support, systems)
+        return ([a, b.row, d, simulatorCaches(), c].compactMap { $0 }, b.note.map { [$0] } ?? [])
     }
 
     private var exclusions: DeveloperExclusions {
@@ -167,18 +171,17 @@ struct XcodeScanner: Sendable {
             FSScan.isFolder($0) && Self.isProjectFolder($0.lastPathComponent)
         }.count
         let detail: String = switch projects {
-        case 0: "Module and index caches Xcode shares between projects"
-        case 1: "Build products and indexes for 1 project"
-        default: "Build products and indexes for \(ByteFormat.count(projects)) projects"
+        case 0: L("Module and index caches Xcode shares between projects")
+        default: L("Build products and indexes for \(projects) projects")
         }
         return DeveloperRow(
             id: "xcode.derivedData", title: "DerivedData", detail: detail, evidence: env.display(folder),
             layout: .twoLine, parts: [part],
             blocked: DeveloperApps.blocked(closed, env),
-            why: "Xcode's build products and indexes. It rebuilds them the next time a project is opened.",
+            why: L("Xcode's build products and indexes. It rebuilds them the next time a project is opened."),
             whatHappens: isUsual
-                ? "The folder is emptied. Xcode has to be closed."
-                : "The folders Xcode made in it are removed, nothing else. Xcode has to be closed.")
+                ? L("The folder is emptied. Xcode has to be closed.")
+                : L("The folders Xcode made in it are removed, nothing else. Xcode has to be closed."))
     }
 
     /// "Kav-ecnkgsqhmomozkhdahfbewbcvpcy": a project's name, a dash and 28 letters.
@@ -222,7 +225,7 @@ struct XcodeScanner: Sendable {
         }
         progress(env.display(devicesFolder))
         guard let devices = await listDevices() else {
-            return (nil, "The simulators could not be listed, so none are offered.")
+            return (nil, L("The simulators could not be listed, so none are offered."))
         }
 
         let now = env.now()
@@ -241,7 +244,7 @@ struct XcodeScanner: Sendable {
             let stale = device.isStale(created: created, now: now, days: days)
             let measure = FSScan.measure(folder)
             parts.append(DeveloperPart(
-                id: "xcode.simulators." + device.udid, title: "Simulator \(device.name) (\(device.runtime))",
+                id: "xcode.simulators." + device.udid, title: L("Simulator \(device.name) (\(device.runtime))"),
                 paths: [folder], method: .command(tool: "xcrun", arguments: ["simctl", "delete", device.udid]),
                 bytes: measure.bytes, items: max(measure.files, 1), stale: stale,
                 modified: device.lastUsed ?? created))
@@ -250,12 +253,13 @@ struct XcodeScanner: Sendable {
         parts.sort { $0.bytes > $1.bytes }
 
         let stale = parts.filter(\.stale).count
-        let detail = "\(stale) of \(parts.count) devices not booted in \(days) days"
+        // Three numbers: the middle one decides how "devices" reads, the others are put in as text.
+        let detail = L("\(String(stale)) of \(parts.count) devices not booted in \(String(days)) days")
         let row = DeveloperRow(
-            id: "xcode.simulators", title: "Simulators", detail: detail, evidence: "xcrun simctl delete <device>",
+            id: "xcode.simulators", title: L("Simulators"), detail: detail, evidence: "xcrun simctl delete <device>",
             layout: .twoLine, parts: parts, showsTotal: true,
-            why: "Simulator devices that nobody booted for \(days) days. Xcode creates a new one in seconds.",
-            whatHappens: "Each device is removed with `xcrun simctl delete`, never by deleting its folder. Devices that are running are left out.")
+            why: L("Simulator devices that nobody booted for \(days) days. Xcode creates a new one in seconds."),
+            whatHappens: L("Each device is removed with `xcrun simctl delete`, never by deleting its folder. Devices that are running are left out."))
         return (row, nil)
     }
 
@@ -301,7 +305,7 @@ struct XcodeScanner: Sendable {
             if stale { going.append((f.platform, f.versionText, v)) }
             parts.append(DeveloperPart(
                 id: "xcode.deviceSupport." + f.platform + "." + f.url.lastPathComponent,
-                title: "\(f.platform) \(f.versionText) device support", paths: [f.url], method: method,
+                title: L("\(f.platform) \(f.versionText) device support"), paths: [f.url], method: method,
                 bytes: m.bytes, items: max(m.files, 1), stale: stale, modified: m.newest))
         }
         guard !parts.isEmpty else { return nil }
@@ -311,31 +315,37 @@ struct XcodeScanner: Sendable {
         let detail = Self.deviceSupportDetail(going: going, staying: staying)
         let evidence = Set(folders.map { env.display($0.url.deletingLastPathComponent()) }).sorted().joined(separator: " ")
         return DeveloperRow(
-            id: "xcode.deviceSupport", title: "Device support", detail: detail, evidence: evidence, layout: .twoLine,
+            id: "xcode.deviceSupport", title: L("Device support"), detail: detail, evidence: evidence, layout: .twoLine,
             parts: parts, showsTotal: true,
-            why: "Debug symbols copied from a device. Xcode copies them again when that system version is connected.",
-            whatHappens: "Symbols for older system versions are removed. The newest of each platform stays unless you select it too.")
+            why: L("Debug symbols copied from a device. Xcode copies them again when that system version is connected."),
+            whatHappens: L("Symbols for older system versions are removed. The newest of each platform stays unless you select it too."))
     }
 
     /// "iOS 26.1 symbols go; iOS 27.2 stays".
     static func deviceSupportDetail(
         going: [(platform: String, text: String, version: [Int])], staying: [DeviceSupportFolder]
     ) -> String {
-        guard !going.isEmpty else { return "Only the newest symbols are here; they stay" }
+        guard !going.isEmpty else { return L("Only the newest symbols are here; they stay") }
         let platforms = Set(going.map(\.platform))
         guard platforms.count == 1, let platform = platforms.first else {
             let versions = Set(going.map { $0.platform + " " + $0.text }).count
-            return "Symbols for \(versions) older versions go; the newest of each platform stays"
+            return L("Symbols for \(versions) older versions go; the newest of each platform stays")
         }
         var seen = Set<String>()
         let versions = going.sorted { DeviceSupportFolder.isNewer($0.version, than: $1.version) }
             .map(\.text).filter { seen.insert($0).inserted }
-        let goes: String = switch versions.count {
-        case 1: "\(platform) \(versions[0])"
-        case 2: "\(platform) \(versions[0]) and \(versions[1])"
-        default: "\(platform) \(versions[0]) and \(versions.count - 1) older"
+        // Each way the line can read is a sentence of its own.
+        let first = "\(platform) \(versions[0])"
+        let kept = staying.first { $0.platform == platform }.map { "\(platform) \($0.versionText)" }
+        switch versions.count {
+        case 1:
+            return kept.map { L("\(first) symbols go; \($0) stays") } ?? L("\(first) symbols go; the newest stays")
+        case 2:
+            let second = versions[1]
+            return kept.map { L("\(first) and \(second) symbols go; \($0) stays") } ?? L("\(first) and \(second) symbols go; the newest stays")
+        default:
+            let older = versions.count - 1
+            return kept.map { L("\(first) and \(older) older symbols go; \($0) stays") } ?? L("\(first) and \(older) older symbols go; the newest stays")
         }
-        let stays = staying.first { $0.platform == platform }.map { "\(platform) \($0.versionText) stays" } ?? "the newest stays"
-        return "\(goes) symbols go; \(stays)"
     }
 }

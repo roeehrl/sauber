@@ -19,13 +19,13 @@ public struct MaintenanceScanner: Sendable {
         let settings = context.settings.value
         let now = env.now()
 
-        progress("Helper tool")
+        progress(L("Helper tool"))
         let helper = await context.helper.status()
 
-        progress("Local Time Machine snapshots")
+        progress(L("Local Time Machine snapshots"))
         let snapshots = await readSnapshots(helper: helper)
 
-        progress("Activity log")
+        progress(L("Activity log"))
         let entries = await context.log.entries(limit: 200)
         let history = MaintenanceHistory.load(context).merged(with: entries)
         let volumeName = VolumeInfo.name(of: env.home)
@@ -61,7 +61,7 @@ public struct MaintenanceScanner: Sendable {
     /// of the Quick Look reset is left out: the task's maintenance entry stands for it.
     public static func activity(from entries: [ActivityEntry]) -> [MaintenanceActivity] {
         entries
-            .filter { !($0.kind == .clean && $0.title == MaintenanceReport.quickLookEngineTitle) }
+            .filter { !MaintenanceReport.isQuickLookEngineEntry($0) }
             .sorted { $0.date > $1.date }
             .prefix(MaintenanceReport.activityLimit)
             .map { MaintenanceActivity(id: $0.id, date: $0.date, what: $0.title, result: $0.result) }

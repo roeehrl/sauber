@@ -95,11 +95,11 @@ public struct NoNetwork: UpdateTransport {
     public init() {}
 
     public func fetch(_ request: UpdateRequest) async throws -> UpdateResponse {
-        throw UpdateError.offline("the network is not used here")
+        throw UpdateError.offline(L("the network is not used here"))
     }
 
     public func download(_ request: UpdateRequest, to file: URL, progress: @escaping @Sendable (Int64) -> Void) async throws -> Int {
-        throw UpdateError.offline("the network is not used here")
+        throw UpdateError.offline(L("the network is not used here"))
     }
 }
 

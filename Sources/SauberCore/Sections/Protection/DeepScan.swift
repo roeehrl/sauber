@@ -106,30 +106,34 @@ public struct DeepScanStatus: Sendable, Codable, Equatable {
 
     static func summary(installed: Bool, signaturesUpdated: Date?, last: DeepScanResult?, now: Date) -> String {
         guard installed else {
-            return "ClamAV is not installed. It is an optional second opinion that reads every file in the places you pick. Sauber does not install it; to add it yourself, run this in Terminal:"
+            return L("ClamAV is not installed. It is an optional second opinion that reads every file in the places you pick. Sauber does not install it; to add it yourself, run this in Terminal:")
         }
         var text: String
         if let signaturesUpdated {
-            text = "Reads every file in the places you pick, using open-source signatures updated \(age(signaturesUpdated, now: now))."
+            text = L("Reads every file in the places you pick, using open-source signatures updated \(age(signaturesUpdated, now: now)).")
         } else {
-            text = "Reads every file in the places you pick. ClamAV has no signatures yet: update them before the first scan."
+            text = L("Reads every file in the places you pick. ClamAV has no signatures yet: update them before the first scan.")
         }
-        guard let last else { return text + " Not run yet." }
+        guard let last else { return text + Localization.gap + L("Not run yet.") }
         let when = ProtectionFormat.dayPhrase(last.finished, now: now)
         if let failure = last.failure {
-            text += " The last run \(when) did not finish: \(failure)" + (failure.hasSuffix(".") ? "" : ".")
-            return last.findings.isEmpty ? text : text + " \(ProtectionFormat.plural(last.findings.count, "finding")) so far."
+            // The reason may or may not bring its own full stop; the sentence ends with one.
+            let reason = failure.hasSuffix(".") ? String(failure.dropLast()) : failure
+            text += Localization.gap + L("The last run \(when) did not finish: \(reason).")
+            return last.findings.isEmpty ? text : text + Localization.gap + L("\(last.findings.count) findings so far.")
         }
-        let found = last.findings.isEmpty ? "nothing found" : ProtectionFormat.plural(last.findings.count, "finding")
+        let found = last.findings.isEmpty ? L("nothing found") : L("\(last.findings.count) findings")
+        let took = ProtectionFormat.duration(last.seconds)
+        let files = L("\(last.filesScanned) files")
         if last.stopped {
-            text += " Last run \(when): stopped after \(ProtectionFormat.duration(last.seconds)), \(found) so far."
+            text += Localization.gap + L("Last run \(when): stopped after \(took), \(found) so far.")
         } else {
-            text += " Last run \(when): \(ProtectionFormat.plural(last.filesScanned, "file")) in \(ProtectionFormat.duration(last.seconds)), \(found)."
+            text += Localization.gap + L("Last run \(when): \(files) in \(took), \(found).")
         }
         if last.unreadable > 0 {
-            text += " \(ProtectionFormat.plural(last.unreadable, "file")) could not be read."
+            text += Localization.gap + L("\(last.unreadable) files could not be read.")
         } else if last.hadErrors {
-            text += " Some files could not be read."
+            text += Localization.gap + L("Some files could not be read.")
         }
         return text
     }
@@ -137,10 +141,10 @@ public struct DeepScanStatus: Sendable, Codable, Equatable {
     /// "today", "yesterday", "3 days ago", "on 3 Dec".
     static func age(_ date: Date, now: Date) -> String {
         let phrase = ProtectionFormat.dayPhrase(date, now: now)
-        guard phrase.hasPrefix("on ") else { return phrase }
+        guard !ProtectionFormat.isRecent(date, now: now) else { return phrase }
         let cal = Calendar.current
         let days = cal.dateComponents([.day], from: cal.startOfDay(for: date), to: cal.startOfDay(for: now)).day ?? 0
-        return days > 1 && days < 14 ? "\(days) days ago" : phrase
+        return days > 1 && days < 14 ? L("\(days) days ago") : phrase
     }
 }
 
@@ -176,8 +180,8 @@ public struct ClamAV: Sendable {
             if status.installed {
                 let gone = found.count - present.count
                 status.summary += present.isEmpty
-                    ? " Nothing it flagged is there any more."
-                    : " \(ProtectionFormat.plural(gone, "flagged file")) \(gone == 1 ? "is" : "are") no longer there."
+                    ? Localization.gap + L("Nothing it flagged is there any more.")
+                    : Localization.gap + L("\(gone) flagged files are no longer there.")
             }
         }
         return status
@@ -269,13 +273,13 @@ public struct ClamAV: Sendable {
         let env = context.env
         let settings = context.settings.value
         let names = settings.deepScanFolders
-        guard !context.isDemo else { return DeepScanResult(finished: env.now(), folders: names, failure: "The demo does not scan.") }
+        guard !context.isDemo else { return DeepScanResult(finished: env.now(), folders: names, failure: L("The demo does not scan.")) }
         guard let tool = scanner else {
-            return DeepScanResult(finished: env.now(), folders: names, failure: "ClamAV is not installed.")
+            return DeepScanResult(finished: env.now(), folders: names, failure: L("ClamAV is not installed."))
         }
         let folders = names.map(env.expand).filter(FSScan.exists)
         guard !folders.isEmpty else {
-            return DeepScanResult(finished: env.now(), folders: names, failure: "None of the places to scan exist.")
+            return DeepScanResult(finished: env.now(), folders: names, failure: L("None of the places to scan exist."))
         }
         let exclusions = settings.exclusions.map(env.expand)
 
@@ -313,7 +317,7 @@ public struct ClamAV: Sendable {
         default: false
         }
         if failure == nil, !stopped, !ranToTheEnd {
-            failure = (state.lastComplaint ?? state.lastError).map { "ClamAV stopped: \($0)" } ?? "ClamAV ended with status \(status)."
+            failure = (state.lastComplaint ?? state.lastError).map { L("ClamAV stopped: \($0)") } ?? L("ClamAV ended with status \(String(status)).")
         }
         // A run that was cut short does not clear what the one before it flagged.
         var findings = state.findings
@@ -327,10 +331,10 @@ public struct ClamAV: Sendable {
             findings: findings, unreadable: state.unreadable, hadErrors: status == 2, stopped: stopped, failure: failure)
         store.write(result)
         await context.log.record(ActivityEntry(
-            date: env.now(), kind: .protection, title: "Deep scan",
-            result: failure ?? (stopped ? "Stopped before the end" : state.findings.isEmpty
-                ? "\(ProtectionFormat.plural(files, "file")), nothing found"
-                : "\(ProtectionFormat.plural(files, "file")), \(ProtectionFormat.plural(state.findings.count, "finding"))"),
+            date: env.now(), kind: .protection, title: L("Deep scan"),
+            result: failure ?? (stopped ? L("Stopped before the end") : state.findings.isEmpty
+                ? L("\(files) files") + ", " + L("nothing found")
+                : L("\(files) files") + ", " + L("\(state.findings.count) findings")),
             items: state.findings.count,
             details: state.findings.map { ActivityDetail(path: "\($0.path): \($0.signature)", bytes: 0) }))
         return result
@@ -339,8 +343,8 @@ public struct ClamAV: Sendable {
     /// Runs `freshclam` to download new signatures. Uses the network; only ever started by
     /// the user.
     public func updateSignatures() async -> SignatureUpdate {
-        guard !context.isDemo else { return SignatureUpdate(ok: false, message: "The demo does not update.") }
-        guard let tool = updater else { return SignatureUpdate(ok: false, message: "freshclam is not installed.") }
+        guard !context.isDemo else { return SignatureUpdate(ok: false, message: L("The demo does not update.")) }
+        guard let tool = updater else { return SignatureUpdate(ok: false, message: L("freshclam is not installed.")) }
         let collected = Collected()
         do {
             let status = try await StreamingProcess.run(tool, [], timeout: 900) { line in
@@ -348,11 +352,11 @@ public struct ClamAV: Sendable {
                 if !text.isEmpty { collected.error(text) }
             }
             let said = collected.snapshot().lastError ?? ""
-            if status == 0 { return SignatureUpdate(ok: true, message: "ClamAV’s signatures are up to date.") }
+            if status == 0 { return SignatureUpdate(ok: true, message: L("ClamAV’s signatures are up to date.")) }
             if said.contains("freshclam.conf") {
-                return SignatureUpdate(ok: false, message: "freshclam has no configuration yet. In ClamAV’s etc folder, copy freshclam.conf.sample to freshclam.conf and remove its Example line.")
+                return SignatureUpdate(ok: false, message: L("freshclam has no configuration yet. In ClamAV’s etc folder, copy freshclam.conf.sample to freshclam.conf and remove its Example line."))
             }
-            return SignatureUpdate(ok: false, message: said.isEmpty ? "freshclam ended with status \(status)." : "freshclam said: \(said)")
+            return SignatureUpdate(ok: false, message: said.isEmpty ? L("freshclam ended with status \(String(status)).") : L("freshclam said: \(said)"))
         } catch {
             return SignatureUpdate(ok: false, message: "\(error)")
         }

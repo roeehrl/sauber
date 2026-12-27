@@ -76,7 +76,7 @@ public final class SauberHelperClient: PrivilegedHelper {
     /// `.needsApproval` until they do.
     public func install() async throws {
         guard Self.isBundled else {
-            throw HelperError.unavailable("This copy of Sauber has no helper tool inside it")
+            throw HelperError.unavailable(L("This copy of Sauber has no helper tool inside it"))
         }
         let service = SMAppService.daemon(plistName: Self.plistName)
         if Self.status(of: service) == .installed { return }
@@ -86,7 +86,7 @@ public final class SauberHelperClient: PrivilegedHelper {
             // Registering what is already registered is refused. What counts is where it
             // stands afterwards.
             if Self.status(of: service) == .notInstalled {
-                throw HelperError.failed("macOS did not accept the helper tool: \(error.localizedDescription)")
+                throw HelperError.failed(L("macOS did not accept the helper tool: \(error.localizedDescription)"))
             }
         }
         if Self.status(of: service) == .needsApproval {
@@ -101,7 +101,7 @@ public final class SauberHelperClient: PrivilegedHelper {
         do {
             try await service.unregister()
         } catch {
-            throw HelperError.failed("macOS did not remove the helper tool: \(error.localizedDescription)")
+            throw HelperError.failed(L("macOS did not remove the helper tool: \(error.localizedDescription)"))
         }
     }
 
@@ -109,17 +109,17 @@ public final class SauberHelperClient: PrivilegedHelper {
         // `sauber update` can replace the app while it is open. macOS can then no longer say
         // who signed the running copy, and the helper refuses it.
         guard versionOnDisk() == versionAtStart else {
-            throw HelperError.unavailable("Sauber was updated while it was open. Quit and reopen it to use the helper tool")
+            throw HelperError.unavailable(L("Sauber was updated while it was open. Quit and reopen it to use the helper tool"))
         }
         switch await status() {
         case .installed:
             break
         case .needsApproval:
-            throw HelperError.unavailable("The helper tool is waiting to be allowed in System Settings, Login Items")
+            throw HelperError.unavailable(L("The helper tool is waiting to be allowed in System Settings, Login Items"))
         case .notInstalled:
-            throw HelperError.unavailable("The helper tool is not installed")
+            throw HelperError.unavailable(L("The helper tool is not installed"))
         case .unavailable:
-            throw HelperError.unavailable("This copy of Sauber has no helper tool")
+            throw HelperError.unavailable(L("This copy of Sauber has no helper tool"))
         }
         // The helper stops a task after its own time limit; the extra half minute is for
         // the answer to arrive.
@@ -135,7 +135,7 @@ public final class SauberHelperClient: PrivilegedHelper {
         do {
             payload = try HelperWire.encode(request)
         } catch {
-            throw HelperError.failed("The request could not be written")
+            throw HelperError.failed(L("The request could not be written"))
         }
 
         let connection = NSXPCConnection(machServiceName: AppInfo.helperLabel, options: .privileged)
@@ -150,17 +150,17 @@ public final class SauberHelperClient: PrivilegedHelper {
             try await withCheckedThrowingContinuation { continuation in
             once.set(continuation)
             let proxy = connection.remoteObjectProxyWithErrorHandler { error in
-                once.resume(throwing: HelperError.failed("The helper tool did not answer: \(error.localizedDescription)"))
+                once.resume(throwing: HelperError.failed(L("The helper tool did not answer: \(error.localizedDescription)")))
             }
             guard let helper = proxy as? any SauberHelperXPC else {
-                once.resume(throwing: HelperError.failed("The helper tool could not be reached"))
+                once.resume(throwing: HelperError.failed(L("The helper tool could not be reached")))
                 return
             }
             helper.handle(payload) { data in
                 once.resume(returning: data)
             }
             DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
-                once.resume(throwing: HelperError.failed("The helper tool took too long to answer"))
+                once.resume(throwing: HelperError.failed(L("The helper tool took too long to answer")))
             }
         }
         } onCancel: {
@@ -170,7 +170,7 @@ public final class SauberHelperClient: PrivilegedHelper {
         do {
             return try HelperWire.decodeReply(answer)
         } catch {
-            throw HelperError.failed("The helper tool's answer could not be read")
+            throw HelperError.failed(L("The helper tool's answer could not be read"))
         }
     }
 }

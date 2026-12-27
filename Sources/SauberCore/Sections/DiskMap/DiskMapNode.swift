@@ -126,14 +126,14 @@ public struct DiskMapNode: Sendable, Codable, Equatable, Identifiable {
     public var title: String {
         if !name.isEmpty { return name }
         switch kind {
-        case .part: return "Everything else"
+        case .part: return L("Everything else")
         case .smaller: return Self.smallerName(itemCount)
         case .folder, .file: return (path as NSString).lastPathComponent
         }
     }
 
     public static func smallerName(_ count: Int) -> String {
-        count == 1 ? "1 smaller item" : "\(ByteFormat.count(count)) smaller items"
+        L("\(count) smaller items")
     }
 
     // MARK: - The tree

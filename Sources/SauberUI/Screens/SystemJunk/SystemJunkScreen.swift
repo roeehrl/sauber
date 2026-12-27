@@ -18,8 +18,8 @@ public struct SystemJunkScreen: View {
         let summary = summary(model)
 
         ScreenScaffold(SectionID.systemJunk.title, tools: {
-            SBSearchField($bound.query, placeholder: "Search junk")
-            SBButton(model.phase == .idle ? "Scan" : "Rescan", icon: .refresh) {
+            SBSearchField($bound.query, placeholder: L("Search junk"))
+            SBButton(model.phase == .idle ? L("Scan") : L("Rescan"), icon: .refresh) {
                 Task { await model.scan() }
             }
             .disabled(busy)
@@ -40,7 +40,7 @@ public struct SystemJunkScreen: View {
                     .padding(.horizontal, 22)
                     .frame(height: 40)
                 } else {
-                    SBButton(model.selectedBytes > 0 ? "Clean \(size(model.selectedBytes))" : "Clean", kind: .primary, size: .large) {
+                    SBButton(model.selectedBytes > 0 ? L("Clean \(size(model.selectedBytes))") : L("Clean"), kind: .primary, size: .large) {
                         Task { await model.clean() }
                     }
                     .disabled(busy || model.selectedBytes == 0)
@@ -56,46 +56,46 @@ public struct SystemJunkScreen: View {
         let found = model.totals.foundBytes
         switch model.phase {
         case .idle:
-            return ("Not scanned", "A scan shows what logs, caches and updater leftovers take up.")
+            return (L("Not scanned"), L("A scan shows what logs, caches and updater leftovers take up."))
         case .scanning:
-            return (size(found), "found so far. Scanning only reads; it changes nothing.")
+            return (size(found), L("found so far. Scanning only reads; it changes nothing."))
         case .failed(let why):
             return (size(found), why)
         case .ready:
             let kinds = model.report?.kindsFound ?? 0
             if found == 0 {
-                return (size(0), "of junk right now. Logs and caches are small or belong to apps that are open.")
+                return (size(0), L("of junk right now. Logs and caches are small or belong to apps that are open."))
             }
-            return (size(found), "in \(Fmt.count(kinds, "kind")) of junk. All of it can go; apps rebuild what they need.")
+            return (size(found), L("in \(kinds) kinds of junk. All of it can go; apps rebuild what they need."))
         }
     }
 
     /// The line at the foot: what is selected, or what is going on.
     private func footerNote(_ model: SystemJunkModel) -> String {
         if model.isCleaning {
-            guard let p = model.cleanProgress, p.total > 0, !p.title.isEmpty else { return "Clearing…" }
-            return "Clearing \(p.title)… \(ByteFormat.count(min(p.done + 1, p.total))) of \(ByteFormat.count(p.total))"
+            guard let p = model.cleanProgress, p.total > 0, !p.title.isEmpty else { return L("Clearing…") }
+            return L("Clearing \(p.title)… \(ByteFormat.count(min(p.done + 1, p.total))) of \(ByteFormat.count(p.total))")
         }
         switch model.phase {
         case .idle:
-            return "Scanning only reads; it changes nothing."
+            return L("Scanning only reads; it changes nothing.")
         case .scanning:
-            return "You can keep working. Sauber only reads during a scan."
+            return L("You can keep working. Sauber only reads during a scan.")
         case .failed, .ready:
             break
         }
         var parts: [String] = []
         if let last = model.lastClean {
-            parts.append("Cleared \(size(last.freedBytes)), \(Fmt.count(last.removedItems, "item")).")
+            parts.append(L("Cleared \(size(last.freedBytes)), \(last.removedItems) items."))
             if let remarks = model.lastCleanRemarks { parts.append(remarks) }
         }
         if model.selectedBytes > 0 {
-            parts.append("\(size(model.selectedBytes)) selected in \(Fmt.count(model.selectedKinds, "kind")) · \(Fmt.count(model.selectedItems, "item")).")
+            parts.append(L("\(size(model.selectedBytes)) selected in \(model.selectedKinds) kinds") + " · " + L("\(model.selectedItems) items."))
         } else if model.lastClean == nil {
-            parts.append("Nothing is selected.")
+            parts.append(L("Nothing is selected."))
         }
-        parts.append("Caches of apps that are open are skipped.")
-        return parts.joined(separator: " ")
+        parts.append(L("Caches of apps that are open are skipped."))
+        return parts.joined(separator: Localization.gap)
     }
 }
 
@@ -153,7 +153,7 @@ private struct JunkKindsColumn: View {
         let hasRows = !(found?.cleanable.isEmpty ?? true)
         let selected = model.selectedKind == kind && !model.isSearching
         return HStack(spacing: 0) {
-            SBCheckbox(model.state(of: kind), label: "Include \(kind.title)") { model.toggle(kind) }
+            SBCheckbox(model.state(of: kind), label: L("Include \(kind.title)")) { model.toggle(kind) }
                 .disabled(!hasRows || model.isCleaning)
                 .opacity(hasRows ? 1 : 0.45)
             Text(kind.title).font(.sb(13, .medium)).foregroundStyle(measured && !hasRows ? t.ink2 : t.ink)
@@ -178,9 +178,9 @@ private struct JunkKindsColumn: View {
 
     private func trailing(_ kind: SystemJunkKind) -> String {
         if !kind.cleanable.isEmpty { return SystemJunkFormat.size(kind.bytes, units: units) }
-        if !kind.items.isEmpty { return "Skipped" }
+        if !kind.items.isEmpty { return L("Skipped") }
         let sealed = model.report?.unreadable.contains { $0.kind == kind.id } ?? false
-        return sealed ? "No access" : "None"
+        return sealed ? L("No access") : L("None")
     }
 
     /// The fixed notes, the Trash with its size, and anything that could not be read.
@@ -188,13 +188,13 @@ private struct JunkKindsColumn: View {
         var out = model.report?.leftAlone ?? []
         if out.isEmpty { out = SystemJunkRules.leftAlone }
         if let i = out.firstIndex(where: { $0.id == SystemJunkRules.trashNoteID }), let bytes = model.report?.trashBytes {
-            out[i].title = bytes > 0 ? "Trash, \(SystemJunkFormat.size(bytes, units: units))" : "Trash, empty"
+            out[i].title = bytes > 0 ? L("Trash, \(SystemJunkFormat.size(bytes, units: units))") : L("Trash, empty")
         }
         if let unreadable = model.report?.unreadable, !unreadable.isEmpty {
             out.append(SystemJunkNote(
-                id: "unreadable", title: "Could not be read",
+                id: "unreadable", title: L("Could not be read"),
                 detail: "\(Self.list(unreadable.map(\.name)))."
-                    + (unreadable.contains { $0.kind != .thumbnailCaches } ? " Full Disk Access may be needed." : "")))
+                    + (unreadable.contains { $0.kind != .thumbnailCaches } ? Localization.gap + L("Full Disk Access may be needed.") : "")))
         }
         return out
     }
@@ -202,7 +202,7 @@ private struct JunkKindsColumn: View {
     /// "A", "A and B", "A, B and C".
     private static func list(_ names: [String]) -> String {
         guard names.count > 1, let last = names.last else { return names.first ?? "" }
-        return names.dropLast().joined(separator: ", ") + " and " + last
+        return L("\(names.dropLast().joined(separator: ", ")) and \(last)")
     }
 }
 
@@ -277,14 +277,14 @@ private struct JunkItemsPanel: View {
             if model.isSearching {
                 let bytes = items.filter(\.isCleanable).reduce(Int64(0)) { $0 + $1.bytes }
                 PanelHeader(
-                    "Search results", note: "In all kinds",
-                    trailing: items.isEmpty ? "" : "\(Fmt.count(items.count, "row")) · \(Fmt.size(bytes, units))")
+                    L("Search results"), note: L("In all kinds"),
+                    trailing: items.isEmpty ? "" : L("\(items.count) rows") + " · \(Fmt.size(bytes, units))")
             } else {
                 let kind = model.report?[model.selectedKind] ?? SystemJunkKind(id: model.selectedKind)
                 PanelHeader(
-                    kind.title, note: kind.items.isEmpty ? nil : "Largest first",
+                    kind.title, note: kind.items.isEmpty ? nil : L("Largest first"),
                     trailing: kind.cleanable.isEmpty
-                        ? "" : "\(ByteFormat.count(kind.entries)) \(kind.id.noun(kind.entries)) · \(SystemJunkFormat.size(kind.bytes, units: units))")
+                        ? "" : kind.id.counted(kind.entries) + " · " + SystemJunkFormat.size(kind.bytes, units: units))
             }
         }
     }
@@ -293,24 +293,24 @@ private struct JunkItemsPanel: View {
         [
             SBColumn("", width: 0.07) { row in
                 if row.item.isCleanable {
-                    SBCheckbox(row.state, label: "Include \(row.item.title)") { model.toggle(row.item) }
+                    SBCheckbox(row.state, label: L("Include \(row.item.title)")) { model.toggle(row.item) }
                         .disabled(model.isCleaning)
                 } else {
                     SBIcon(.lock, size: 16).foregroundStyle(t.ink3)
                         .accessibilityLabel("Skipped: \(row.item.blocked ?? "")")
                 }
             },
-            SBColumn("Name", width: 0.51) { row in
+            SBColumn(L("Name"), width: 0.51) { row in
                 if let reason = row.item.blocked {
                     JunkHeldName(name: row.item.title, reason: reason)
                 } else {
                     TwoLine(row.item.title, row.item.evidence, truncation: .tail)
                 }
             },
-            SBColumn("Changed", width: 0.21) { row in
+            SBColumn(L("Changed"), width: 0.21) { row in
                 Num(row.changed)
             },
-            SBColumn("Size", width: 0.21, alignment: .trailing) { row in
+            SBColumn(L("Size"), width: 0.21, alignment: .trailing) { row in
                 Num(row.size, strong: row.inspected && row.item.isCleanable)
             },
         ]
@@ -319,25 +319,25 @@ private struct JunkItemsPanel: View {
     @ViewBuilder private var placeholder: some View {
         let kind = model.selectedKind
         if model.isSearching {
-            JunkPlaceholder(title: "No matches", detail: "Nothing found in any kind for “\(model.query.trimmingCharacters(in: .whitespaces))”.")
+            JunkPlaceholder(title: L("No matches"), detail: L("Nothing found in any kind for “\(model.query.trimmingCharacters(in: .whitespaces))”."))
         } else if model.measuredKinds.contains(kind) {
             let sealed = model.report?.unreadable.filter { $0.kind == kind }.map(\.name) ?? []
             if sealed.isEmpty {
-                JunkPlaceholder(title: "Nothing to clear", detail: emptyText(kind))
+                JunkPlaceholder(title: L("Nothing to clear"), detail: emptyText(kind))
             } else if kind == .thumbnailCaches {
                 JunkPlaceholder(
-                    title: "Could not be read",
-                    detail: "macOS keeps the thumbnail cache closed to other apps, so Sauber cannot measure it. It is left alone.")
+                    title: L("Could not be read"),
+                    detail: L("macOS keeps the thumbnail cache closed to other apps, so Sauber cannot measure it. It is left alone."))
             } else {
                 JunkPlaceholder(
-                    title: "Could not be read",
-                    detail: "macOS did not let Sauber look at: \(sealed.joined(separator: ", ")). It is left alone. Full Disk Access may be needed.")
+                    title: L("Could not be read"),
+                    detail: L("macOS did not let Sauber look at: \(sealed.joined(separator: ", ")). It is left alone. Full Disk Access may be needed."))
             }
         } else if model.phase.isScanning {
-            JunkPlaceholder(busy: true, title: "Measuring \(kind.title.lowercased())", detail: activity)
+            JunkPlaceholder(busy: true, title: kind.measuring, detail: activity)
         } else {
-            JunkPlaceholder(title: "Not scanned yet", detail: "Scanning only reads. Nothing is removed until you choose Clean.") {
-                SBButton("Scan System Junk", kind: .accentGhost) { Task { await model.scan() } }
+            JunkPlaceholder(title: L("Not scanned yet"), detail: L("Scanning only reads. Nothing is removed until you choose Clean.")) {
+                SBButton(L("Scan System Junk"), kind: .accentGhost) { Task { await model.scan() } }
                     .disabled(busy)
             }
         }
@@ -350,11 +350,11 @@ private struct JunkItemsPanel: View {
 
     private func emptyText(_ kind: SystemJunkKindID) -> String {
         switch kind {
-        case .logs: "No logs in ~/Library/Logs."
-        case .appCaches: "No app caches that can be emptied right now."
-        case .updaterLeftovers: "No updater has left files behind."
-        case .browserCaches: "No browser caches were found."
-        case .thumbnailCaches: "The thumbnail cache is empty."
+        case .logs: L("No logs in ~/Library/Logs.")
+        case .appCaches: L("No app caches that can be emptied right now.")
+        case .updaterLeftovers: L("No updater has left files behind.")
+        case .browserCaches: L("No browser caches were found.")
+        case .thumbnailCaches: L("The thumbnail cache is empty.")
         }
     }
 }
@@ -427,28 +427,28 @@ private struct JunkInspector: View {
                 KeyValueList(facts(item))
                 Hairline()
                 if item.blocked == SystemJunkItem.holdsProfile {
-                    NoteBlock("Left alone", "A tool keeps a browser profile in this folder, with the cookies and sign-ins of the sites it was used on. Nothing brings those back, so Sauber does not remove it.")
+                    NoteBlock(L("Left alone"), L("A tool keeps a browser profile in this folder, with the cookies and sign-ins of the sites it was used on. Nothing brings those back, so Sauber does not remove it."))
                 } else if item.isNotJunk {
-                    NoteBlock("Left alone", "Someone checked out a source code repository in this folder. It may hold work that exists nowhere else, so Sauber does not remove it.")
+                    NoteBlock(L("Left alone"), L("Someone checked out a source code repository in this folder. It may hold work that exists nowhere else, so Sauber does not remove it."))
                 } else {
                     if let reason = item.blocked {
-                        NoteBlock("Skipped for now", "\(reason). Sauber leaves it alone until that changes; scan again afterwards.")
+                        NoteBlock(L("Skipped for now"), L("\(reason). Sauber leaves it alone until that changes; scan again afterwards."))
                     }
-                    NoteBlock("Why it is safe", item.why)
-                    NoteBlock("What happens", item.whatHappens(cachesGoTo: settings.value.cacheRemoval))
+                    NoteBlock(L("Why it is safe"), item.why)
+                    NoteBlock(L("What happens"), item.whatHappens(cachesGoTo: settings.value.cacheRemoval))
                 }
             } else {
-                Text(model.phase == .idle ? "Scan to see what can go." : "Select a row to see why it is safe to clear and what happens to it.")
+                Text(model.phase == .idle ? L("Scan to see what can go.") : L("Select a row to see why it is safe to clear and what happens to it."))
                     .font(.sb(12.5)).lineSpacing(2.5).foregroundStyle(t.ink3)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         } actions: {
-            SBButton("Reveal", icon: .reveal, expands: true) {
+            SBButton(L("Reveal"), icon: .reveal, expands: true) {
                 if let item { model.reveal(item) }
             }
             .disabled(item.map { !model.canReveal($0) } ?? true)
-            SBButton("Exclude", expands: true) {
+            SBButton(L("Exclude"), expands: true) {
                 if let item { model.exclude(item, settings: settings) }
             }
             .disabled(busy || !(item?.canBeExcluded ?? false))
@@ -475,15 +475,15 @@ private struct JunkInspector: View {
 
     private func facts(_ item: SystemJunkItem) -> [(String, String)] {
         let now = Date()
-        var out = [("Size", Fmt.size(item.bytes, units))]
+        var out = [(L("Size"), Fmt.size(item.bytes, units))]
         if item.source == .helper {
-            out.append(("Measured by", "Helper tool"))
+            out.append((L("Measured by"), L("Helper tool")))
             return out
         }
-        out.append(("Files", ByteFormat.count(item.files)))
-        if item.source == .command { out.append(("Cleared with", item.evidence)) }
-        out.append(("Newest", item.modified == nil ? "Unknown" : Fmt.dayAndTime(item.modified, now: now)))
-        out.append(("Oldest", item.oldest == nil ? "Unknown" : Fmt.day(item.oldest, now: now)))
+        out.append((L("Files"), ByteFormat.count(item.files)))
+        if item.source == .command { out.append((L("Cleared with"), item.evidence)) }
+        out.append((L("Newest"), item.modified == nil ? L("Unknown") : Fmt.dayAndTime(item.modified, now: now)))
+        out.append((L("Oldest"), item.oldest == nil ? L("Unknown") : Fmt.day(item.oldest, now: now)))
         return out
     }
 }

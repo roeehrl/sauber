@@ -17,21 +17,21 @@ struct SettingsExclusionsPane: View {
         VStack(spacing: 18) {
             if app.settingsActions.exclusionsAreLost {
                 SettingsProblemLine(
-                    text: "The settings file was damaged, so paths you had excluded may be missing from this list. The old file is kept beside it as settings.json.broken. Scheduled cleaning is off until the list is right.",
-                    actionTitle: "The List Is Right"
+                    text: L("The settings file was damaged, so paths you had excluded may be missing from this list. The old file is kept beside it as settings.json.broken. Scheduled cleaning is off until the list is right."),
+                    actionTitle: L("The List Is Right")
                 ) {
                     app.settingsActions.confirmExclusions()
                 }
             }
             SettingsGroup(
-                title: "Skipped by every scan",
-                trailing: paths.isEmpty ? "" : Fmt.count(paths.count, "path"),
-                note: "A scan does not look inside an excluded folder, so nothing in it is listed, measured or cleaned. Excluding a path removes nothing, and taking it off the list brings it back at the next scan.",
+                title: L("Skipped by every scan"),
+                trailing: paths.isEmpty ? "" : L("\(paths.count) paths"),
+                note: L("A scan does not look inside an excluded folder, so nothing in it is listed, measured or cleaned. Excluding a path removes nothing, and taking it off the list brings it back at the next scan."),
                 problem: problem
             ) {
                 SettingsPathRows(
-                    paths: paths, empty: "Nothing is excluded. A scan looks at everything it can read.",
-                    addTitle: "Add Folder or File\u{2026}", visibleRows: 8, onAdd: add,
+                    paths: paths, empty: L("Nothing is excluded. A scan looks at everything it can read."),
+                    addTitle: L("Add Folder or File\u{2026}"), visibleRows: 8, onAdd: add,
                     onRemove: { path in
                         app.settingsActions.removeExclusion(path)
                         problem = ""
@@ -50,9 +50,9 @@ struct SettingsExclusionsPane: View {
         }
         Task {
             let picked = await SettingsPicker.pick(
-                message: "Choose what every scan should skip.", prompt: "Exclude", files: true)
+                message: L("Choose what every scan should skip."), prompt: L("Exclude"), files: true)
             guard !picked.isEmpty else { return }
-            problem = app.settingsActions.exclude(picked).joined(separator: " ")
+            problem = app.settingsActions.exclude(picked).joined(separator: Localization.gap)
         }
     }
 }

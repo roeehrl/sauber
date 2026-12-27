@@ -13,17 +13,17 @@ public struct KnownStartupOrigin: Sendable, Equatable {
     /// The origins Sauber knows. Rules as data: add one here, nothing else changes.
     public static let all: [KnownStartupOrigin] = [
         KnownStartupOrigin(
-            id: "homebrew", labelPrefixes: ["homebrew.mxcl."], vendor: "Homebrew service",
-            read: "A service you started with Homebrew. Turning it off here stops it, the same as brew services stop."),
+            id: "homebrew", labelPrefixes: ["homebrew.mxcl."], vendor: L("Homebrew service"),
+            read: L("A service you started with Homebrew. Turning it off here stops it, the same as brew services stop.")),
         KnownStartupOrigin(
             id: "github-runner", labelPrefixes: ["actions.runner."], vendor: "GitHub",
-            read: "A self-hosted GitHub Actions runner. It waits for jobs from your repository and runs them on this Mac."),
+            read: L("A self-hosted GitHub Actions runner. It waits for jobs from your repository and runs them on this Mac.")),
         KnownStartupOrigin(
             id: "google-updater", labelPrefixes: ["com.google.GoogleUpdater", "com.google.keystone"], vendor: nil,
-            read: "Keeps Google's apps up to date in the background. With it off, they update only while they are open."),
+            read: L("Keeps Google's apps up to date in the background. With it off, they update only while they are open.")),
         KnownStartupOrigin(
             id: "microsoft-autoupdate", labelPrefixes: ["com.microsoft.update.", "com.microsoft.autoupdate."], vendor: nil,
-            read: "Keeps Microsoft's apps up to date in the background. With it off, they update only when you ask them to."),
+            read: L("Keeps Microsoft's apps up to date in the background. With it off, they update only when you ask them to.")),
     ]
 
     public static func matching(_ label: String) -> KnownStartupOrigin? {
@@ -39,7 +39,7 @@ public struct KnownStartupOrigin: Sendable, Equatable {
         case "github-runner":
             // "actions.runner.<owner>-<repository>.<runner>"
             let runner = label.split(separator: ".").dropFirst(3).joined(separator: ".")
-            return runner.isEmpty ? "GitHub Actions runner" : "GitHub Actions runner (\(runner))"
+            return runner.isEmpty ? L("GitHub Actions runner") : "\(L("GitHub Actions runner")) (\(runner))"
         case "google-updater": return "Google Updater"
         case "microsoft-autoupdate": return "Microsoft AutoUpdate"
         default: return StartupText.name(fromLabel: label)
@@ -91,85 +91,138 @@ public enum StartupRead {
     /// "It is signed by Tailscale Inc." as a whole sentence, without a second full stop
     /// after a name that already ends in one.
     public static func signedBy(_ name: String) -> String {
-        "It is signed by \(name)" + (name.hasSuffix(".") ? "" : ".")
+        name.hasSuffix(".") ? L("It is signed by \(name)") : L("It is signed by \(name).")
     }
 
     public static func text(_ f: Facts, now: Date) -> String {
-        let added = StartupText.age(f.added, now: now).map { ", added \($0)" } ?? ""
+        let age = StartupText.age(f.added, now: now)
         let looksLikeApple = f.label.hasPrefix("com.apple.")
 
         if f.isSaubers {
-            return "This belongs to Sauber. Change it in Sauber's settings, not here."
+            return L("This belongs to Sauber. Change it in Sauber's settings, not here.")
         }
         if f.isUnreadable {
-            return "Only an administrator may read its property list, so Sauber cannot say what it runs. Leave it as it is unless you know what it does."
+            return L("Only an administrator may read its property list, so Sauber cannot say what it runs. Leave it as it is unless you know what it does.")
         }
         if looksLikeApple, f.signing == .apple, !f.isCommand {
-            return "Part of macOS, signed by Apple. Sauber leaves Apple's items alone."
+            return L("Part of macOS, signed by Apple. Sauber leaves Apple's items alone.")
         }
         if looksLikeApple, f.signing == .unknown {
-            return "It is named like a part of macOS and Sauber could not check who signed it, so it is left alone."
+            return L("It is named like a part of macOS and Sauber could not check who signed it, so it is left alone.")
         }
         if looksLikeApple, f.signing == .missing {
-            return "It is named like a part of macOS and its program is not on this Mac, so it starts nothing. Sauber leaves it alone."
+            return L("It is named like a part of macOS and its program is not on this Mac, so it starts nothing. Sauber leaves it alone.")
         }
         if f.signing == .missing {
-            let advice = f.canRemove ? " It is safe to remove." : (f.control == .locked ? "" : " You can turn it off.")
-            return "Its program is no longer on this Mac, so it fails every time it starts. This is usually what an uninstalled app left behind." + advice
+            let gone = L("Its program is no longer on this Mac, so it fails every time it starts. This is usually what an uninstalled app left behind.")
+            if f.canRemove { return gone + Localization.gap + L("It is safe to remove.") }
+            return f.control == .locked ? gone : gone + Localization.gap + L("You can turn it off.")
         }
         if looksLikeApple {
-            return "It is named like a part of macOS, but Apple did not sign what it runs. That is a common disguise. Turn it off and find out what put it there."
+            return L("It is named like a part of macOS, but Apple did not sign what it runs. That is a common disguise. Turn it off and find out what put it there.")
         }
         if f.signing == .broken {
-            return "Its signature no longer matches the program: the file changed after it was signed. Turn it off unless you know why."
+            return L("Its signature no longer matches the program: the file changed after it was signed. Turn it off unless you know why.")
         }
 
         if let known = f.known { return known.read }
 
         if f.kind == .loginItem {
-            let signer = f.signing.isTrusted ? " " + signedBy(f.signing.signedBy) : ""
+            let signer = f.signing.isTrusted ? Localization.gap + signedBy(f.signing.signedBy) : ""
             if !f.isOn {
-                return "\(f.name) is set up to open at login but is turned off, so it only opens when you open it.\(signer)"
+                return L("\(f.name) is set up to open at login but is turned off, so it only opens when you open it.") + signer
             }
-            return "\(f.name) opens when you log in.\(signer) Turn it off in System Settings if you would rather open it yourself."
+            return L("\(f.name) opens when you log in.") + signer + Localization.gap + L("Turn it off in System Settings if you would rather open it yourself.")
         }
 
-        let asRoot = f.kind == .launchDaemon ? ", run as root" : ""
-        if f.isCommand {
-            let interpreter = f.interpreter ?? "an interpreter"
-            return "A command handed straight to \(interpreter)\(asRoot)\(added). There is no program of its own for Sauber to check. If you do not recognise it, turn it off and read the command."
+        let asRoot = f.kind == .launchDaemon
+        /// The first sentence says what the item is, and after that whether it runs as root
+        /// and when it was added. Each of the four ways it can read is a sentence of its own,
+        /// so that a language can make the words agree.
+        func opening(_ plain: String, root: String, added: (String) -> String, both: (String) -> String) -> String {
+            switch (asRoot, age) {
+            case (false, nil): plain
+            case (true, nil): root
+            case (false, let age?): added(age)
+            case (true, let age?): both(age)
+            }
         }
-        let look = f.canRemove ? "turn it off and look at the script before removing it." : "turn it off and look at the script."
+
+        if f.isCommand {
+            let what = if let interpreter = f.interpreter {
+                opening(
+                    L("A command handed straight to \(interpreter)."),
+                    root: L("A command handed straight to \(interpreter), run as root."),
+                    added: { L("A command handed straight to \(interpreter), added \($0).") },
+                    both: { L("A command handed straight to \(interpreter), run as root, added \($0).") })
+            } else {
+                opening(
+                    L("A command handed straight to an interpreter."),
+                    root: L("A command handed straight to an interpreter, run as root."),
+                    added: { L("A command handed straight to an interpreter, added \($0).") },
+                    both: { L("A command handed straight to an interpreter, run as root, added \($0).") })
+            }
+            return what + Localization.gap + L("There is no program of its own for Sauber to check. If you do not recognise it, turn it off and read the command.")
+        }
         switch f.signing {
         case .unsigned, .adHoc:
             if f.isScript {
                 let lead = if f.hasTimer {
-                    "A script on a timer"
+                    opening(
+                        L("A script on a timer."),
+                        root: L("A script on a timer, run as root."),
+                        added: { L("A script on a timer, added \($0).") },
+                        both: { L("A script on a timer, run as root, added \($0).") })
                 } else if f.keptRunning {
-                    "A script that is kept running"
+                    opening(
+                        L("A script that is kept running."),
+                        root: L("A script that is kept running, run as root."),
+                        added: { L("A script that is kept running, added \($0).") },
+                        both: { L("A script that is kept running, run as root, added \($0).") })
+                } else if asRoot {
+                    // At startup: only a daemon, which always runs as root.
+                    age.map { L("A script that runs at startup, run as root, added \($0).") } ?? L("A script that runs at startup, run as root.")
                 } else {
-                    f.kind == .launchDaemon ? "A script that runs at startup" : "A script that runs at login"
+                    age.map { L("A script that runs at login, added \($0).") } ?? L("A script that runs at login.")
                 }
                 if let app = f.scriptApp {
-                    return "\(lead)\(asRoot)\(added). It sits inside \(app), so it most likely came with that app. If you no longer use \(app), turn it off."
+                    return lead + Localization.gap + L("It sits inside \(app), so it most likely came with that app. If you no longer use \(app), turn it off.")
                 }
-                return "\(lead)\(asRoot)\(added). Unsigned is normal for something you wrote yourself. If you do not recognise it, \(look)"
+                return lead + Localization.gap + (f.canRemove
+                    ? L("Unsigned is normal for something you wrote yourself. If you do not recognise it, turn it off and look at the script before removing it.")
+                    : L("Unsigned is normal for something you wrote yourself. If you do not recognise it, turn it off and look at the script."))
             }
-            let what = f.signing == .adHoc ? "A program signed on the Mac that built it, not by a developer" : "A program with no signature"
-            return "\(what)\(asRoot)\(added). That is normal for something you built or installed with a package manager, and unusual for anything else. If you do not recognise it, turn it off and find out what it is."
+            let what = if f.signing == .adHoc {
+                opening(
+                    L("A program signed on the Mac that built it, not by a developer."),
+                    root: L("A program signed on the Mac that built it, not by a developer, run as root."),
+                    added: { L("A program signed on the Mac that built it, not by a developer, added \($0).") },
+                    both: { L("A program signed on the Mac that built it, not by a developer, run as root, added \($0).") })
+            } else {
+                opening(
+                    L("A program with no signature."),
+                    root: L("A program with no signature, run as root."),
+                    added: { L("A program with no signature, added \($0).") },
+                    both: { L("A program with no signature, run as root, added \($0).") })
+            }
+            return what + Localization.gap + L("That is normal for something you built or installed with a package manager, and unusual for anything else. If you do not recognise it, turn it off and find out what it is.")
         case .developer(let name, _):
             if f.isNew {
-                let root = f.kind == .launchDaemon ? " It runs as root." : ""
-                return "New since the last scan. It is signed by \(name), so it most likely came with an app you installed or updated recently.\(root) Turn it off if you did not expect it."
+                let root = asRoot ? Localization.gap + L("It runs as root.") : ""
+                return L("New since the last scan.") + Localization.gap
+                    + L("It is signed by \(name), so it most likely came with an app you installed or updated recently.")
+                    + root + Localization.gap + L("Turn it off if you did not expect it.")
             }
-            return f.kind == .launchDaemon
-                ? "Runs for the whole Mac, as root. \(signedBy(name)) It usually belongs to an app that needs to do something your account cannot."
-                : "Runs in your account. \(signedBy(name)) Turning it off keeps the app; the app may only lose what this does in the background."
+            return asRoot
+                ? L("Runs for the whole Mac, as root.") + Localization.gap + signedBy(name) + Localization.gap + L("It usually belongs to an app that needs to do something your account cannot.")
+                : L("Runs in your account.") + Localization.gap + signedBy(name) + Localization.gap + L("Turning it off keeps the app; the app may only lose what this does in the background.")
         case .apple:
-            let lead = f.isNew ? "New since the last scan. " : ""
-            return "\(lead)It runs a program that is part of macOS, set up by you or by an app\(added). Turn it off if you no longer need it."
+            let lead = f.isNew ? L("New since the last scan.") + " " : ""
+            let what = age.map { L("It runs a program that is part of macOS, set up by you or by an app, added \($0).") }
+                ?? L("It runs a program that is part of macOS, set up by you or by an app.")
+            return lead + what + Localization.gap + L("Turn it off if you no longer need it.")
         case .unknown, .missing, .broken:
-            return "Sauber could not check who signed its program. Leave it as it is unless you know what it does."
+            return L("Sauber could not check who signed its program. Leave it as it is unless you know what it does.")
         }
     }
 }

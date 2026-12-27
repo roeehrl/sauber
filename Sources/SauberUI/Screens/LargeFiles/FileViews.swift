@@ -10,12 +10,7 @@ import SwiftUI
 /// Dates as these two screens show them. Files here were last touched long ago, so the year
 /// is always written: "3 Mar 2025".
 enum FileDate {
-    private static let dayFormat: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_GB")
-        f.dateFormat = "d MMM yyyy"
-        return f
-    }()
+    private static let dayFormat = LocalDate.formatter("d MMM yyyy")
 
     static func day(_ date: Date) -> String {
         dayFormat.string(from: date)
@@ -26,14 +21,26 @@ enum FileDate {
     static func apart(_ date: Date, from reference: Date) -> String {
         let seconds = date.timeIntervalSince(reference)
         let gap = abs(seconds)
-        let direction = seconds >= 0 ? "later" : "earlier"
-        func some(_ n: Int, _ unit: String) -> String { "\(n) \(unit)\(n == 1 ? "" : "s") \(direction)" }
-        if gap < 60 { return "at the same time" }
-        if gap < 3600 { return some(Int(gap / 60), "minute") }
-        if gap < 86_400 { return some(Int(gap / 3600), "hour") }
-        if gap < 86_400 * 60 { return some(Int(gap / 86_400), "day") }
-        if gap < 86_400 * 365 { return some(Int(gap / (86_400 * 30)), "month") }
-        return some(Int(gap / (86_400 * 365)), "year")
+        let later = seconds >= 0
+        if gap < 60 { return L("at the same time") }
+        if gap < 3600 {
+            let n = Int(gap / 60)
+            return later ? L("\(n) minutes later") : L("\(n) minutes earlier")
+        }
+        if gap < 86_400 {
+            let n = Int(gap / 3600)
+            return later ? L("\(n) hours later") : L("\(n) hours earlier")
+        }
+        if gap < 86_400 * 60 {
+            let n = Int(gap / 86_400)
+            return later ? L("\(n) days later") : L("\(n) days earlier")
+        }
+        if gap < 86_400 * 365 {
+            let n = Int(gap / (86_400 * 30))
+            return later ? L("\(n) months later") : L("\(n) months earlier")
+        }
+        let n = Int(gap / (86_400 * 365))
+        return later ? L("\(n) years later") : L("\(n) years earlier")
     }
 }
 
@@ -175,7 +182,7 @@ nonisolated enum PreviewFacts {
                   let provider = CGDataProvider(data: data as CFData),
                   let pages = CGPDFDocument(provider)?.numberOfPages, pages > 0
             else { return nil }
-            return "\(pages) \(pages == 1 ? "page" : "pages")"
+            return L("\(pages) pages")
         default:
             return nil
         }
@@ -190,9 +197,9 @@ nonisolated enum PreviewFacts {
         guard seconds.isFinite, seconds >= 1 else { return nil }
         let total = Int(seconds.rounded())
         let (h, m, s) = (total / 3600, (total % 3600) / 60, total % 60)
-        if h > 0 { return "\(h) h \(m) min" }
-        if m > 0 { return "\(m) min \(s) s" }
-        return "\(s) s"
+        if h > 0 { return L("\(h) h \(m) min") }
+        if m > 0 { return L("\(m) min \(s) s") }
+        return L("\(s) s")
     }
 }
 
@@ -302,7 +309,9 @@ struct UnreadableNote: View {
             let rest = folders.count - 1
             HStack(spacing: 8) {
                 SBIcon(.lock, size: 14)
-                Text("Sauber could not read \(first)\(rest > 0 ? " and \(rest) more \(rest == 1 ? "folder" : "folders")" : ""), so files there are not listed. Full Disk Access lets it look.")
+                Text(rest > 0
+                    ? L("Sauber could not read \(first) and \(rest) more folders, so files there are not listed. Full Disk Access lets it look.")
+                    : L("Sauber could not read \(first), so files there are not listed. Full Disk Access lets it look."))
                     .font(.sb(11.5)).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 0)
             }

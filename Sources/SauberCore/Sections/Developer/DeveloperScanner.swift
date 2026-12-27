@@ -1,7 +1,7 @@
 import Foundation
 
-/// Looks for what developer tools leave behind, in five areas: package caches, containers,
-/// Xcode, build folders and AI tools. It only reads: folders are measured and tools are
+/// Looks for what developer tools leave behind: package caches, containers, virtual
+/// machines, Xcode, Android emulators, build folders, worktrees and AI tools. It only reads: folders are measured and tools are
 /// asked questions, nothing is changed.
 public struct DeveloperScanner: Sendable {
     public let context: AppContext
@@ -30,17 +30,23 @@ public struct DeveloperScanner: Sendable {
         async let builds = BuildFolderScanner(context: context, running: running).scan(progress: progress)
         async let ai = AIToolScanner(context: context, running: running).scan(progress: progress)
         async let trees = WorktreeScanner(context: context, running: running).scan(progress: progress)
+        async let machines = VirtualMachineScanner(context: context, running: running).scan(progress: progress)
+        async let emulators = EmulatorScanner(context: context, running: running).scan(progress: progress)
+        async let disks = ContainerScanner(context: context).orphanDiskRow(running: running, progress: progress)
 
-        let (p, c, x, b, a) = await (packages, containers, xcode, builds, ai)
+        var (p, c, x, b, a) = await (packages, containers, xcode, builds, ai)
+        if let row = await disks { c.rows.append(row) }
         var notes = x.notes + b.notes
         if running == nil {
-            notes.append("The running programs could not be listed, so nothing that one of them may be using is selected.")
+            notes.append(L("The running programs could not be listed, so nothing that one of them may be using is selected."))
         }
         var report = DeveloperReport(
             groups: [
                 DeveloperGroup(id: .packageCaches, rows: Self.markingInUse(p, running)),
                 c,
+                await machines,
                 DeveloperGroup(id: .xcode, rows: Self.markingInUse(x.rows, running)),
+                await emulators,
                 DeveloperGroup(id: .buildFolders, rows: b.rows),
                 await trees,
                 DeveloperGroup(id: .aiTools, rows: a),
@@ -60,7 +66,7 @@ public struct DeveloperScanner: Sendable {
                   row.parts.contains(where: { DeveloperCleaner.inUse($0, running: running) != nil })
             else { return row }
             var row = row
-            row.blocked = "In use"
+            row.blocked = L("In use")
             return row
         }
     }

@@ -4,7 +4,9 @@ Bug reports, fixes, clearer explanations and new things to find are all welcome.
 
 ## Setup
 
-You need macOS 27, an Apple silicon Mac and Xcode 27.2.
+You need an Apple silicon Mac with Xcode 27.2. The app runs on macOS 15 and later, but
+building it needs the current Xcode: it is built with the macOS 27 SDK, so that it looks and
+behaves on the newest macOS as an app made for it.
 
 ```sh
 git clone https://github.com/roeehrl/sauber && cd sauber

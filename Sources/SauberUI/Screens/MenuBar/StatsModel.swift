@@ -128,17 +128,17 @@ public final class StatsModel {
         }
         guard now.holdsTheSame(as: agreed) else {
             trash = now
-            trashProblem = now.isEmpty ? nil : "The Trash has changed. Nothing was deleted"
+            trashProblem = now.isEmpty ? nil : L("The Trash has changed. Nothing was deleted")
             return
         }
         guard let request = TrashStatus.emptyRequest(env, seen: now) else {
             // Not a folder Sauber will empty (it is missing, or a link to somewhere else).
-            trashProblem = "The Trash is not an ordinary folder"
+            trashProblem = L("The Trash is not an ordinary folder")
             return
         }
-        let summary = await context.engine.run([request], logTitle: "Empty Trash")
+        let summary = await context.engine.run([request], logTitle: L("Empty Trash"))
         let failed = summary.outcomes.reduce(0) { $0 + $1.failures.count }
         trash = await TrashStatus.read(env)
-        trashProblem = failed > 0 ? "\(Fmt.count(failed, "item")) could not be deleted" : nil
+        trashProblem = failed > 0 ? L("\(failed) items could not be deleted") : nil
     }
 }

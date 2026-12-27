@@ -48,16 +48,16 @@ public struct OnboardingSheet: View {
         VStack(alignment: .leading, spacing: 18) {
             AppMark(size: 60)
             VStack(alignment: .leading, spacing: 8) {
-                Text(isAppStore ? "Let Sauber into your home folder" : "Let Sauber see the whole disk")
+                Text(isAppStore ? L("Let Sauber into your home folder") : L("Let Sauber see the whole disk"))
                     .font(.sb(23, .semibold)).kerning(-0.46)
-                    .lineHeight(.exact(points: 31))
+                    .sbLineHeight(31, size: 23)
                     .offset(y: Self.titleDrop)
                     .accessibilityAddTraits(.isHeader)
                 Text(isAppStore
-                    ? "An app from the App Store sees only the folders you choose for it. Sauber needs your home folder: that is where caches, downloads and old files are."
-                    : "macOS keeps every app out of Mail, Messages, Safari and other apps\u{2019} data until you allow it. Without that, a scan misses most caches and cannot say what is filling your disk.")
+                    ? L("An app from the App Store sees only the folders you choose for it. Sauber needs your home folder: that is where caches, downloads and old files are.")
+                    : L("macOS keeps every app out of Mail, Messages, Safari and other apps\u{2019} data until you allow it. Without that, a scan misses most caches and cannot say what is filling your disk."))
                     .font(.sb(13.5)).foregroundStyle(t.ink2)
-                    .lineHeight(.exact(points: 20.25))
+                    .sbLineHeight(20.25, size: 13.5)
                     .fixedSize(horizontal: false, vertical: true)
                     .offset(y: Self.textDrop)
             }
@@ -68,12 +68,12 @@ public struct OnboardingSheet: View {
                 // The sheet answers the keyboard as a dialog does: Esc goes on without the
                 // permission, Return opens System Settings.
                 if !isAppStore {
-                    SBButton("Scan Without It", kind: .ghost, size: .large) {
+                    SBButton(L("Scan Without It"), kind: .ghost, size: .large) {
                         app.finishFirstRun()
                     }
                     .keyboardShortcut(.cancelAction)
                 }
-                SBButton(isAppStore ? "Choose Home Folder…" : "Open Privacy & Security", kind: .primary, size: .large) {
+                SBButton(isAppStore ? L("Choose Home Folder…") : L("Open Privacy & Security"), kind: .primary, size: .large) {
                     if isAppStore {
                         app.access.chooseHomeFolder()
                     } else if app.context.isDemo {
@@ -97,7 +97,7 @@ public struct OnboardingSheet: View {
         }
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(t.line2, lineWidth: 1))
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(isAppStore ? "Home folder" : "Full Disk Access")
+        .accessibilityLabel(isAppStore ? L("Home folder") : L("Full Disk Access"))
         .accessibilityAddTraits(.isModal)
     }
 
@@ -105,13 +105,13 @@ public struct OnboardingSheet: View {
     private var steps: some View {
         VStack(alignment: .leading, spacing: 2) {
             if isAppStore {
-                step(1, "Click Choose Home Folder. It opens with your home folder selected.")
-                step(2, "Click Let Sauber In, without choosing another folder.")
-                step(3, "The first scan starts on its own. Sauber asks only once.")
+                step(1, L("Click Choose Home Folder. It opens with your home folder selected."))
+                step(2, L("Click Let Sauber In, without choosing another folder."))
+                step(3, L("The first scan starts on its own. Sauber asks only once."))
             } else {
-                step(1, "Open Privacy & Security and choose Full Disk Access.")
-                step(2, "Click +, pick Sauber, and confirm the warnings macOS shows.")
-                step(3, "Quit and reopen Sauber. The first scan starts on its own.")
+                step(1, L("Open Privacy & Security and choose Full Disk Access."))
+                step(2, L("Click +, pick Sauber, and confirm the warnings macOS shows."))
+                step(3, L("Quit and reopen Sauber. The first scan starts on its own."))
             }
         }
         .padding(.horizontal, 15)
@@ -138,10 +138,10 @@ public struct OnboardingSheet: View {
     /// What Sauber promises before it is given the whole disk.
     private var promises: some View {
         VStack(alignment: .leading, spacing: 7) {
-            promise("Scanning only reads. Nothing is deleted until you choose Clean.")
-            promise("Your own files go to the Trash, so you can put them back.")
+            promise(L("Scanning only reads. Nothing is deleted until you choose Clean."))
+            promise(L("Your own files go to the Trash, so you can put them back."))
             // The line is broken where the design breaks it.
-            promise("Nothing about your files leaves this Mac. There is no account and no\nanalytics.")
+            promise(L("Nothing about your files leaves this Mac. There is no account and no\nanalytics."))
         }
         .padding(.horizontal, 4)
     }
@@ -153,7 +153,7 @@ public struct OnboardingSheet: View {
                 .padding(.top, 2)
             Text(text)
                 .font(.sb(12.5)).foregroundStyle(t.ink2)
-                .lineHeight(.exact(points: 18))
+                .sbLineHeight(18, size: 12.5)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)

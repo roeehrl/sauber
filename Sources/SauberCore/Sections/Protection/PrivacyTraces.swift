@@ -57,7 +57,7 @@ public struct PrivacyTrace: Sendable, Codable, Equatable, Identifiable {
         }
         if !folders.isEmpty {
             out.append(CleanRequest(
-                id: "trace:\(id):caches", section: .protection, title: "\(name) caches", paths: folders,
+                id: "trace:\(id):caches", section: .protection, title: L("\(name) caches"), paths: folders,
                 method: .deleteContents, requiresClosedApps: requiresClosedApps))
         }
         return out
@@ -137,7 +137,7 @@ public struct PrivacyTraceScanner: Sendable {
     public let wifi: WiFiSource
     private let evaluator: RuleEvaluator
 
-    static let fullDiskAccess = "Sauber cannot read this without Full Disk Access"
+    static let fullDiskAccess = L("Sauber cannot read this without Full Disk Access")
     /// Where the user gives an app Full Disk Access.
     static let fullDiskAccessURL = "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles"
     static let wifiSettingsURL = "x-apple.systempreferences:com.apple.wifi-settings-extension"
@@ -182,10 +182,10 @@ public struct PrivacyTraceScanner: Sendable {
     func safari() -> PrivacyTrace? {
         let folder = env.expand("~/Library/Safari")
         guard FSScan.exists(folder), isInPlace(folder), !evaluator.isExcluded(folder) else { return nil }
-        let detail = "History, download list, caches"
+        let detail = L("History, download list, caches")
         guard FSScan.isReadable(folder) else {
             return PrivacyTrace(
-                id: "safari", name: "Safari", detail: "Needs Full Disk Access", holds: "Not readable", clearable: false,
+                id: "safari", name: "Safari", detail: L("Needs Full Disk Access"), holds: L("Not readable"), clearable: false,
                 blocked: Self.fullDiskAccess, settingsURL: Self.fullDiskAccessURL)
         }
         let files = existing(Self.safariHistoryFiles.map { folder.appendingPathComponent($0) })
@@ -197,7 +197,7 @@ public struct PrivacyTraceScanner: Sendable {
         return trace(
             id: "safari", name: "Safari", detail: detail, bundleIDs: ["com.apple.Safari"], files: files, folders: folders,
             hosts: hosts, hasHistory: FSScan.exists(folder.appendingPathComponent("History.db")),
-            whatHappens: "Safari forgets the pages you visited, its download list and its cached files. Bookmarks, the reading list, passwords, cookies and website data stay. History kept in iCloud can come back from your other devices.")
+            whatHappens: L("Safari forgets the pages you visited, its download list and its cached files. Bookmarks, the reading list, passwords, cookies and website data stay. History kept in iCloud can come back from your other devices."))
     }
 
     // MARK: - Chromium browsers
@@ -205,10 +205,10 @@ public struct PrivacyTraceScanner: Sendable {
     func chromium(_ browser: ChromiumBrowser) -> PrivacyTrace? {
         let root = env.expand("~/Library/Application Support/" + browser.support)
         guard FSScan.isFolder(root), isInPlace(root), !evaluator.isExcluded(root) else { return nil }
-        let detail = "History, cookies, download list, caches"
+        let detail = L("History, cookies, download list, caches")
         guard FSScan.isReadable(root) else {
             return PrivacyTrace(
-                id: browser.id, name: browser.name, detail: "Needs Full Disk Access", holds: "Not readable", clearable: false,
+                id: browser.id, name: browser.name, detail: L("Needs Full Disk Access"), holds: L("Not readable"), clearable: false,
                 blocked: Self.fullDiskAccess, settingsURL: Self.fullDiskAccessURL)
         }
         let cacheRoot = env.expand("~/Library/Caches/" + browser.caches)
@@ -237,7 +237,7 @@ public struct PrivacyTraceScanner: Sendable {
         return trace(
             id: browser.id, name: browser.name, detail: detail, bundleIDs: [browser.bundleID], files: files, folders: folders,
             hosts: hosts, hasHistory: hasHistory,
-            whatHappens: "\(browser.name) forgets the pages you visited, its download list, its cookies and its cached files, in every profile. You will be signed out of websites. Bookmarks, saved passwords, autofill, extensions and settings stay.")
+            whatHappens: L("\(browser.name) forgets the pages you visited, its download list, its cookies and its cached files, in every profile. You will be signed out of websites. Bookmarks, saved passwords, autofill, extensions and settings stay."))
     }
 
     /// The profile folders of a Chromium browser: the ones that hold a history or settings.
@@ -259,10 +259,10 @@ public struct PrivacyTraceScanner: Sendable {
         let root = env.expand("~/Library/Application Support/Firefox/Profiles")
         guard FSScan.isFolder(root), isInPlace(root), !evaluator.isExcluded(root) else { return nil }
         // Firefox keeps history and bookmarks in one file, so the history is left alone.
-        let detail = "Cookies and caches. History shares a file with bookmarks"
+        let detail = L("Cookies and caches. History shares a file with bookmarks")
         guard FSScan.isReadable(root) else {
             return PrivacyTrace(
-                id: "firefox", name: "Firefox", detail: "Needs Full Disk Access", holds: "Not readable", clearable: false,
+                id: "firefox", name: "Firefox", detail: L("Needs Full Disk Access"), holds: L("Not readable"), clearable: false,
                 blocked: Self.fullDiskAccess, settingsURL: Self.fullDiskAccessURL)
         }
         let cacheRoot = env.expand("~/Library/Caches/Firefox/Profiles")
@@ -287,7 +287,7 @@ public struct PrivacyTraceScanner: Sendable {
         return trace(
             id: "firefox", name: "Firefox", detail: detail, bundleIDs: Self.firefoxBundleIDs, files: files, folders: folders,
             hosts: hosts, hasHistory: hasHistory,
-            whatHappens: "Firefox loses its cookies and cached files, so you will be signed out of websites. Its history stays, because Firefox keeps it in the same file as your bookmarks: clear it in Firefox itself.")
+            whatHappens: L("Firefox loses its cookies and cached files, so you will be signed out of websites. Its history stays, because Firefox keeps it in the same file as your bookmarks: clear it in Firefox itself."))
     }
 
     // MARK: - Recent items
@@ -295,19 +295,19 @@ public struct PrivacyTraceScanner: Sendable {
     func recentItems() -> PrivacyTrace? {
         let folder = env.expand("~/Library/Application Support/com.apple.sharedfilelist")
         guard FSScan.isFolder(folder), isInPlace(folder), !evaluator.isExcluded(folder) else { return nil }
-        let detail = "Apple menu and Open Recent menus"
+        let detail = L("Apple menu and Open Recent menus")
         guard FSScan.isReadable(folder) else {
             return PrivacyTrace(
-                id: "recentItems", name: "Recent items", detail: "Needs Full Disk Access", holds: "Not readable", clearable: false,
+                id: "recentItems", name: L("Recent items"), detail: L("Needs Full Disk Access"), holds: L("Not readable"), clearable: false,
                 blocked: Self.fullDiskAccess, settingsURL: Self.fullDiskAccessURL)
         }
         let files = Self.recentItemLists(in: folder).filter { !evaluator.isExcluded($0) }
         let entries = files.reduce(0) { $0 + Self.entryCount(ofSharedFileList: $1) }
         return PrivacyTrace(
-            id: "recentItems", name: "Recent items", detail: detail,
-            holds: ProtectionFormat.plural(entries, "entry", "entries"), files: files,
-            clearable: !files.isEmpty, blocked: files.isEmpty ? "There is nothing to clear" : nil,
-            whatHappens: "The lists of recently opened apps, documents and servers are removed. The apps and documents themselves are not touched, and the Finder sidebar keeps its favourites. The menus empty the next time you log in.")
+            id: "recentItems", name: L("Recent items"), detail: detail,
+            holds: L("\(entries) entries"), files: files,
+            clearable: !files.isEmpty, blocked: files.isEmpty ? L("There is nothing to clear") : nil,
+            whatHappens: L("The lists of recently opened apps, documents and servers are removed. The apps and documents themselves are not touched, and the Finder sidebar keeps its favourites. The menus empty the next time you log in."))
     }
 
     /// The files that hold "recent" lists. The lists of favourites in the same folder (the
@@ -339,11 +339,11 @@ public struct PrivacyTraceScanner: Sendable {
     /// row sends the user to Wi-Fi settings.
     static func wifiTrace(_ saved: [String]) -> PrivacyTrace {
         PrivacyTrace(
-            id: "wifi", name: "Wi-Fi networks", detail: "Networks this Mac joins on its own",
-            holds: "\(ByteFormat.count(saved.count)) saved", clearable: false,
-            blocked: "Forgetting a network needs an administrator. Sauber opens Wi-Fi settings, where you can remove them",
+            id: "wifi", name: L("Wi-Fi networks"), detail: L("Networks this Mac joins on its own"),
+            holds: L("\(saved.count) saved"), clearable: false,
+            blocked: L("Forgetting a network needs an administrator. Sauber opens Wi-Fi settings, where you can remove them"),
             settingsURL: wifiSettingsURL,
-            whatHappens: "Nothing is removed by Sauber. In Wi-Fi settings, choose Advanced to see the list and forget networks.")
+            whatHappens: L("Nothing is removed by Sauber. In Wi-Fi settings, choose Advanced to see the list and forget networks."))
     }
 
     // MARK: - Shared
@@ -376,14 +376,14 @@ public struct PrivacyTraceScanner: Sendable {
         for url in files + folders { size.add(FSScan.measure(url)) }
         let holds: String
         if let hosts {
-            holds = hosts.isEmpty ? "No history" : ProtectionFormat.plural(hosts.count, "site")
+            holds = hosts.isEmpty ? L("No history") : L("\(hosts.count) sites")
         } else {
-            holds = hasHistory ? "History not readable" : "No history"
+            holds = hasHistory ? L("History not readable") : L("No history")
         }
         let empty = files.isEmpty && folders.allSatisfy { FSScan.children($0).isEmpty }
         return PrivacyTrace(
             id: id, name: name, detail: detail, holds: holds, bytes: size.bytes, files: files, folders: folders,
-            requiresClosedApps: bundleIDs, clearable: !empty, blocked: empty ? "There is nothing to clear" : nil,
+            requiresClosedApps: bundleIDs, clearable: !empty, blocked: empty ? L("There is nothing to clear") : nil,
             whatHappens: whatHappens)
     }
 }
@@ -414,12 +414,12 @@ public struct PrivacyTraceCleaner: Sendable {
             if found.isEmpty {
                 gone.append(CleanOutcome(
                     id: "trace:\(trace.id):files", section: .protection, title: trace.name,
-                    skipped: "there is nothing left that Sauber can clear"))
+                    skipped: L("there is nothing left that Sauber can clear")))
             }
         }
         var summary = requests.isEmpty
             ? CleanSummary(dryRun: dryRun)
-            : await context.engine.run(requests, dryRun: dryRun, logTitle: "Clear privacy traces")
+            : await context.engine.run(requests, dryRun: dryRun, logTitle: L("Clear privacy traces"))
         summary.outcomes += gone
         return summary
     }
@@ -432,22 +432,21 @@ public struct PrivacyTraceCleaner: Sendable {
         for trace in traces {
             let outcomes = summary.outcomes.filter { $0.id.hasPrefix("trace:\(trace.id):") }
             if let reason = outcomes.compactMap(\.skipped).first {
-                left.append("\(trace.name) was left alone: \(reason).")
+                left.append(L("\(trace.name) was left alone: \(reason)."))
             } else if let failure = outcomes.flatMap(\.failures).first {
-                left.append("\(trace.name) could not be cleared completely: \(failure).")
+                left.append(L("\(trace.name) could not be cleared completely: \(failure)."))
             } else if !outcomes.isEmpty {
                 cleared.append(trace.name)
             }
         }
         var sentences: [String] = []
         if !cleared.isEmpty {
-            let size = summary.freedBytes > 0 ? "\(ByteFormat.string(summary.freedBytes, units: units)) of traces" : "The traces"
             sentences.append(summary.freedBytes > 0
-                ? "Cleared \(size) from \(ProtectionFormat.list(cleared, limit: 3))."
-                : "\(size) of \(ProtectionFormat.list(cleared, limit: 3)) were cleared.")
-            if toTrash { sentences.append("They are in the Trash until you empty it.") }
+                ? L("Cleared \(ByteFormat.string(summary.freedBytes, units: units)) of traces from \(ProtectionFormat.list(cleared, limit: 3)).")
+                : L("The traces of \(ProtectionFormat.list(cleared, limit: 3)) were cleared."))
+            if toTrash { sentences.append(L("They are in the Trash until you empty it.")) }
         }
         sentences += left
-        return sentences.isEmpty ? "Nothing was cleared." : sentences.joined(separator: " ")
+        return sentences.isEmpty ? L("Nothing was cleared.") : sentences.joined(separator: Localization.gap)
     }
 }

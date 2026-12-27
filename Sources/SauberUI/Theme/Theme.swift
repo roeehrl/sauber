@@ -111,4 +111,17 @@ public extension Font {
 public extension View {
     /// Figures that line up in columns.
     func tabular() -> some View { monospacedDigit() }
+
+    /// Lines of text exactly `points` apart, for system text of `size`.
+    /// Before macOS 26 there is no exact line height, so the space between
+    /// lines is widened by the difference from the font's own line height.
+    @ViewBuilder
+    func sbLineHeight(_ points: CGFloat, size: CGFloat) -> some View {
+        if #available(macOS 26.0, *) {
+            lineHeight(.exact(points: points))
+        } else {
+            let own = NSLayoutManager().defaultLineHeight(for: .systemFont(ofSize: size))
+            lineSpacing(max(0, points - own))
+        }
+    }
 }

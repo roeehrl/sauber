@@ -14,12 +14,12 @@ public enum MaintenanceTaskID: String, Codable, Sendable, CaseIterable, Identifi
     /// The name on the row, and the title of the task's entries in the activity log.
     public var title: String {
         switch self {
-        case .thinSnapshots: "Thin local snapshots"
-        case .flushDNS: "Flush DNS cache"
-        case .reindexSpotlight: "Reindex Spotlight"
-        case .resetPermissions: "Reset home folder permissions"
-        case .verifyDisk: "Verify startup disk"
-        case .resetQuickLook: "Reset Quick Look cache"
+        case .thinSnapshots: L("Thin local snapshots")
+        case .flushDNS: L("Flush DNS cache")
+        case .reindexSpotlight: L("Reindex Spotlight")
+        case .resetPermissions: L("Reset home folder permissions")
+        case .verifyDisk: L("Verify startup disk")
+        case .resetQuickLook: L("Reset Quick Look cache")
         }
     }
 
@@ -48,11 +48,11 @@ public enum MaintenanceTaskID: String, Codable, Sendable, CaseIterable, Identifi
     public var confirmation: String? {
         switch self {
         case .reindexSpotlight:
-            "Rebuild the Spotlight index? Search misses files until it is done, which can take hours."
+            L("Rebuild the Spotlight index? Search misses files until it is done, which can take hours.")
         case .resetPermissions:
-            "Reset the permissions of your home folder? macOS puts ownership and access of what is in it back to the defaults."
+            L("Reset the permissions of your home folder? macOS puts ownership and access of what is in it back to the defaults.")
         case .verifyDisk:
-            "Verify the startup disk now? The Mac can pause for a moment while the check runs."
+            L("Verify the startup disk now? The Mac can pause for a moment while the check runs.")
         case .thinSnapshots, .flushDNS, .resetQuickLook:
             nil
         }
@@ -166,18 +166,27 @@ public struct MaintenanceReport: SectionReport {
     }
 
     /// The sentence beside "6 tasks".
-    public static let summaryText = "that macOS will not run for you. None is needed often; each says when it helps."
+    public static let summaryText = L("that macOS will not run for you. None is needed often; each says when it helps.")
     /// The note at the foot of the screen.
-    public static let footnote = "Sauber leaves out tasks that no longer do anything on current macOS, such as periodic scripts and cache rebuilds."
+    public static let footnote = L("Sauber leaves out tasks that no longer do anything on current macOS, such as periodic scripts and cache rebuilds.")
     /// How many log entries a report carries for "Recent activity".
     public static let activityLimit = 12
     /// The title the clean engine gives its own record of the Quick Look reset. The task
     /// also writes a maintenance entry, which is the one "Recent activity" shows.
-    public static let quickLookEngineTitle = "Quick Look cache"
+    public static let quickLookEngineTitle = L("Quick Look cache")
+    /// What marks that record, whatever language its title is in.
+    public static let quickLookEngineTask = "maintenance.quicklook.engine"
+
+    /// Whether a log entry is the clean engine's record of the Quick Look reset. An entry
+    /// from before entries were marked is known by its title.
+    public static func isQuickLookEngineEntry(_ entry: ActivityEntry) -> Bool {
+        guard entry.kind == .clean else { return false }
+        return entry.task.map { $0 == quickLookEngineTask } ?? (entry.title == quickLookEngineTitle)
+    }
 
     /// "6 tasks"
     public var figure: String {
-        "\(tasks.count) \(tasks.count == 1 ? "task" : "tasks")"
+        L("\(tasks.count) tasks")
     }
 
     public func task(_ id: MaintenanceTaskID) -> MaintenanceTask? {
@@ -218,8 +227,8 @@ public struct MaintenanceReport: SectionReport {
             ],
             bytes: 6_200_000_000, isEstimate: false)
         let runs: [MaintenanceTaskID: MaintenanceRun] = [
-            .reindexSpotlight: MaintenanceRun(date: now.addingTimeInterval(-125 * day), result: "Rebuilding started", ok: true),
-            .verifyDisk: MaintenanceRun(date: now.addingTimeInterval(-62 * day), result: "No errors", ok: true),
+            .reindexSpotlight: MaintenanceRun(date: now.addingTimeInterval(-125 * day), result: L("Rebuilding started"), ok: true),
+            .verifyDisk: MaintenanceRun(date: now.addingTimeInterval(-62 * day), result: L("No errors"), ok: true),
         ]
         let today = Calendar.current.date(bySettingHour: 9, minute: 41, second: 0, of: now) ?? now
         var report = MaintenanceReport(
@@ -230,11 +239,11 @@ public struct MaintenanceReport: SectionReport {
             },
             snapshots: snapshots,
             activity: [
-                MaintenanceActivity(date: today, when: "Today, 09:41", what: "Scan", result: "\(ByteFormat.string(safeBytes)) safe to clear"),
+                MaintenanceActivity(date: today, when: L("Today, 09:41"), what: L("Scan"), result: L("\(ByteFormat.string(safeBytes)) safe to clear")),
                 MaintenanceActivity(
-                    date: now.addingTimeInterval(-7 * day), when: "18 Dec", what: "Clean", result: "12.3 GB cleared, 388 items"),
+                    date: now.addingTimeInterval(-7 * day), when: L("18 Dec"), what: L("Clean"), result: L("12.3 GB cleared, 388 items")),
                 MaintenanceActivity(
-                    date: now.addingTimeInterval(-62 * day), when: "24 Oct", what: "Verify startup disk", result: "No errors"),
+                    date: now.addingTimeInterval(-62 * day), when: L("24 Oct"), what: MaintenanceTaskID.verifyDisk.title, result: L("No errors")),
             ],
             logRetentionDays: 30, helper: .installed, scheduleInstalled: false, volumeName: "Macintosh HD", units: .decimal)
         report.summarise()
@@ -254,8 +263,8 @@ public enum MaintenanceText {
         if id == .thinSnapshots, let snapshots, snapshots.count > 0 {
             highlighted = true
             meta = snapshots.bytes > 0
-                ? "Frees up to \(ByteFormat.string(snapshots.bytes, units: units))"
-                : "\(snapshots.count) \(snapshots.count == 1 ? "snapshot" : "snapshots")"
+                ? L("Frees up to \(ByteFormat.string(snapshots.bytes, units: units))")
+                : L("\(snapshots.count) snapshots")
         }
         return MaintenanceTask(
             id: id, title: id.title, text: text(id, snapshots: snapshots, volumeName: volumeName, units: units),
@@ -268,48 +277,59 @@ public enum MaintenanceText {
         switch id {
         case .thinSnapshots:
             guard let snapshots else {
-                return "Local Time Machine snapshots hold space until macOS drops them, within a day. This returns the space now."
+                return L("Local Time Machine snapshots hold space until macOS drops them, within a day. This returns the space now.")
             }
             guard snapshots.count > 0 else {
-                return "No local Time Machine snapshots right now. macOS drops them within a day of making them."
+                return L("No local Time Machine snapshots right now. macOS drops them within a day of making them.")
             }
-            let what = "\(snapshots.count) Time Machine \(snapshots.count == 1 ? "snapshot holds" : "snapshots hold")"
-            let size = snapshots.bytes > 0
-                ? "\(snapshots.isEstimate ? "up to " : "")\(ByteFormat.string(snapshots.bytes, units: units))"
-                : "space"
-            let them = snapshots.count == 1 ? "it" : "them"
-            return "\(what) \(size). macOS drops \(them) within a day; this returns the space now."
+            guard snapshots.bytes > 0 else {
+                return L("\(snapshots.count) Time Machine snapshots hold space. macOS drops them within a day; this returns the space now.")
+            }
+            let size = ByteFormat.string(snapshots.bytes, units: units)
+            return snapshots.isEstimate
+                ? L("\(snapshots.count) Time Machine snapshots hold up to \(size). macOS drops them within a day; this returns the space now.")
+                : L("\(snapshots.count) Time Machine snapshots hold \(size). macOS drops them within a day; this returns the space now.")
         case .flushDNS:
-            return "For when a site that works everywhere else will not load here."
+            return L("For when a site that works everywhere else will not load here.")
         case .reindexSpotlight:
-            return "For when search misses files you know exist. Rebuilding runs in the background and can take hours."
+            return L("For when search misses files you know exist. Rebuilding runs in the background and can take hours.")
         case .resetPermissions:
-            return "For when apps cannot save into folders you own."
+            return L("For when apps cannot save into folders you own.")
         case .verifyDisk:
-            return "A read-only First Aid check of \(volumeName). The Mac pauses briefly while it runs."
+            return L("A read-only First Aid check of \(volumeName). The Mac pauses briefly while it runs.")
         case .resetQuickLook:
-            return "For when previews or thumbnails are blank or out of date."
+            return L("For when previews or thumbnails are blank or out of date.")
         }
     }
 
     /// "Never run", "Last run 4 months ago", "No errors, 2 months ago", "Failed 3 days ago".
     public static func meta(_ id: MaintenanceTaskID, lastRun: MaintenanceRun?, now: Date) -> String {
-        guard let lastRun else { return "Never run" }
+        guard let lastRun else { return L("Never run") }
         let when = ago(lastRun.date, now: now)
-        if !lastRun.ok { return "Failed \(when)" }
+        if !lastRun.ok { return L("Failed \(when)") }
         if id == .verifyDisk { return "\(lastRun.result), \(when)" }
-        return "Last run \(when)"
+        return L("Last run \(when)")
     }
 
     /// "just now", "3 hours ago", "2 months ago"
     public static func ago(_ date: Date, now: Date) -> String {
         let seconds = max(now.timeIntervalSince(date), 0)
-        func unit(_ n: Int, _ name: String) -> String { "\(n) \(name)\(n == 1 ? "" : "s") ago" }
-        if seconds < 60 { return "just now" }
-        if seconds < 3600 { return unit(Int(seconds / 60), "minute") }
-        if seconds < 86_400 { return unit(Int(seconds / 3600), "hour") }
-        if seconds < 86_400 * 60 { return unit(Int(seconds / 86_400), "day") }
-        if seconds < 86_400 * 365 { return unit(Int(seconds / (86_400 * 30)), "month") }
-        return unit(Int(seconds / (86_400 * 365)), "year")
+        if seconds < 60 { return L("just now") }
+        if seconds < 3600 { return L("\(Int(seconds / 60)) minutes ago") }
+        if seconds < 86_400 { return L("\(Int(seconds / 3600)) hours ago") }
+        if seconds < 86_400 * 60 { return L("\(Int(seconds / 86_400)) days ago") }
+        if seconds < 86_400 * 365 { return L("\(Int(seconds / (86_400 * 30))) months ago") }
+        return L("\(Int(seconds / (86_400 * 365))) years ago")
+    }
+
+    /// The result of a run that did not work, with what went wrong if that is known.
+    public static func failed(_ why: String = "") -> String {
+        why.isEmpty ? L("Failed") : L("Failed: \(why)")
+    }
+
+    /// Whether a log entry is of a run that did not work. An entry says so itself. One
+    /// from before entries said so is read by its words, which were English.
+    public static func isFailure(_ entry: ActivityEntry) -> Bool {
+        entry.ok.map { !$0 } ?? entry.result.hasPrefix("Failed")
     }
 }

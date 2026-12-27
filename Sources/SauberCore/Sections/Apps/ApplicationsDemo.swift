@@ -27,11 +27,11 @@ extension ApplicationsReport {
                 AppPart(id: "bundle", kind: .bundle, title: "\(name).app", evidence: "/Applications",
                         paths: [appURL(name)], bytes: total - data - caches - prefs, selected: true),
                 AppPart(id: store ? "container" : "support", kind: store ? .container : .support,
-                        title: store ? "App data" : "Support files", evidence: "~/Library/" + dataFolder,
+                        title: store ? L("App data") : L("Support files"), evidence: "~/Library/" + dataFolder,
                         paths: [library(dataFolder)], bytes: data, selected: true),
-                AppPart(id: "caches", kind: .caches, title: "Caches", evidence: "~/Library/Caches/\(id)",
+                AppPart(id: "caches", kind: .caches, title: L("Caches"), evidence: "~/Library/Caches/\(id)",
                         paths: [library("Caches/\(id)")], bytes: caches, selected: true),
-                AppPart(id: "preferences", kind: .preferences, title: "Preferences", evidence: "~/Library/Preferences",
+                AppPart(id: "preferences", kind: .preferences, title: L("Preferences"), evidence: "~/Library/Preferences",
                         paths: [library("Preferences/\(id).plist")], bytes: prefs, selected: true),
             ]
         }
@@ -63,11 +63,11 @@ extension ApplicationsReport {
         let movieParts = [
             AppPart(id: "bundle", kind: .bundle, title: "iMovie.app", evidence: "/Applications",
                     paths: [appURL("iMovie")], bytes: 3_800_000_000, selected: true),
-            AppPart(id: "container", kind: .container, title: "App data", evidence: "~/Library/Containers/com.apple.iMovieApp",
+            AppPart(id: "container", kind: .container, title: L("App data"), evidence: "~/Library/Containers/com.apple.iMovieApp",
                     paths: [library("Containers/com.apple.iMovieApp")], bytes: 412_000_000, selected: true),
-            AppPart(id: "caches", kind: .caches, title: "Caches", evidence: "~/Library/Caches/com.apple.iMovieApp",
+            AppPart(id: "caches", kind: .caches, title: L("Caches"), evidence: "~/Library/Caches/com.apple.iMovieApp",
                     paths: [library("Caches/com.apple.iMovieApp")], bytes: 96_000_000, selected: true),
-            AppPart(id: "preferences", kind: .preferences, title: "Preferences", evidence: "~/Library/Preferences",
+            AppPart(id: "preferences", kind: .preferences, title: L("Preferences"), evidence: "~/Library/Preferences",
                     paths: [library("Preferences/com.apple.iMovieApp.plist")], bytes: 24_000, selected: true),
             AppPart(id: "yourFiles:/Users/you/Movies/iMovie Library.imovielibrary", kind: .yourFiles, title: "iMovie Library",
                     evidence: "~/Movies", paths: [home.appendingPathComponent("Movies/iMovie Library.imovielibrary")],
@@ -77,11 +77,11 @@ extension ApplicationsReport {
         let chatParts = [
             AppPart(id: "bundle", kind: .bundle, title: "WhatsApp.app", evidence: "/Applications",
                     paths: [appURL("WhatsApp")], bytes: 389_976_000, selected: true),
-            AppPart(id: "container", kind: .container, title: "App data", evidence: "~/Library/Containers/net.whatsapp.WhatsApp",
+            AppPart(id: "container", kind: .container, title: L("App data"), evidence: "~/Library/Containers/net.whatsapp.WhatsApp",
                     paths: [library("Containers/net.whatsapp.WhatsApp")], bytes: 9_100_000_000, selected: true),
-            AppPart(id: "caches", kind: .caches, title: "Caches", evidence: "~/Library/Caches/net.whatsapp.WhatsApp",
+            AppPart(id: "caches", kind: .caches, title: L("Caches"), evidence: "~/Library/Caches/net.whatsapp.WhatsApp",
                     paths: [library("Caches/net.whatsapp.WhatsApp")], bytes: 360_000_000, selected: true),
-            AppPart(id: "preferences", kind: .preferences, title: "Preferences", evidence: "~/Library/Preferences",
+            AppPart(id: "preferences", kind: .preferences, title: L("Preferences"), evidence: "~/Library/Preferences",
                     paths: [library("Preferences/net.whatsapp.WhatsApp.plist")], bytes: 24_000, selected: true),
         ]
 
@@ -130,7 +130,7 @@ extension ApplicationsReport {
             ("Family Tree", "com.oldoak.familytree", "8.4", "Old Oak", .direct),
             ("Firefox", "org.mozilla.firefox", "146.0", "Mozilla", .direct),
             ("Fontcase", "com.fontcase.mac", "1.4", "Fontcase", .direct),
-            ("Free Video Converter", "com.freevideoconverter", "1.0", "No one has signed it", .direct),
+            ("Free Video Converter", "com.freevideoconverter", "1.0", L("No one has signed it"), .direct),
             ("Guitar Tuner", "com.lowstring.tuner", "1.8", "Low String", .appStore),
             ("Hearth Recipes", "com.hearth.recipes", "2.1", "Hearth", .appStore),
             ("Inkjet Assistant", "com.brightleaf.inkjet", "7.5", "Brightleaf Printers", .direct),
@@ -179,25 +179,25 @@ extension ApplicationsReport {
         }
         let leftovers = [
             Leftover(id: "com.skylark.radio", name: "Skylark Radio", places: [
-                place("Application Support", "com.skylark.radio", "App data", 1_100_000_000),
-                place("Caches", "com.skylark.radio", "Caches", 286_000_000),
-                place("Preferences", "com.skylark.radio.plist", "Preferences", 8_000),
+                place("Application Support", "com.skylark.radio", L("App data"), 1_100_000_000),
+                place("Caches", "com.skylark.radio", L("Caches"), 286_000_000),
+                place("Preferences", "com.skylark.radio.plist", L("Preferences"), 8_000),
             ], lastChanged: ago(months: 5)),
             Leftover(id: "com.cinder.mail", name: "Cinder Mail", places: [
-                place("Caches", "com.cinder.mail", "Caches", 318_000_000),
-                place("Saved Application State", "com.cinder.mail.savedState", "Saved state", 96_000),
-                place("Preferences", "com.cinder.mail.plist", "Preferences", 12_000),
+                place("Caches", "com.cinder.mail", L("Caches"), 318_000_000),
+                place("Saved Application State", "com.cinder.mail.savedState", L("Saved state"), 96_000),
+                place("Preferences", "com.cinder.mail.plist", L("Preferences"), 12_000),
             ], lastChanged: ago(months: 9)),
             Leftover(id: "com.boxcar.sync", name: "Boxcar Sync", places: [
-                place("Application Support", "com.boxcar.sync", "App data", 204_000_000),
-                place("Preferences", "com.boxcar.sync.plist", "Preferences", 8_000),
+                place("Application Support", "com.boxcar.sync", L("App data"), 204_000_000),
+                place("Preferences", "com.boxcar.sync.plist", L("Preferences"), 8_000),
             ], lastChanged: ago(months: 13)),
             Leftover(id: "com.chatterbox.calls", name: "Chatterbox", places: [
-                place("Caches", "com.chatterbox.calls", "Caches", 88_000_000),
-                place("Preferences", "com.chatterbox.calls.plist", "Preferences", 16_000),
+                place("Caches", "com.chatterbox.calls", L("Caches"), 88_000_000),
+                place("Preferences", "com.chatterbox.calls.plist", L("Preferences"), 16_000),
             ], lastChanged: ago(months: 26)),
             Leftover(id: "com.leaflet.notes", name: "Leaflet Notes", places: [
-                place("Containers", "com.leaflet.notes", "App data", 61_000_000),
+                place("Containers", "com.leaflet.notes", L("App data"), 61_000_000),
             ], lastChanged: ago(months: 18)),
         ]
 

@@ -99,8 +99,8 @@ public final class DiskMapModel: SectionModel {
 
     /// What the folder on show is called.
     public var currentTitle: String {
-        guard let current else { return scope == .home ? "Home" : volume.name }
-        if current.path == context.env.home.path { return "Home" }
+        guard let current else { return scope == .home ? L("Home") : volume.name }
+        if current.path == context.env.home.path { return L("Home") }
         if scope == .volume, trail.isEmpty { return volume.name }
         return current.title
     }
@@ -109,18 +109,18 @@ public final class DiskMapModel: SectionModel {
     public var crumbs: [Crumb] {
         var out = [Crumb(id: "disk", title: volume.name, target: .disk, isCurrent: scope == .volume && trail.isEmpty)]
         guard var node = tree else {
-            if scope == .home { out.append(Crumb(id: "home", title: "Home", target: .folder([]), isCurrent: true)) }
+            if scope == .home { out.append(Crumb(id: "home", title: L("Home"), target: .folder([]), isCurrent: true)) }
             return out
         }
         let home = context.env.home.path
         if scope == .home {
-            out.append(Crumb(id: node.id, title: "Home", target: .folder([]), isCurrent: trail.isEmpty))
+            out.append(Crumb(id: node.id, title: L("Home"), target: .folder([]), isCurrent: trail.isEmpty))
         }
         for (i, id) in trail.enumerated() {
             guard let next = node.children.first(where: { $0.id == id }) else { break }
             node = next
             let crumb = Crumb(
-                id: next.id, title: next.path == home ? "Home" : next.title, target: .folder(Array(trail.prefix(i + 1))),
+                id: next.id, title: next.path == home ? L("Home") : next.title, target: .folder(Array(trail.prefix(i + 1))),
                 isCurrent: i == trail.count - 1)
             // On a map of the whole disk, the folders that lead to home are one step: Home.
             if next.path == home { out.removeSubrange(1...) }
@@ -131,12 +131,13 @@ public final class DiskMapModel: SectionModel {
 
     /// The big figure and the sentence beside it.
     public func summary(units: ByteUnits) -> (figure: String, text: String) {
-        let tail = "Each block is a folder, sized by what it holds."
+        let tail = L("Each block is a folder, sized by what it holds.")
         guard let current else {
             if case .failed(let why) = phase { return ("0 KB", why) }
             let measured = progress?.measuredBytes ?? 0
-            let place = scope == .home ? "in your home folder" : "on \(volume.name)"
-            return (ByteFormat.string(measured, units: units), "measured so far \(place).")
+            return (
+                ByteFormat.string(measured, units: units),
+                scope == .home ? L("measured so far in your home folder.") : L("measured so far on \(volume.name)."))
         }
         let figure = ByteFormat.string(current.bytes, units: units)
         switch scope {
@@ -144,15 +145,17 @@ public final class DiskMapModel: SectionModel {
             guard let report else { return (figure, tail) }
             if trail.isEmpty {
                 let share = Self.percent(current.bytes, of: report.volume.usedBytes)
-                return (figure, "in your home folder, \(share) of what is on \(report.volume.name). \(tail)")
+                return (figure, L("in your home folder, \(share) of what is on \(report.volume.name).") + Localization.gap + tail)
             }
             let share = Self.percent(current.bytes, of: report.root.bytes)
-            return (figure, "in \(context.env.display(current.url)), \(share) of your home folder. \(tail)")
+            return (figure, L("in \(context.env.display(current.url)), \(share) of your home folder.") + Localization.gap + tail)
         case .volume:
-            if trail.isEmpty { return (figure, "on \(volume.name). \(tail)") }
+            if trail.isEmpty { return (figure, L("on \(volume.name).") + Localization.gap + tail) }
             let share = Self.percent(current.bytes, of: tree?.bytes ?? 0)
-            let place = current.path == context.env.home.path ? "your home folder" : context.env.display(current.url)
-            return (figure, "in \(place), \(share) of what is on \(volume.name). \(tail)")
+            let place = current.path == context.env.home.path
+                ? L("in your home folder, \(share) of what is on \(volume.name).")
+                : L("in \(context.env.display(current.url)), \(share) of what is on \(volume.name).")
+            return (figure, place + Localization.gap + tail)
         }
     }
 
@@ -167,7 +170,7 @@ public final class DiskMapModel: SectionModel {
     public func focusNote(units: ByteUnits) -> String {
         guard let node = focus else {
             if case .failed(let why) = phase { return why }
-            return phase.isScanning ? "Measuring. This only reads; it changes nothing." : ""
+            return phase.isScanning ? L("Measuring. This only reads; it changes nothing.") : ""
         }
         return Self.note(for: node, units: units)
     }
@@ -175,53 +178,57 @@ public final class DiskMapModel: SectionModel {
     /// "66.4 GB in 3 folders. 42.7 GB of it is safe to clear."
     public nonisolated static func note(for node: DiskMapNode, units: ByteUnits) -> String {
         func size(_ bytes: Int64) -> String { ByteFormat.string(bytes, units: units) }
-        var first = size(node.bytes)
-        var inside: [String] = []
-        if node.kind == .smaller, node.itemCount > 0 {
-            inside.append(Fmt.count(node.itemCount, "item"))
+        let whole = size(node.bytes)
+        // What is inside is part of the sentence, so each way of saying it is one text.
+        let first = if node.kind == .smaller, node.itemCount > 0 {
+            L("\(whole) in \(node.itemCount) items.")
+        } else if node.folders > 0, node.files > 0 {
+            L("\(whole) in \(node.folders) folders and \(L("\(node.files) files")).")
+        } else if node.folders > 0 {
+            L("\(whole) in \(node.folders) folders.")
+        } else if node.files > 0 {
+            L("\(whole) in \(node.files) files.")
         } else {
-            if node.folders > 0 { inside.append(Fmt.count(node.folders, "folder")) }
-            if node.files > 0 { inside.append(Fmt.count(node.files, "file")) }
+            whole + "."
         }
-        if !inside.isEmpty { first += " in " + inside.joined(separator: " and ") }
-        var sentences = [first + "."]
+        var sentences = [first]
 
         if node.unreadable {
-            sentences.append("Sauber could not open it, so this is only what could be measured.")
-            return sentences.joined(separator: " ")
+            sentences.append(L("Sauber could not open it, so this is only what could be measured."))
+            return sentences.joined(separator: Localization.gap)
         }
         let safe = node.safeBytes, review = node.reviewBytes
         if node.bytes <= 0 {
             // Nothing to say about the parts of nothing.
         } else if safe == node.bytes {
-            sentences.append("All of it is safe to clear.")
+            sentences.append(L("All of it is safe to clear."))
         } else if review == node.bytes {
-            sentences.append("All of it is worth a look.")
+            sentences.append(L("All of it is worth a look."))
         } else if safe > 0, review > 0 {
-            sentences.append("\(size(safe)) of it is safe to clear, \(size(review)) is worth a look.")
+            sentences.append(L("\(size(safe)) of it is safe to clear, \(size(review)) is worth a look."))
         } else if safe > 0 {
-            sentences.append("\(size(safe)) of it is safe to clear.")
+            sentences.append(L("\(size(safe)) of it is safe to clear."))
         } else if review > 0 {
-            sentences.append("\(size(review)) of it is worth a look.")
+            sentences.append(L("\(size(review)) of it is worth a look."))
         } else {
-            sentences.append("Sauber leaves all of it alone.")
+            sentences.append(L("Sauber leaves all of it alone."))
         }
         // A folder that is all in one state can say why.
         if let reason = node.reason, !reason.isEmpty, node.bytes > 0, !node.isMixed {
             sentences.append(reason)
         }
         if node.unreadableInside > 0 {
-            sentences.append("\(Fmt.count(node.unreadableInside, "folder")) in it could not be read, so it may be larger.")
+            sentences.append(L("\(node.unreadableInside) folders in it could not be read, so it may be larger."))
         }
-        return sentences.joined(separator: " ")
+        return sentences.joined(separator: Localization.gap)
     }
 
     /// "88%", or "less than 1%" for a sliver.
     nonisolated static func percent(_ part: Int64, of whole: Int64) -> String {
-        guard whole > 0 else { return "0%" }
+        guard whole > 0 else { return L("\(0)%") }
         let share = min(Double(part) / Double(whole), 1) * 100
-        if share > 0, share < 0.5 { return "less than 1%" }
-        return "\(Int(share.rounded()))%"
+        if share > 0, share < 0.5 { return L("less than 1%") }
+        return L("\(Int(share.rounded()))%")
     }
 
     // MARK: - Scanning
@@ -263,7 +270,7 @@ public final class DiskMapModel: SectionModel {
             self.progress = nil
             if report.root.unreadable, report.root.children.isEmpty {
                 self.tree = nil
-                self.phase = .failed("Sauber could not read your home folder.")
+                self.phase = .failed(L("Sauber could not read your home folder."))
                 return
             }
             self.report = report
@@ -323,7 +330,7 @@ public final class DiskMapModel: SectionModel {
             guard let self, !Task.isCancelled, mine == self.generation else { return }
             self.progress = nil
             if node.unreadable, node.children.isEmpty {
-                self.phase = .failed("Sauber could not read \(name).")
+                self.phase = .failed(L("Sauber could not read \(name)."))
                 return
             }
             self.tree = node

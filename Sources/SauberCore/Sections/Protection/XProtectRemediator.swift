@@ -200,11 +200,12 @@ public struct RemediatorReader: Sendable {
         if let newest = detections.first {
             var names: [String] = []
             for d in detections where !names.contains(d.scanner) { names.append(d.scanner) }
-            let said = newest.message.isEmpty ? "" : " (\(newest.message))"
+            let flagged = L("Apple’s background scan flagged \(ProtectionFormat.list(names)) \(ProtectionFormat.moment(newest.date, now: now))")
             return RemediatorStatus(
                 lastRun: last, detections: detections, logReadable: logReadable,
-                detail: "Apple’s background scan flagged \(ProtectionFormat.list(names)) \(ProtectionFormat.moment(newest.date, now: now))\(said)",
-                verdict: Attention("Found", tone: .red))
+                // What macOS itself said about it follows in brackets, as macOS worded it.
+                detail: newest.message.isEmpty ? flagged : flagged + " (\(newest.message))",
+                verdict: Attention(L("Found"), tone: .red))
         }
 
         // "Recent" is three days: the scan runs about once a day when the Mac is idle.
@@ -215,25 +216,25 @@ public struct RemediatorReader: Sendable {
             if burst.contains(where: { $0.outcome == .clear }) {
                 return RemediatorStatus(
                     lastRun: last, detections: [], logReadable: logReadable,
-                    detail: "Apple’s background scan ran \(when) and found nothing",
-                    verdict: Attention("Clear", tone: .accent))
+                    detail: L("Apple’s background scan ran \(when) and found nothing"),
+                    verdict: Attention(L("Clear (nothing wrong)"), tone: .accent))
             }
             return RemediatorStatus(
                 lastRun: last, detections: [], logReadable: logReadable,
-                detail: "Apple’s background scan ran \(when). macOS did not say what it found",
-                verdict: Attention("Ran", tone: .neutral))
+                detail: L("Apple’s background scan ran \(when). macOS did not say what it found"),
+                verdict: Attention(L("Ran"), tone: .neutral))
         }
 
         let detail: String
         if !logReadable {
-            detail = "Sauber could not read the system log, so it cannot tell when Apple’s background scan last ran"
+            detail = L("Sauber could not read the system log, so it cannot tell when Apple’s background scan last ran")
         } else if let last {
-            detail = "Apple’s background scan last ran \(ProtectionFormat.dayPhrase(last, now: now)). It runs when the Mac is idle and plugged in"
+            detail = L("Apple’s background scan last ran \(ProtectionFormat.dayPhrase(last, now: now)). It runs when the Mac is idle and plugged in")
         } else {
-            detail = "macOS logged no scan in the last day. It runs when the Mac is idle and plugged in"
+            detail = L("macOS logged no scan in the last day. It runs when the Mac is idle and plugged in")
         }
         return RemediatorStatus(
             lastRun: last, detections: [], logReadable: logReadable, detail: detail,
-            verdict: Attention("No recent run", tone: .neutral))
+            verdict: Attention(L("No recent run"), tone: .neutral))
     }
 }

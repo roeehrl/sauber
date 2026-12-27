@@ -224,17 +224,17 @@ enum SettingsChoices {
 
     /// "7 days", "1 day".
     static func days(_ n: Int) -> String {
-        "\(n) \(n == 1 ? "day" : "days")"
+        L("\(n) days")
     }
 
     /// An age as people say it: "3 months", "1 year", "45 days".
     static func age(_ days: Int) -> String {
         if days > 0, days % 365 == 0 {
             let years = days / 365
-            return "\(years) \(years == 1 ? "year" : "years")"
+            return L("\(years) years")
         }
         if days >= 60, days % 30 == 0 {
-            return "\(days / 30) months"
+            return L("\(days / 30) months")
         }
         return Self.days(days)
     }
@@ -242,8 +242,7 @@ enum SettingsChoices {
     /// "1 GB", "250 MB": a size as Sauber shows sizes, without a trailing ".0".
     static func size(_ bytes: Int64, units: ByteUnits) -> String {
         let parts = ByteFormat.parts(bytes, units: units)
-        let value = parts.value.hasSuffix(".0") ? String(parts.value.dropLast(2)) : parts.value
-        return "\(value) \(parts.unit)"
+        return "\(ByteFormat.whole(parts.value)) \(parts.unit)"
     }
 
     /// A number of kilobytes, megabytes or gigabytes in bytes, counted the way the user
@@ -276,9 +275,37 @@ enum SettingsChoices {
 
     static let weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
-    /// The name of a weekday counted from 1, Sunday.
+    /// The name of a weekday counted from 1, Sunday, in English: what an agent is told and says.
     static func weekday(_ number: Int) -> String {
         weekdays[min(max(number, 1), 7) - 1]
+    }
+
+    /// The name of a weekday counted from 1, Sunday, as the screen shows it.
+    static func weekdayName(_ number: Int) -> String {
+        switch min(max(number, 1), 7) {
+        case 1: L("Sunday")
+        case 2: L("Monday")
+        case 3: L("Tuesday")
+        case 4: L("Wednesday")
+        case 5: L("Thursday")
+        case 6: L("Friday")
+        default: L("Saturday")
+        }
+    }
+
+    /// "Mondays at 10:00": when the weekly scan runs. One text for each day, because a
+    /// language says "every Monday" in its own way.
+    static func weekly(_ number: Int, hour: Int) -> String {
+        let time = Self.hour(hour)
+        return switch min(max(number, 1), 7) {
+        case 1: L("Sundays at \(time)")
+        case 2: L("Mondays at \(time)")
+        case 3: L("Tuesdays at \(time)")
+        case 4: L("Wednesdays at \(time)")
+        case 5: L("Thursdays at \(time)")
+        case 6: L("Fridays at \(time)")
+        default: L("Saturdays at \(time)")
+        }
     }
 
     /// "10:00"
