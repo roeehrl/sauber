@@ -7,6 +7,8 @@
 #   VERSION                  the version to stamp into the app; default: the newest git tag
 #                            without its "v", or 0.0.0-dev when there is none
 #   CONFIG                   release (default) or debug
+#   ARCHS                    the chip types to build for; default for release: "arm64 x86_64",
+#                            one app for Apple silicon and Intel Macs. Default for debug: this Mac's.
 #   EDITION                  direct (default), or appstore: the edition for the Mac App Store,
 #                            in dist/AppStore/Sauber.app. It is sandboxed and has no helper
 #                            tool, no command and no updater (App Review Guidelines, 2.4.5).
@@ -36,9 +38,23 @@ esac
 
 say() { printf '==> %s\n' "$*"; }
 
-say "Building $VERSION ($CONFIG)"
-swift build -c "$CONFIG"
-BIN="$(swift build -c "$CONFIG" --show-bin-path)"
+if [ -z "${ARCHS+x}" ]; then
+  if [ "$CONFIG" = release ]; then ARCHS="arm64 x86_64"; else ARCHS=""; fi
+fi
+ARCH_FLAGS=()
+for a in $ARCHS; do ARCH_FLAGS+=(--arch "$a"); done
+
+say "Building $VERSION ($CONFIG${ARCHS:+, $ARCHS})"
+swift build -c "$CONFIG" ${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"}
+BIN="$(swift build -c "$CONFIG" ${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"} --show-bin-path)"
+# Every program in the app must hold every chip type that was asked for: an app with one
+# half missing opens on one kind of Mac and is refused on the other.
+for program in SauberApp SauberHelper sauber; do
+  for a in $ARCHS; do
+    lipo -archs "$BIN/$program" | tr ' ' '\n' | grep -qx "$a" \
+      || { echo "build-app: $program was not built for $a" >&2; exit 1; }
+  done
+done
 
 say "Assembling $APP"
 rm -rf "$APP"
