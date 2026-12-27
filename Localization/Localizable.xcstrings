@@ -39051,6 +39051,16 @@
         }
       }
     },
+    "Clear (nothing wrong)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        }
+      }
+    },
     "Clear Marks" : {
       "localizations" : {
         "de" : {
@@ -68527,6 +68537,16 @@
         }
       }
     },
+    "Open (it is running)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
     "Open App Store" : {
       "localizations" : {
         "de" : {
@@ -95724,6 +95744,7 @@
       }
     },
     "Update" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -95765,6 +95786,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更新"
+          }
+        }
+      }
+    },
+    "Update (there is one)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update"
           }
         }
       }

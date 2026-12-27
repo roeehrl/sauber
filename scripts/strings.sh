@@ -48,13 +48,20 @@ path, folder = sys.argv[1], sys.argv[2]
 catalog = json.load(open(path, encoding="utf-8"))
 strings = catalog["strings"]
 missing = []
+unit = lambda value: {"stringUnit": {"state": "translated", "value": value}}
 for name in sorted(glob.glob(folder + "/*.json")):
     for key, one in json.load(open(name, encoding="utf-8")).items():
         if key not in strings:
             missing.append(f"{name}: {key}")
             continue
-        unit = lambda value: {"stringUnit": {"state": "translated", "value": value}}
         strings[key].setdefault("localizations", {})["en"] = {"variations": {"plural": {"one": unit(one), "other": unit(key)}}}
+# Two meanings that English writes the same way have two keys. The second carries what it
+# means in brackets, and Localization/english.json says how it reads in English.
+for key, text in json.load(open(folder + "/../english.json", encoding="utf-8")).items():
+    if key not in strings:
+        missing.append(f"english.json: {key}")
+        continue
+    strings[key].setdefault("localizations", {})["en"] = unit(text)
 json.dump(catalog, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2, sort_keys=True, separators=(",", " : "))
 open(path, "a").write("\n")
 if missing:
@@ -65,7 +72,7 @@ PY
 say "Compiling"
 mkdir -p "$WORK/compiled"
 xcrun xcstringstool compile "$WORK/Localizable.xcstrings" --output-directory "$WORK/compiled"
-# English needs a folder even when nothing in it has forms for one and many.
+# English needs a folder even when nothing in it differs from the code.
 mkdir -p "$WORK/compiled/en.lproj"
 [ -n "$(ls "$WORK/compiled/en.lproj")" ] || printf '/* English is the text in the code. */\n' > "$WORK/compiled/en.lproj/Localizable.strings"
 

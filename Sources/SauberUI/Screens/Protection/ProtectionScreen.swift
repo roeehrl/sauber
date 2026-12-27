@@ -173,7 +173,7 @@ public struct ProtectionScreen: View {
             if let flag = app.startup.attention, flag.tone == .amber || flag.tone == .red {
                 return (detail, Attention(L("Look"), tone: flag.tone))
             }
-            return (detail, Attention(L("Clear"), tone: .accent))
+            return (detail, Attention(L("Clear (nothing wrong)"), tone: .accent))
         }
     }
 

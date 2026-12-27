@@ -65,6 +65,10 @@ public enum Localization {
 /// The text in the user's language. Write the English as it should read, with values put in
 /// as usual: `L("Merged into \(name)")`. Put a count in as a number, `L("\(files) files")`,
 /// so that each language can use its own forms for one and for many.
+///
+/// Where English uses one word for two things ("Clear" the button, "Clear" the verdict), the
+/// second gets a key that says which it is, `L("Clear (nothing wrong)")`, and
+/// `Localization/english.json` says how it reads in English.
 public func L(_ text: String.LocalizationValue) -> String {
     guard let bundle = Localization.chosen.bundle else { return String(localized: text, locale: Localization.chosen.locale) }
     return String(localized: text, bundle: bundle, locale: Localization.chosen.locale)

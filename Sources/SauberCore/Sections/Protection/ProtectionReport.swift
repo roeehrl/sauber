@@ -144,7 +144,7 @@ public struct ProtectionReport: SectionReport {
                 } else if let first = weakened.first {
                     Attention(first.kind == .gatekeeper ? L("Gatekeeper off") : L("SIP off"), tone: .amber)
                 } else {
-                    Attention(L("Clear"), tone: .accent)
+                    Attention(L("Clear (nothing wrong)"), tone: .accent)
                 }
             } else {
                 headline = L("\(failing.count) of \(L("\(appsChecked) apps")) have no valid signature")
@@ -179,7 +179,7 @@ public struct ProtectionReport: SectionReport {
         var report = ProtectionReport(
             totals: SectionTotals(foundBytes: 0, safeBytes: 0, reviewBytes: 0, items: 58),
             headline: L("No known malware in \(58) apps"),
-            attention: Attention(L("Clear"), tone: .accent))
+            attention: Attention(L("Clear (nothing wrong)"), tone: .accent))
         report.checkedAt = now.addingTimeInterval(-60)
         report.figure = L("No known malware")
         report.lead = .inChecked
@@ -191,7 +191,7 @@ public struct ProtectionReport: SectionReport {
         report.remediator = RemediatorStatus(
             lastRun: cal.date(bySettingHour: 3, minute: 12, second: 0, of: now), detections: [], logReadable: true,
             detail: L("Apple’s background scan ran today at 03:12 and found nothing"),
-            verdict: Attention(L("Clear"), tone: .accent))
+            verdict: Attention(L("Clear (nothing wrong)"), tone: .accent))
         report.signatures = SignatureSummary(
             checked: 58, trusted: 55, developerSigned: 3, failing: [],
             detail: L("\(55) apps notarised or from the App Store") + ", " + L("\(3) signed by their developer"),

@@ -1,0 +1,3790 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>"%@" is not a developer team</key>
+	<string>“%@”不是开发者团队</string>
+	<key>"%@" is not a version</key>
+	<string>“%@”不是版本号</string>
+	<key>%@ %@ device support</key>
+	<string>%@ %@ 设备支持</string>
+	<key>%@ %@ of %@ %@</key>
+	<string>%@ %@ / %@ %@</string>
+	<key>%@ (project %@)</key>
+	<string>%@（项目 %@）</string>
+	<key>%@ GB clearable so far</key>
+	<string>目前可清除 %@ GB</string>
+	<key>%@ GB cleared %@</key>
+	<string>%2$@清除了 %1$@ GB</string>
+	<key>%@ GB examined</key>
+	<string>已检查 %@ GB</string>
+	<key>%@ GB free</key>
+	<string>%@ GB 可用</string>
+	<key>%@ GB free before</key>
+	<string>之前可用 %@ GB</string>
+	<key>%@ GB in use</key>
+	<string>%@ GB 使用中</string>
+	<key>%@ GB safe to clear</key>
+	<string>%@ GB 可安全清除</string>
+	<key>%@ GB still to scan</key>
+	<string>%@ GB 尚待扫描</string>
+	<key>%@ GB to keep</key>
+	<string>%@ GB 保留</string>
+	<key>%@ GB worth a look</key>
+	<string>%@ GB 值得一看</string>
+	<key>%@ already has everything in it</key>
+	<string>%@ 已包含其中的全部内容</string>
+	<key>%@ and %@</key>
+	<string>%@ 和 %@</string>
+	<key>%@ and %@ symbols go; %@ stays</key>
+	<string>%@ 和 %@ 的符号将移除；%@ 保留</string>
+	<key>%@ and %@ symbols go; the newest stays</key>
+	<string>%@ 和 %@ 的符号将移除；最新的保留</string>
+	<key>%@ and %@.</key>
+	<string>%@ 和 %@。</string>
+	<key>%@ and %lld more</key>
+	<string>%@ 及另外 %lld 项</string>
+	<key>%@ and %lld older symbols go; %@ stays</key>
+	<string>%@ 和 %lld 个更早版本的符号将移除；%@ 保留</string>
+	<key>%@ and %lld older symbols go; the newest stays</key>
+	<string>%@ 和 %lld 个更早版本的符号将移除；最新的保留</string>
+	<key>%@ and the ticked parts, %@ in all, go to the Trash. You can put them back until you empty it.</key>
+	<string>%@ 和勾选的部分（共 %@）将移到废纸篓。在清倒废纸篓之前，你可以将它们放回原处。</string>
+	<key>%@ are off.</key>
+	<string>%@ 已关闭。</string>
+	<key>%@ at %@</key>
+	<string>%@ %@</string>
+	<key>%@ at %@, clears what is safe</key>
+	<string>%@ %@，清除可安全清除的内容</string>
+	<key>%@ at %@, report only</key>
+	<string>%@ %@，仅报告</string>
+	<key>%@ at %lld past each hour</key>
+	<string>%@ 每小时 %lld 分</string>
+	<key>%@ belongs to the administrator of this Mac, so Sauber could not move it. Drag it to the Trash in Finder, which asks for your password. Nothing of it was removed.</key>
+	<string>%@ 属于这台 Mac 的管理员，因此 Sauber 无法移动它。请在访达中将它拖到废纸篓，访达会要求输入密码。它的任何部分都未被移除。</string>
+	<key>%@ belongs to the administrator of this Mac. To uninstall it, drag it to the Trash in Finder, which asks for your password.</key>
+	<string>%@ 属于这台 Mac 的管理员。要卸载它，请在访达中将它拖到废纸篓，访达会要求输入密码。</string>
+	<key>%@ cache</key>
+	<string>%@ 缓存</string>
+	<key>%@ caches</key>
+	<string>%@ 缓存</string>
+	<key>%@ cannot be changed</key>
+	<string>%@ 无法更改</string>
+	<key>%@ cleared</key>
+	<string>已清除 %@</string>
+	<key>%@ cleared.</key>
+	<string>已清除 %@。</string>
+	<key>%@ command</key>
+	<string>%@ 命令</string>
+	<key>%@ contains ".."</key>
+	<string>%@ 包含“..”</string>
+	<key>%@ could not be cleared completely: %@.</key>
+	<string>%@ 未能完全清除：%@。</string>
+	<key>%@ could not be cleared: %@</key>
+	<string>%@ 无法清除：%@</string>
+	<key>%@ could not be cleared: %@.</key>
+	<string>%@ 无法清除：%@。</string>
+	<key>%@ could not be exchanged for the new version (%@)</key>
+	<string>%@ 无法替换为新版本（%@）</string>
+	<key>%@ could not be moved aside (%@)</key>
+	<string>%@ 无法移开（%@）</string>
+	<key>%@ could not be moved to the Trash.</key>
+	<string>%@ 无法移到废纸篓。</string>
+	<key>%@ could not be moved to the Trash: %@</key>
+	<string>%@ 无法移到废纸篓：%@</string>
+	<key>%@ could not be read without Full Disk Access.</key>
+	<string>没有完全磁盘访问权限，无法读取 %@。</string>
+	<key>%@ could not be read, so build folders in it are not listed.</key>
+	<string>无法读取 %@，因此其中的构建文件夹未列出。</string>
+	<key>%@ could not be read.</key>
+	<string>无法读取 %@。</string>
+	<key>%@ could not be stopped, so it was left in place.</key>
+	<string>%@ 无法停止，因此留在原处。</string>
+	<key>%@ does not match checksums.txt; not installing.</key>
+	<string>%@ 与 checksums.txt 不符；不予安装。</string>
+	<key>%@ downloaded</key>
+	<string>已下载 %@</string>
+	<key>%@ ended with status %@: %@</key>
+	<string>%@ 结束，状态为 %@：%@</string>
+	<key>%@ file</key>
+	<string>%@ 文件</string>
+	<key>%@ forgets the pages you visited, its download list, its cookies and its cached files, in every profile. You will be signed out of websites. Bookmarks, saved passwords, autofill, extensions and settings stay.</key>
+	<string>%@ 将忘记所有个人资料中你访问过的页面、下载列表、Cookie 和缓存文件。你将退出各网站的登录。书签、已存储的密码、自动填充、扩展和设置会保留。</string>
+	<key>%@ free of %@</key>
+	<string>%@ 可用（共 %@）</string>
+	<key>%@ has %@ free</key>
+	<string>%@ 有 %@ 可用</string>
+	<key>%@ has a source code repository in it, so it is not listed.</key>
+	<string>%@ 中有源代码仓库，因此未列出。</string>
+	<key>%@ has changed since the scan</key>
+	<string>%@ 在扫描后有变动</string>
+	<key>%@ has changed since the scan and was left alone</key>
+	<string>%@ 在扫描后有变动，已保持原样</string>
+	<key>%@ has changed since the scan. Scan again before removing it.</key>
+	<string>%@ 在扫描后有变动。请重新扫描后再移除。</string>
+	<key>%@ has changed since the scan. Scan again.</key>
+	<string>%@ 在扫描后有变动。请重新扫描。</string>
+	<key>%@ has no valid signature</key>
+	<string>%@ 没有有效签名</string>
+	<key>%@ has no valid signature and is worth a look.</key>
+	<string>%@ 没有有效签名，值得一看。</string>
+	<key>%@ have no valid signature</key>
+	<string>%@ 没有有效签名</string>
+	<key>%@ holds your home folder and cannot be excluded: nothing would be left to scan.</key>
+	<string>%@ 包含你的个人文件夹，无法排除：否则就没有可扫描的内容了。</string>
+	<key>%@ in %@</key>
+	<string>%2$@ 中的 %1$@</string>
+	<key>%@ in Large &amp; Old Files</key>
+	<string>大文件与旧文件中有 %@</string>
+	<key>%@ in progress</key>
+	<string>%@进行中</string>
+	<key>%@ in projects in use</key>
+	<string>使用中的项目占 %@</string>
+	<key>%@ in projects untouched for %lld days</key>
+	<string>%2$lld 天未改动的项目占 %1$@</string>
+	<key>%@ in your home folder</key>
+	<string>个人文件夹中的 %@</string>
+	<key>%@ inside %@ is selected.</key>
+	<string>已选择 %2$@ 中的 %1$@。</string>
+	<key>%@ is a whole top-level folder</key>
+	<string>%@ 是一整个顶层文件夹</string>
+	<key>%@ is allowed again and starts at the next login.</key>
+	<string>%@ 已重新允许，将在下次登录时启动。</string>
+	<key>%@ is already inside %@.</key>
+	<string>%@ 已在 %@ 之内。</string>
+	<key>%@ is being scanned or cleaned. You can clean here when that is done.</key>
+	<string>正在扫描或清理 %@。完成后即可在此清理。</string>
+	<key>%@ is free now</key>
+	<string>当前可用 %@</string>
+	<key>%@ is free. A scan shows what is safe to clear and what deserves a look.</key>
+	<string>可用空间 %@。扫描会显示哪些可安全清除、哪些值得一看。</string>
+	<key>%@ is in progress in it</key>
+	<string>其中有%@正在进行</string>
+	<key>%@ is larger than a release file should be; not installing.</key>
+	<string>%@ 比发布文件应有的大小更大；不予安装。</string>
+	<key>%@ is no longer there. Scan again.</key>
+	<string>%@ 已不存在。请重新扫描。</string>
+	<key>%@ is not a folder.</key>
+	<string>%@ 不是文件夹。</string>
+	<key>%@ is not a full path</key>
+	<string>%@ 不是完整路径</string>
+	<key>%@ is not in the form Sauber knows, so it was left alone</key>
+	<string>%@ 不是 Sauber 认识的格式，因此保持原样</string>
+	<key>%@ is not installed</key>
+	<string>%@ 未安装</string>
+	<key>%@ is not there any more.</key>
+	<string>%@ 已不存在。</string>
+	<key>%@ is now the same file as the copy that stays and was left alone</key>
+	<string>%@ 现在与保留的副本是同一个文件，已保持原样</string>
+	<key>%@ is off from the next login. It is still running now.</key>
+	<string>%@ 将从下次登录起关闭。它现在仍在运行。</string>
+	<key>%@ is off.</key>
+	<string>%@ 已关闭。</string>
+	<key>%@ is on another disk, which Sauber does not clean</key>
+	<string>%@ 位于另一个磁盘上，Sauber 不清理该磁盘</string>
+	<key>%@ is open</key>
+	<string>%@ 已打开</string>
+	<key>%@ is open. Quit it to uninstall it.</key>
+	<string>%@ 已打开。请先退出再卸载。</string>
+	<key>%@ is open. Quit it to uninstall or reset it.</key>
+	<string>%@ 已打开。请先退出再卸载或重置。</string>
+	<key>%@ is open. Quit it, then try again.</key>
+	<string>%@ 已打开。请退出后再试一次。</string>
+	<key>%@ is opening. It offers the update itself, or choose Check for Updates in its menu.</key>
+	<string>%@ 正在打开。它会自行提供更新，你也可以在它的菜单中选取“检查更新”。</string>
+	<key>%@ is outside the places Sauber cleans</key>
+	<string>%@ 不在 Sauber 清理的位置范围内</string>
+	<key>%@ is outside your home folder, so build folders in it are not listed.</key>
+	<string>%@ 在个人文件夹之外，因此其中的构建文件夹未列出。</string>
+	<key>%@ is protected and is never removed</key>
+	<string>%@ 受保护，绝不会被移除</string>
+	<key>%@ is really at %@, which is what a scan searches.</key>
+	<string>%@ 实际位于 %@，扫描搜索的就是那里。</string>
+	<key>%@ is really at %@. Both are listed, so a scan skips it either way.</key>
+	<string>%@ 实际位于 %@。两者都已列出，因此无论如何扫描都会跳过它。</string>
+	<key>%@ is running</key>
+	<string>%@ 正在运行</string>
+	<key>%@ is selected.</key>
+	<string>已选择 %@。</string>
+	<key>%@ is set up to open at login but is turned off, so it only opens when you open it.</key>
+	<string>%@ 已设为登录时打开，但已被关闭，因此只有在你打开它时才会打开。</string>
+	<key>%@ is stopped first. What it runs stays where it is, and the file can be put back from the Trash.</key>
+	<string>会先停止 %@。它运行的程序留在原处，文件可以从废纸篓放回原处。</string>
+	<key>%@ is the largest block at %@, then %@ at %@.</key>
+	<string>最大的一块是 %@，占 %@，其次是 %@，占 %@。</string>
+	<key>%@ is the largest block at %@.</key>
+	<string>最大的一块是 %@，占 %@。</string>
+	<key>%@ is using Sauber</key>
+	<string>%@ 正在使用 Sauber</string>
+	<key>%@ is worth a look</key>
+	<string>%@ 值得一看</string>
+	<key>%@ leads through a link to somewhere else</key>
+	<string>%@ 经由链接指向别处</string>
+	<key>%@ more in Developer</key>
+	<string>“开发者”中还有 %@</string>
+	<key>%@ moved to the Trash · %@.</key>
+	<string>%@ 已移到废纸篓 · %@。</string>
+	<key>%@ of %@ %@</key>
+	<string>%@ / %@ %@</string>
+	<key>%@ of %@ could not be moved to the Trash: %@</key>
+	<string>%2$@ 中有 %1$@ 无法移到废纸篓：%3$@</string>
+	<key>%@ of %@ stayed: %@.</key>
+	<string>%2$@ 中有 %1$@ 留在原处：%3$@。</string>
+	<key>%@ of %lld devices not booted in %@ days</key>
+	<string>%2$lld 台设备中有 %1$@ 台 %3$@ 天未启动</string>
+	<key>%@ of files whose app is no longer installed. You can put them back until you empty the Trash.</key>
+	<string>%@ 的文件，其所属 App 已不再安装。在清倒废纸篓之前，你可以将它们放回原处。</string>
+	<key>%@ of it is in the Trash and takes up space until you empty it. The rest was deleted.</key>
+	<string>其中 %@ 在废纸篓中，在清倒之前仍占用空间。其余的已删除。</string>
+	<key>%@ of it is safe to clear, %@ is worth a look.</key>
+	<string>其中 %@ 可安全清除，%@ 值得一看。</string>
+	<key>%@ of it is safe to clear.</key>
+	<string>其中 %@ 可安全清除。</string>
+	<key>%@ of it is worth a look.</key>
+	<string>其中 %@ 值得一看。</string>
+	<key>%@ opens when you log in.</key>
+	<string>%@ 会在你登录时打开。</string>
+	<key>%@ or %@</key>
+	<string>%@ 或 %@</string>
+	<key>%@ returned</key>
+	<string>已释放 %@</string>
+	<key>%@ safe to clear</key>
+	<string>%@ 可安全清除</string>
+	<key>%@ said: %@</key>
+	<string>%@ 报告：%@</string>
+	<key>%@ selected</key>
+	<string>已选择 %@</string>
+	<key>%@ so far</key>
+	<string>目前 %@</string>
+	<key>%@ symbols go; %@ stays</key>
+	<string>%@ 的符号将移除；%@ 保留</string>
+	<key>%@ symbols go; the newest stays</key>
+	<string>%@ 的符号将移除；最新的保留</string>
+	<key>%@ took too long and was stopped</key>
+	<string>%@ 耗时过长，已被停止</string>
+	<key>%@ updates itself. Open it and it offers the new version, or choose Check for Updates in its menu.</key>
+	<string>%@ 会自行更新。打开它后它会提供新版本，你也可以在它的菜单中选取“检查更新”。</string>
+	<key>%@ uses the same label as another job, so turning it off or on would change that one too.</key>
+	<string>%@ 与另一个任务使用相同的标签，因此关闭或打开它也会改变那个任务。</string>
+	<key>%@ was cleared.</key>
+	<string>%@ 已清除。</string>
+	<key>%@ was left alone: %@.</key>
+	<string>%@ 已保持原样：%@。</string>
+	<key>%@ was left alone: it has changed or is in use again since the scan. Scan again.</key>
+	<string>%@ 已保持原样：扫描后它有变动或又在使用中。请重新扫描。</string>
+	<key>%@ was left in place: %@</key>
+	<string>%@ 留在原处：%@</string>
+	<key>%@ was not changed.</key>
+	<string>%@ 未被更改。</string>
+	<key>%@ was not found</key>
+	<string>未找到 %@</string>
+	<key>%@ was not found, so build folders in it are not listed.</key>
+	<string>未找到 %@，因此其中的构建文件夹未列出。</string>
+	<key>%@ was not moved: %@.</key>
+	<string>%@ 未移动：%@。</string>
+	<key>%@ was reset · %@ of its data moved to the Trash.</key>
+	<string>%@ 已重置 · 它的 %@ 数据已移到废纸篓。</string>
+	<key>%@ was safe to clear.</key>
+	<string>%@ 原本可安全清除。</string>
+	<key>%@ was started there and never finished. Removing the folder would throw that away, so Sauber leaves it alone. Finish or abort it first.</key>
+	<string>%@在那里开始后一直没有完成。移除该文件夹会丢掉这些进度，因此 Sauber 保持原样。请先完成或中止它。</string>
+	<key>%@ was stopped and its file moved to the Trash.</key>
+	<string>%@ 已停止，其文件已移到废纸篓。</string>
+	<key>%@ · all selected</key>
+	<string>%@ · 已全选</string>
+	<key>%@ · none selected</key>
+	<string>%@ · 未选择</string>
+	<key>%@'s disk takes %@</key>
+	<string>%@ 的磁盘占用 %@</string>
+	<key>%@, %@</key>
+	<string>%@，%@</string>
+	<key>%@, %@ and %lld more</key>
+	<string>%@、%@ 及另外 %lld 项</string>
+	<key>%@, %@, and %@.</key>
+	<string>%@、%@ 和 %@。</string>
+	<key>%@, %@, holds data</key>
+	<string>%@，%@，含有数据</string>
+	<key>%@, and %@.</key>
+	<string>%@，以及 %@。</string>
+	<key>%@, cannot be changed</key>
+	<string>%@，无法更改</string>
+	<key>%@, for good</key>
+	<string>%@，永久删除</string>
+	<key>%@, looking at %@</key>
+	<string>%@，正在查看 %@</string>
+	<key>%@, not Sauber %@</key>
+	<string>%@，不是 Sauber %@</string>
+	<key>%@, then %@</key>
+	<string>%@，然后 %@</string>
+	<key>%@.</key>
+	<string>%@。</string>
+	<key>%@. Sauber leaves it alone until that changes; scan again afterwards.</key>
+	<string>%@。在情况改变之前 Sauber 会保持原样；之后请重新扫描。</string>
+	<key>%@. Sauber never removes it.</key>
+	<string>%@。Sauber 绝不会移除它。</string>
+	<key>%@. That is not the same as up to date: Sauber simply does not know. The next scan asks again.</key>
+	<string>%@。这不等于已是最新：Sauber 只是不知道。下次扫描会再次查询。</string>
+	<key>%@: it is no longer in the Trash</key>
+	<string>%@：它已不在废纸篓中</string>
+	<key>%@: left alone, Settings excludes it or something in it</key>
+	<string>%@：已保持原样，“设置”排除了它或其中的某些内容</string>
+	<key>%@: left alone, another disk is mounted in it at %@</key>
+	<string>%@：已保持原样，另一个磁盘挂载在其中的 %@</string>
+	<key>%@: system files</key>
+	<string>%@：系统文件</string>
+	<key>%@: the copy that stays has changed since the scan, so nothing was removed</key>
+	<string>%@：保留的副本在扫描后有变动，因此未移除任何内容</string>
+	<key>%lld</key>
+	<string>%lld</string>
+	<key>%lld apps have no valid signature and are worth a look.</key>
+	<string>%lld 个 App 没有有效签名，值得一看。</string>
+	<key>%lld build folders have a source code repository in them, so they are not listed. One is %@.</key>
+	<string>%lld 个构建文件夹中有源代码仓库，因此未列出。其中一个是 %@。</string>
+	<key>%lld could not be checked</key>
+	<string>%lld 个无法检查</string>
+	<key>%lld damaged</key>
+	<string>%lld 个已损坏</string>
+	<key>%lld h %lld min</key>
+	<string>%lld 小时 %lld 分钟</string>
+	<key>%lld identical copies · %@ each</key>
+	<string>%lld 个相同副本 · 每个 %@</string>
+	<key>%lld min %lld s</key>
+	<string>%lld 分 %lld 秒</string>
+	<key>%lld more</key>
+	<string>另外 %lld 项</string>
+	<key>%lld more below</key>
+	<string>下方还有 %lld 项</string>
+	<key>%lld more sets</key>
+	<string>另外 %lld 组</string>
+	<key>%lld new</key>
+	<string>%lld 个新增</string>
+	<key>%lld not opened in 6 months</key>
+	<string>%lld 个在 6 个月内未打开过</string>
+	<key>%lld of %lld areas left</key>
+	<string>还剩 %lld 个区域，共 %lld 个</string>
+	<key>%lld of %lld checks passed</key>
+	<string>通过 %lld 项检查，共 %lld 项</string>
+	<key>%lld of %lld on</key>
+	<string>已开启 %lld 项，共 %lld 项</string>
+	<key>%lld percent</key>
+	<string>百分之 %lld</string>
+	<key>%lld s</key>
+	<string>%lld 秒</string>
+	<key>%lld saved</key>
+	<string>已存储 %lld 个</string>
+	<key>%lld selected</key>
+	<string>已选择 %lld 项</string>
+	<key>%lld signed by their developer</key>
+	<string>%lld 个由开发者签名</string>
+	<key>%lld similar photos · %@ each</key>
+	<string>%lld 张相似照片 · 每张 %@</string>
+	<key>%lld similar photos · up to %@</key>
+	<string>%lld 张相似照片 · 最大 %@</string>
+	<key>%lld smaller</key>
+	<string>%lld 个较小项</string>
+	<key>%lld things could not be cleared, the first because %@</key>
+	<string>%lld 项无法清除，第一项是因为 %@</string>
+	<key>%lld to check</key>
+	<string>%lld 个待检查</string>
+	<key>%lld unsigned</key>
+	<string>%lld 个未签名</string>
+	<key>%lld weeks ago</key>
+	<string>%lld 周前</string>
+	<key>%lld%%</key>
+	<string>%lld%%</string>
+	<key>%lld%% idle</key>
+	<string>%lld%% 空闲</string>
+	<key>.</key>
+	<string>。</string>
+	<key>/Library/Logs, /private/var/log and /Library/Caches</key>
+	<string>/Library/Logs、/private/var/log 和 /Library/Caches</string>
+	<key>1 min 52 s</key>
+	<string>1 分 52 秒</string>
+	<key>1 tile = %@ GB</key>
+	<string>1 格 = %@ GB</string>
+	<key>1 tile = %lld GB</key>
+	<string>1 格 = %lld GB</string>
+	<key>10 signed. 1 unsigned script was added on 12 Dec</key>
+	<string>10 个已签名。1 个未签名的脚本添加于 12月12日</string>
+	<key>12.3 GB cleared, 388 items</key>
+	<string>已清除 12.3 GB，388 项</string>
+	<key>18 Dec</key>
+	<string>12月18日</string>
+	<key>19 have not been joined this year</key>
+	<string>19 个今年未加入过</string>
+	<key>24 Oct</key>
+	<string>10月24日</string>
+	<key>58 apps read</key>
+	<string>已读取 58 个 App</string>
+	<key>58 apps read · checking for updates</key>
+	<string>已读取 58 个 App · 正在检查更新</string>
+	<key>6.2 GB returned</key>
+	<string>已释放 6.2 GB</string>
+	<key>A Colima profile that is not running. Its disk holds that profile's images, containers and volumes.</key>
+	<string>未在运行的 Colima 配置。它的磁盘中存有该配置的镜像、容器和卷。</string>
+	<key>A Gradle daemon is running and gradle is not installed to stop it</key>
+	<string>有 Gradle 守护进程正在运行，但未安装可用来停止它的 gradle</string>
+	<key>A Gradle daemon is still running</key>
+	<string>有 Gradle 守护进程仍在运行</string>
+	<key>A bisect</key>
+	<string>二分查找</string>
+	<key>A build folder is stale when untouched for</key>
+	<string>构建文件夹未改动超过以下时间即视为陈旧</string>
+	<key>A build folder. The next build makes it again.</key>
+	<string>构建文件夹。下次构建时会重新生成。</string>
+	<key>A cache holds copies an app made to work faster: downloaded pictures, compiled pages, lookups. The app fills it again as you use it.</key>
+	<string>缓存里存放着 App 为加快运行而制作的副本：下载的图片、编译好的页面、查询结果。App 会在你使用时重新填充它。</string>
+	<key>A check reads Apple’s own results, every app’s signature and the protections of macOS. It changes nothing.</key>
+	<string>检查会读取 Apple 自己的结果、每个 App 的签名以及 macOS 的保护措施。它不会更改任何内容。</string>
+	<key>A cherry-pick</key>
+	<string>拣选</string>
+	<key>A command handed straight to %@, added %@.</key>
+	<string>直接交给 %@ 的命令，%@添加。</string>
+	<key>A command handed straight to %@, run as root, added %@.</key>
+	<string>直接交给 %@ 的命令，以 root 身份运行，%@添加。</string>
+	<key>A command handed straight to %@, run as root.</key>
+	<string>直接交给 %@ 的命令，以 root 身份运行。</string>
+	<key>A command handed straight to %@.</key>
+	<string>直接交给 %@ 的命令。</string>
+	<key>A command handed straight to an interpreter, added %@.</key>
+	<string>直接交给解释器的命令，%@添加。</string>
+	<key>A command handed straight to an interpreter, run as root, added %@.</key>
+	<string>直接交给解释器的命令，以 root 身份运行，%@添加。</string>
+	<key>A command handed straight to an interpreter, run as root.</key>
+	<string>直接交给解释器的命令，以 root 身份运行。</string>
+	<key>A command handed straight to an interpreter.</key>
+	<string>直接交给解释器的命令。</string>
+	<key>A connected agent can do everything you can do in Sauber, removing things included, and is not asked again. So can any program that runs as you and starts the sauber command.</key>
+	<string>已连接的智能体可以做你在 Sauber 中能做的一切，包括移除内容，并且不会再次询问。任何以你的身份运行并启动 sauber 命令的程序也是如此。</string>
+	<key>A copy here has another name elsewhere on the disk (a hard link). Removing it frees nothing while that name stays.</key>
+	<string>这里的某个副本在磁盘上别处还有另一个名称（硬链接）。只要那个名称还在，移除它不会释放任何空间。</string>
+	<key>A copy here is part of %@ and may be needed where it is. Sauber never ticks such a copy for you.</key>
+	<string>这里的某个副本是 %@ 的一部分，可能需要留在原处。Sauber 绝不会替你勾选这样的副本。</string>
+	<key>A data file. Keep it if it is the source of work you still need.</key>
+	<string>数据文件。如果它是你仍需要的工作的来源，请保留。</string>
+	<key>A database export. It can be made again only while the database it came from still exists.</key>
+	<string>数据库导出文件。只有在原数据库仍然存在时才能重新生成。</string>
+	<key>A database file. An app may still read it, so find out which one before it goes.</key>
+	<string>数据库文件。可能仍有 App 在读取它，移除前请先弄清是哪一个。</string>
+	<key>A developer</key>
+	<string>开发者</string>
+	<key>A disk image that was made or copied here. Open it to see what is inside before it goes.</key>
+	<string>在这里制作或拷贝来的磁盘映像。移除前请打开看看里面有什么。</string>
+	<key>A disk image you downloaded. It can be downloaded again, so this is one of the easier calls.</key>
+	<string>你下载的磁盘映像。它可以重新下载，所以这是比较容易决定的一项。</string>
+	<key>A file is listed when it is both this large and unopened this long. Nothing there is selected for you.</key>
+	<string>文件同时达到这个大小且这么久未打开时才会列出。其中不会替你选择任何内容。</string>
+	<key>A free key comes with a VirusTotal account. Sauber keeps it in your Keychain, not in its settings file.</key>
+	<string>VirusTotal 账户附带免费密钥。Sauber 将它保存在你的钥匙串中，而不是自己的设置文件里。</string>
+	<key>A full scan takes about a minute on this Mac. Scanning only reads; it changes nothing.</key>
+	<string>在这台 Mac 上完整扫描大约需要一分钟。扫描只读取，不更改任何内容。</string>
+	<key>A large file you have not opened or changed for %lld years.</key>
+	<string>你已 %lld 年未打开或更改的大文件。</string>
+	<key>A large file you have not opened or changed for a year.</key>
+	<string>你已一年未打开或更改的大文件。</string>
+	<key>A log. Programs write these as they run, and an old one is rarely read again.</key>
+	<string>日志。程序运行时会写入日志，旧日志很少再被读取。</string>
+	<key>A merge</key>
+	<string>合并</string>
+	<key>A notification when %@ runs short</key>
+	<string>%@ 空间不足时发出通知</string>
+	<key>A package manager's downloads. It fetches them again when a build needs them.</key>
+	<string>软件包管理器的下载内容。构建需要时它会重新获取。</string>
+	<key>A program signed on the Mac that built it, not by a developer, added %@.</key>
+	<string>在构建它的 Mac 上签名而非由开发者签名的程序，%@添加。</string>
+	<key>A program signed on the Mac that built it, not by a developer, run as root, added %@.</key>
+	<string>在构建它的 Mac 上签名而非由开发者签名的程序，以 root 身份运行，%@添加。</string>
+	<key>A program signed on the Mac that built it, not by a developer, run as root.</key>
+	<string>在构建它的 Mac 上签名而非由开发者签名的程序，以 root 身份运行。</string>
+	<key>A program signed on the Mac that built it, not by a developer.</key>
+	<string>在构建它的 Mac 上签名而非由开发者签名的程序。</string>
+	<key>A program with no signature, added %@.</key>
+	<string>没有签名的程序，%@添加。</string>
+	<key>A program with no signature, run as root, added %@.</key>
+	<string>没有签名的程序，以 root 身份运行，%@添加。</string>
+	<key>A program with no signature, run as root.</key>
+	<string>没有签名的程序，以 root 身份运行。</string>
+	<key>A program with no signature.</key>
+	<string>没有签名的程序。</string>
+	<key>A read-only First Aid check of %@. The Mac pauses briefly while it runs.</key>
+	<string>对 %@ 进行只读的“急救”检查。运行期间 Mac 会短暂停顿。</string>
+	<key>A rebase</key>
+	<string>变基</string>
+	<key>A revert</key>
+	<string>还原</string>
+	<key>A scan compares your files and lists the ones that are here more than once. It only reads.</key>
+	<string>扫描会比较你的文件，并列出存在不止一份的文件。它只读取。</string>
+	<key>A scan does not look inside an excluded folder, so nothing in it is listed, measured or cleaned. Excluding a path removes nothing, and taking it off the list brings it back at the next scan.</key>
+	<string>扫描不会查看被排除的文件夹内部，因此其中的内容不会被列出、测量或清理。排除路径不会移除任何内容，将它从列表中移除后，下次扫描时它就会回来。</string>
+	<key>A scan lists big files you have not opened in a long time. It only reads.</key>
+	<string>扫描会列出你很久没有打开过的大文件。它只读取。</string>
+	<key>A scan lists every app with its data, the unused ones, leftovers and updates.</key>
+	<string>扫描会列出每个 App 及其数据、未使用的 App、残留文件和更新。</string>
+	<key>A scan measures package caches, Xcode's leftovers, build folders, containers and AI tools. It only reads.</key>
+	<string>扫描会测量软件包缓存、Xcode 的残留文件、构建文件夹、容器和 AI 工具。它只读取。</string>
+	<key>A scan shows what logs, caches and updater leftovers take up.</key>
+	<string>扫描会显示日志、缓存和更新程序残留文件占用了多少空间。</string>
+	<key>A screen recording. If it was already shared or cut into something else, the original is spare.</key>
+	<string>屏幕录制。如果它已被共享或剪辑进别的内容，原件就是多余的。</string>
+	<key>A script on a timer, added %@.</key>
+	<string>定时运行的脚本，%@添加。</string>
+	<key>A script on a timer, run as root, added %@.</key>
+	<string>定时运行的脚本，以 root 身份运行，%@添加。</string>
+	<key>A script on a timer, run as root.</key>
+	<string>定时运行的脚本，以 root 身份运行。</string>
+	<key>A script on a timer.</key>
+	<string>定时运行的脚本。</string>
+	<key>A script that is kept running, added %@.</key>
+	<string>保持运行的脚本，%@添加。</string>
+	<key>A script that is kept running, run as root, added %@.</key>
+	<string>保持运行的脚本，以 root 身份运行，%@添加。</string>
+	<key>A script that is kept running, run as root.</key>
+	<string>保持运行的脚本，以 root 身份运行。</string>
+	<key>A script that is kept running.</key>
+	<string>保持运行的脚本。</string>
+	<key>A script that runs at login, added %@.</key>
+	<string>登录时运行的脚本，%@添加。</string>
+	<key>A script that runs at login.</key>
+	<string>登录时运行的脚本。</string>
+	<key>A script that runs at startup, run as root, added %@.</key>
+	<string>开机时运行的脚本，以 root 身份运行，%@添加。</string>
+	<key>A script that runs at startup, run as root.</key>
+	<string>开机时运行的脚本，以 root 身份运行。</string>
+	<key>A self-hosted GitHub Actions runner. It waits for jobs from your repository and runs them on this Mac.</key>
+	<string>自托管的 GitHub Actions 运行器。它等待来自你仓库的作业，并在这台 Mac 上运行。</string>
+	<key>A service you started with Homebrew. Turning it off here stops it, the same as brew services stop.</key>
+	<string>你用 Homebrew 启动的服务。在这里关闭它会将其停止，与 brew services stop 相同。</string>
+	<key>A signature says who made an app and that nothing changed it since. These apps have none that holds. That is common for tools you built yourself and for old apps; for anything else, get a fresh copy from its maker.</key>
+	<string>签名说明 App 由谁制作，以及之后没有被改动过。这些 App 没有有效的签名。对于你自己构建的工具和旧 App 来说这很常见；其他情况下，请从制作者那里重新获取一份。</string>
+	<key>A simulator is stale when not booted for</key>
+	<string>模拟器未启动超过以下时间即视为陈旧</string>
+	<key>A source code repository is checked out in this build folder, so Sauber leaves it alone.</key>
+	<string>这个构建文件夹中检出了源代码仓库，因此 Sauber 保持原样。</string>
+	<key>A stopped profile still has its virtual disk, with every image and volume in it.</key>
+	<string>已停止的配置仍保留着虚拟磁盘，其中有所有镜像和卷。</string>
+	<key>A system daemon can only be changed by the helper tool.</key>
+	<string>系统守护进程只能由辅助工具更改。</string>
+	<key>A system service keeps working files here, so Sauber leaves it to macOS.</key>
+	<string>有系统服务在这里存放工作文件，因此 Sauber 将它留给 macOS 处理。</string>
+	<key>A test run made them (they carry the Testcontainers label) and did not clean up after itself. They stopped more than a day ago.</key>
+	<string>它们由测试运行创建（带有 Testcontainers 标签），之后没有自行清理。它们已停止超过一天。</string>
+	<key>A tool keeps a browser profile in this folder, with the cookies and sign-ins of the sites it was used on. Nothing brings those back, so Sauber does not remove it.</key>
+	<string>有工具在这个文件夹中存放浏览器个人资料，其中有它用过的网站的 Cookie 和登录状态。这些内容无法恢复，因此 Sauber 不会移除它。</string>
+	<key>A video you downloaded. If you can get it again, it does not need to stay here.</key>
+	<string>你下载的视频。如果还能再次获取，就不必留在这里。</string>
+	<key>A video. It may be the only copy, so look at it before it goes.</key>
+	<string>视频。它可能是唯一的副本，移除前请先看一看。</string>
+	<key>A virtual machine's disk. Everything set up inside that machine lives in it, so remove it only if you are done with the machine.</key>
+	<string>虚拟机的磁盘。在那台虚拟机里设置的一切都在其中，所以只有在不再需要这台虚拟机时才移除。</string>
+	<key>AI tools</key>
+	<string>AI 工具</string>
+	<key>API key</key>
+	<string>API 密钥</string>
+	<key>About every %lld minutes</key>
+	<string>大约每 %lld 分钟</string>
+	<key>Accepted by macOS as checked by Apple</key>
+	<string>macOS 认可为已由 Apple 检查</string>
+	<key>Access</key>
+	<string>访问权限</string>
+	<key>Activity</key>
+	<string>活动</string>
+	<key>Activity log</key>
+	<string>活动日志</string>
+	<key>Add</key>
+	<string>添加</string>
+	<key>Add Folder or File…</key>
+	<string>添加文件夹或文件…</string>
+	<key>Add Folder…</key>
+	<string>添加文件夹…</string>
+	<key>Added</key>
+	<string>添加时间</string>
+	<key>Adds this to the exclusions in Settings, so scans skip it</key>
+	<string>将它添加到“设置”中的排除项，扫描时会跳过</string>
+	<key>After a scheduled scan</key>
+	<string>定时扫描之后</string>
+	<key>After cleaning</key>
+	<string>清理之后</string>
+	<key>Agent Settings…</key>
+	<string>智能体设置…</string>
+	<key>Agent caches and logs</key>
+	<string>智能体缓存和日志</string>
+	<key>Agents</key>
+	<string>智能体</string>
+	<key>Agents are stopped</key>
+	<string>智能体已停止</string>
+	<key>Agents can read, but start, change and show nothing</key>
+	<string>智能体可以读取，但不能启动、更改或显示任何内容</string>
+	<key>Agents cannot connect. %@</key>
+	<string>智能体无法连接。%@</string>
+	<key>All</key>
+	<string>全部</string>
+	<key>All apps</key>
+	<string>所有 App</string>
+	<key>All kinds</key>
+	<string>所有种类</string>
+	<key>All of it is safe to clear.</key>
+	<string>全部可安全清除。</string>
+	<key>All of it is worth a look.</key>
+	<string>全部值得一看。</string>
+	<key>All of them were opened in the last 6 months.</key>
+	<string>它们在过去 6 个月内都打开过。</string>
+	<key>Allow</key>
+	<string>允许</string>
+	<key>Allow %@</key>
+	<string>允许 %@</string>
+	<key>Allow Sauber in System Settings, Login Items &amp; Extensions</key>
+	<string>请在“系统设置”&gt;“登录项与扩展”中允许 Sauber</string>
+	<key>Allow Sauber in System Settings, Privacy &amp; Security, App Management, then try again.</key>
+	<string>请在“系统设置”&gt;“隐私与安全性”&gt;“App 管理”中允许 Sauber，然后再试一次。</string>
+	<key>Allowed</key>
+	<string>允许</string>
+	<key>Also checked</key>
+	<string>其他检查项</string>
+	<key>Also used by %@ in %@</key>
+	<string>%2$@ 中的 %1$@ 也在使用</string>
+	<key>An Apple app from outside the App Store</key>
+	<string>来自 App Store 之外的 Apple App</string>
+	<key>An Xcode archive from Apple. Once Xcode is installed it is not needed, and Apple offers it again.</key>
+	<string>来自 Apple 的 Xcode 归档。Xcode 安装完成后就不再需要，Apple 也会再次提供。</string>
+	<key>An agent</key>
+	<string>智能体</string>
+	<key>An agent is using Sauber</key>
+	<string>有智能体正在使用 Sauber</string>
+	<key>An app from the App Store sees only the folders you choose for it. Sauber needs your home folder: that is where caches, downloads and old files are.</key>
+	<string>来自 App Store 的 App 只能看到你为它选择的文件夹。Sauber 需要你的个人文件夹：缓存、下载项和旧文件都在那里。</string>
+	<key>An archive that was made here. It may be the only copy of what is inside, so check before it goes.</key>
+	<string>在这里制作的归档。它可能是其中内容的唯一副本，移除前请检查。</string>
+	<key>An archive you downloaded. If its contents are already unpacked or installed, the archive is spare.</key>
+	<string>你下载的归档。如果内容已经解压或安装，归档就是多余的。</string>
+	<key>An audio file. It may be the only copy, so listen to it before it goes.</key>
+	<string>音频文件。它可能是唯一的副本，移除前请先听一听。</string>
+	<key>An installer image you used once. It can be downloaded again, so this is one of the easier calls.</key>
+	<string>你用过一次的安装器映像。它可以重新下载，所以这是比较容易决定的一项。</string>
+	<key>An installer. Once the software is installed it is spare, and it can be downloaded again.</key>
+	<string>安装器。软件安装后它就是多余的，而且可以重新下载。</string>
+	<key>Another %@ is worth a look. Nothing is removed until you choose Clean.</key>
+	<string>另有 %@ 值得一看。在你选取“清理”之前不会移除任何内容。</string>
+	<key>Another change to the login item is under way.</key>
+	<string>对登录项的另一项更改正在进行。</string>
+	<key>Another client</key>
+	<string>其他客户端</string>
+	<key>Another copy of %@ is installed and uses the same data, so the data stays.</key>
+	<string>已安装了 %@ 的另一份副本，它使用相同的数据，因此数据会保留。</string>
+	<key>Another disk is mounted in it</key>
+	<string>有另一个磁盘挂载在其中</string>
+	<key>Antigravity logs</key>
+	<string>Antigravity 日志</string>
+	<key>Antigravity update downloads</key>
+	<string>Antigravity 更新下载项</string>
+	<key>Anything an app or a build rebuilds on its own</key>
+	<string>App 或构建能自行重建的任何内容</string>
+	<key>App</key>
+	<string>App</string>
+	<key>App caches</key>
+	<string>App 缓存</string>
+	<key>App data</key>
+	<string>App 数据</string>
+	<key>App signatures</key>
+	<string>App 签名</string>
+	<key>Appearance</key>
+	<string>外观</string>
+	<key>Apple developer</key>
+	<string>Apple 开发者</string>
+	<key>Apple menu and Open Recent menus</key>
+	<string>苹果菜单和“打开最近使用”菜单</string>
+	<key>Apple’s background scan flagged %@</key>
+	<string>Apple 的后台扫描标记了 %@</string>
+	<key>Apple’s background scan flagged %@ %@</key>
+	<string>Apple 的后台扫描标记了 %@（%@）</string>
+	<key>Apple’s background scan last ran %@. It runs when the Mac is idle and plugged in</key>
+	<string>Apple 的后台扫描上次运行：%@。它在 Mac 空闲并接通电源时运行</string>
+	<key>Apple’s background scan ran %@ and found nothing</key>
+	<string>Apple 的后台扫描已运行（%@），未发现任何问题</string>
+	<key>Apple’s background scan ran %@. macOS did not say what it found</key>
+	<string>Apple 的后台扫描已运行（%@）。macOS 没有说明发现了什么</string>
+	<key>Apple’s background scan ran today at 03:12 and found nothing</key>
+	<string>Apple 的后台扫描已运行（今天 03:12），未发现任何问题</string>
+	<key>Apple’s built-in malware rules</key>
+	<string>Apple 的内建恶意软件规则</string>
+	<key>Apple’s built-in malware rules were last updated %@. macOS normally refreshes them every week or two</key>
+	<string>Apple 的内建恶意软件规则上次更新：%@。macOS 通常每一两周刷新一次</string>
+	<key>Apple’s built-in malware rules, last updated %@</key>
+	<string>Apple 的内建恶意软件规则，上次更新：%@</string>
+	<key>Apple’s built-in malware rules, last updated 16 Dec</key>
+	<string>Apple 的内建恶意软件规则，上次更新：12月16日</string>
+	<key>Apple’s built-in malware rules, version %@</key>
+	<string>Apple 的内建恶意软件规则，版本 %@</string>
+	<key>Apple’s malware rules are out of date.</key>
+	<string>Apple 的恶意软件规则已过时。</string>
+	<key>Apple’s malware rules were not found.</key>
+	<string>未找到 Apple 的恶意软件规则。</string>
+	<key>Applications</key>
+	<string>应用程序</string>
+	<key>Apps and their data go to the Trash; system files are deleted.</key>
+	<string>App 及其数据将移到废纸篓；系统文件将被删除。</string>
+	<key>Apps and their data go to the Trash; your own files stay.</key>
+	<string>App 及其数据将移到废纸篓；你自己的文件会保留。</string>
+	<key>Apps are read from /Applications and ~/Applications. Apps that are part of macOS are never offered for removal.</key>
+	<string>App 从 /Applications 和 ~/Applications 读取。属于 macOS 的 App 绝不会被列为可移除。</string>
+	<key>Apps, their data and the files of yours that you ticked go to the Trash.</key>
+	<string>App、其数据以及你勾选的自己的文件将移到废纸篓。</string>
+	<key>Apr</key>
+	<string>4月</string>
+	<key>Archive</key>
+	<string>归档</string>
+	<key>Archives Homebrew downloaded to install or upgrade packages. Installed packages do not need them; Homebrew downloads an archive again when it does.</key>
+	<string>Homebrew 为安装或升级软件包而下载的归档。已安装的软件包不需要它们；需要时 Homebrew 会重新下载。</string>
+	<key>Asking launchd what is turned off</key>
+	<string>正在询问 launchd 哪些已关闭</string>
+	<key>At login</key>
+	<string>登录时</string>
+	<key>At login, and kept running</key>
+	<string>登录时，并保持运行</string>
+	<key>At login, and kept running while it is needed</key>
+	<string>登录时，并在需要时保持运行</string>
+	<key>At login, and restarted if it fails</key>
+	<string>登录时，失败后重新启动</string>
+	<key>At startup</key>
+	<string>开机时</string>
+	<key>At startup, and kept running</key>
+	<string>开机时，并保持运行</string>
+	<key>At startup, and kept running while it is needed</key>
+	<string>开机时，并在需要时保持运行</string>
+	<key>At startup, and restarted if it fails</key>
+	<string>开机时，失败后重新启动</string>
+	<key>Audio</key>
+	<string>音频</string>
+	<key>Aug</key>
+	<string>8月</string>
+	<key>Available</key>
+	<string>可用版本</string>
+	<key>Back to %@</key>
+	<string>返回 %@</string>
+	<key>Below %@ free</key>
+	<string>可用空间低于 %@</string>
+	<key>Big files you have not opened in a long time</key>
+	<string>你很久没有打开过的大文件</string>
+	<key>Binary</key>
+	<string>二进制</string>
+	<key>Blocks incoming connections that apps on this Mac did not ask for.</key>
+	<string>阻止这台 Mac 上的 App 未请求的传入连接。</string>
+	<key>Broken signature</key>
+	<string>签名已损坏</string>
+	<key>Browser builds Playwright downloaded for tests. `playwright install` downloads them again.</key>
+	<string>Playwright 为测试下载的浏览器构建版本。`playwright install` 会重新下载。</string>
+	<key>Browser cache</key>
+	<string>浏览器缓存</string>
+	<key>Browser caches</key>
+	<string>浏览器缓存</string>
+	<key>Browser history, recent items and saved Wi-Fi networks. Not checked yet.</key>
+	<string>浏览历史、最近使用的项目和已存储的 Wi-Fi 网络。尚未检查。</string>
+	<key>Browsers Playwright downloaded for tests. It downloads them again when a test needs them.</key>
+	<string>Playwright 为测试下载的浏览器。测试需要时它会重新下载。</string>
+	<key>Build cache</key>
+	<string>构建缓存</string>
+	<key>Build folders</key>
+	<string>构建文件夹</string>
+	<key>Build folders are looked for inside these folders. With none listed, Sauber searches your whole home folder.</key>
+	<string>会在这些文件夹内查找构建文件夹。如果未列出任何文件夹，Sauber 会搜索你的整个个人文件夹。</string>
+	<key>Build output and installed dependencies. The next build or install puts them back.</key>
+	<string>构建输出和已安装的依赖项。下次构建或安装时会重新生成。</string>
+	<key>Build output. The next build makes it again.</key>
+	<string>构建输出。下次构建时会重新生成。</string>
+	<key>Build products and indexes. Xcode makes them again when you open a project.</key>
+	<string>构建产物和索引。打开项目时 Xcode 会重新生成。</string>
+	<key>Bun empties its own cache.</key>
+	<string>Bun 会自行清空缓存。</string>
+	<key>Cache file</key>
+	<string>缓存文件</string>
+	<key>Cache folder</key>
+	<string>缓存文件夹</string>
+	<key>Caches</key>
+	<string>缓存</string>
+	<key>Caches and build folders</key>
+	<string>缓存和构建文件夹</string>
+	<key>Caches and build folders are deleted. Your own files go to the Trash.</key>
+	<string>缓存和构建文件夹会被删除。你自己的文件将移到废纸篓。</string>
+	<key>Caches and logs of an AI coding tool. The tool rebuilds what it needs.</key>
+	<string>AI 编程工具的缓存和日志。该工具会重建它需要的内容。</string>
+	<key>Caches and logs that system services wrote outside your home folder. macOS and the services write new ones as they run.</key>
+	<string>系统服务写在个人文件夹之外的缓存和日志。macOS 和这些服务在运行时会写入新的。</string>
+	<key>Caches and your own files all go to the Trash. The space is free once you empty it.</key>
+	<string>缓存和你自己的文件都将移到废纸篓。清倒废纸篓后空间才会释放。</string>
+	<key>Caches are deleted. Your own files go to the Trash.</key>
+	<string>缓存会被删除。你自己的文件将移到废纸篓。</string>
+	<key>Caches hold copies of things apps can fetch or work out again. Apps rebuild what they need.</key>
+	<string>缓存存放着 App 可以重新获取或重新算出的内容的副本。App 会重建它需要的内容。</string>
+	<key>Caches of apps that are open are skipped.</key>
+	<string>已打开的 App 的缓存会被跳过。</string>
+	<key>Caches, build folders and your own files all go to the Trash. The space is free once you empty it.</key>
+	<string>缓存、构建文件夹和你自己的文件都将移到废纸篓。清倒废纸篓后空间才会释放。</string>
+	<key>Cancel</key>
+	<string>取消</string>
+	<key>Cargo registry</key>
+	<string>Cargo 注册表</string>
+	<key>Changed</key>
+	<string>更改时间</string>
+	<key>Changed a moment ago. An update may be running</key>
+	<string>刚刚有变动。可能正在更新</string>
+	<key>Changed a moment ago. Something may be using it</key>
+	<string>刚刚有变动。可能有程序正在使用它</string>
+	<key>Changes apply from the next scan.</key>
+	<string>更改将从下次扫描起生效。</string>
+	<key>Check Now</key>
+	<string>立即检查</string>
+	<key>Check again</key>
+	<string>再次检查</string>
+	<key>Check daily for new versions?</key>
+	<string>每天检查新版本？</string>
+	<key>Check for Updates…</key>
+	<string>检查更新…</string>
+	<key>Check once a day for new versions</key>
+	<string>每天检查一次新版本</string>
+	<key>Checked %@. Check again</key>
+	<string>上次检查：%@。再次检查</string>
+	<key>Checked before it installs</key>
+	<string>安装前会先检查</string>
+	<key>Checked before it was installed</key>
+	<string>安装前已检查</string>
+	<key>Checking</key>
+	<string>正在检查</string>
+	<key>Checking for new versions</key>
+	<string>正在检查新版本</string>
+	<key>Checking the download</key>
+	<string>正在检查下载内容</string>
+	<key>Checking the signature of %@</key>
+	<string>正在检查 %@ 的签名</string>
+	<key>Checking what runs at login and in the background</key>
+	<string>正在检查哪些项目在登录时和后台运行</string>
+	<key>Checking who signed them</key>
+	<string>正在检查签名者</string>
+	<key>Checksum</key>
+	<string>校验和</string>
+	<key>Choose Again…</key>
+	<string>重新选取…</string>
+	<key>Choose Home Folder…</key>
+	<string>选取个人文件夹…</string>
+	<key>Choose folders for the deep scan to read.</key>
+	<string>选取深度扫描要读取的文件夹。</string>
+	<key>Choose the folders that hold your projects.</key>
+	<string>选取存放你项目的文件夹。</string>
+	<key>Choose what every scan should skip.</key>
+	<string>选取每次扫描都应跳过的内容。</string>
+	<key>Choose…</key>
+	<string>选取…</string>
+	<key>Chosen</key>
+	<string>已选取</string>
+	<key>ClamAV ended with status %@.</key>
+	<string>ClamAV 结束，状态为 %@。</string>
+	<key>ClamAV is not installed.</key>
+	<string>未安装 ClamAV。</string>
+	<key>ClamAV is not installed. It is an optional second opinion that reads every file in the places you pick. Sauber does not install it; to add it yourself, run this in Terminal:</key>
+	<string>未安装 ClamAV。它是可选的第二意见，会读取你所选位置中的每个文件。Sauber 不会安装它；要自行添加，请在“终端”中运行：</string>
+	<key>ClamAV matched these files against its signatures. A match can be a false alarm, so Sauber leaves them where they are: reveal a file, look at it, and decide.</key>
+	<string>ClamAV 将这些文件与它的特征库比对后发现匹配。匹配可能是误报，因此 Sauber 将它们留在原处：在访达中显示文件，查看后再决定。</string>
+	<key>ClamAV stopped: %@</key>
+	<string>ClamAV 已停止：%@</string>
+	<key>ClamAV’s signatures are up to date.</key>
+	<string>ClamAV 的特征库已是最新。</string>
+	<key>Claude Code debug logs</key>
+	<string>Claude Code 调试日志</string>
+	<key>Claude Code, Codex and other programs that speak MCP</key>
+	<string>Claude Code、Codex 以及其他支持 MCP 的程序</string>
+	<key>Claude update downloads</key>
+	<string>Claude 更新下载项</string>
+	<key>Clean</key>
+	<string>清理</string>
+	<key>Clean %@</key>
+	<string>清理 %@</string>
+	<key>Clean %@?</key>
+	<string>清理 %@？</string>
+	<key>Clean Developer</key>
+	<string>清理“开发者”</string>
+	<key>Clean system logs and caches</key>
+	<string>清理系统日志和缓存</string>
+	<key>Clean up</key>
+	<string>清理</string>
+	<key>Clean what is safe</key>
+	<string>清理可安全清除的内容</string>
+	<key>Cleaned %@</key>
+	<string>已清理 %@</string>
+	<key>Cleaning</key>
+	<string>正在清理</string>
+	<key>Cleaning log</key>
+	<string>清理日志</string>
+	<key>Clear</key>
+	<string>正常</string>
+	<key>Clear %@</key>
+	<string>清除 %@</string>
+	<key>Clear Marks</key>
+	<string>清除标记</string>
+	<key>Clear privacy traces</key>
+	<string>清除隐私痕迹</string>
+	<key>Clear the traces of %@?</key>
+	<string>清除 %@ 的痕迹？</string>
+	<key>Clearable so far</key>
+	<string>目前可清除</string>
+	<key>Cleared</key>
+	<string>已清除</string>
+	<key>Cleared %@</key>
+	<string>已清除 %@</string>
+	<key>Cleared %@ of traces from %@.</key>
+	<string>已从 %2$@ 清除 %1$@ 的痕迹。</string>
+	<key>Cleared by Sauber's helper tool, which keeps its own short list of folders. Deleted right away.</key>
+	<string>由 Sauber 的辅助工具清除，它有自己的一份简短文件夹列表。立即删除。</string>
+	<key>Cleared with</key>
+	<string>清除方式</string>
+	<key>Clearing</key>
+	<string>正在清除</string>
+	<key>Clearing %@</key>
+	<string>正在清除 %@</string>
+	<key>Clearing %@…</key>
+	<string>正在清除 %@…</string>
+	<key>Clearing %@… %@ of %@</key>
+	<string>正在清除 %@… %@ / %@</string>
+	<key>Clearing traces</key>
+	<string>正在清除痕迹</string>
+	<key>Clearing…</key>
+	<string>正在清除…</string>
+	<key>Clears only what is safe to clear</key>
+	<string>只清除可安全清除的内容</string>
+	<key>Click +, pick Sauber, and confirm the warnings macOS shows.</key>
+	<string>点按 +，选择 Sauber，并确认 macOS 显示的警告。</string>
+	<key>Click Choose Home Folder. It opens with your home folder selected.</key>
+	<string>点按“选取个人文件夹”。打开时已选中你的个人文件夹。</string>
+	<key>Click Let Sauber In, without choosing another folder.</key>
+	<string>点按“允许 Sauber 访问”，不要选取其他文件夹。</string>
+	<key>Click the icon for the disk, a scan and what needs a look</key>
+	<string>点按图标可查看磁盘、扫描以及需要查看的内容</string>
+	<key>Close</key>
+	<string>关闭</string>
+	<key>CocoaPods empties its own cache.</key>
+	<string>CocoaPods 会自行清空缓存。</string>
+	<key>Codex logs</key>
+	<string>Codex 日志</string>
+	<key>Codex runtimes</key>
+	<string>Codex 运行时</string>
+	<key>Colima deletes each profile together with its disk.</key>
+	<string>Colima 会将每个配置连同其磁盘一起删除。</string>
+	<key>Colima deletes each profile.</key>
+	<string>Colima 会删除每个配置。</string>
+	<key>Colima deletes the profile and its disk.</key>
+	<string>Colima 会删除该配置及其磁盘。</string>
+	<key>Colima profile %@</key>
+	<string>Colima 配置 %@</string>
+	<key>Colima profiles that are not running. Their disks hold those profiles' images, containers and volumes.</key>
+	<string>未在运行的 Colima 配置。它们的磁盘中存有这些配置的镜像、容器和卷。</string>
+	<key>Commits on no branch</key>
+	<string>不在任何分支上的提交</string>
+	<key>Compared by what they show</key>
+	<string>按显示的内容比较</string>
+	<key>Compared byte for byte</key>
+	<string>逐字节比较</string>
+	<key>Compiled output. The next build makes it again.</key>
+	<string>编译输出。下次构建时会重新生成。</string>
+	<key>Compiled packages from earlier builds. The next build compiles them again.</key>
+	<string>先前构建编译的软件包。下次构建时会重新编译。</string>
+	<key>Connect</key>
+	<string>连接</string>
+	<key>Connected now</key>
+	<string>当前已连接</string>
+	<key>Connected to a Sauber in another place</key>
+	<string>已连接到另一处的 Sauber</string>
+	<key>Connected. Takes effect the next time it starts</key>
+	<string>已连接。下次启动时生效</string>
+	<key>Containers</key>
+	<string>容器</string>
+	<key>Containers of a project that is gone</key>
+	<string>项目已不存在的容器</string>
+	<key>Containers of projects that are gone</key>
+	<string>项目已不存在的容器</string>
+	<key>Containers that never started</key>
+	<string>从未启动的容器</string>
+	<key>Containers that stopped long ago</key>
+	<string>很久以前停止的容器</string>
+	<key>Cookies and caches. History shares a file with bookmarks</key>
+	<string>Cookie 和缓存。历史记录与书签共用一个文件</string>
+	<key>Copied</key>
+	<string>已拷贝</string>
+	<key>Copied. Paste it into Terminal to update %@.</key>
+	<string>已拷贝。将它粘贴到“终端”即可更新 %@。</string>
+	<key>Copies</key>
+	<string>副本</string>
+	<key>Copies of pages Safari kept to load sites faster. Sites load from the network once, then are cached again.</key>
+	<string>Safari 浏览器为加快网站载入而保留的页面副本。网站会从网络载入一次，然后再次缓存。</string>
+	<key>Copies of pages, pictures and scripts the browser kept to load sites faster. History, cookies, passwords and open tabs are stored elsewhere and are not touched.</key>
+	<string>浏览器为加快网站载入而保留的页面、图片和脚本副本。历史记录、Cookie、密码和打开的标签页存放在别处，不会被触及。</string>
+	<key>Copies the lines most of them take in their list of servers</key>
+	<string>拷贝它们中大多数在服务器列表里使用的那几行</string>
+	<key>Copilot logs</key>
+	<string>Copilot 日志</string>
+	<key>Copy</key>
+	<string>拷贝</string>
+	<key>Copy Command</key>
+	<string>拷贝命令</string>
+	<key>Copy to keep</key>
+	<string>要保留的副本</string>
+	<key>Could not be read</key>
+	<string>无法读取</string>
+	<key>Could not check</key>
+	<string>无法检查</string>
+	<key>Could not scan</key>
+	<string>无法扫描</string>
+	<key>Could not tell: the folders macOS guards are not on this Mac</key>
+	<string>无法判断：macOS 保护的文件夹不在这台 Mac 上</string>
+	<key>Counted from the last day the file was opened</key>
+	<string>从文件上次打开之日算起</string>
+	<key>Crates Cargo downloaded. The next build downloads them again.</key>
+	<string>Cargo 下载的 crate。下次构建时会重新下载。</string>
+	<key>Created</key>
+	<string>创建时间</string>
+	<key>Created %@</key>
+	<string>创建时间：%@</string>
+	<key>Custom configuration</key>
+	<string>自定义配置</string>
+	<key>Daily at %@</key>
+	<string>每天 %@</string>
+	<key>Daily in %@</key>
+	<string>%@每天</string>
+	<key>Dark</key>
+	<string>深色</string>
+	<key>Data</key>
+	<string>数据</string>
+	<key>Database</key>
+	<string>数据库</string>
+	<key>Database dump</key>
+	<string>数据库转储</string>
+	<key>Day</key>
+	<string>星期</string>
+	<key>Day of the weekly scan</key>
+	<string>每周扫描在星期几</string>
+	<key>Debug symbols copied from a device. Xcode copies them again when that system version is connected.</key>
+	<string>从设备拷贝的调试符号。连接该系统版本的设备时 Xcode 会重新拷贝。</string>
+	<key>Dec</key>
+	<string>12月</string>
+	<key>Decimal, as Finder does</key>
+	<string>十进制，与访达一致</string>
+	<key>Decryption in progress</key>
+	<string>正在解密</string>
+	<key>Deep scan</key>
+	<string>深度扫描</string>
+	<key>Delete right away</key>
+	<string>立即删除</string>
+	<key>Deleted right away. Installed packages are not touched.</key>
+	<string>立即删除。已安装的软件包不会被触及。</string>
+	<key>Deleted right away. Logs never go to the Trash.</key>
+	<string>立即删除。日志绝不会移到废纸篓。</string>
+	<key>Deleted right away. Sites load from the network once, then are cached again.</key>
+	<string>立即删除。网站会从网络载入一次，然后再次缓存。</string>
+	<key>Deleted right away. The app may take a moment longer the first time it opens.</key>
+	<string>立即删除。App 第一次打开时可能会稍慢一些。</string>
+	<key>Deleted right away. Your apps stay on the version they are on.</key>
+	<string>立即删除。你的 App 保持当前版本不变。</string>
+	<key>Deleting them erases file history.</key>
+	<string>删除它们会抹掉文件历史记录。</string>
+	<key>Deleting what is in it</key>
+	<string>正在删除其中的内容</string>
+	<key>Design file</key>
+	<string>设计文件</string>
+	<key>Details</key>
+	<string>详细信息</string>
+	<key>Developer</key>
+	<string>开发者</string>
+	<key>Developer has not been scanned yet.</key>
+	<string>“开发者”尚未扫描。</string>
+	<key>Device support</key>
+	<string>设备支持</string>
+	<key>Disconnect</key>
+	<string>断开连接</string>
+	<key>Disconnect %@</key>
+	<string>断开 %@ 的连接</string>
+	<key>Disk</key>
+	<string>磁盘</string>
+	<key>Disk Map</key>
+	<string>磁盘地图</string>
+	<key>Disk image</key>
+	<string>磁盘映像</string>
+	<key>Disk map after cleaning: %@ kept, %@ still worth a look, %@ cleared %@, %@ already free</key>
+	<string>清理后的磁盘地图：保留 %1$@，仍值得一看 %2$@，%4$@清除了 %3$@，原本已可用 %5$@</string>
+	<key>Disk map of %@, 1 tile is %lld GB: %@</key>
+	<string>%@ 的磁盘地图，1 格代表 %lld GB：%@</string>
+	<key>Disk map of %@: %@ in use, %@ free</key>
+	<string>%@ 的磁盘地图：%@ 使用中，%@ 可用</string>
+	<key>Disk map of %@: %@ to keep, %@ worth a look, %@ safe to clear, %@ free</key>
+	<string>%@ 的磁盘地图：%@ 保留，%@ 值得一看，%@ 可安全清除，%@ 可用</string>
+	<key>Disk map while scanning: %@ examined, %@ of it clearable, %@ still to scan, %@ free</key>
+	<string>扫描中的磁盘地图：已检查 %@，其中 %@ 可清除，%@ 尚待扫描，%@ 可用</string>
+	<key>Do not suggest LD Manager again</key>
+	<string>不再推荐 LD Manager</string>
+	<key>Do not suggest this again</key>
+	<string>不再推荐此项</string>
+	<key>Docker did not answer in time, so nothing of it is offered.</key>
+	<string>Docker 没有及时响应，因此不提供它的任何内容。</string>
+	<key>Docker did not describe its containers one by one, so none of them is offered.</key>
+	<string>Docker 没有逐一描述它的容器，因此不提供其中任何一个。</string>
+	<key>Docker did not list what it holds one by one, so untagged images, stopped containers and unused volumes are not shown.</key>
+	<string>Docker 没有逐一列出它存放的内容，因此未显示无标签的镜像、已停止的容器和未使用的卷。</string>
+	<key>Docker did not say which computer it is connected to, so nothing of it is offered.</key>
+	<string>Docker 没有说明它连接的是哪台电脑，因此不提供它的任何内容。</string>
+	<key>Docker is connected to another computer, so nothing of it is offered.</key>
+	<string>Docker 连接的是另一台电脑，因此不提供它的任何内容。</string>
+	<key>Docker is not running, so there is nothing to clean here.</key>
+	<string>Docker 未在运行，因此这里没有可清理的内容。</string>
+	<key>Docker is not running. %@. Start Docker to see what is inside; Sauber does not start it for you.</key>
+	<string>Docker 未在运行。%@。启动 Docker 即可查看里面有什么；Sauber 不会替你启动它。</string>
+	<key>Docker removes every image that no container uses, with or without a tag.</key>
+	<string>Docker 会移除没有容器使用的每个镜像，无论有无标签。</string>
+	<key>Docker removes exactly the containers that were found, by ID, with the nameless volumes they made. Named volumes and images stay.</key>
+	<string>Docker 会按 ID 精确移除找到的那些容器，连同它们创建的匿名卷。具名卷和镜像会保留。</string>
+	<key>Docker removes exactly the containers that were found, by ID. Files written inside them are deleted too. Their images and volumes stay.</key>
+	<string>Docker 会按 ID 精确移除找到的那些容器。写入其中的文件也会被删除。它们的镜像和卷会保留。</string>
+	<key>Docker removes exactly the containers that were found, by ID. Their images and volumes stay.</key>
+	<string>Docker 会按 ID 精确移除找到的那些容器。它们的镜像和卷会保留。</string>
+	<key>Docker removes exactly the images that were found, by name. One that a container uses by then stays.</key>
+	<string>Docker 会按名称精确移除找到的那些镜像。届时有容器在使用的镜像会保留。</string>
+	<key>Docker removes exactly the volumes that were found, by name.</key>
+	<string>Docker 会按名称精确移除找到的那些卷。</string>
+	<key>Docker removes exactly the volumes that were found, by name. One that a container uses again stays.</key>
+	<string>Docker 会按名称精确移除找到的那些卷。又被容器使用的卷会保留。</string>
+	<key>Docker removes the build cache that nothing uses.</key>
+	<string>Docker 会移除没有任何东西在使用的构建缓存。</string>
+	<key>Docker removes the unused images that have no tag. Images with a tag stay.</key>
+	<string>Docker 会移除没有标签的未使用镜像。有标签的镜像会保留。</string>
+	<key>Docker removes them itself.</key>
+	<string>Docker 会自行移除它们。</string>
+	<key>Document</key>
+	<string>文稿</string>
+	<key>Document versions</key>
+	<string>文稿版本</string>
+	<key>Documents, downloads, media and duplicate copies</key>
+	<string>文稿、下载项、媒体和重复副本</string>
+	<key>Done</key>
+	<string>完成</string>
+	<key>Downloaded crate archives. Cargo downloads them again on the next build. Installed programs and toolchains are not touched.</key>
+	<string>下载的 crate 归档。下次构建时 Cargo 会重新下载。已安装的程序和工具链不会被触及。</string>
+	<key>Downloaded dependencies and build caches. Gradle fetches them again on the next build.</key>
+	<string>下载的依赖项和构建缓存。下次构建时 Gradle 会重新获取。</string>
+	<key>Downloaded from</key>
+	<string>下载来源</string>
+	<key>Downloaded package archives</key>
+	<string>下载的软件包归档</string>
+	<key>Downloaded runtimes, old versions left by updates and log files. The agents fetch what they need again.</key>
+	<string>下载的运行时、更新留下的旧版本和日志文件。智能体会重新获取它们需要的内容。</string>
+	<key>Downloaded update</key>
+	<string>已下载的更新</string>
+	<key>Downloading ClamAV’s current signatures with freshclam.</key>
+	<string>正在用 freshclam 下载 ClamAV 的最新特征库。</string>
+	<key>Duplicates</key>
+	<string>重复项</string>
+	<key>Each</key>
+	<string>每个</string>
+	<key>Each block is a folder, sized by what it holds.</key>
+	<string>每个方块是一个文件夹，大小取决于其中的内容。</string>
+	<key>Each device is removed with `xcrun simctl delete`, never by deleting its folder. Devices that are running are left out.</key>
+	<string>每台设备都用 `xcrun simctl delete` 移除，绝不通过删除其文件夹的方式。正在运行的设备不包括在内。</string>
+	<key>Each device is removed with simctl, never by deleting its folder.</key>
+	<string>每台设备都用 simctl 移除，绝不通过删除其文件夹的方式。</string>
+	<key>Earlier versions of files an AI coding tool changed. Only you can tell whether you still need them.</key>
+	<string>AI 编程工具更改过的文件的早期版本。只有你才知道是否还需要它们。</string>
+	<key>Edit this job, read its log and see why it fails</key>
+	<string>编辑此任务、阅读其日志并查看失败原因</string>
+	<key>Empty</key>
+	<string>清倒</string>
+	<key>Emptying</key>
+	<string>正在清倒</string>
+	<key>Emptying the Trash</key>
+	<string>正在清倒废纸篓</string>
+	<key>Encryption in progress</key>
+	<string>正在加密</string>
+	<key>Encrypts the startup disk, so its contents cannot be read without your password.</key>
+	<string>加密启动磁盘，没有你的密码就无法读取其中的内容。</string>
+	<key>Ends what runs for agents, after the item it is on, and lets them change and show nothing until you press Resume. Escape twice does the same.</key>
+	<string>在当前项目完成后结束为智能体运行的操作，并且在你按下“继续”之前不让它们更改或显示任何内容。按两次 Esc 键效果相同。</string>
+	<key>Every app was opened in the last 6 months.</key>
+	<string>每个 App 在过去 6 个月内都打开过。</string>
+	<key>Every hour at %lld past</key>
+	<string>每小时 %lld 分</string>
+	<key>Every minute</key>
+	<string>每分钟</string>
+	<key>Every model in these folders is removed, the ones you made or imported too. Access tokens and keys are not touched.</key>
+	<string>这些文件夹中的每个模型都会被移除，包括你自己制作或导入的。访问令牌和密钥不会被触及。</string>
+	<key>Every old version is in use</key>
+	<string>每个旧版本都在使用中</string>
+	<key>Every path removed, with its size</key>
+	<string>移除的每个路径及其大小</string>
+	<key>Every row shows the folder or the exact command Sauber runs. What holds data is marked and never selected for you.</key>
+	<string>每一行都显示文件夹或 Sauber 运行的确切命令。含有数据的项会被标出，绝不会替你选中。</string>
+	<key>Every step</key>
+	<string>每一步</string>
+	<key>Everything</key>
+	<string>全部</string>
+	<key>Everything Sauber removes is written down here, with each path and its size.</key>
+	<string>Sauber 移除的所有内容都记录在这里，包括每个路径及其大小。</string>
+	<key>Everything else</key>
+	<string>其他所有内容</string>
+	<key>Everything in its branch is in the main branch already and nothing in it is unsaved.</key>
+	<string>它的分支中的所有内容都已在主分支中，且其中没有未保存的内容。</string>
+	<key>Exact copies</key>
+	<string>完全相同的副本</string>
+	<key>Examined</key>
+	<string>已检查</string>
+	<key>Exclude</key>
+	<string>排除</string>
+	<key>Excluded in Settings</key>
+	<string>已在“设置”中排除</string>
+	<key>Exclusions</key>
+	<string>排除项</string>
+	<key>Failed</key>
+	<string>失败</string>
+	<key>Failed %@</key>
+	<string>%@失败</string>
+	<key>Failed: %@</key>
+	<string>失败：%@</string>
+	<key>Feb</key>
+	<string>2月</string>
+	<key>File</key>
+	<string>文件</string>
+	<key>Files</key>
+	<string>文件</string>
+	<key>Files Zoom downloaded to update itself. It downloads them again if it needs them.</key>
+	<string>Zoom 为自我更新而下载的文件。需要时它会重新下载。</string>
+	<key>Files an AI coding tool downloaded for itself. It downloads them again when it needs them.</key>
+	<string>AI 编程工具为自己下载的文件。需要时它会重新下载。</string>
+	<key>Files an updater downloaded to install a new version. Once the update is in, nothing uses them; if one is still needed, the updater downloads it again.</key>
+	<string>更新程序为安装新版本而下载的文件。更新安装完成后就没有程序使用它们；如果仍需要，更新程序会重新下载。</string>
+	<key>Files of apps that are no longer installed. None is ticked for you; what you tick goes to the Trash.</key>
+	<string>已不再安装的 App 的文件。不会替你勾选任何一项；你勾选的将移到废纸篓。</string>
+	<key>Filter apps</key>
+	<string>筛选 App</string>
+	<key>Finder, Dock and Open Recent menus</key>
+	<string>访达、程序坞和“打开最近使用”菜单</string>
+	<key>Findings</key>
+	<string>发现</string>
+	<key>Firefox loses its cookies and cached files, so you will be signed out of websites. Its history stays, because Firefox keeps it in the same file as your bookmarks: clear it in Firefox itself.</key>
+	<string>Firefox 会失去 Cookie 和缓存文件，因此你将退出各网站的登录。它的历史记录会保留，因为 Firefox 将其与书签存放在同一个文件中：请在 Firefox 中清除。</string>
+	<key>Firefox updates</key>
+	<string>Firefox 更新</string>
+	<key>Firewall</key>
+	<string>防火墙</string>
+	<key>Flagged as malicious by %@ of %lld scanners on VirusTotal</key>
+	<string>VirusTotal 上 %2$lld 个扫描器中有 %1$@ 个将其标记为恶意</string>
+	<key>Flush DNS cache</key>
+	<string>刷新 DNS 缓存</string>
+	<key>Flushed</key>
+	<string>已刷新</string>
+	<key>Folder of log files</key>
+	<string>日志文件夹</string>
+	<key>Folders only the helper tool can reach</key>
+	<string>只有辅助工具能访问的文件夹</string>
+	<key>For when a site that works everywhere else will not load here.</key>
+	<string>适用于某个网站在别处都正常、唯独在这里无法载入的情况。</string>
+	<key>For when apps cannot save into folders you own.</key>
+	<string>适用于 App 无法存储到你拥有的文件夹的情况。</string>
+	<key>For when previews or thumbnails are blank or out of date.</key>
+	<string>适用于预览或缩略图空白或过时的情况。</string>
+	<key>For when search misses files you know exist. Rebuilding runs in the background and can take hours.</key>
+	<string>适用于搜索找不到你确定存在的文件的情况。重建在后台运行，可能需要数小时。</string>
+	<key>Forgetting a network needs an administrator. Sauber opens Wi-Fi settings, where you can remove them</key>
+	<string>忘记网络需要管理员权限。Sauber 会打开 Wi-Fi 设置，你可以在那里移除它们</string>
+	<key>Found</key>
+	<string>已发现</string>
+	<key>Free</key>
+	<string>可用</string>
+	<key>Free before</key>
+	<string>之前可用</string>
+	<key>Free now</key>
+	<string>当前可用</string>
+	<key>Free space</key>
+	<string>可用空间</string>
+	<key>Frees</key>
+	<string>可释放</string>
+	<key>Frees up to %@</key>
+	<string>最多可释放 %@</string>
+	<key>Fresh build folders and idle container disks</key>
+	<string>新的构建文件夹和闲置的容器磁盘</string>
+	<key>Friday</key>
+	<string>星期五</string>
+	<key>Fridays</key>
+	<string>每周五</string>
+	<key>Fridays at %@</key>
+	<string>每周五 %@</string>
+	<key>From</key>
+	<string>来源</string>
+	<key>Full Disk Access</key>
+	<string>完全磁盘访问权限</string>
+	<key>Full Disk Access and the helper tool carried over to this version.</key>
+	<string>完全磁盘访问权限和辅助工具已沿用到此版本。</string>
+	<key>Full Disk Access carried over to this version.</key>
+	<string>完全磁盘访问权限已沿用到此版本。</string>
+	<key>Full Disk Access may be needed.</key>
+	<string>可能需要完全磁盘访问权限。</string>
+	<key>Full release notes</key>
+	<string>完整发布说明</string>
+	<key>Gatekeeper off</key>
+	<string>门禁已关闭</string>
+	<key>General</key>
+	<string>通用</string>
+	<key>Get LD Manager</key>
+	<string>获取 LD Manager</string>
+	<key>Git worktrees</key>
+	<string>Git 工作树</string>
+	<key>GitHub Actions runner</key>
+	<string>GitHub Actions 运行器</string>
+	<key>GitHub access</key>
+	<string>GitHub 访问</string>
+	<key>GitHub refused the token. It may have expired: store a new one.</key>
+	<string>GitHub 拒绝了该令牌。它可能已过期：请存储一个新的。</string>
+	<key>GitHub token</key>
+	<string>GitHub 令牌</string>
+	<key>Go build cache</key>
+	<string>Go 构建缓存</string>
+	<key>Go empties its own build cache.</key>
+	<string>Go 会自行清空构建缓存。</string>
+	<key>Go's build cache. The next build fills it again.</key>
+	<string>Go 的构建缓存。下次构建时会重新填充。</string>
+	<key>Google Chrome forgets the pages you visited and its download list, and signs you out of websites. Bookmarks and passwords stay.</key>
+	<string>Google Chrome 将忘记你访问过的页面和下载列表，并让你退出各网站的登录。书签和密码会保留。</string>
+	<key>Granted</key>
+	<string>已授权</string>
+	<key>Has not done anything yet</key>
+	<string>尚未执行任何操作</string>
+	<key>Helper tool</key>
+	<string>辅助工具</string>
+	<key>Hidden</key>
+	<string>已隐藏</string>
+	<key>History not readable</key>
+	<string>历史记录无法读取</string>
+	<key>History, cookies, download list</key>
+	<string>历史记录、Cookie、下载列表</string>
+	<key>History, cookies, download list, caches</key>
+	<string>历史记录、Cookie、下载列表、缓存</string>
+	<key>History, cookies, website data</key>
+	<string>历史记录、Cookie、网站数据</string>
+	<key>History, download list, caches</key>
+	<string>历史记录、下载列表、缓存</string>
+	<key>Holds</key>
+	<string>内容</string>
+	<key>Holds %@, which Sauber never removes</key>
+	<string>含有 %@，Sauber 绝不会移除它</string>
+	<key>Holds a browser profile with sign-ins</key>
+	<string>含有带登录状态的浏览器个人资料</string>
+	<key>Holds a source code repository</key>
+	<string>含有源代码仓库</string>
+	<key>Holds data</key>
+	<string>含有数据</string>
+	<key>Holds your files. Yours to empty.</key>
+	<string>含有你的文件。由你决定是否清倒。</string>
+	<key>Home</key>
+	<string>个人</string>
+	<key>Home folder</key>
+	<string>个人文件夹</string>
+	<key>Homebrew did not answer</key>
+	<string>Homebrew 没有响应</string>
+	<key>Homebrew downloads</key>
+	<string>Homebrew 下载项</string>
+	<key>Homebrew installed %@, so Homebrew updates it. Run this in Terminal:</key>
+	<string>%@ 由 Homebrew 安装，因此由 Homebrew 更新。请在“终端”中运行：</string>
+	<key>Homebrew service</key>
+	<string>Homebrew 服务</string>
+	<key>How to update</key>
+	<string>如何更新</string>
+	<key>If a check fails, nothing is installed and this version keeps running.</key>
+	<string>如果有检查未通过，则不会安装任何内容，当前版本继续运行。</string>
+	<key>Images with a tag that no container uses. Docker can pull the ones that came from a registry again. Images you built, loaded or committed on this Mac may not be recoverable, so this is your call.</key>
+	<string>没有容器使用的带标签镜像。来自镜像仓库的镜像 Docker 可以重新拉取。你在这台 Mac 上构建、载入或提交的镜像可能无法恢复，所以由你决定。</string>
+	<key>Images without a tag that no container uses. Most are what a newer build of the same image left behind.</key>
+	<string>没有容器使用的无标签镜像。大多是同一镜像的较新构建留下的。</string>
+	<key>In all kinds</key>
+	<string>在所有种类中</string>
+	<key>In the menu bar</key>
+	<string>在菜单栏中</string>
+	<key>In use</key>
+	<string>使用中</string>
+	<key>In use right now</key>
+	<string>正在使用</string>
+	<key>Include %@</key>
+	<string>包括 %@</string>
+	<key>Include the sets not listed</key>
+	<string>包括未列出的组</string>
+	<key>Inspect</key>
+	<string>检查</string>
+	<key>Install</key>
+	<string>安装</string>
+	<key>Install and Restart</key>
+	<string>安装并重新启动</string>
+	<key>Install it from Settings</key>
+	<string>请从“设置”中安装</string>
+	<key>Install now</key>
+	<string>立即安装</string>
+	<key>Install the helper tool</key>
+	<string>安装辅助工具</string>
+	<key>Installed</key>
+	<string>已安装</string>
+	<key>Installed packages. `npm install` puts them back.</key>
+	<string>已安装的软件包。`npm install` 会重新安装。</string>
+	<key>Installer</key>
+	<string>安装器</string>
+	<key>Installers you have not opened for %lld days. They can usually be downloaded again.</key>
+	<string>你已 %lld 天未打开的安装器。通常可以重新下载。</string>
+	<key>Installing Sauber %@</key>
+	<string>正在安装 Sauber %@</string>
+	<key>Installs Apple’s security responses and malware rules as soon as they are released.</key>
+	<string>在 Apple 的安全响应和恶意软件规则发布后立即安装。</string>
+	<key>Installs when Sauber has finished what it is doing</key>
+	<string>Sauber 完成当前操作后安装</string>
+	<key>Installs when the clean finishes</key>
+	<string>清理完成后安装</string>
+	<key>Installs when the scan finishes</key>
+	<string>扫描完成后安装</string>
+	<key>Interpreter command</key>
+	<string>解释器命令</string>
+	<key>It flagged %@ %@.</key>
+	<string>它标记了 %@（%@）。</string>
+	<key>It has changes that are in no commit. Removing it would lose them, so Sauber leaves it alone. Commit or discard them first.</key>
+	<string>它有未纳入任何提交的更改。移除它会丢失这些更改，因此 Sauber 保持原样。请先提交或丢弃这些更改。</string>
+	<key>It is named like a part of macOS and Sauber could not check who signed it, so it is left alone.</key>
+	<string>它的名称像是 macOS 的一部分，而 Sauber 无法检查它的签名者，因此保持原样。</string>
+	<key>It is named like a part of macOS and its program is not on this Mac, so it starts nothing. Sauber leaves it alone.</key>
+	<string>它的名称像是 macOS 的一部分，而它的程序不在这台 Mac 上，因此它不会启动任何东西。Sauber 保持原样。</string>
+	<key>It is named like a part of macOS, but Apple did not sign what it runs. That is a common disguise. Turn it off and find out what put it there.</key>
+	<string>它的名称像是 macOS 的一部分，但它运行的程序并非由 Apple 签名。这是常见的伪装手法。请将它关闭，并查明是什么把它放在那里的。</string>
+	<key>It is no longer in the Trash</key>
+	<string>它已不在废纸篓中</string>
+	<key>It is on no branch, and its last commit is on no branch either. Removing the folder would leave that commit where git deletes it in time, so Sauber leaves it alone. Put a branch on it first.</key>
+	<string>它不在任何分支上，它的最后一个提交也不在任何分支上。移除该文件夹会让那个提交留在 git 迟早会删除的地方，因此 Sauber 保持原样。请先为它创建一个分支。</string>
+	<key>It is on no branch; its commits are on another branch and stay in the repository.</key>
+	<string>它不在任何分支上；它的提交在另一个分支上，会留在仓库中。</string>
+	<key>It is safe to remove.</key>
+	<string>可以安全移除。</string>
+	<key>It is signed by %@</key>
+	<string>它由 %@ 签名</string>
+	<key>It is signed by %@, so it most likely came with an app you installed or updated recently.</key>
+	<string>它由 %@ 签名，因此很可能来自你最近安装或更新的某个 App。</string>
+	<key>It is signed by %@.</key>
+	<string>它由 %@ 签名。</string>
+	<key>It leads through a link to somewhere else</key>
+	<string>它经由链接指向别处</string>
+	<key>It runs a program that is part of macOS, set up by you or by an app, added %@.</key>
+	<string>它运行的是 macOS 自带的程序，由你或某个 App 设置，%@添加。</string>
+	<key>It runs a program that is part of macOS, set up by you or by an app.</key>
+	<string>它运行的是 macOS 自带的程序，由你或某个 App 设置。</string>
+	<key>It runs as root.</key>
+	<string>它以 root 身份运行。</string>
+	<key>It sits inside %@, so it most likely came with that app. If you no longer use %@, turn it off.</key>
+	<string>它位于 %@ 内，因此很可能来自该 App。如果你不再使用 %@，请将它关闭。</string>
+	<key>It usually belongs to an app that needs to do something your account cannot.</key>
+	<string>它通常属于某个需要执行你的账户无法执行的操作的 App。</string>
+	<key>It was merged by squash, but the main branch has since taken that back or changed it, so the branch still differs. Its commits stay in the repository when the folder goes. Sauber does not select it for you.</key>
+	<string>它曾以压缩合并（squash）的方式合并，但主分支之后撤回或更改了那些内容，因此该分支仍有差异。文件夹移除后，它的提交会留在仓库中。Sauber 不会替你选中它。</string>
+	<key>Item</key>
+	<string>项目</string>
+	<key>Items inside apps</key>
+	<string>App 内的项目</string>
+	<key>Its branch on the remote was deleted, which often means it was merged or given up, but git cannot tell which.</key>
+	<string>它在远程的分支已被删除，这通常意味着它已被合并或放弃，但 git 无法判断是哪一种。</string>
+	<key>Its commits add up to no change at all, and nothing in it is unsaved.</key>
+	<string>它的提交加起来没有任何改动，且其中没有未保存的内容。</string>
+	<key>Its data goes to the Trash and %@ stays. It starts again as new. Your own files are not touched.</key>
+	<string>它的数据将移到废纸篓，%@ 会保留。它会像新安装时一样重新开始。你自己的文件不会被触及。</string>
+	<key>Its file can still be removed.</key>
+	<string>它的文件仍然可以移除。</string>
+	<key>Its program is no longer on this Mac, so it fails every time it starts. This is usually what an uninstalled app left behind.</key>
+	<string>它的程序已不在这台 Mac 上，因此每次启动都会失败。这通常是已卸载的 App 留下的。</string>
+	<key>Its signature no longer matches the program: the file changed after it was signed. Turn it off unless you know why.</key>
+	<string>它的签名与程序不再匹配：文件在签名后被改动过。除非你知道原因，否则请将它关闭。</string>
+	<key>Its update feed could not be read</key>
+	<string>无法读取它的更新源</string>
+	<key>Its update feed did not answer</key>
+	<string>它的更新源没有响应</string>
+	<key>Its update feed lists no version for this Mac</key>
+	<string>它的更新源没有列出适用于这台 Mac 的版本</string>
+	<key>Jan</key>
+	<string>1月</string>
+	<key>Jul</key>
+	<string>7月</string>
+	<key>Jun</key>
+	<string>6月</string>
+	<key>Keep</key>
+	<string>保留</string>
+	<key>Keep the cleaning log for</key>
+	<string>清理日志保留时间</string>
+	<key>Keep the newest copy</key>
+	<string>保留最新的副本</string>
+	<key>Keep the next copy instead</key>
+	<string>改为保留下一个副本</string>
+	<key>Keep the oldest copy</key>
+	<string>保留最旧的副本</string>
+	<key>Keeps Google's apps up to date in the background. With it off, they update only while they are open.</key>
+	<string>在后台让 Google 的 App 保持最新。关闭后，它们只在打开时更新。</string>
+	<key>Keeps Microsoft's apps up to date in the background. With it off, they update only when you ask them to.</key>
+	<string>在后台让 Microsoft 的 App 保持最新。关闭后，它们只在你要求时更新。</string>
+	<key>Kept</key>
+	<string>保留</string>
+	<key>Kind</key>
+	<string>种类</string>
+	<key>Kind of file</key>
+	<string>文件种类</string>
+	<key>Kind of match</key>
+	<string>匹配种类</string>
+	<key>Known malware and suspicious launch items</key>
+	<string>已知恶意软件和可疑启动项</string>
+	<key>Language files</key>
+	<string>语言文件</string>
+	<key>Large &amp; Old Files</key>
+	<string>大文件与旧文件</string>
+	<key>Large files you have not opened for a year. Installers can usually be downloaded again.</key>
+	<string>你已一年未打开的大文件。安装器通常可以重新下载。</string>
+	<key>Large files you have not opened or changed for a year.</key>
+	<string>你已一年未打开或更改的大文件。</string>
+	<key>Largest first</key>
+	<string>最大的在前</string>
+	<key>Last changed</key>
+	<string>上次更改</string>
+	<key>Last checked %@</key>
+	<string>上次检查：%@</string>
+	<key>Last exit</key>
+	<string>上次退出</string>
+	<key>Last opened</key>
+	<string>上次打开</string>
+	<key>Last run %@</key>
+	<string>上次运行：%@</string>
+	<key>Last run %@: %@ in %@, %@.</key>
+	<string>上次运行（%@）：%@，用时 %@，%@。</string>
+	<key>Last run %@: stopped after %@, %@ so far.</key>
+	<string>上次运行（%@）：运行 %@ 后停止，当时有 %@。</string>
+	<key>Last stopped %@</key>
+	<string>上次停止：%@</string>
+	<key>Launch agent</key>
+	<string>启动代理</string>
+	<key>Launch agents</key>
+	<string>启动代理</string>
+	<key>Launch agents and daemons</key>
+	<string>启动代理和守护进程</string>
+	<key>Launch daemon</key>
+	<string>启动守护进程</string>
+	<key>Layers kept from earlier image builds. The next build makes them again.</key>
+	<string>先前镜像构建保留的层。下次构建时会重新生成。</string>
+	<key>Left alone</key>
+	<string>保持原样</string>
+	<key>Left behind by</key>
+	<string>遗留自</string>
+	<key>Leftover test containers</key>
+	<string>残留的测试容器</string>
+	<key>Leftovers</key>
+	<string>残留文件</string>
+	<key>Leftovers of %@</key>
+	<string>%@ 的残留文件</string>
+	<key>Let Agents Resume</key>
+	<string>让智能体继续</string>
+	<key>Let Sauber In</key>
+	<string>允许 Sauber 访问</string>
+	<key>Let Sauber into your home folder</key>
+	<string>允许 Sauber 访问你的个人文件夹</string>
+	<key>Let Sauber see the whole disk</key>
+	<string>允许 Sauber 查看整个磁盘</string>
+	<key>Let agents use Sauber</key>
+	<string>允许智能体使用 Sauber</string>
+	<key>Lets a scan see Mail, Safari and other apps' data</key>
+	<string>让扫描能看到“邮件”、Safari 浏览器和其他 App 的数据</string>
+	<key>Lets only apps from the App Store and known developers open without asking.</key>
+	<string>只允许来自 App Store 和已知开发者的 App 无需询问即可打开。</string>
+	<key>Light</key>
+	<string>浅色</string>
+	<key>List files over</key>
+	<string>列出大于以下大小的文件</string>
+	<key>Listing files</key>
+	<string>正在列出文件</string>
+	<key>Listing files in %@</key>
+	<string>正在列出 %@ 中的文件</string>
+	<key>Listing what is inside</key>
+	<string>正在列出其中的内容</string>
+	<key>Live figures</key>
+	<string>实时数据</string>
+	<key>Local Time Machine snapshots</key>
+	<string>本地时间机器快照</string>
+	<key>Local Time Machine snapshots hold space until macOS drops them, within a day. This returns the space now.</key>
+	<string>本地时间机器快照会占用空间，直到 macOS 在一天内将其丢弃。此操作可立即释放空间。</string>
+	<key>Locked in git</key>
+	<string>已在 git 中锁定</string>
+	<key>Log</key>
+	<string>日志</string>
+	<key>Log file</key>
+	<string>日志文件</string>
+	<key>Login Items</key>
+	<string>登录项</string>
+	<key>Login item</key>
+	<string>登录项</string>
+	<key>Login items</key>
+	<string>登录项</string>
+	<key>Login items could not be read</key>
+	<string>无法读取登录项</string>
+	<key>Login items could not be read without the helper tool.</key>
+	<string>没有辅助工具，无法读取登录项。</string>
+	<key>Login items could not be read.</key>
+	<string>无法读取登录项。</string>
+	<key>Login items could not be read. Sauber's helper tool reads them; it is installed in Maintenance.</key>
+	<string>无法读取登录项。它们由 Sauber 的辅助工具读取；该工具在“维护”中安装。</string>
+	<key>Logs</key>
+	<string>日志</string>
+	<key>Logs of an AI coding tool. It starts new ones the next time it runs.</key>
+	<string>AI 编程工具的日志。下次运行时它会创建新的。</string>
+	<key>Logs record what an app did. The app starts new ones the next time it runs, so the only thing you lose is history you were not reading.</key>
+	<string>日志记录 App 做过什么。App 下次运行时会创建新的，所以你失去的只是你本来就没在看的历史记录。</string>
+	<key>Logs record what apps did. Apps start new ones the next time they run.</key>
+	<string>日志记录 App 做过什么。App 下次运行时会创建新的。</string>
+	<key>Logs, app caches, browser caches, updater leftovers</key>
+	<string>日志、App 缓存、浏览器缓存、更新程序残留文件</string>
+	<key>Look</key>
+	<string>查看</string>
+	<key>Look at it before you open that file: a match can be a false alarm.</key>
+	<string>打开该文件前请先查看：匹配可能是误报。</string>
+	<key>Look at them before you open those files: a match can be a false alarm.</key>
+	<string>打开这些文件前请先查看：匹配可能是误报。</string>
+	<key>Look for ClamAV Again</key>
+	<string>重新查找 ClamAV</string>
+	<key>Look for Startup Items</key>
+	<string>查找启动项</string>
+	<key>Look up flagged files</key>
+	<string>查询被标记的文件</string>
+	<key>Look up flagged files on VirusTotal</key>
+	<string>在 VirusTotal 上查询被标记的文件</string>
+	<key>Looked around</key>
+	<string>查看了一些内容</string>
+	<key>Looked at apps</key>
+	<string>查看了 App</string>
+	<key>Looked at duplicates</key>
+	<string>查看了重复项</string>
+	<key>Looked at large files</key>
+	<string>查看了大文件</string>
+	<key>Looked at maintenance</key>
+	<string>查看了维护</string>
+	<key>Looked at new versions</key>
+	<string>查看了新版本</string>
+	<key>Looked at protection</key>
+	<string>查看了防护</string>
+	<key>Looked at startup items</key>
+	<string>查看了启动项</string>
+	<key>Looked at the Trash</key>
+	<string>查看了废纸篓</string>
+	<key>Looked at the activity log</key>
+	<string>查看了活动日志</string>
+	<key>Looked at the disk map</key>
+	<string>查看了磁盘地图</string>
+	<key>Looked at the findings</key>
+	<string>查看了发现</string>
+	<key>Looked at the helper tool</key>
+	<string>查看了辅助工具</string>
+	<key>Looked at the scan</key>
+	<string>查看了扫描</string>
+	<key>Looked at the settings</key>
+	<string>查看了设置</string>
+	<key>Looked at what a clean would remove</key>
+	<string>查看了清理会移除的内容</string>
+	<key>Looking at %@</key>
+	<string>正在查看 %@</string>
+	<key>Looking at browser history and recent items</key>
+	<string>正在查看浏览历史和最近使用的项目</string>
+	<key>Looking at caches and build folders</key>
+	<string>正在查看缓存和构建文件夹</string>
+	<key>Looking at photos · %lld of %lld</key>
+	<string>正在查看照片 · %lld / %lld</string>
+	<key>Looking at what starts on its own</key>
+	<string>正在查看哪些项目会自行启动</string>
+	<key>Looking for big files you have not opened in a long time.</key>
+	<string>正在查找你很久没有打开过的大文件。</string>
+	<key>Looking for copies</key>
+	<string>正在查找副本</string>
+	<key>Looking for large files</key>
+	<string>正在查找大文件</string>
+	<key>Looking for leftovers of removed apps</key>
+	<string>正在查找已移除 App 的残留文件</string>
+	<key>Looking for the newest version.</key>
+	<string>正在查找最新版本。</string>
+	<key>Looking in %@</key>
+	<string>正在 %@ 中查找</string>
+	<key>Loosen the filters or clear the search to see the rest.</key>
+	<string>放宽筛选条件或清除搜索内容即可看到其余项目。</string>
+	<key>Maintenance</key>
+	<string>维护</string>
+	<key>Maintenance tasks</key>
+	<string>维护任务</string>
+	<key>Manage</key>
+	<string>管理</string>
+	<key>Map all of %@</key>
+	<string>查看整个 %@ 的地图</string>
+	<key>Mar</key>
+	<string>3月</string>
+	<key>Marked suspicious by %@ of %lld scanners on VirusTotal</key>
+	<string>VirusTotal 上 %2$lld 个扫描器中有 %1$@ 个将其标记为可疑</string>
+	<key>Marks an agent made</key>
+	<string>智能体留下的标记</string>
+	<key>Match system</key>
+	<string>跟随系统</string>
+	<key>Matches the signature %@</key>
+	<string>与特征 %@ 匹配</string>
+	<key>May</key>
+	<string>5月</string>
+	<key>Measured %@</key>
+	<string>已测量 %@</string>
+	<key>Measured by</key>
+	<string>测量方式</string>
+	<key>Measuring %@</key>
+	<string>正在测量 %@</string>
+	<key>Measuring again</key>
+	<string>正在重新测量</string>
+	<key>Measuring build folders</key>
+	<string>正在测量构建文件夹</string>
+	<key>Measuring each app with its data and asking for updates.</key>
+	<string>正在测量每个 App 及其数据，并查询更新。</string>
+	<key>Measuring. This only reads; it changes nothing.</key>
+	<string>正在测量。此操作只读取，不更改任何内容。</string>
+	<key>Memory</key>
+	<string>内存</string>
+	<key>Menu Bar</key>
+	<string>菜单栏</string>
+	<key>Menu bar</key>
+	<string>菜单栏</string>
+	<key>Merging this branch into the main branch would change nothing there: the main branch already has everything in it. Nothing in it is unsaved.</key>
+	<string>将此分支合并到主分支不会给主分支带来任何改动：主分支已包含其中的全部内容。其中没有未保存的内容。</string>
+	<key>Microsoft AutoUpdate downloads</key>
+	<string>Microsoft AutoUpdate 下载项</string>
+	<key>Mixed</key>
+	<string>混合</string>
+	<key>Model downloads</key>
+	<string>模型下载项</string>
+	<key>Model weights</key>
+	<string>模型权重</string>
+	<key>Model weights. They can usually be downloaded again from where they came from.</key>
+	<string>模型权重。通常可以从原来的来源重新下载。</string>
+	<key>Models in %@</key>
+	<string>%@ 中的模型</string>
+	<key>Models you downloaded can be downloaded again, which takes a while. Models you made or imported yourself are in the same folders, and nothing brings those back.</key>
+	<string>你下载的模型可以重新下载，但需要一些时间。你自己制作或导入的模型也在同样的文件夹里，而它们无法恢复。</string>
+	<key>Models you downloaded, made or imported. Only the downloaded ones can be fetched again, and that takes a while.</key>
+	<string>你下载、制作或导入的模型。只有下载的模型可以重新获取，而且需要一些时间。</string>
+	<key>Models you downloaded. They can be downloaded again, but that takes a while.</key>
+	<string>你下载的模型。可以重新下载，但需要一些时间。</string>
+	<key>Module and index caches Xcode shares between projects</key>
+	<string>Xcode 在项目之间共享的模块和索引缓存</string>
+	<key>Monday</key>
+	<string>星期一</string>
+	<key>Mondays</key>
+	<string>每周一</string>
+	<key>Mondays at %@</key>
+	<string>每周一 %@</string>
+	<key>Monthly on day %lld</key>
+	<string>每月 %lld 日</string>
+	<key>More about agents</key>
+	<string>进一步了解智能体</string>
+	<key>Move %@ to Trash</key>
+	<string>将 %@ 移到废纸篓</string>
+	<key>Move %@ to the Trash?</key>
+	<string>将 %@ 移到废纸篓？</string>
+	<key>Move %lld to Trash</key>
+	<string>将 %lld 项移到废纸篓</string>
+	<key>Move this item to the Trash?</key>
+	<string>将此项移到废纸篓？</string>
+	<key>Move to Trash</key>
+	<string>移到废纸篓</string>
+	<key>Moved to the Trash</key>
+	<string>已移到废纸篓</string>
+	<key>Moved to the Trash, as chosen in Settings. The space is free once you empty the Trash.</key>
+	<string>已按“设置”中的选择移到废纸篓。清倒废纸篓后空间才会释放。</string>
+	<key>Moves the app's data to the Trash and keeps the app</key>
+	<string>将 App 的数据移到废纸篓并保留 App</string>
+	<key>Moving to the Trash…</key>
+	<string>正在移到废纸篓…</string>
+	<key>Name</key>
+	<string>名称</string>
+	<key>Needs Full Disk Access</key>
+	<string>需要完全磁盘访问权限</string>
+	<key>Needs Full Disk Access to be read</key>
+	<string>需要完全磁盘访问权限才能读取</string>
+	<key>Needs approval</key>
+	<string>需要批准</string>
+	<key>Needs the helper tool</key>
+	<string>需要辅助工具</string>
+	<key>Network</key>
+	<string>网络</string>
+	<key>Networks this Mac joins on its own</key>
+	<string>这台 Mac 会自动加入的网络</string>
+	<key>Never</key>
+	<string>从未</string>
+	<key>Never run</key>
+	<string>从未运行</string>
+	<key>New</key>
+	<string>新增</string>
+	<key>New since the last scan.</key>
+	<string>上次扫描后新增。</string>
+	<key>Newest</key>
+	<string>最新</string>
+	<key>Next</key>
+	<string>下一步</string>
+	<key>No</key>
+	<string>否</string>
+	<key>No Sauber release is published yet.</key>
+	<string>尚未发布任何 Sauber 版本。</string>
+	<key>No access</key>
+	<string>无访问权限</string>
+	<key>No app caches that can be emptied right now.</key>
+	<string>目前没有可清空的 App 缓存。</string>
+	<key>No app matches “%@”.</key>
+	<string>没有与“%@”匹配的 App。</string>
+	<key>No app with the ID %@ is installed, and none left anything behind.</key>
+	<string>没有安装 ID 为 %@ 的 App，也没有任何残留文件。</string>
+	<key>No app with this ID is installed or running, nothing starts it, and nothing in it has changed for two weeks or more. It goes to the Trash, so you can put it back.</key>
+	<string>没有安装或运行使用此 ID 的 App，没有任何东西启动它，其中的内容也已两周或更久没有变动。它将移到废纸篓，因此你可以放回原处。</string>
+	<key>No apps found</key>
+	<string>未找到 App</string>
+	<key>No apps were found in the Applications folders</key>
+	<string>在“应用程序”文件夹中未找到 App</string>
+	<key>No apps were found.</key>
+	<string>未找到 App。</string>
+	<key>No background item matches the search.</key>
+	<string>没有与搜索匹配的后台项目。</string>
+	<key>No browser caches were found.</key>
+	<string>未找到浏览器缓存。</string>
+	<key>No browser history, recent items or saved networks were found.</key>
+	<string>未找到浏览历史、最近使用的项目或已存储的网络。</string>
+	<key>No container uses them, but somebody gave them a name, and they may hold a database. Nothing recreates what is in a volume, so Sauber never selects one for you.</key>
+	<string>没有容器使用它们，但有人给它们起了名字，它们可能含有数据库。卷中的内容无法重新生成，因此 Sauber 绝不会替你选中。</string>
+	<key>No developer caches or build folders found</key>
+	<string>未找到开发者缓存或构建文件夹</string>
+	<key>No errors</key>
+	<string>无错误</string>
+	<key>No file is here more than once.</key>
+	<string>这里没有文件存在不止一份。</string>
+	<key>No file matches</key>
+	<string>没有匹配的文件</string>
+	<key>No file over %@ is here more than once.</key>
+	<string>这里没有超过 %@ 的文件存在不止一份。</string>
+	<key>No file selected</key>
+	<string>未选择文件</string>
+	<key>No file to check</key>
+	<string>没有可检查的文件</string>
+	<key>No files over %@ have gone unopened for %@.</key>
+	<string>没有超过 %@ 且 %@ 未打开的文件。</string>
+	<key>No files over %@ left unopened for %@</key>
+	<string>没有超过 %@ 且 %@ 未打开的文件</string>
+	<key>No folders listed. The whole home folder is searched.</key>
+	<string>未列出文件夹。将搜索整个个人文件夹。</string>
+	<key>No helper in this copy</key>
+	<string>此副本不含辅助工具</string>
+	<key>No history</key>
+	<string>无历史记录</string>
+	<key>No identical files found</key>
+	<string>未找到相同的文件</string>
+	<key>No item matches the search.</key>
+	<string>没有与搜索匹配的项目。</string>
+	<key>No known malware</key>
+	<string>无已知恶意软件</string>
+	<key>No leftover matches “%@”.</key>
+	<string>没有与“%@”匹配的残留文件。</string>
+	<key>No leftovers. Sauber lists a folder only when it is sure no installed app uses it.</key>
+	<string>没有残留文件。只有在确定没有已安装的 App 使用某个文件夹时，Sauber 才会列出它。</string>
+	<key>No local Time Machine snapshots right now. macOS drops them within a day of making them.</key>
+	<string>目前没有本地时间机器快照。macOS 会在创建后一天内将其丢弃。</string>
+	<key>No login item matches the search.</key>
+	<string>没有与搜索匹配的登录项。</string>
+	<key>No logs in ~/Library/Logs.</key>
+	<string>~/Library/Logs 中没有日志。</string>
+	<key>No look-alikes among the largest photos in Pictures, Desktop, Downloads and Documents. %lld smaller ones were not compared.</key>
+	<string>“图片”“桌面”“下载”和“文稿”中最大的照片里没有相似的。另有 %lld 张较小的未作比较。</string>
+	<key>No matches</key>
+	<string>无匹配项</string>
+	<key>No one</key>
+	<string>无</string>
+	<key>No one (signed locally)</key>
+	<string>无（本地签名）</string>
+	<key>No one has signed it</key>
+	<string>没有任何人为它签名</string>
+	<key>No photos in Pictures, Desktop, Downloads and Documents look alike.</key>
+	<string>“图片”“桌面”“下载”和“文稿”中没有看起来相似的照片。</string>
+	<key>No photos that look alike were found.</key>
+	<string>未找到看起来相似的照片。</string>
+	<key>No places yet. Add a folder to scan.</key>
+	<string>还没有位置。添加要扫描的文件夹。</string>
+	<key>No recent run</key>
+	<string>最近没有运行</string>
+	<key>No set selected</key>
+	<string>未选择组</string>
+	<key>No update matches “%@”.</key>
+	<string>没有与“%@”匹配的更新。</string>
+	<key>No updater has left files behind.</key>
+	<string>没有更新程序留下文件。</string>
+	<key>No updates were found for the apps Sauber can ask about.</key>
+	<string>在 Sauber 能查询的 App 中未找到更新。</string>
+	<key>None</key>
+	<string>无</string>
+	<key>None of the places to scan exist.</key>
+	<string>要扫描的位置都不存在。</string>
+	<key>Not available</key>
+	<string>不可用</string>
+	<key>Not checked</key>
+	<string>未检查</string>
+	<key>Not checked for a newer version yet.</key>
+	<string>尚未检查是否有更新的版本。</string>
+	<key>Not checked yet</key>
+	<string>尚未检查</string>
+	<key>Not chosen</key>
+	<string>未选取</string>
+	<key>Not connected</key>
+	<string>未连接</string>
+	<key>Not flagged by any of %lld scanners on VirusTotal</key>
+	<string>VirusTotal 上 %lld 个扫描器均未标记</string>
+	<key>Not found</key>
+	<string>未找到</string>
+	<key>Not found in the App Store for this country</key>
+	<string>在此国家或地区的 App Store 中未找到</string>
+	<key>Not found on this Mac</key>
+	<string>在这台 Mac 上未找到</string>
+	<key>Not granted</key>
+	<string>未授权</string>
+	<key>Not installed</key>
+	<string>未安装</string>
+	<key>Not known</key>
+	<string>未知</string>
+	<key>Not read</key>
+	<string>未读取</string>
+	<key>Not readable</key>
+	<string>无法读取</string>
+	<key>Not run yet.</key>
+	<string>尚未运行。</string>
+	<key>Not run: %@</key>
+	<string>未运行：%@</string>
+	<key>Not scanned</key>
+	<string>未扫描</string>
+	<key>Not scanned yet</key>
+	<string>尚未扫描</string>
+	<key>Not scanned yet.</key>
+	<string>尚未扫描。</string>
+	<key>Notarization</key>
+	<string>公证</string>
+	<key>Nothing</key>
+	<string>不显示</string>
+	<key>Nothing about your files leaves this Mac. There is no account and no
+analytics.</key>
+	<string>关于你文件的任何信息都不会离开这台 Mac。
+没有账户，也没有分析统计。</string>
+	<key>Nothing found in any kind for “%@”.</key>
+	<string>在任何种类中都没有找到“%@”。</string>
+	<key>Nothing in it changed since %@.</key>
+	<string>自 %@ 以来其中没有任何变动。</string>
+	<key>Nothing in it is unsaved, and its commits stay in the repository when the folder goes. The branch is not merged, so Sauber does not select it for you.</key>
+	<string>其中没有未保存的内容，文件夹移除后它的提交会留在仓库中。该分支尚未合并，因此 Sauber 不会替你选中它。</string>
+	<key>Nothing in them changed since %@.</key>
+	<string>自 %@ 以来它们中没有任何变动。</string>
+	<key>Nothing in this folder takes space.</key>
+	<string>此文件夹中没有占用空间的内容。</string>
+	<key>Nothing is excluded. A scan looks at everything it can read.</key>
+	<string>未排除任何内容。扫描会查看它能读取的一切。</string>
+	<key>Nothing is removed by Sauber. In Wi-Fi settings, choose Advanced to see the list and forget networks.</key>
+	<string>Sauber 不会移除任何内容。在 Wi-Fi 设置中选取“高级”即可查看列表并忘记网络。</string>
+	<key>Nothing is removed until you choose Clean.</key>
+	<string>在你选取“清理”之前不会移除任何内容。</string>
+	<key>Nothing is removed until you open Sauber and choose Clean</key>
+	<string>在你打开 Sauber 并选取“清理”之前不会移除任何内容</string>
+	<key>Nothing is selected.</key>
+	<string>未选择任何内容。</string>
+	<key>Nothing is selected. Tick the copies you want to remove.</key>
+	<string>未选择任何内容。勾选你想移除的副本。</string>
+	<key>Nothing is selected. Tick the files you no longer need.</key>
+	<string>未选择任何内容。勾选你不再需要的文件。</string>
+	<key>Nothing is selected. Tick the photos you want to remove.</key>
+	<string>未选择任何内容。勾选你想移除的照片。</string>
+	<key>Nothing is ticked here. This is what removing the spare copies would free.</key>
+	<string>这里没有勾选任何内容。这是移除多余副本后可释放的空间。</string>
+	<key>Nothing it flagged is there any more.</key>
+	<string>它标记的内容都已不存在。</string>
+	<key>Nothing opens at login or runs in the background.</key>
+	<string>没有项目在登录时打开或在后台运行。</string>
+	<key>Nothing opens at login.</key>
+	<string>没有项目在登录时打开。</string>
+	<key>Nothing runs in the background.</key>
+	<string>没有项目在后台运行。</string>
+	<key>Nothing runs without asking</key>
+	<string>没有项目未经询问即运行</string>
+	<key>Nothing selected</key>
+	<string>未选择任何内容</string>
+	<key>Nothing starts on its own.</key>
+	<string>没有项目会自行启动。</string>
+	<key>Nothing to check</key>
+	<string>没有可检查的内容</string>
+	<key>Nothing to clear</key>
+	<string>没有可清除的内容</string>
+	<key>Nothing to clear. No package caches or build folders were found.</key>
+	<string>没有可清除的内容。未找到软件包缓存或构建文件夹。</string>
+	<key>Nothing to clear. No package caches, simulators, build folders or containers were found.</key>
+	<string>没有可清除的内容。未找到软件包缓存、模拟器、构建文件夹或容器。</string>
+	<key>Nothing to list</key>
+	<string>没有可列出的内容</string>
+	<key>Nothing to return</key>
+	<string>没有可释放的空间</string>
+	<key>Nothing was cleared.</key>
+	<string>未清除任何内容。</string>
+	<key>Nothing was moved.</key>
+	<string>未移动任何内容。</string>
+	<key>Nothing was removed.</key>
+	<string>未移除任何内容。</string>
+	<key>Nothing was safe to clear.</key>
+	<string>没有可安全清除的内容。</string>
+	<key>Nothing went to the Trash, because everything cleared can be rebuilt or downloaded again.</key>
+	<string>没有内容移到废纸篓，因为清除的一切都可以重建或重新下载。</string>
+	<key>Nothing went to the Trash.</key>
+	<string>没有内容移到废纸篓。</string>
+	<key>Nothing with the label %@ starts on its own here.</key>
+	<string>这里没有标签为 %@ 的项目会自行启动。</string>
+	<key>Nothing yet</key>
+	<string>暂无内容</string>
+	<key>Nothing yet. Scans, cleans and maintenance tasks are listed here as they happen.</key>
+	<string>暂无内容。扫描、清理和维护任务会在发生时列在这里。</string>
+	<key>Nov</key>
+	<string>11月</string>
+	<key>Oct</key>
+	<string>10月</string>
+	<key>Off</key>
+	<string>关闭</string>
+	<key>Off unless you turn it on</key>
+	<string>除非你打开，否则保持关闭</string>
+	<key>Old device support</key>
+	<string>旧的设备支持</string>
+	<key>Old files</key>
+	<string>旧文件</string>
+	<key>Old installers</key>
+	<string>旧安装器</string>
+	<key>Old recordings</key>
+	<string>旧录制</string>
+	<key>Old simulators</key>
+	<string>旧模拟器</string>
+	<key>Old versions of %@</key>
+	<string>%@ 的旧版本</string>
+	<key>Old videos</key>
+	<string>旧视频</string>
+	<key>Oldest</key>
+	<string>最旧</string>
+	<key>On</key>
+	<string>开启</string>
+	<key>One copy of every file always stays. The extra copies go to the Trash.</key>
+	<string>每个文件始终保留一个副本。多余的副本将移到废纸篓。</string>
+	<key>One unsigned startup script is worth a look.</key>
+	<string>有一个未签名的启动脚本值得一看。</string>
+	<key>Only an administrator may read its property list, so Sauber cannot say what it runs. Leave it as it is unless you know what it does.</key>
+	<string>只有管理员可以读取它的属性列表，因此 Sauber 无法说明它运行什么。除非你知道它的用途，否则请保持原样。</string>
+	<key>Only results</key>
+	<string>仅结果</string>
+	<key>Only the list of versions is fetched; nothing about you is sent.</key>
+	<string>只获取版本列表；不会发送任何关于你的信息。</string>
+	<key>Only the newest symbols are here; they stay</key>
+	<string>这里只有最新的符号；它们会保留</string>
+	<key>Only when it is started by hand</key>
+	<string>仅在手动启动时</string>
+	<key>Open</key>
+	<string>打开</string>
+	<key>Open %@</key>
+	<string>打开 %@</string>
+	<key>Open App Store</key>
+	<string>打开 App Store</string>
+	<key>Open Login Items</key>
+	<string>打开“登录项”</string>
+	<key>Open Privacy &amp; Security</key>
+	<string>打开“隐私与安全性”</string>
+	<key>Open Privacy &amp; Security and choose Full Disk Access.</key>
+	<string>打开“隐私与安全性”并选取“完全磁盘访问权限”。</string>
+	<key>Open Sauber</key>
+	<string>打开 Sauber</string>
+	<key>Open Sauber at login</key>
+	<string>登录时打开 Sauber</string>
+	<key>Open Sauber to see what is safe to clear.</key>
+	<string>打开 Sauber 查看哪些可安全清除。</string>
+	<key>Open Settings</key>
+	<string>打开设置</string>
+	<key>Open in %@</key>
+	<string>在 %@ 中打开</string>
+	<key>Open in LD Manager</key>
+	<string>在 LD Manager 中打开</string>
+	<key>OpenCode downloads</key>
+	<string>OpenCode 下载项</string>
+	<key>OpenCode logs</key>
+	<string>OpenCode 日志</string>
+	<key>Opens at login</key>
+	<string>登录时打开</string>
+	<key>Other</key>
+	<string>其他</string>
+	<key>Out of date</key>
+	<string>已过时</string>
+	<key>Over %@</key>
+	<string>超过 %@</string>
+	<key>Overview</key>
+	<string>概览</string>
+	<key>Own updater</key>
+	<string>自带更新程序</string>
+	<key>Package caches</key>
+	<string>软件包缓存</string>
+	<key>Package caches, stale build folders</key>
+	<string>软件包缓存、陈旧的构建文件夹</string>
+	<key>Package downloads Bun keeps to save time. It downloads them again when needed.</key>
+	<string>Bun 为节省时间而保留的软件包下载。需要时它会重新下载。</string>
+	<key>Package downloads Yarn keeps to save time. It downloads them again when needed.</key>
+	<string>Yarn 为节省时间而保留的软件包下载。需要时它会重新下载。</string>
+	<key>Package downloads npm keeps to save time. It downloads them again when needed.</key>
+	<string>npm 为节省时间而保留的软件包下载。需要时它会重新下载。</string>
+	<key>Packages Bun downloaded. The next install downloads them again.</key>
+	<string>Bun 下载的软件包。下次安装时会重新下载。</string>
+	<key>Packages Gradle downloaded. The next build downloads them again.</key>
+	<string>Gradle 下载的软件包。下次构建时会重新下载。</string>
+	<key>Packages Yarn downloaded. The next install downloads them again.</key>
+	<string>Yarn 下载的软件包。下次安装时会重新下载。</string>
+	<key>Packages a tool installed for your projects. Sauber leaves them to that tool.</key>
+	<string>某个工具为你的项目安装的软件包。Sauber 将它们留给该工具处理。</string>
+	<key>Packages in the store that no project links to any more. pnpm downloads them again if one does.</key>
+	<string>存储区中已没有项目链接的软件包。如果有项目需要，pnpm 会重新下载。</string>
+	<key>Packages npm downloaded. The next install downloads them again.</key>
+	<string>npm 下载的软件包。下次安装时会重新下载。</string>
+	<key>Packages pnpm downloaded that no project links to. pnpm downloads them again if one does.</key>
+	<string>pnpm 下载的、没有项目链接的软件包。如果有项目需要，pnpm 会重新下载。</string>
+	<key>Packages uv downloaded. uv fetches them again when a project asks for them.</key>
+	<string>uv 下载的软件包。项目需要时 uv 会重新获取。</string>
+	<key>Part of macOS</key>
+	<string>macOS 的一部分</string>
+	<key>Part of macOS, signed by Apple. Sauber leaves Apple's items alone.</key>
+	<string>macOS 的一部分，由 Apple 签名。Sauber 不会改动 Apple 的项目。</string>
+	<key>Part of this folder could not be read.</key>
+	<string>此文件夹的一部分无法读取。</string>
+	<key>Partly granted</key>
+	<string>部分授权</string>
+	<key>Passed</key>
+	<string>已通过</string>
+	<key>Paste the token</key>
+	<string>粘贴令牌</string>
+	<key>Paste your VirusTotal API key</key>
+	<string>粘贴你的 VirusTotal API 密钥</string>
+	<key>Path</key>
+	<string>路径</string>
+	<key>Photo</key>
+	<string>照片</string>
+	<key>Places to scan</key>
+	<string>要扫描的位置</string>
+	<key>Playwright browsers</key>
+	<string>Playwright 浏览器</string>
+	<key>Playwright keeps browser profiles with sign-ins here. Nothing brings those back, so Sauber leaves them alone.</key>
+	<string>Playwright 在这里存放带登录状态的浏览器个人资料。这些内容无法恢复，因此 Sauber 保持原样。</string>
+	<key>Pods CocoaPods downloaded. The next install downloads them again.</key>
+	<string>CocoaPods 下载的 Pod。下次安装时会重新下载。</string>
+	<key>Pods downloaded for earlier installs. `pod install` downloads them again.</key>
+	<string>先前安装时下载的 Pod。`pod install` 会重新下载。</string>
+	<key>Preferences</key>
+	<string>偏好设置</string>
+	<key>Presentation</key>
+	<string>演示文稿</string>
+	<key>Preview</key>
+	<string>预览</string>
+	<key>Privacy traces</key>
+	<string>隐私痕迹</string>
+	<key>Processor</key>
+	<string>处理器</string>
+	<key>Processor, memory and network, read while the popover is open</key>
+	<string>处理器、内存和网络，在弹出窗口打开时读取</string>
+	<key>Profile</key>
+	<string>个人资料</string>
+	<key>Program is missing</key>
+	<string>程序缺失</string>
+	<key>Project %@</key>
+	<string>项目 %@</string>
+	<key>Project folders</key>
+	<string>项目文件夹</string>
+	<key>Protected. Sauber never removes it</key>
+	<string>受保护。Sauber 绝不会移除它</string>
+	<key>Protection</key>
+	<string>防护</string>
+	<key>Put Back</key>
+	<string>放回原处</string>
+	<key>Put Back %lld</key>
+	<string>放回 %lld 项</string>
+	<key>Put Back…</key>
+	<string>放回原处…</string>
+	<key>Put back</key>
+	<string>放回原处</string>
+	<key>Put back %@</key>
+	<string>放回 %@</string>
+	<key>Python environments. They are made again from the project's requirements.</key>
+	<string>Python 环境。可根据项目的依赖要求重新创建。</string>
+	<key>Queued</key>
+	<string>排队中</string>
+	<key>Quick Look</key>
+	<string>快速查看</string>
+	<key>Quick Look cache</key>
+	<string>快速查看缓存</string>
+	<key>Quick Look generators</key>
+	<string>快速查看生成器</string>
+	<key>Quick Look thumbnail cache</key>
+	<string>快速查看缩略图缓存</string>
+	<key>Quick Look thumbnails</key>
+	<string>快速查看缩略图</string>
+	<key>Quit Sauber</key>
+	<string>退出 Sauber</string>
+	<key>Quit and reopen Sauber to use it.</key>
+	<string>退出并重新打开 Sauber 即可使用。</string>
+	<key>Quit and reopen Sauber. The first scan starts on its own.</key>
+	<string>退出并重新打开 Sauber。首次扫描会自行开始。</string>
+	<key>Ran</key>
+	<string>已运行</string>
+	<key>Read from: %@</key>
+	<string>读取自：%@</string>
+	<key>Read-only is enough. Kept in your Keychain.</key>
+	<string>只读权限就够了。保存在你的钥匙串中。</string>
+	<key>Reading %@ · %lld of %lld</key>
+	<string>正在读取 %@ · %lld / %lld</string>
+	<key>Reading Apple’s malware rules and scan results</key>
+	<string>正在读取 Apple 的恶意软件规则和扫描结果</string>
+	<key>Reading apps</key>
+	<string>正在读取 App</string>
+	<key>Reading the Applications folders</key>
+	<string>正在读取“应用程序”文件夹</string>
+	<key>Reading the results of Apple’s background scan</key>
+	<string>正在读取 Apple 后台扫描的结果</string>
+	<key>Reads every file in the places you pick, using ClamAV’s open-source signatures. Optional, and only when you ask.</key>
+	<string>使用 ClamAV 的开源特征库读取你所选位置中的每个文件。可选，且仅在你要求时运行。</string>
+	<key>Reads every file in the places you pick, using open-source signatures updated %@.</key>
+	<string>使用%@更新的开源特征库读取你所选位置中的每个文件。</string>
+	<key>Reads every file in the places you pick, using open-source signatures updated today. Last run on 23 Dec: 412,880 files in 11 minutes, nothing found.</key>
+	<string>使用今天更新的开源特征库读取你所选位置中的每个文件。上次运行于 12月23日：11 分钟读取 412,880 个文件，未发现任何问题。</string>
+	<key>Reads every file in the places you pick. ClamAV has no signatures yet: update them before the first scan.</key>
+	<string>读取你所选位置中的每个文件。ClamAV 还没有特征库：首次扫描前请先更新。</string>
+	<key>Rebuild the Spotlight index? Search misses files until it is done, which can take hours.</key>
+	<string>重建聚焦索引？完成之前搜索会找不到部分文件，可能需要数小时。</string>
+	<key>Rebuilding started</key>
+	<string>已开始重建</string>
+	<key>Recent activity</key>
+	<string>最近的活动</string>
+	<key>Recent items</key>
+	<string>最近使用的项目</string>
+	<key>Refusing a download that is not HTTPS: %@</key>
+	<string>拒绝非 HTTPS 的下载：%@</string>
+	<key>Reindex Spotlight</key>
+	<string>重建聚焦索引</string>
+	<key>Release %@ has no %@; not installing.</key>
+	<string>版本 %@ 没有 %@；不予安装。</string>
+	<key>Release %@ is not signed (no checksums.txt.sig); not installing.</key>
+	<string>版本 %@ 未签名（没有 checksums.txt.sig）；不予安装。</string>
+	<key>Release Page</key>
+	<string>发布页面</string>
+	<key>Release signature</key>
+	<string>发布签名</string>
+	<key>Released %@</key>
+	<string>发布时间：%@</string>
+	<key>Released 23 Dec, 18 MB</key>
+	<string>发布时间：12月23日，18 MB</string>
+	<key>Remove</key>
+	<string>移除</string>
+	<key>Remove %@</key>
+	<string>移除 %@</string>
+	<key>Remove %@ from the list</key>
+	<string>从列表中移除 %@</string>
+	<key>Remove Key</key>
+	<string>移除密钥</string>
+	<key>Remove data that cannot be recreated?</key>
+	<string>移除无法重新生成的数据？</string>
+	<key>Remove from the list</key>
+	<string>从列表中移除</string>
+	<key>Remove leftovers</key>
+	<string>移除残留文件</string>
+	<key>Remove startup item</key>
+	<string>移除启动项</string>
+	<key>Remove the helper tool</key>
+	<string>移除辅助工具</string>
+	<key>Remove this mark</key>
+	<string>移除此标记</string>
+	<key>Remove update leftovers</key>
+	<string>移除更新残留文件</string>
+	<key>Removed</key>
+	<string>移除时间</string>
+	<key>Removes only what a scan selects for you: data that rebuilds itself</key>
+	<string>只移除扫描替你选中的内容：能自行重建的数据</string>
+	<key>Reopen now</key>
+	<string>立即重新打开</string>
+	<key>Reopening</key>
+	<string>正在重新打开</string>
+	<key>Reopens when Sauber has finished what it is doing</key>
+	<string>Sauber 完成当前操作后重新打开</string>
+	<key>Reopens when the clean finishes</key>
+	<string>清理完成后重新打开</string>
+	<key>Reopens when the scan finishes</key>
+	<string>扫描完成后重新打开</string>
+	<key>Report only</key>
+	<string>仅报告</string>
+	<key>Rescan</key>
+	<string>重新扫描</string>
+	<key>Rescan to see what is there now.</key>
+	<string>重新扫描以查看现在的情况。</string>
+	<key>Reset</key>
+	<string>重置</string>
+	<key>Reset %@</key>
+	<string>重置 %@</string>
+	<key>Reset %@?</key>
+	<string>重置 %@？</string>
+	<key>Reset Quick Look cache</key>
+	<string>重置快速查看缓存</string>
+	<key>Reset home folder permissions</key>
+	<string>重置个人文件夹权限</string>
+	<key>Reset the permissions of your home folder? macOS puts ownership and access of what is in it back to the defaults.</key>
+	<string>重置个人文件夹的权限？macOS 会将其中内容的所有权和访问权限恢复为默认值。</string>
+	<key>Resetting an app</key>
+	<string>正在重置 App</string>
+	<key>Result</key>
+	<string>结果</string>
+	<key>Resume</key>
+	<string>继续</string>
+	<key>Reveal</key>
+	<string>显示</string>
+	<key>Reveal in Finder</key>
+	<string>在访达中显示</string>
+	<key>Review</key>
+	<string>查看</string>
+	<key>Review everything</key>
+	<string>查看全部</string>
+	<key>Routine</key>
+	<string>例行任务</string>
+	<key>Rules not found</key>
+	<string>未找到规则</string>
+	<key>Rules out of date</key>
+	<string>规则已过时</string>
+	<key>Run</key>
+	<string>运行</string>
+	<key>Run %@</key>
+	<string>运行 %@</string>
+	<key>Running</key>
+	<string>正在运行</string>
+	<key>Running Gradle daemons are stopped, then the folder is emptied. Android Studio has to be closed.</key>
+	<string>会先停止正在运行的 Gradle 守护进程，然后清空该文件夹。必须先关闭 Android Studio。</string>
+	<key>Running now</key>
+	<string>正在运行</string>
+	<key>Running profiles</key>
+	<string>正在运行的配置</string>
+	<key>Runs</key>
+	<string>运行内容</string>
+	<key>Runs for the whole Mac, as root.</key>
+	<string>以 root 身份为整台 Mac 运行。</string>
+	<key>Runs freshclam, which downloads ClamAV’s current signatures.</key>
+	<string>运行 freshclam，它会下载 ClamAV 的最新特征库。</string>
+	<key>Runs in the background</key>
+	<string>在后台运行</string>
+	<key>Runs in your account.</key>
+	<string>在你的账户下运行。</string>
+	<key>Runs on its own, also while Sauber is closed</key>
+	<string>自行运行，Sauber 关闭时也会运行</string>
+	<key>Runs the few maintenance tasks that need your password</key>
+	<string>运行少数需要你密码的维护任务</string>
+	<key>Runs through the helper tool</key>
+	<string>通过辅助工具运行</string>
+	<key>SIP off</key>
+	<string>SIP 已关闭</string>
+	<key>Safari forgets the pages you visited and signs you out of websites. Bookmarks and passwords stay.</key>
+	<string>Safari 浏览器将忘记你访问过的页面，并让你退出各网站的登录。书签和密码会保留。</string>
+	<key>Safari forgets the pages you visited, its download list and its cached files. Bookmarks, the reading list, passwords, cookies and website data stay. History kept in iCloud can come back from your other devices.</key>
+	<string>Safari 浏览器将忘记你访问过的页面、下载列表和缓存文件。书签、阅读列表、密码、Cookie 和网站数据会保留。保存在 iCloud 中的历史记录可能会从你的其他设备同步回来。</string>
+	<key>Safe to clear</key>
+	<string>可安全清除</string>
+	<key>Same developer as the copy it replaced</key>
+	<string>与被它替换的副本是同一开发者</string>
+	<key>Same developer as the copy you run now</key>
+	<string>与你现在运行的副本是同一开发者</string>
+	<key>Sample data is showing; nothing is fetched or installed.</key>
+	<string>当前显示的是示例数据；不会获取或安装任何内容。</string>
+	<key>Sat 26 Dec  09:42</key>
+	<string>12月26日 周六  09:42</string>
+	<key>Saturday</key>
+	<string>星期六</string>
+	<key>Saturdays</key>
+	<string>每周六</string>
+	<key>Saturdays at %@</key>
+	<string>每周六 %@</string>
+	<key>Sauber</key>
+	<string>Sauber</string>
+	<key>Sauber %@ is already the newest version.</key>
+	<string>Sauber %@ 已是最新版本。</string>
+	<key>Sauber %@ is available</key>
+	<string>Sauber %@ 可用</string>
+	<key>Sauber %@ is available.</key>
+	<string>Sauber %@ 可用。</string>
+	<key>Sauber %@ is installed</key>
+	<string>Sauber %@ 已安装</string>
+	<key>Sauber %@ is installed. Quit and reopen Sauber to use it.</key>
+	<string>Sauber %@ 已安装。退出并重新打开 Sauber 即可使用。</string>
+	<key>Sauber Settings</key>
+	<string>Sauber 设置</string>
+	<key>Sauber cannot listen at %@: %@</key>
+	<string>Sauber 无法在 %@ 监听：%@</string>
+	<key>Sauber cannot read this without Full Disk Access</key>
+	<string>没有完全磁盘访问权限，Sauber 无法读取此内容</string>
+	<key>Sauber cannot tell what this file is for. Look at it before it goes.</key>
+	<string>Sauber 无法判断这个文件的用途。移除前请先查看。</string>
+	<key>Sauber cannot write to %@, so it cannot replace itself there. Download the new version from the release page.</key>
+	<string>Sauber 无法写入 %@，因此无法在那里替换自身。请从发布页面下载新版本。</string>
+	<key>Sauber checks when you ask and on a schedule. Blocking in real time stays with macOS, which already does it.</key>
+	<string>Sauber 在你要求时和按计划进行检查。实时拦截仍由 macOS 负责，它已经在这样做。</string>
+	<key>Sauber could not be added to the login items.</key>
+	<string>无法将 Sauber 添加到登录项。</string>
+	<key>Sauber could not be replaced: %@. Download the new version from the release page instead.</key>
+	<string>无法替换 Sauber：%@。请改为从发布页面下载新版本。</string>
+	<key>Sauber could not be taken off the login items.</key>
+	<string>无法将 Sauber 从登录项中移除。</string>
+	<key>Sauber could not check for a running Gradle daemon</key>
+	<string>Sauber 无法检查是否有 Gradle 守护进程正在运行</string>
+	<key>Sauber could not check which agents are running</key>
+	<string>Sauber 无法检查哪些智能体正在运行</string>
+	<key>Sauber could not check which programs are running</key>
+	<string>Sauber 无法检查哪些程序正在运行</string>
+	<key>Sauber could not check who signed its program. Leave it as it is unless you know what it does.</key>
+	<string>Sauber 无法检查它的程序由谁签名。除非你知道它的用途，否则请保持原样。</string>
+	<key>Sauber could not find Apple’s built-in malware rules on this Mac</key>
+	<string>Sauber 在这台 Mac 上找不到 Apple 的内建恶意软件规则</string>
+	<key>Sauber could not open it, so this is only what could be measured.</key>
+	<string>Sauber 无法打开它，因此这只是能测量到的部分。</string>
+	<key>Sauber could not open this folder.</key>
+	<string>Sauber 无法打开此文件夹。</string>
+	<key>Sauber could not read %@, so files there are not listed. Full Disk Access lets it look.</key>
+	<string>Sauber 无法读取 %@，因此那里的文件未列出。有了完全磁盘访问权限就能查看。</string>
+	<key>Sauber could not read %@.</key>
+	<string>Sauber 无法读取 %@。</string>
+	<key>Sauber could not read the file to hash it</key>
+	<string>Sauber 无法读取该文件以计算哈希值</string>
+	<key>Sauber could not read the system log, so it cannot tell when Apple’s background scan last ran</key>
+	<string>Sauber 无法读取系统日志，因此无法判断 Apple 的后台扫描上次是何时运行的</string>
+	<key>Sauber could not read your home folder.</key>
+	<string>Sauber 无法读取你的个人文件夹。</string>
+	<key>Sauber could not reopen itself: %@</key>
+	<string>Sauber 无法重新打开自身：%@</string>
+	<key>Sauber does not hand this label to launchctl.</key>
+	<string>Sauber 不会将此标签交给 launchctl。</string>
+	<key>Sauber does not hand this label to the helper tool.</key>
+	<string>Sauber 不会将此标签交给辅助工具。</string>
+	<key>Sauber does not install other apps' updates. Each app updates itself, through the App Store or through Homebrew.</key>
+	<string>Sauber 不安装其他 App 的更新。每个 App 自行更新，或通过 App Store、Homebrew 更新。</string>
+	<key>Sauber does not run that git command</key>
+	<string>Sauber 不运行该 git 命令</string>
+	<key>Sauber icon</key>
+	<string>Sauber 图标</string>
+	<key>Sauber icon with %@</key>
+	<string>Sauber 图标，%@</string>
+	<key>Sauber is not in the menu bar</key>
+	<string>Sauber 不在菜单栏中</string>
+	<key>Sauber is not running from its app, so nothing was changed</key>
+	<string>Sauber 不是从它的 App 运行的，因此未更改任何内容</string>
+	<key>Sauber is running from its disk image. Drag it to the Applications folder, open it from there and update again.</key>
+	<string>Sauber 正从磁盘映像运行。请将它拖到“应用程序”文件夹，从那里打开后再次更新。</string>
+	<key>Sauber leaves Apple's items alone.</key>
+	<string>Sauber 不会改动 Apple 的项目。</string>
+	<key>Sauber leaves all of it alone.</key>
+	<string>Sauber 对这些全部保持原样。</string>
+	<key>Sauber leaves it alone.</key>
+	<string>Sauber 保持原样。</string>
+	<key>Sauber leaves out tasks that no longer do anything on current macOS, such as periodic scripts and cache rebuilds.</key>
+	<string>Sauber 不列出在当前 macOS 上已不起作用的任务，例如周期性脚本和缓存重建。</string>
+	<key>Sauber leaves this item alone</key>
+	<string>Sauber 不会改动此项</string>
+	<key>Sauber leaves this item alone.</key>
+	<string>Sauber 不会改动此项。</string>
+	<key>Sauber looks only inside it</key>
+	<string>Sauber 只查看其内部</string>
+	<key>Sauber never empties the Trash or deletes your documents on its own.</key>
+	<string>Sauber 绝不会自行清倒废纸篓或删除你的文稿。</string>
+	<key>Sauber only reads during a scan.</key>
+	<string>Sauber 在扫描期间只读取。</string>
+	<key>Sauber only removes launch agents in ~/Library/LaunchAgents.</key>
+	<string>Sauber 只移除 ~/Library/LaunchAgents 中的启动代理。</string>
+	<key>Sauber reopens by itself in a moment.</key>
+	<string>Sauber 稍后会自行重新打开。</string>
+	<key>Sauber reopens by itself when this is done.</key>
+	<string>完成后 Sauber 会自行重新打开。</string>
+	<key>Sauber runs git worktree remove.</key>
+	<string>Sauber 运行 git worktree remove。</string>
+	<key>Sauber runs the system's own reset, qlmanage -r cache. Icons in big folders appear a moment later the first time.</key>
+	<string>Sauber 运行系统自带的重置命令 qlmanage -r cache。大文件夹中的图标首次显示时会稍慢一些。</string>
+	<key>Sauber sections</key>
+	<string>Sauber 的各个部分</string>
+	<key>Sauber sees nothing until you choose it</key>
+	<string>在你选取之前 Sauber 什么也看不到</string>
+	<key>Sauber was updated while it was open. Quit and reopen it to use the helper tool</key>
+	<string>Sauber 在打开时已被更新。退出并重新打开即可使用辅助工具</string>
+	<key>Sauber%@</key>
+	<string>Sauber%@</string>
+	<key>Sauber's own files.</key>
+	<string>Sauber 自己的文件。</string>
+	<key>Sauber's read</key>
+	<string>Sauber 的判断</string>
+	<key>Sauber, %@ free</key>
+	<string>Sauber，%@ 可用</string>
+	<key>Save</key>
+	<string>存储</string>
+	<key>Saved in the Keychain</key>
+	<string>已存储在钥匙串中</string>
+	<key>Saved state</key>
+	<string>存储的状态</string>
+	<key>Scan</key>
+	<string>扫描</string>
+	<key>Scan %@</key>
+	<string>扫描 %@</string>
+	<key>Scan Applications</key>
+	<string>扫描“应用程序”</string>
+	<key>Scan Developer</key>
+	<string>扫描“开发者”</string>
+	<key>Scan Now</key>
+	<string>立即扫描</string>
+	<key>Scan System Junk</key>
+	<string>扫描“系统垃圾”</string>
+	<key>Scan Without It</key>
+	<string>不授权直接扫描</string>
+	<key>Scan again</key>
+	<string>重新扫描</string>
+	<key>Scan every week</key>
+	<string>每周扫描</string>
+	<key>Scan progress</key>
+	<string>扫描进度</string>
+	<key>Scan to see what can go.</key>
+	<string>扫描以查看哪些可以移除。</string>
+	<key>Scan your home folder</key>
+	<string>扫描你的个人文件夹</string>
+	<key>Scanned %@</key>
+	<string>%@扫描</string>
+	<key>Scanning</key>
+	<string>正在扫描</string>
+	<key>Scanning %@</key>
+	<string>正在扫描 %@</string>
+	<key>Scanning again. %@</key>
+	<string>正在重新扫描。%@</string>
+	<key>Scanning again…</key>
+	<string>正在重新扫描…</string>
+	<key>Scanning changes nothing.</key>
+	<string>扫描不更改任何内容。</string>
+	<key>Scanning only reads. It changes nothing.</key>
+	<string>扫描只读取。它不更改任何内容。</string>
+	<key>Scanning only reads. Nothing is deleted until you choose Clean.</key>
+	<string>扫描只读取。在你选取“清理”之前不会删除任何内容。</string>
+	<key>Scanning only reads. Nothing is removed until you choose Clean.</key>
+	<string>扫描只读取。在你选取“清理”之前不会移除任何内容。</string>
+	<key>Scanning only reads; it changes nothing.</key>
+	<string>扫描只读取；它不更改任何内容。</string>
+	<key>Scanning this Mac</key>
+	<string>正在扫描这台 Mac</string>
+	<key>Schedule</key>
+	<string>计划</string>
+	<key>Schedule Again</key>
+	<string>重新设定计划</string>
+	<key>Scheduled scans and their notifications do not need the menu bar icon.</key>
+	<string>定时扫描及其通知不需要菜单栏图标。</string>
+	<key>Script in %@</key>
+	<string>%@ 中的脚本</string>
+	<key>Scripts</key>
+	<string>脚本</string>
+	<key>Search</key>
+	<string>搜索</string>
+	<key>Search apps</key>
+	<string>搜索 App</string>
+	<key>Search files</key>
+	<string>搜索文件</string>
+	<key>Search items</key>
+	<string>搜索项目</string>
+	<key>Search junk</key>
+	<string>搜索垃圾</string>
+	<key>Search leftovers</key>
+	<string>搜索残留文件</string>
+	<key>Search results</key>
+	<string>搜索结果</string>
+	<key>Security check</key>
+	<string>安全检查</string>
+	<key>Security updates</key>
+	<string>安全更新</string>
+	<key>See what opens at login and what runs in the background.</key>
+	<string>查看哪些项目在登录时打开、哪些在后台运行。</string>
+	<key>Select %@</key>
+	<string>选择 %@</string>
+	<key>Select a file to see what Sauber knows about it.</key>
+	<string>选择一个文件，查看 Sauber 对它的了解。</string>
+	<key>Select a row to see why it is safe to clear and what happens to it.</key>
+	<string>选择一行，查看它为什么可安全清除以及会如何处理。</string>
+	<key>Select a set to see its copies and which one stays.</key>
+	<string>选择一组，查看其中的副本以及保留哪一个。</string>
+	<key>Sep</key>
+	<string>9月</string>
+	<key>Session history</key>
+	<string>会话历史记录</string>
+	<key>Sessions in %@</key>
+	<string>%@ 中的会话</string>
+	<key>Settings</key>
+	<string>设置</string>
+	<key>Settings excludes something in it</key>
+	<string>“设置”排除了其中的某些内容</string>
+	<key>Settings moves what is cleaned to the Trash, so the traces are gone once you empty it.</key>
+	<string>“设置”会将清理的内容移到废纸篓，因此清倒废纸篓后痕迹才会消失。</string>
+	<key>Settings sections</key>
+	<string>设置的各个部分</string>
+	<key>Settings…</key>
+	<string>设置…</string>
+	<key>Shell command</key>
+	<string>Shell 命令</string>
+	<key>Show Sauber in the menu bar</key>
+	<string>在菜单栏中显示 Sauber</string>
+	<key>Show free space beside the icon</key>
+	<string>在图标旁显示可用空间</string>
+	<key>Show sizes as</key>
+	<string>大小显示方式</string>
+	<key>Show the work</key>
+	<string>显示工作过程</string>
+	<key>Shows something in this window</key>
+	<string>会在此窗口中显示内容</string>
+	<key>Signed by</key>
+	<string>签名者</string>
+	<key>Signed locally</key>
+	<string>本地签名</string>
+	<key>Signed with the key built into this copy</key>
+	<string>使用此副本内建的密钥签名</string>
+	<key>Similar photos</key>
+	<string>相似照片</string>
+	<key>Simulator</key>
+	<string>模拟器</string>
+	<key>Simulator %@ (%@)</key>
+	<string>模拟器 %@（%@）</string>
+	<key>Simulator %lld</key>
+	<string>模拟器 %lld</string>
+	<key>Simulator devices nobody booted for two months. Xcode creates a new one in seconds.</key>
+	<string>两个月无人启动的模拟器设备。Xcode 几秒钟就能创建新的。</string>
+	<key>Simulators</key>
+	<string>模拟器</string>
+	<key>Simulators that have not been started for %lld days. Xcode can create them again.</key>
+	<string>已 %lld 天未启动的模拟器。Xcode 可以重新创建它们。</string>
+	<key>Simulators, package caches, stale build folders</key>
+	<string>模拟器、软件包缓存、陈旧的构建文件夹</string>
+	<key>Since the last scan</key>
+	<string>自上次扫描以来</string>
+	<key>Size</key>
+	<string>大小</string>
+	<key>Skipped</key>
+	<string>已跳过</string>
+	<key>Skipped by every scan</key>
+	<string>每次扫描都跳过</string>
+	<key>Skipped for now</key>
+	<string>暂时跳过</string>
+	<key>Skipped: %@</key>
+	<string>已跳过：%@</string>
+	<key>Small gain, and updates put them back.</key>
+	<string>收益很小，而且更新会把它们装回来。</string>
+	<key>Small previews Finder and Quick Look drew for your files. macOS draws them again when a folder is opened.</key>
+	<string>访达和快速查看为你的文件绘制的小预览图。打开文件夹时 macOS 会重新绘制。</string>
+	<key>Smaller copies free too little to be worth a look</key>
+	<string>更小的副本释放的空间太少，不值得一看</string>
+	<key>Smallest duplicate worth listing</key>
+	<string>值得列出的最小重复项</string>
+	<key>Smallest size</key>
+	<string>最小大小</string>
+	<key>Some files could not be read.</key>
+	<string>部分文件无法读取。</string>
+	<key>Some of these copies share their storage with another file (APFS clones). Removing one of them frees little or nothing while the other stays.</key>
+	<string>其中一些副本与另一个文件共享存储空间（APFS 克隆）。只要另一个还在，移除其中一个只能释放很少的空间或不释放空间。</string>
+	<key>Someone checked out a source code repository in this folder. It may hold work that exists nowhere else, so Sauber does not remove it.</key>
+	<string>有人在这个文件夹中检出了源代码仓库。其中可能有别处没有的工作成果，因此 Sauber 不会移除它。</string>
+	<key>Something else is at %@ now</key>
+	<string>现在 %@ 处已有其他内容</string>
+	<key>Something else is being put back.</key>
+	<string>正在放回其他内容。</string>
+	<key>Something you downloaded and have not opened in a long time. If you can get it again, it does not need to stay here.</key>
+	<string>你下载后很久没有打开的内容。如果还能再次获取，就不必留在这里。</string>
+	<key>Space to clear</key>
+	<string>可清除的空间</string>
+	<key>Sparkle update files</key>
+	<string>Sparkle 更新文件</string>
+	<key>Spreadsheet</key>
+	<string>电子表格</string>
+	<key>Staged update</key>
+	<string>待安装的更新</string>
+	<key>Stale only</key>
+	<string>仅陈旧项</string>
+	<key>Stale only leaves alone what you built or ran lately</key>
+	<string>“仅陈旧项”不会改动你最近构建或运行过的内容</string>
+	<key>Started from %@</key>
+	<string>从 %@ 启动</string>
+	<key>Starts and results</key>
+	<string>开始和结果</string>
+	<key>Startup Items</key>
+	<string>启动项</string>
+	<key>Startup Items is worth a look: %@.</key>
+	<string>“启动项”值得一看：%@。</string>
+	<key>Startup items</key>
+	<string>启动项</string>
+	<key>Status</key>
+	<string>状态</string>
+	<key>Stays</key>
+	<string>保留</string>
+	<key>Step %lld. %@</key>
+	<string>第 %lld 步。%@</string>
+	<key>Still to scan</key>
+	<string>尚待扫描</string>
+	<key>Stop</key>
+	<string>停止</string>
+	<key>Stop Agents</key>
+	<string>停止智能体</string>
+	<key>Stop Gradle daemons</key>
+	<string>停止 Gradle 守护进程</string>
+	<key>Stopped</key>
+	<string>已停止</string>
+	<key>Stopped Colima profile</key>
+	<string>已停止的 Colima 配置</string>
+	<key>Stopped Colima profiles</key>
+	<string>已停止的 Colima 配置</string>
+	<key>Stopped before the end</key>
+	<string>提前停止</string>
+	<key>Stopped by signal %lld</key>
+	<string>被信号 %lld 终止</string>
+	<key>Stopped profiles</key>
+	<string>已停止的配置</string>
+	<key>Stopped.</key>
+	<string>已停止。</string>
+	<key>Stops anything, even an administrator, from changing macOS itself. It can only be changed from macOS Recovery.</key>
+	<string>阻止任何人（包括管理员）更改 macOS 本身。只能在 macOS 恢复中更改。</string>
+	<key>Sunday</key>
+	<string>星期日</string>
+	<key>Sundays</key>
+	<string>每周日</string>
+	<key>Sundays at %@</key>
+	<string>每周日 %@</string>
+	<key>Support files</key>
+	<string>支持文件</string>
+	<key>Swap</key>
+	<string>对调</string>
+	<key>Symbols for %lld older versions go; the newest of each platform stays</key>
+	<string>%lld 个较旧版本的符号将移除；每个平台最新的保留</string>
+	<key>Symbols for an older system version. Xcode copies them again when a device with that version is connected.</key>
+	<string>较旧系统版本的符号。连接该版本的设备时 Xcode 会重新拷贝。</string>
+	<key>Symbols for older system versions are removed. The newest of each platform stays unless you select it too.</key>
+	<string>较旧系统版本的符号会被移除。每个平台最新的会保留，除非你也选中它。</string>
+	<key>System</key>
+	<string>系统</string>
+	<key>System Integrity Protection</key>
+	<string>系统完整性保护</string>
+	<key>System Junk</key>
+	<string>系统垃圾</string>
+	<key>System files</key>
+	<string>系统文件</string>
+	<key>System files of %@ stayed: %@</key>
+	<string>%@ 的系统文件留在原处：%@</string>
+	<key>System logs and caches</key>
+	<string>系统日志和缓存</string>
+	<key>Tasks marked with a lock change system settings and need a small helper. This copy of Sauber has none: only a copy signed by its developer can install it.</key>
+	<string>带锁标记的任务会更改系统设置，需要一个小型辅助工具。此 Sauber 副本没有：只有由开发者签名的副本才能安装它。</string>
+	<key>Tasks marked with a lock change system settings, so they run through a small helper that asks for your password once. It does nothing unless Sauber asks.</key>
+	<string>带锁标记的任务会更改系统设置，因此通过一个小型辅助工具运行，它只会询问一次密码。除非 Sauber 要求，否则它什么也不做。</string>
+	<key>Team %@</key>
+	<string>团队 %@</string>
+	<key>That does not look like a GitHub token: a token is one run of letters, digits and marks, without spaces.</key>
+	<string>这看起来不像 GitHub 令牌：令牌是一串连续的字母、数字和符号，不含空格。</string>
+	<key>That includes files of your own that you ticked.</key>
+	<string>其中包括你勾选的自己的文件。</string>
+	<key>That is normal for something you built or installed with a package manager, and unusual for anything else. If you do not recognise it, turn it off and find out what it is.</key>
+	<string>对于你自己构建或用软件包管理器安装的内容来说这很正常，其他情况则不寻常。如果你不认识它，请将它关闭并查明它是什么。</string>
+	<key>That is not a SHA-256 hash</key>
+	<string>这不是 SHA-256 哈希值</string>
+	<key>That is not your home folder. Choose %@, the folder with your name.</key>
+	<string>这不是你的个人文件夹。请选取 %@，即以你名字命名的文件夹。</string>
+	<key>The %@ command was not found</key>
+	<string>未找到 %@ 命令</string>
+	<key>The %@ command was not found. Add Sauber with the lines below</key>
+	<string>未找到 %@ 命令。请用下面几行添加 Sauber</string>
+	<key>The App Store did not answer</key>
+	<string>App Store 没有响应</string>
+	<key>The App Store edition of Sauber shows startup items and cannot change them</key>
+	<string>App Store 版 Sauber 会显示启动项，但无法更改它们</string>
+	<key>The App Store gives only the version of its iPhone app</key>
+	<string>App Store 只提供其 iPhone App 的版本</string>
+	<key>The App Store installs this update. Sauber opens the app's page there.</key>
+	<string>此更新由 App Store 安装。Sauber 会在那里打开该 App 的页面。</string>
+	<key>The GitHub token cannot see %@. Store a token that can read that repository.</key>
+	<string>GitHub 令牌无法查看 %@。请存储一个可以读取该仓库的令牌。</string>
+	<key>The Keychain answered: %@</key>
+	<string>钥匙串返回：%@</string>
+	<key>The Keychain said: %@</key>
+	<string>钥匙串报告：%@</string>
+	<key>The List Is Right</key>
+	<string>列表无误</string>
+	<key>The Trash has changed. Nothing was deleted</key>
+	<string>废纸篓有变动。未删除任何内容</string>
+	<key>The Trash is not an ordinary folder</key>
+	<string>废纸篓不是普通文件夹</string>
+	<key>The branch and its commits stay in the repository.</key>
+	<string>分支及其提交会留在仓库中。</string>
+	<key>The browser builds are removed. Saved sessions and browser profiles beside them stay.</key>
+	<string>浏览器构建版本会被移除。旁边已存储的会话和浏览器个人资料会保留。</string>
+	<key>The cache is emptied.</key>
+	<string>缓存会被清空。</string>
+	<key>The cache of an app that came with your Mac. The app rebuilds what it needs.</key>
+	<string>Mac 自带 App 的缓存。该 App 会重建它需要的内容。</string>
+	<key>The check for new versions failed: the server answered %lld.</key>
+	<string>检查新版本失败：服务器返回 %lld。</string>
+	<key>The data disk of a Colima profile that is not running. It holds that profile's images, containers and volumes.</key>
+	<string>未在运行的 Colima 配置的数据磁盘。其中存有该配置的镜像、容器和卷。</string>
+	<key>The deep scan did not finish: %@</key>
+	<string>深度扫描未完成：%@</string>
+	<key>The deep scan reads every file in these folders and the folders inside them. More places take longer. Paths under Exclusions in Settings are skipped.</key>
+	<string>深度扫描会读取这些文件夹及其子文件夹中的每个文件。位置越多，耗时越长。“设置”中“排除项”下的路径会被跳过。</string>
+	<key>The deep scan was stopped.</key>
+	<string>深度扫描已停止。</string>
+	<key>The demo does not scan.</key>
+	<string>演示版不进行扫描。</string>
+	<key>The demo does not update.</key>
+	<string>演示版不进行更新。</string>
+	<key>The disk and what is safe to clear, one click away</key>
+	<string>磁盘和可安全清除的内容，点按一下即可查看</string>
+	<key>The disk image could not be opened: %@</key>
+	<string>无法打开磁盘映像：%@</string>
+	<key>The disk image has no Sauber.app; not installing.</key>
+	<string>磁盘映像中没有 Sauber.app；不予安装。</string>
+	<key>The disk image holds %@; not installing.</key>
+	<string>磁盘映像中包含的是 %@；不予安装。</string>
+	<key>The download</key>
+	<string>下载内容</string>
+	<key>The download matches the signed file list</key>
+	<string>下载内容与已签名的文件列表相符</string>
+	<key>The first scan starts on its own. Sauber asks only once.</key>
+	<string>首次扫描会自行开始。Sauber 只询问一次。</string>
+	<key>The folder for agents at %@ is not yours</key>
+	<string>位于 %@ 的智能体文件夹不属于你</string>
+	<key>The folder goes, and with it files git ignores there, such as .env.</key>
+	<string>文件夹会被移除，其中 git 忽略的文件（例如 .env）也会一并移除。</string>
+	<key>The folder is emptied.</key>
+	<string>文件夹会被清空。</string>
+	<key>The folder is emptied. Xcode has to be closed.</key>
+	<string>文件夹会被清空。必须先关闭 Xcode。</string>
+	<key>The folders Xcode made in it are removed, nothing else. Xcode has to be closed.</key>
+	<string>只移除 Xcode 在其中创建的文件夹，不动其他内容。必须先关闭 Xcode。</string>
+	<key>The folders are deleted. Source files are not touched.</key>
+	<string>文件夹会被删除。源文件不会被触及。</string>
+	<key>The folders are emptied and old versions are removed. Conversations, settings and sign-ins are not touched.</key>
+	<string>文件夹会被清空，旧版本会被移除。对话、设置和登录状态不会被触及。</string>
+	<key>The folders are emptied. Conversations, settings and sign-ins are not touched.</key>
+	<string>文件夹会被清空。对话、设置和登录状态不会被触及。</string>
+	<key>The folders go to the Trash. Source files are not touched.</key>
+	<string>文件夹将移到废纸篓。源文件不会被触及。</string>
+	<key>The free space on %@, as a figure</key>
+	<string>%@ 的可用空间，以数字显示</string>
+	<key>The helper is installed and waits to be allowed. Turn Sauber on under Login Items in System Settings, then come back.</key>
+	<string>辅助工具已安装，正在等待允许。请在“系统设置”的“登录项”下打开 Sauber，然后回到这里。</string>
+	<key>The helper tool carried over to this version.</key>
+	<string>辅助工具已沿用到此版本。</string>
+	<key>The helper tool could not be reached</key>
+	<string>无法连接辅助工具</string>
+	<key>The helper tool could not be started again. Install it once more in Settings, General.</key>
+	<string>无法重新启动辅助工具。请在“设置”&gt;“通用”中重新安装。</string>
+	<key>The helper tool could not change %@.</key>
+	<string>辅助工具无法更改 %@。</string>
+	<key>The helper tool could not clear the system folders</key>
+	<string>辅助工具无法清除系统文件夹</string>
+	<key>The helper tool did not answer: %@</key>
+	<string>辅助工具没有响应：%@</string>
+	<key>The helper tool is not installed</key>
+	<string>未安装辅助工具</string>
+	<key>The helper tool is waiting to be allowed in System Settings, Login Items</key>
+	<string>辅助工具正在等待在“系统设置”&gt;“登录项”中获得允许</string>
+	<key>The helper tool took too long to answer</key>
+	<string>辅助工具响应时间过长</string>
+	<key>The helper tool was not installed. %@</key>
+	<string>辅助工具未安装。%@</string>
+	<key>The helper tool was not removed. %@</key>
+	<string>辅助工具未移除。%@</string>
+	<key>The helper tool's answer could not be read</key>
+	<string>无法读取辅助工具的响应</string>
+	<key>The history of your sessions with an AI coding tool. Only you can tell whether you still need it.</key>
+	<string>你与 AI 编程工具的会话历史记录。只有你才知道是否还需要它。</string>
+	<key>The last run %@ did not finish: %@.</key>
+	<string>上次运行（%@）未完成：%@。</string>
+	<key>The list is read from the files: an app of the App Store cannot ask launchd what is running.</key>
+	<string>列表是从文件中读取的：App Store 版 App 无法询问 launchd 哪些正在运行。</string>
+	<key>The list of versions could not be reached: %@</key>
+	<string>无法获取版本列表：%@</string>
+	<key>The list of versions could not be read: %@</key>
+	<string>无法读取版本列表：%@</string>
+	<key>The lists of recently opened apps, documents and servers are removed. The apps and documents themselves are not touched, and the Finder sidebar keeps its favourites. The menus empty the next time you log in.</key>
+	<string>最近打开的 App、文稿和服务器的列表会被移除。App 和文稿本身不会被触及，访达边栏会保留个人收藏。这些菜单会在你下次登录时清空。</string>
+	<key>The lists of recently opened apps, documents and servers are removed. The apps and documents themselves are not touched.</key>
+	<string>最近打开的 App、文稿和服务器的列表会被移除。App 和文稿本身不会被触及。</string>
+	<key>The lookup was stopped</key>
+	<string>查询已停止</string>
+	<key>The main branch has one commit with exactly the changes of this branch: it was merged by squash. Nothing in it is unsaved.</key>
+	<string>主分支中有一个提交正好包含此分支的全部更改：它是以压缩合并（squash）的方式合并的。其中没有未保存的内容。</string>
+	<key>The new app could not be copied: %@</key>
+	<string>无法拷贝新 App：%@</string>
+	<key>The new app could not be put in place: %@. The version you had is back where it was.</key>
+	<string>新 App 无法就位：%@。你原有的版本已恢复原位。</string>
+	<key>The new app's code signature was not accepted: %@; not installing.</key>
+	<string>新 App 的代码签名未被接受：%@；不予安装。</string>
+	<key>The note for agents could not be written: %@</key>
+	<string>无法写入给智能体的说明：%@</string>
+	<key>The other copies are the ones selected for the Trash</key>
+	<string>其他副本即被选中移到废纸篓的副本</string>
+	<key>The path of the agents' folder is too long for a socket: %@</key>
+	<string>智能体文件夹的路径对套接字来说太长：%@</string>
+	<key>The release key built into this copy cannot be read; not installing.</key>
+	<string>无法读取此副本内建的发布密钥；不予安装。</string>
+	<key>The releases of Sauber are in a private GitHub repository. Store a read-only GitHub token to check for new versions.</key>
+	<string>Sauber 的发布版本位于私有 GitHub 仓库中。请存储一个只读的 GitHub 令牌以检查新版本。</string>
+	<key>The request could not be written</key>
+	<string>无法写入请求</string>
+	<key>The results of Apple’s own background scan</key>
+	<string>Apple 自己的后台扫描的结果</string>
+	<key>The running programs could not be listed, so nothing that one of them may be using is selected.</key>
+	<string>无法列出正在运行的程序，因此不会选中任何可能正被它们使用的内容。</string>
+	<key>The same file more than once. This has a scan of its own</key>
+	<string>同一个文件存在不止一份。这有单独的扫描</string>
+	<key>The scan command is missing from the app: %@</key>
+	<string>App 中缺少扫描命令：%@</string>
+	<key>The scan runs in the background and tells you what it found with a notification.</key>
+	<string>扫描在后台运行，并通过通知告诉你发现了什么。</string>
+	<key>The scan was stopped.</key>
+	<string>扫描已停止。</string>
+	<key>The schedule could not be removed: %@</key>
+	<string>无法移除计划：%@</string>
+	<key>The schedule could not be saved: %@</key>
+	<string>无法存储计划：%@</string>
+	<key>The schedule was not changed.</key>
+	<string>计划未被更改。</string>
+	<key>The session folders go to the Trash, so you can put them back.</key>
+	<string>会话文件夹将移到废纸篓，因此你可以放回原处。</string>
+	<key>The settings file was damaged, so paths you had excluded may be missing from this list. The old file is kept beside it as settings.json.broken. Scheduled cleaning is off until the list is right.</key>
+	<string>设置文件已损坏，因此你排除过的路径可能不在此列表中。旧文件保留在它旁边，名为 settings.json.broken。在列表确认无误之前，定时清理保持关闭。</string>
+	<key>The signature does not match the app: %@</key>
+	<string>签名与 App 不匹配：%@</string>
+	<key>The signature is not valid</key>
+	<string>签名无效</string>
+	<key>The simulators could not be listed, so none are offered.</key>
+	<string>无法列出模拟器，因此不提供任何模拟器。</string>
+	<key>The smallest file worth a look</key>
+	<string>值得一看的最小文件</string>
+	<key>The thumbnail cache is empty.</key>
+	<string>缩略图缓存是空的。</string>
+	<key>The ticked files in /Library are deleted at once and cannot be put back.</key>
+	<string>/Library 中勾选的文件会被立即删除，无法放回原处。</string>
+	<key>The traces of %@ were cleared.</key>
+	<string>%@ 的痕迹已清除。</string>
+	<key>The update could not clear away: %@</key>
+	<string>更新无法清理：%@</string>
+	<key>The weekly scan is switched on, but macOS does not have it scheduled.</key>
+	<string>每周扫描已打开，但 macOS 没有为它安排计划。</string>
+	<key>The whole disk cannot be excluded: nothing would be left to scan.</key>
+	<string>无法排除整个磁盘：否则就没有可扫描的内容了。</string>
+	<key>The whole disk is too much to search for projects. Pick a folder.</key>
+	<string>在整个磁盘中搜索项目范围太大。请选取一个文件夹。</string>
+	<key>There is no program of its own for Sauber to check. If you do not recognise it, turn it off and read the command.</key>
+	<string>它没有自己的程序可供 Sauber 检查。如果你不认识它，请将它关闭并阅读该命令。</string>
+	<key>There is nothing left to put back.</key>
+	<string>已没有可放回原处的内容。</string>
+	<key>There is nothing to clear</key>
+	<string>没有可清除的内容</string>
+	<key>They are in the Trash until you empty it.</key>
+	<string>在你清倒废纸篓之前，它们会留在废纸篓中。</string>
+	<key>They can only read</key>
+	<string>它们只能读取</string>
+	<key>They were created more than a day ago and never started, so nothing was ever written in them.</key>
+	<string>它们创建于一天多以前且从未启动，因此其中从未写入任何内容。</string>
+	<key>They were started with Docker Compose from a folder that no longer exists, and none of them is running. A stopped container keeps the files that were written inside it.</key>
+	<string>它们是用 Docker Compose 从一个已不存在的文件夹启动的，且都未在运行。已停止的容器会保留写入其中的文件。</string>
+	<key>Thin local snapshots</key>
+	<string>精简本地快照</string>
+	<key>This Mac forgets the networks it has not joined this year. It asks for their passwords again if you return.</key>
+	<string>这台 Mac 会忘记今年没有加入过的网络。如果你再回到那里，它会重新询问密码。</string>
+	<key>This Sauber is not inside Sauber.app, so there is no command to connect</key>
+	<string>此 Sauber 不在 Sauber.app 内，因此没有可连接的命令</string>
+	<key>This app is not signed, so nothing says who made it or whether it was changed</key>
+	<string>此 App 未签名，因此无从得知它由谁制作或是否被改动过</string>
+	<key>This app is signed without an identity, so nothing says who made it</key>
+	<string>此 App 的签名不含身份，因此无从得知它由谁制作</string>
+	<key>This belongs to Sauber.</key>
+	<string>这属于 Sauber。</string>
+	<key>This belongs to Sauber. Change it in Sauber's settings, not here.</key>
+	<string>这属于 Sauber。请在 Sauber 的设置中更改，而不是在这里。</string>
+	<key>This belongs to Sauber. Change it in Sauber's settings.</key>
+	<string>这属于 Sauber。请在 Sauber 的设置中更改。</string>
+	<key>This cannot be undone.</key>
+	<string>此操作无法撤销。</string>
+	<key>This copy is not running from Sauber.app, so there is nothing to replace. Download the new version from the release page.</key>
+	<string>此副本不是从 Sauber.app 运行的，因此没有可替换的内容。请从发布页面下载新版本。</string>
+	<key>This copy is not signed by a developer, so Sauber cannot check that a new version comes from the same one. Download the new version from the release page.</key>
+	<string>此副本未由开发者签名，因此 Sauber 无法检查新版本是否来自同一开发者。请从发布页面下载新版本。</string>
+	<key>This copy of Sauber has no helper tool</key>
+	<string>此 Sauber 副本没有辅助工具</string>
+	<key>This copy of Sauber has no helper tool inside it</key>
+	<string>此 Sauber 副本内不含辅助工具</string>
+	<key>This copy of Sauber is not signed to have a helper tool</key>
+	<string>此 Sauber 副本的签名不允许使用辅助工具</string>
+	<key>This copy of Sauber was built without the release key, so it can check for new versions but cannot verify and install one. Download the new version from the release page.</key>
+	<string>此 Sauber 副本构建时未包含发布密钥，因此它可以检查新版本，但无法验证和安装。请从发布页面下载新版本。</string>
+	<key>This did not work</key>
+	<string>此操作未成功</string>
+	<key>This disk is tidy</key>
+	<string>这个磁盘很整洁</string>
+	<key>This holds a source code repository or a browser profile with sign-ins, so Sauber leaves it alone.</key>
+	<string>其中有源代码仓库或带登录状态的浏览器个人资料，因此 Sauber 保持原样。</string>
+	<key>This holds more than a cache, such as local history, installed programs or files that still have to be uploaded, so Sauber leaves it alone.</key>
+	<string>其中不只是缓存，还有本地历史记录、已安装的程序或尚待上传的文件等内容，因此 Sauber 保持原样。</string>
+	<key>This is Sauber</key>
+	<string>这是 Sauber</string>
+	<key>This is sample data: nothing was opened.</key>
+	<string>这是示例数据：未打开任何内容。</string>
+	<key>This is the newest version.</key>
+	<string>这是最新版本。</string>
+	<key>This is the newest version. Updated %@ from %@.</key>
+	<string>这是最新版本。更新时间：%@，原版本 %@。</string>
+	<key>Threat found</key>
+	<string>发现威胁</string>
+	<key>Thumbnail caches</key>
+	<string>缩略图缓存</string>
+	<key>Thursday</key>
+	<string>星期四</string>
+	<key>Thursdays</key>
+	<string>每周四</string>
+	<key>Thursdays at %@</key>
+	<string>每周四 %@</string>
+	<key>Tick the apps to uninstall. Apps and their data go to the Trash; your own files stay.</key>
+	<string>勾选要卸载的 App。App 及其数据将移到废纸篓；你自己的文件会保留。</string>
+	<key>Time</key>
+	<string>时间</string>
+	<key>Time of the weekly scan</key>
+	<string>每周扫描的时间</string>
+	<key>Time since last opened</key>
+	<string>距上次打开的时间</string>
+	<key>To Trash</key>
+	<string>移到废纸篓</string>
+	<key>To edit this job or find out why it fails, there is LD Manager. It is free and by the maker of Sauber.</key>
+	<string>要编辑此任务或查明它失败的原因，可以使用 LD Manager。它是免费的，由 Sauber 的开发者制作。</string>
+	<key>To turn an item off, use Login Items in System Settings. The app stays installed.</key>
+	<string>要关闭某个项目，请使用“系统设置”中的“登录项”。App 仍保持安装。</string>
+	<key>Today</key>
+	<string>今天</string>
+	<key>Today, %@</key>
+	<string>今天 %@</string>
+	<key>Today, 09:41</key>
+	<string>今天 09:41</string>
+	<key>Too many checks for now (the server answered %lld). Try again later.</key>
+	<string>目前检查次数过多（服务器返回 %lld）。请稍后再试。</string>
+	<key>Trace</key>
+	<string>痕迹</string>
+	<key>Transcripts of past agent sessions and the file versions they kept. Nothing recreates a conversation.</key>
+	<string>过往智能体会话的记录及其保留的文件版本。对话无法重新生成。</string>
+	<key>Transcripts of past agent sessions. Nothing recreates a conversation.</key>
+	<string>过往智能体会话的记录。对话无法重新生成。</string>
+	<key>Trash</key>
+	<string>废纸篓</string>
+	<key>Trash holds %@</key>
+	<string>废纸篓中有 %@</string>
+	<key>Trash, %@</key>
+	<string>废纸篓，%@</string>
+	<key>Trash, empty</key>
+	<string>废纸篓，空</string>
+	<key>Treemap of %@.</key>
+	<string>%@ 的矩形树图。</string>
+	<key>Treemap of the home folder.</key>
+	<string>个人文件夹的矩形树图。</string>
+	<key>Tuesday</key>
+	<string>星期二</string>
+	<key>Tuesdays</key>
+	<string>每周二</string>
+	<key>Tuesdays at %@</key>
+	<string>每周二 %@</string>
+	<key>Turn it off if you did not expect it.</key>
+	<string>如果这不是你预期的，请将它关闭。</string>
+	<key>Turn it off if you no longer need it.</key>
+	<string>如果你不再需要它，请将它关闭。</string>
+	<key>Turn it off in System Settings if you would rather open it yourself.</key>
+	<string>如果你更愿意自己打开它，请在“系统设置”中将它关闭。</string>
+	<key>Turn off %@</key>
+	<string>关闭 %@</string>
+	<key>Turn on %@</key>
+	<string>打开 %@</string>
+	<key>Turned off by the organisation that manages this Mac</key>
+	<string>已被管理这台 Mac 的组织关闭</string>
+	<key>Turning an item off keeps the app installed. It only stops starting on its own.</key>
+	<string>关闭某个项目后 App 仍保持安装，只是不再自行启动。</string>
+	<key>Turning it off keeps the app; the app may only lose what this does in the background.</key>
+	<string>关闭它后 App 会保留；App 可能只是失去它在后台所做的事。</string>
+	<key>Unavailable</key>
+	<string>不可用</string>
+	<key>Uninstall</key>
+	<string>卸载</string>
+	<key>Uninstall %@</key>
+	<string>卸载 %@</string>
+	<key>Uninstall %@: its data</key>
+	<string>卸载 %@：它的数据</string>
+	<key>Uninstall %@?</key>
+	<string>卸载 %@？</string>
+	<key>Unknown</key>
+	<string>未知</string>
+	<key>Unknown developer</key>
+	<string>未知开发者</string>
+	<key>Unopened for %@</key>
+	<string>%@未打开</string>
+	<key>Unopened for at least</key>
+	<string>未打开时间至少</string>
+	<key>Unsaved work</key>
+	<string>未保存的工作</string>
+	<key>Unsigned</key>
+	<string>未签名</string>
+	<key>Unsigned is normal for something you wrote yourself. If you do not recognise it, turn it off and look at the script before removing it.</key>
+	<string>对于你自己编写的内容来说，未签名很正常。如果你不认识它，请将它关闭，并在移除前查看该脚本。</string>
+	<key>Unsigned is normal for something you wrote yourself. If you do not recognise it, turn it off and look at the script.</key>
+	<string>对于你自己编写的内容来说，未签名很正常。如果你不认识它，请将它关闭并查看该脚本。</string>
+	<key>Unsigned program</key>
+	<string>未签名的程序</string>
+	<key>Unsigned script</key>
+	<string>未签名的脚本</string>
+	<key>Unsigned shell script</key>
+	<string>未签名的 Shell 脚本</string>
+	<key>Unused</key>
+	<string>未使用</string>
+	<key>Unused apps</key>
+	<string>未使用的 App</string>
+	<key>Unused apps and leftovers</key>
+	<string>未使用的 App 和残留文件</string>
+	<key>Unused images</key>
+	<string>未使用的镜像</string>
+	<key>Unused named volumes</key>
+	<string>未使用的具名卷</string>
+	<key>Unused tagged images</key>
+	<string>未使用的带标签镜像</string>
+	<key>Unused volumes</key>
+	<string>未使用的卷</string>
+	<key>Up to date</key>
+	<string>已是最新</string>
+	<key>Update</key>
+	<string>更新</string>
+	<key>Update Sauber</key>
+	<string>更新 Sauber</string>
+	<key>Update files</key>
+	<string>更新文件</string>
+	<key>Update leftovers</key>
+	<string>更新残留文件</string>
+	<key>Update signatures</key>
+	<string>更新特征库</string>
+	<key>Updated %@ to %@</key>
+	<string>已从 %@ 更新到 %@</string>
+	<key>Updater leftovers</key>
+	<string>更新程序残留文件</string>
+	<key>Updates</key>
+	<string>更新</string>
+	<key>Updates, unused apps, leftovers</key>
+	<string>更新、未使用的 App、残留文件</string>
+	<key>Update…</key>
+	<string>更新…</string>
+	<key>Updating signatures</key>
+	<string>正在更新特征库</string>
+	<key>Valid</key>
+	<string>有效</string>
+	<key>Verify startup disk</key>
+	<string>验证启动磁盘</string>
+	<key>Verify the startup disk now? The Mac can pause for a moment while the check runs.</key>
+	<string>现在验证启动磁盘？检查运行期间 Mac 可能会短暂停顿。</string>
+	<key>Version %@</key>
+	<string>版本 %@</string>
+	<key>Video</key>
+	<string>视频</string>
+	<key>View</key>
+	<string>视图</string>
+	<key>VirusTotal API key</key>
+	<string>VirusTotal API 密钥</string>
+	<key>VirusTotal answered with status %@</key>
+	<string>VirusTotal 返回状态 %@</string>
+	<key>VirusTotal could not be reached</key>
+	<string>无法连接 VirusTotal</string>
+	<key>VirusTotal did not accept the API key</key>
+	<string>VirusTotal 未接受该 API 密钥</string>
+	<key>VirusTotal has never seen this file</key>
+	<string>VirusTotal 从未见过此文件</string>
+	<key>VirusTotal lookups</key>
+	<string>VirusTotal 查询</string>
+	<key>VirusTotal’s answer could not be read</key>
+	<string>无法读取 VirusTotal 的响应</string>
+	<key>VirusTotal’s limit for this key was reached. Try again later</key>
+	<string>已达到 VirusTotal 对此密钥的限额。请稍后再试</string>
+	<key>Volume %@</key>
+	<string>卷 %@</string>
+	<key>Volumes keep what containers wrote: databases, uploads. Nothing recreates that.</key>
+	<string>卷保存着容器写入的内容：数据库、上传的文件。这些内容无法重新生成。</string>
+	<key>Volumes without a name that no container uses. Volumes keep what containers wrote: databases, uploads. Nothing recreates that.</key>
+	<string>没有容器使用的匿名卷。卷保存着容器写入的内容：数据库、上传的文件。这些内容无法重新生成。</string>
+	<key>Waiting for the file index</key>
+	<string>正在等待文件索引</string>
+	<key>Waiting for you</key>
+	<string>等待你处理</string>
+	<key>Waiting to be allowed</key>
+	<string>等待允许</string>
+	<key>Warn below</key>
+	<string>低于以下值时警告</string>
+	<key>Warn when free space is low</key>
+	<string>可用空间不足时警告</string>
+	<key>Web data</key>
+	<string>网页数据</string>
+	<key>Wednesday</key>
+	<string>星期三</string>
+	<key>Wednesdays</key>
+	<string>每周三</string>
+	<key>Wednesdays at %@</key>
+	<string>每周三 %@</string>
+	<key>Weekly scan</key>
+	<string>每周扫描</string>
+	<key>Weekly scan %@</key>
+	<string>每周扫描：%@</string>
+	<key>Weekly scan schedule</key>
+	<string>每周扫描计划</string>
+	<key>Weekly scan, %@: %@</key>
+	<string>每周扫描，%@：%@</string>
+	<key>What</key>
+	<string>操作</string>
+	<key>What Developer selects</key>
+	<string>“开发者”选中的内容</string>
+	<key>What Sauber moved to the Trash goes back to where it was.</key>
+	<string>Sauber 移到废纸篓的内容会回到原来的位置。</string>
+	<key>What an agent brings up in Sauber's window while it works</key>
+	<string>智能体工作时在 Sauber 窗口中显示的内容</string>
+	<key>What goes</key>
+	<string>将移除的内容</string>
+	<key>What happens</key>
+	<string>会发生什么</string>
+	<key>What runs at login and in the background</key>
+	<string>登录时和后台运行的项目</string>
+	<key>What runs at login and in the background. Not checked yet</key>
+	<string>登录时和后台运行的项目。尚未检查</string>
+	<key>What to select</key>
+	<string>选择范围</string>
+	<key>What was cleared is in the Trash. The space is free once you empty it.</key>
+	<string>清除的内容在废纸篓中。清倒废纸篓后空间才会释放。</string>
+	<key>What went to the Trash can be put back from Large &amp; Old Files, Duplicates and Applications.</key>
+	<string>移到废纸篓的内容可以从“大文件与旧文件”“重复项”和“应用程序”中放回原处。</string>
+	<key>What’s new in %@</key>
+	<string>%@ 的新功能</string>
+	<key>Wheels and source builds uv downloaded. It fetches them again when an environment needs them.</key>
+	<string>uv 下载的 wheel 和源码构建。环境需要时它会重新获取。</string>
+	<key>When</key>
+	<string>时间</string>
+	<key>When Pixelbarn asks for it</key>
+	<string>Pixelbarn 请求时</string>
+	<key>When Tidemark Video asks for it</key>
+	<string>Tidemark Video 请求时</string>
+	<key>When a watched file changes</key>
+	<string>受监视的文件有更改时</string>
+	<key>When another program asks for it</key>
+	<string>其他程序请求时</string>
+	<key>When the deep scan flags a file, or an app’s signature fails, Sauber can ask VirusTotal what dozens of scanners make of it. Only the file’s SHA-256 hash is sent: the file never leaves this Mac. Lookups use your own API key and stay under the public limit of four a minute.</key>
+	<string>当深度扫描标记了某个文件，或某个 App 的签名验证失败时，Sauber 可以向 VirusTotal 查询数十个扫描器对它的判断。只会发送文件的 SHA-256 哈希值：文件绝不会离开这台 Mac。查询使用你自己的 API 密钥，并保持在每分钟四次的公开限额以内。</string>
+	<key>Where</key>
+	<string>位置</string>
+	<key>Whether every app is signed and its program unchanged since</key>
+	<string>每个 App 是否已签名且其程序此后未被改动</string>
+	<key>Which copy stays</key>
+	<string>保留哪个副本</string>
+	<key>Whole home folder</key>
+	<string>整个个人文件夹</string>
+	<key>Why it is safe</key>
+	<string>为什么安全</string>
+	<key>Wi-Fi networks</key>
+	<string>Wi-Fi 网络</string>
+	<key>Window</key>
+	<string>窗口</string>
+	<key>With data</key>
+	<string>含数据大小</string>
+	<key>Without Full Disk Access, app data in ~/Library/Containers and files in ~/Documents were not read.</key>
+	<string>没有完全磁盘访问权限，未读取 ~/Library/Containers 中的 App 数据和 ~/Documents 中的文件。</string>
+	<key>Worked on a clean</key>
+	<string>处理了清理</string>
+	<key>Worked on apps</key>
+	<string>处理了 App</string>
+	<key>Worked on duplicates</key>
+	<string>处理了重复项</string>
+	<key>Worked on large files</key>
+	<string>处理了大文件</string>
+	<key>Worked on maintenance</key>
+	<string>处理了维护</string>
+	<key>Worked on new versions</key>
+	<string>处理了新版本</string>
+	<key>Worked on protection</key>
+	<string>处理了防护</string>
+	<key>Worked on startup items</key>
+	<string>处理了启动项</string>
+	<key>Worked on the Trash</key>
+	<string>处理了废纸篓</string>
+	<key>Worked on the activity log</key>
+	<string>处理了活动日志</string>
+	<key>Worked on the disk map</key>
+	<string>处理了磁盘地图</string>
+	<key>Worked on the findings</key>
+	<string>处理了发现</string>
+	<key>Worked on the helper tool</key>
+	<string>处理了辅助工具</string>
+	<key>Worked on the scan</key>
+	<string>处理了扫描</string>
+	<key>Worked on the settings</key>
+	<string>处理了设置</string>
+	<key>Working</key>
+	<string>正在处理</string>
+	<key>Worktree %@</key>
+	<string>工作树 %@</string>
+	<key>Worth a look</key>
+	<string>值得一看</string>
+	<key>XProtect Remediator</key>
+	<string>XProtect Remediator</string>
+	<key>XProtect rules</key>
+	<string>XProtect 规则</string>
+	<key>Xcode's build products and indexes. It rebuilds them the next time a project is opened.</key>
+	<string>Xcode 的构建产物和索引。下次打开项目时它会重新生成。</string>
+	<key>Xcode's simulator devices and their data</key>
+	<string>Xcode 的模拟器设备及其数据</string>
+	<key>Yarn empties its own cache.</key>
+	<string>Yarn 会自行清空缓存。</string>
+	<key>Yearly on %lld %@</key>
+	<string>每年 %2$@%1$lld日</string>
+	<key>Yes</key>
+	<string>是</string>
+	<key>Yesterday</key>
+	<string>昨天</string>
+	<key>You can keep working. Sauber only reads during a scan, and never downloads a file from iCloud to compare it.</key>
+	<string>你可以继续工作。Sauber 在扫描期间只读取，绝不会为了比较而从 iCloud 下载文件。</string>
+	<key>You can keep working. Sauber only reads during a scan.</key>
+	<string>你可以继续工作。Sauber 在扫描期间只读取。</string>
+	<key>You can turn it off.</key>
+	<string>你可以将它关闭。</string>
+	<key>You selected %@. Sauber never selects these for you, because they hold data.</key>
+	<string>你选择了 %@。Sauber 绝不会替你选中这些，因为它们含有数据。</string>
+	<key>Your files</key>
+	<string>你的文件</string>
+	<key>Your home folder</key>
+	<string>你的个人文件夹</string>
+	<key>Your home folder cannot be excluded: nothing would be left to scan.</key>
+	<string>无法排除你的个人文件夹：否则就没有可扫描的内容了。</string>
+	<key>Your home folder is already selected. Click Let Sauber In.</key>
+	<string>你的个人文件夹已选中。点按“允许 Sauber 访问”。</string>
+	<key>Your own files</key>
+	<string>你自己的文件</string>
+	<key>Your own files go to the Trash, so you can put them back.</key>
+	<string>你自己的文件将移到废纸篓，因此你可以放回原处。</string>
+	<key>Your own files went to the Trash, so you can put them back.</key>
+	<string>你自己的文件已移到废纸篓，因此你可以放回原处。</string>
+	<key>Your own work, by the look of it. Sauber leaves this call to you.</key>
+	<string>看起来是你自己的工作成果。Sauber 把这个决定留给你。</string>
+	<key>Zoom installer</key>
+	<string>Zoom 安装器</string>
+	<key>a Gradle build is running</key>
+	<string>有 Gradle 构建正在运行</string>
+	<key>a code project</key>
+	<string>某个代码项目</string>
+	<key>a day</key>
+	<string>一天</string>
+	<key>a month</key>
+	<string>一个月</string>
+	<key>a month ago</key>
+	<string>一个月前</string>
+	<key>a program is running in it</key>
+	<string>有程序正在其中运行</string>
+	<key>a program runs from it</key>
+	<string>有程序从其中运行</string>
+	<key>a running program uses it</key>
+	<string>有正在运行的程序在使用它</string>
+	<key>a week ago</key>
+	<string>一周前</string>
+	<key>a year</key>
+	<string>一年</string>
+	<key>a year ago</key>
+	<string>一年前</string>
+	<key>about %lld minutes left</key>
+	<string>大约还剩 %lld 分钟</string>
+	<key>all of it</key>
+	<string>全部</string>
+	<key>an exclusion in Settings protects %@</key>
+	<string>“设置”中的排除项保护着 %@</string>
+	<key>and %lld more</key>
+	<string>及另外 %lld 项</string>
+	<key>at the same time</key>
+	<string>同时</string>
+	<key>bad address</key>
+	<string>地址无效</string>
+	<key>being cleared</key>
+	<string>正在清除</string>
+	<key>broken signature</key>
+	<string>签名已损坏</string>
+	<key>cannot write %@</key>
+	<string>无法写入 %@</string>
+	<key>checksums.txt has no entry for %@; not installing.</key>
+	<string>checksums.txt 中没有 %@ 的条目；不予安装。</string>
+	<key>checksums.txt is not signed with the release key built into this copy; not installing.</key>
+	<string>checksums.txt 不是用此副本内建的发布密钥签名的；不予安装。</string>
+	<key>cleared</key>
+	<string>已清除</string>
+	<key>cleared, some of it to the Trash</key>
+	<string>已清除，其中一部分移到了废纸篓</string>
+	<key>command</key>
+	<string>命令</string>
+	<key>could not start: %@</key>
+	<string>无法启动：%@</string>
+	<key>down, %@ %@ up</key>
+	<string>下载，上传 %@ %@</string>
+	<key>down, %@ up</key>
+	<string>下载，上传 %@</string>
+	<key>eight months ago</key>
+	<string>八个月前</string>
+	<key>eight years ago</key>
+	<string>八年前</string>
+	<key>eleven months ago</key>
+	<string>十一个月前</string>
+	<key>eleven years ago</key>
+	<string>十一年前</string>
+	<key>error %@</key>
+	<string>错误 %@</string>
+	<key>five days ago</key>
+	<string>五天前</string>
+	<key>five months ago</key>
+	<string>五个月前</string>
+	<key>five years ago</key>
+	<string>五年前</string>
+	<key>found so far</key>
+	<string>目前已发现</string>
+	<key>found so far. Scanning only reads; it changes nothing.</key>
+	<string>目前已发现。扫描只读取，不更改任何内容。</string>
+	<key>found. There is nothing to clear here.</key>
+	<string>已发现。这里没有可清除的内容。</string>
+	<key>four days ago</key>
+	<string>四天前</string>
+	<key>four months ago</key>
+	<string>四个月前</string>
+	<key>four years ago</key>
+	<string>四年前</string>
+	<key>freshclam ended with status %@.</key>
+	<string>freshclam 结束，状态为 %@。</string>
+	<key>freshclam has no configuration yet. In ClamAV’s etc folder, copy freshclam.conf.sample to freshclam.conf and remove its Example line.</key>
+	<string>freshclam 还没有配置。请在 ClamAV 的 etc 文件夹中将 freshclam.conf.sample 拷贝为 freshclam.conf，并移除其中的 Example 行。</string>
+	<key>freshclam is not installed.</key>
+	<string>未安装 freshclam。</string>
+	<key>freshclam said: %@</key>
+	<string>freshclam 报告：%@</string>
+	<key>git could not read it</key>
+	<string>git 无法读取它</string>
+	<key>git refuses if something in it changed since this scan.</key>
+	<string>如果其中的内容在这次扫描后有变动，git 会拒绝。</string>
+	<key>have not been looked at yet. Looking only reads; it changes nothing.</key>
+	<string>尚未查看。查看只读取，不更改任何内容。</string>
+	<key>hdiutil ended with status %@</key>
+	<string>hdiutil 结束，状态为 %@</string>
+	<key>in %@, %@ of what is on %@.</key>
+	<string>位于 %1$@，占 %3$@ 中内容的 %2$@。</string>
+	<key>in %@, %@ of your home folder.</key>
+	<string>位于 %@，占个人文件夹的 %@。</string>
+	<key>in copies that share their storage or may be needed where they are. None is selected for you.</key>
+	<string>来自共享存储空间或可能需要留在原处的副本。不会替你选择任何一个。</string>
+	<key>in copies you do not need. One copy of every file always stays.</key>
+	<string>来自你不需要的副本。每个文件始终保留一个副本。</string>
+	<key>in photos that look alike. Nothing here is selected for you, and one photo of every set always stays.</key>
+	<string>来自看起来相似的照片。这里不会替你选择任何内容，每组始终保留一张照片。</string>
+	<key>in use of %@</key>
+	<string>使用中，共 %@</string>
+	<key>in your home folder, %@ of what is on %@.</key>
+	<string>位于个人文件夹，占 %2$@ 中内容的 %1$@。</string>
+	<key>it cannot be read</key>
+	<string>它无法读取</string>
+	<key>it has a browser profile with sign-ins in it</key>
+	<string>其中有带登录状态的浏览器个人资料</string>
+	<key>it has a source code repository in it</key>
+	<string>其中有源代码仓库</string>
+	<key>it holds %@, which Sauber never removes</key>
+	<string>它含有 %@，Sauber 绝不会移除它</string>
+	<key>it holds data that was not there at the scan</key>
+	<string>它含有扫描时还没有的数据</string>
+	<key>it is no longer only this app's</key>
+	<string>它已不再只属于这个 App</string>
+	<key>it is no longer there</key>
+	<string>它已不存在</string>
+	<key>it is not a release</key>
+	<string>它不是发布版本</string>
+	<key>it is running</key>
+	<string>它正在运行</string>
+	<key>it is signed by no developer team, not by team %@</key>
+	<string>它没有由任何开发者团队签名，而不是由团队 %@ 签名</string>
+	<key>it is signed by team %@, not by team %@</key>
+	<string>它由团队 %@ 签名，而不是团队 %@</string>
+	<key>it was being scanned or cleaned on its own screen</key>
+	<string>它正在自己的屏幕上被扫描或清理</string>
+	<key>it was used since the scan</key>
+	<string>它在扫描后被使用过</string>
+	<key>its commits are on no branch</key>
+	<string>它的提交不在任何分支上</string>
+	<key>its project changed since the scan</key>
+	<string>它的项目在扫描后有变动</string>
+	<key>its project is in use</key>
+	<string>它的项目正在使用中</string>
+	<key>just now</key>
+	<string>刚刚</string>
+	<key>largest first</key>
+	<string>最大的在前</string>
+	<key>last use not known</key>
+	<string>上次使用时间未知</string>
+	<key>launchctl could not be started</key>
+	<string>无法启动 launchctl</string>
+	<key>launchctl could not be started, so %@ was left in place.</key>
+	<string>无法启动 launchctl，因此 %@ 留在原处。</string>
+	<key>launchctl could not be started, so nothing was changed.</key>
+	<string>无法启动 launchctl，因此未更改任何内容。</string>
+	<key>launchctl ended with status %@</key>
+	<string>launchctl 结束，状态为 %@</string>
+	<key>launchd could not be asked, so the switches show what the files say.</key>
+	<string>无法询问 launchd，因此开关显示的是文件中的状态。</string>
+	<key>launchd did not say whether %@ is running, so it was left in place.</key>
+	<string>launchd 没有说明 %@ 是否正在运行，因此它留在原处。</string>
+	<key>launchd did not say whether %@ is running, so nothing was changed.</key>
+	<string>launchd 没有说明 %@ 是否正在运行，因此未更改任何内容。</string>
+	<key>launchd would not turn %@ off: %@</key>
+	<string>launchd 不肯关闭 %@：%@</string>
+	<key>launchd would not turn %@ on: %@</key>
+	<string>launchd 不肯打开 %@：%@</string>
+	<key>less than 1%</key>
+	<string>不到 1%</string>
+	<key>macOS could not read this app’s signature: %@</key>
+	<string>macOS 无法读取此 App 的签名：%@</string>
+	<key>macOS could not remove all of it.</key>
+	<string>macOS 未能将其全部移除。</string>
+	<key>macOS deals with what its own scan finds.</key>
+	<string>macOS 会处理它自己的扫描发现的问题。</string>
+	<key>macOS did not accept the helper tool: %@</key>
+	<string>macOS 未接受辅助工具：%@</string>
+	<key>macOS did not accept the schedule: %@</key>
+	<string>macOS 未接受该计划：%@</string>
+	<key>macOS did not let Sauber into that folder. %@</key>
+	<string>macOS 不允许 Sauber 进入该文件夹。%@</string>
+	<key>macOS did not let Sauber keep iCloud files from being downloaded</key>
+	<string>macOS 不允许 Sauber 阻止下载 iCloud 文件</string>
+	<key>macOS did not let Sauber look at: %@. It is left alone. Full Disk Access may be needed.</key>
+	<string>macOS 不允许 Sauber 查看：%@。已保持原样。可能需要完全磁盘访问权限。</string>
+	<key>macOS did not remove the helper tool: %@</key>
+	<string>macOS 未移除辅助工具：%@</string>
+	<key>macOS does not accept the new app (%@); not installing.</key>
+	<string>macOS 不接受新 App（%@）；不予安装。</string>
+	<key>macOS does not accept the new app; not installing.</key>
+	<string>macOS 不接受新 App；不予安装。</string>
+	<key>macOS gave no random numbers for the secret</key>
+	<string>macOS 没有为密钥提供随机数</string>
+	<key>macOS has not turned this on yet. Allow Sauber in System Settings, General, Login Items &amp; Extensions.</key>
+	<string>macOS 尚未打开此项。请在“系统设置”&gt;“通用”&gt;“登录项与扩展”中允许 Sauber。</string>
+	<key>macOS is running Sauber from a temporary place. Move it to the Applications folder and open it again, then set the schedule</key>
+	<string>macOS 正从临时位置运行 Sauber。请将它移到“应用程序”文件夹并重新打开，然后再设定计划</string>
+	<key>macOS is running Sauber from a temporary, read-only place. Move Sauber to the Applications folder, open it from there and update again.</key>
+	<string>macOS 正从临时的只读位置运行 Sauber。请将 Sauber 移到“应用程序”文件夹，从那里打开后再次更新。</string>
+	<key>macOS keeps every app out of Mail, Messages, Safari and other apps’ data until you allow it. Without that, a scan misses most caches and cannot say what is filling your disk.</key>
+	<string>在你允许之前，macOS 不让任何 App 访问“邮件”、“信息”、Safari 浏览器和其他 App 的数据。没有这项权限，扫描会漏掉大部分缓存，也无法说明是什么占满了你的磁盘。</string>
+	<key>macOS keeps other apps' own data in ~/Library/Containers from an app of the App Store, so the sizes here leave it out.</key>
+	<string>macOS 不让 App Store 版 App 访问 ~/Library/Containers 中其他 App 自己的数据，因此这里的大小不包括这些数据。</string>
+	<key>macOS keeps the list of login items from apps of the App Store. Launch agents and daemons are below.</key>
+	<string>macOS 不让 App Store 版 App 读取登录项列表。启动代理和守护进程列在下方。</string>
+	<key>macOS keeps the thumbnail cache closed to other apps, so Sauber cannot measure it. It is left alone.</key>
+	<string>macOS 不让其他 App 访问缩略图缓存，因此 Sauber 无法测量它。已保持原样。</string>
+	<key>macOS lets only you change this one. System Settings is open at Login Items: look for %@.</key>
+	<string>macOS 只允许你本人更改此项。“系统设置”已打开“登录项”：请查找 %@。</string>
+	<key>macOS logged no scan in the last day. It runs when the Mac is idle and plugged in</key>
+	<string>macOS 在过去一天内没有记录扫描。它在 Mac 空闲并接通电源时运行</string>
+	<key>macOS protections</key>
+	<string>macOS 保护措施</string>
+	<key>macOS still keeps Sauber out of %@</key>
+	<string>macOS 仍不让 Sauber 访问 %@</string>
+	<key>measured so far in your home folder.</key>
+	<string>目前已在个人文件夹中测量。</string>
+	<key>measured so far on %@.</key>
+	<string>目前已在 %@ 上测量。</string>
+	<key>measuring</key>
+	<string>正在测量</string>
+	<key>merged by squash, changed in %@ since</key>
+	<string>已压缩合并，之后在 %@ 中有改动</string>
+	<key>merged by squash, changed in the main branch since</key>
+	<string>已压缩合并，之后在主分支中有改动</string>
+	<key>merged into %@</key>
+	<string>已合并到 %@</string>
+	<key>merged into %@ by squash</key>
+	<string>已压缩合并到 %@</string>
+	<key>merged into the main branch</key>
+	<string>已合并到主分支</string>
+	<key>merged into the main branch by squash</key>
+	<string>已压缩合并到主分支</string>
+	<key>never</key>
+	<string>从未</string>
+	<key>newest</key>
+	<string>最新</string>
+	<key>nine months ago</key>
+	<string>九个月前</string>
+	<key>nine years ago</key>
+	<string>九年前</string>
+	<key>no branch</key>
+	<string>无分支</string>
+	<key>no changes of its own</key>
+	<string>没有自己的改动</string>
+	<key>node_modules, target, build, dist and .venv folders</key>
+	<string>node_modules、target、build、dist 和 .venv 文件夹</string>
+	<key>not checked</key>
+	<string>未检查</string>
+	<key>not known</key>
+	<string>未知</string>
+	<key>not known whether merged</key>
+	<string>是否已合并未知</string>
+	<key>not opened in 6 months</key>
+	<string>6 个月内未打开过</string>
+	<key>not scanned yet</key>
+	<string>尚未扫描</string>
+	<key>not selected</key>
+	<string>未选择</string>
+	<key>nothing found</key>
+	<string>未发现任何内容</string>
+	<key>nothing found yet</key>
+	<string>尚未发现任何内容</string>
+	<key>nothing unsaved</key>
+	<string>没有未保存的内容</string>
+	<key>nothing was moved</key>
+	<string>未移动任何内容</string>
+	<key>npm empties its own cache.</key>
+	<string>npm 会自行清空缓存。</string>
+	<key>of %@</key>
+	<string>/ %@</string>
+	<key>of %@ GB</key>
+	<string>/ %@ GB</string>
+	<key>of %@ found</key>
+	<string>（共发现 %@）</string>
+	<key>of junk right now. Logs and caches are small or belong to apps that are open.</key>
+	<string>目前的垃圾量。日志和缓存很小，或属于已打开的 App。</string>
+	<key>off</key>
+	<string>关</string>
+	<key>oldest</key>
+	<string>最旧</string>
+	<key>on</key>
+	<string>开</string>
+	<key>on %@</key>
+	<string>%@</string>
+	<key>on %@.</key>
+	<string>位于 %@。</string>
+	<key>partly selected</key>
+	<string>部分选择</string>
+	<key>pnpm removes the packages nothing uses. Packages your projects use stay.</key>
+	<string>pnpm 会移除没有任何项目使用的软件包。你的项目使用的软件包会保留。</string>
+	<key>pnpm store</key>
+	<string>pnpm 存储区</string>
+	<key>program missing</key>
+	<string>程序缺失</string>
+	<key>remote branch deleted</key>
+	<string>远程分支已删除</string>
+	<key>rows that hold data are selected</key>
+	<string>选中了含有数据的行</string>
+	<key>runtimes, update leftovers, logs</key>
+	<string>运行时、更新残留文件、日志</string>
+	<key>safe to clear</key>
+	<string>可安全清除</string>
+	<key>scanned %@</key>
+	<string>%@扫描</string>
+	<key>selected</key>
+	<string>已选择</string>
+	<key>seven months ago</key>
+	<string>七个月前</string>
+	<key>seven years ago</key>
+	<string>七年前</string>
+	<key>signed locally</key>
+	<string>本地签名</string>
+	<key>six days ago</key>
+	<string>六天前</string>
+	<key>six months ago</key>
+	<string>六个月前</string>
+	<key>six years ago</key>
+	<string>六年前</string>
+	<key>something that is not an app</key>
+	<string>不是 App 的内容</string>
+	<key>status %@</key>
+	<string>状态 %@</string>
+	<key>status %lld</key>
+	<string>状态 %lld</string>
+	<key>ten months ago</key>
+	<string>十个月前</string>
+	<key>ten years ago</key>
+	<string>十年前</string>
+	<key>that macOS will not run for you. None is needed often; each says when it helps.</key>
+	<string>macOS 不会替你运行。平时很少需要；每项都说明了何时有用。</string>
+	<key>the Calibre library</key>
+	<string>Calibre 书库</string>
+	<key>the Colima profiles could not be listed again</key>
+	<string>无法再次列出 Colima 配置</string>
+	<key>the Logic and GarageBand library</key>
+	<string>Logic 和库乐队资料库</string>
+	<key>the Music library</key>
+	<string>“音乐”资料库</string>
+	<key>the TV library</key>
+	<string>“视频”资料库</string>
+	<key>the Zotero library</key>
+	<string>Zotero 文献库</string>
+	<key>the answer is not HTTP</key>
+	<string>响应不是 HTTP</string>
+	<key>the app</key>
+	<string>该 App</string>
+	<key>the iTunes library</key>
+	<string>iTunes 资料库</string>
+	<key>the main branch already has everything in it</key>
+	<string>主分支已包含其中的全部内容</string>
+	<key>the network is not used here</key>
+	<string>这里不使用网络</string>
+	<key>the new app could not be put in place (%@) and the old one could not be moved back (%@); it is at %@</key>
+	<string>新 App 无法就位（%@），旧 App 也无法移回（%@）；它位于 %@</string>
+	<key>the permissions database</key>
+	<string>权限数据库</string>
+	<key>the requirement for team %@ cannot be built</key>
+	<string>无法构建针对团队 %@ 的要求</string>
+	<key>the simulators could not be listed again</key>
+	<string>无法再次列出模拟器</string>
+	<key>the startup disk</key>
+	<string>启动磁盘</string>
+	<key>there is nothing left that Sauber can clear</key>
+	<string>已没有 Sauber 能清除的内容</string>
+	<key>this edition of Sauber starts no other program</key>
+	<string>此版本的 Sauber 不启动其他程序</string>
+	<key>this month</key>
+	<string>本月</string>
+	<key>three days ago</key>
+	<string>三天前</string>
+	<key>three months ago</key>
+	<string>三个月前</string>
+	<key>three weeks ago</key>
+	<string>三周前</string>
+	<key>three years ago</key>
+	<string>三年前</string>
+	<key>today</key>
+	<string>今天</string>
+	<key>today at %@</key>
+	<string>今天 %@</string>
+	<key>twelve months ago</key>
+	<string>十二个月前</string>
+	<key>twelve years ago</key>
+	<string>十二年前</string>
+	<key>two days ago</key>
+	<string>两天前</string>
+	<key>two months ago</key>
+	<string>两个月前</string>
+	<key>two weeks ago</key>
+	<string>两周前</string>
+	<key>two years ago</key>
+	<string>两年前</string>
+	<key>unsaved work not known</key>
+	<string>未保存的工作情况未知</string>
+	<key>unsigned</key>
+	<string>未签名</string>
+	<key>used %@</key>
+	<string>%@使用过</string>
+	<key>using %@ with their data.</key>
+	<string>连同数据共占用 %@。</string>
+	<key>uv empties its own cache.</key>
+	<string>uv 会自行清空缓存。</string>
+	<key>weekly scan %@</key>
+	<string>每周扫描：%@</string>
+	<key>xcodebuild is running</key>
+	<string>xcodebuild 正在运行</string>
+	<key>yesterday</key>
+	<string>昨天</string>
+	<key>yesterday at %@</key>
+	<string>昨天 %@</string>
+	<key>your call</key>
+	<string>由你决定</string>
+	<key>~/Library/Logs and /Library/Logs</key>
+	<string>~/Library/Logs 和 /Library/Logs</string>
+	<key>…</key>
+	<string>…</string>
+</dict>
+</plist>

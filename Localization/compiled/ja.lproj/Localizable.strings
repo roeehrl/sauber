@@ -1,0 +1,3790 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>"%@" is not a developer team</key>
+	<string>「%@」はデベロッパチームではありません</string>
+	<key>"%@" is not a version</key>
+	<string>「%@」はバージョンではありません</string>
+	<key>%@ %@ device support</key>
+	<string>%@ %@ デバイスサポート</string>
+	<key>%@ %@ of %@ %@</key>
+	<string>%@ %@ / %@ %@</string>
+	<key>%@ (project %@)</key>
+	<string>%@（プロジェクト %@）</string>
+	<key>%@ GB clearable so far</key>
+	<string>%@ GBを現時点で消去可能</string>
+	<key>%@ GB cleared %@</key>
+	<string>%1$@ GBを消去（%2$@）</string>
+	<key>%@ GB examined</key>
+	<string>%@ GBを調査済み</string>
+	<key>%@ GB free</key>
+	<string>%@ GB空き</string>
+	<key>%@ GB free before</key>
+	<string>%@ GBは以前からの空き</string>
+	<key>%@ GB in use</key>
+	<string>%@ GB使用中</string>
+	<key>%@ GB safe to clear</key>
+	<string>%@ GBを安全に消去可能</string>
+	<key>%@ GB still to scan</key>
+	<string>%@ GBが未スキャン</string>
+	<key>%@ GB to keep</key>
+	<string>%@ GBを保持</string>
+	<key>%@ GB worth a look</key>
+	<string>%@ GBが要確認</string>
+	<key>%@ already has everything in it</key>
+	<string>%@にすべて取り込まれています</string>
+	<key>%@ and %@</key>
+	<string>%@と%@</string>
+	<key>%@ and %@ symbols go; %@ stays</key>
+	<string>%@と%@のシンボルを削除、%@は残ります</string>
+	<key>%@ and %@ symbols go; the newest stays</key>
+	<string>%@と%@のシンボルを削除、最新は残ります</string>
+	<key>%@ and %@.</key>
+	<string>%@、%@。</string>
+	<key>%@ and %lld more</key>
+	<string>%@、ほか%lld件</string>
+	<key>%@ and %lld older symbols go; %@ stays</key>
+	<string>%@とそれより古い%lld個のシンボルを削除、%@は残ります</string>
+	<key>%@ and %lld older symbols go; the newest stays</key>
+	<string>%@とそれより古い%lld個のシンボルを削除、最新は残ります</string>
+	<key>%@ and the ticked parts, %@ in all, go to the Trash. You can put them back until you empty it.</key>
+	<string>%@とチェックを入れた部分（合計%@）がゴミ箱に入ります。ゴミ箱を空にするまでは元に戻せます。</string>
+	<key>%@ are off.</key>
+	<string>%@がオフです。</string>
+	<key>%@ at %@</key>
+	<string>%@ %@</string>
+	<key>%@ at %@, clears what is safe</key>
+	<string>%@ %@、安全なものを消去</string>
+	<key>%@ at %@, report only</key>
+	<string>%@ %@、レポートのみ</string>
+	<key>%@ at %lld past each hour</key>
+	<string>%@ 毎時%lld分</string>
+	<key>%@ belongs to the administrator of this Mac, so Sauber could not move it. Drag it to the Trash in Finder, which asks for your password. Nothing of it was removed.</key>
+	<string>%@はこのMacの管理者のものであるため、Sauberは移動できませんでした。Finderでゴミ箱にドラッグしてください。パスワードの入力を求められます。何も削除されていません。</string>
+	<key>%@ belongs to the administrator of this Mac. To uninstall it, drag it to the Trash in Finder, which asks for your password.</key>
+	<string>%@はこのMacの管理者のものです。アンインストールするには、Finderでゴミ箱にドラッグしてください。パスワードの入力を求められます。</string>
+	<key>%@ cache</key>
+	<string>%@のキャッシュ</string>
+	<key>%@ caches</key>
+	<string>%@のキャッシュ</string>
+	<key>%@ cannot be changed</key>
+	<string>%@は変更できません</string>
+	<key>%@ cleared</key>
+	<string>%@を消去</string>
+	<key>%@ cleared.</key>
+	<string>%@を消去しました。</string>
+	<key>%@ command</key>
+	<string>%@コマンド</string>
+	<key>%@ contains ".."</key>
+	<string>%@に「..」が含まれています</string>
+	<key>%@ could not be cleared completely: %@.</key>
+	<string>%@を完全には消去できませんでした: %@。</string>
+	<key>%@ could not be cleared: %@</key>
+	<string>%@を消去できませんでした: %@</string>
+	<key>%@ could not be cleared: %@.</key>
+	<string>%@を消去できませんでした: %@。</string>
+	<key>%@ could not be exchanged for the new version (%@)</key>
+	<string>%@を新しいバージョンに置き換えられませんでした（%@）</string>
+	<key>%@ could not be moved aside (%@)</key>
+	<string>%@を退避できませんでした（%@）</string>
+	<key>%@ could not be moved to the Trash.</key>
+	<string>%@をゴミ箱に移動できませんでした。</string>
+	<key>%@ could not be moved to the Trash: %@</key>
+	<string>%@をゴミ箱に移動できませんでした: %@</string>
+	<key>%@ could not be read without Full Disk Access.</key>
+	<string>フルディスクアクセスがないため、%@を読み取れませんでした。</string>
+	<key>%@ could not be read, so build folders in it are not listed.</key>
+	<string>%@を読み取れなかったため、その中のビルドフォルダは表示されません。</string>
+	<key>%@ could not be read.</key>
+	<string>%@を読み取れませんでした。</string>
+	<key>%@ could not be stopped, so it was left in place.</key>
+	<string>%@を停止できなかったため、そのまま残しました。</string>
+	<key>%@ does not match checksums.txt; not installing.</key>
+	<string>%@がchecksums.txtと一致しません。インストールしません。</string>
+	<key>%@ downloaded</key>
+	<string>%@ダウンロード済み</string>
+	<key>%@ ended with status %@: %@</key>
+	<string>%@がステータス%@で終了しました: %@</string>
+	<key>%@ file</key>
+	<string>%@ファイル</string>
+	<key>%@ forgets the pages you visited, its download list, its cookies and its cached files, in every profile. You will be signed out of websites. Bookmarks, saved passwords, autofill, extensions and settings stay.</key>
+	<string>%@のすべてのプロファイルで、閲覧したページ、ダウンロードリスト、Cookie、キャッシュファイルが消去されます。Webサイトからはサインアウトされます。ブックマーク、保存したパスワード、自動入力、機能拡張、設定は残ります。</string>
+	<key>%@ free of %@</key>
+	<string>空き %@ / %@</string>
+	<key>%@ has %@ free</key>
+	<string>%@の空き領域は%@です</string>
+	<key>%@ has a source code repository in it, so it is not listed.</key>
+	<string>%@にはソースコードのリポジトリが含まれているため、表示されません。</string>
+	<key>%@ has changed since the scan</key>
+	<string>%@はスキャン後に変更されました</string>
+	<key>%@ has changed since the scan and was left alone</key>
+	<string>%@はスキャン後に変更されたため、そのままにしました</string>
+	<key>%@ has changed since the scan. Scan again before removing it.</key>
+	<string>%@はスキャン後に変更されました。削除する前に再スキャンしてください。</string>
+	<key>%@ has changed since the scan. Scan again.</key>
+	<string>%@はスキャン後に変更されました。再スキャンしてください。</string>
+	<key>%@ has no valid signature</key>
+	<string>%@に有効な署名がありません</string>
+	<key>%@ has no valid signature and is worth a look.</key>
+	<string>%@に有効な署名がなく、要確認です。</string>
+	<key>%@ have no valid signature</key>
+	<string>%@に有効な署名がありません</string>
+	<key>%@ holds your home folder and cannot be excluded: nothing would be left to scan.</key>
+	<string>%@にはホームフォルダが含まれるため、除外できません。スキャンする対象がなくなってしまいます。</string>
+	<key>%@ in %@</key>
+	<string>%2$@内の%1$@</string>
+	<key>%@ in Large &amp; Old Files</key>
+	<string>「大きくて古いファイル」に%@</string>
+	<key>%@ in progress</key>
+	<string>%@が進行中</string>
+	<key>%@ in projects in use</key>
+	<string>使用中のプロジェクトに%@</string>
+	<key>%@ in projects untouched for %lld days</key>
+	<string>%2$lld日間変更のないプロジェクトに%1$@</string>
+	<key>%@ in your home folder</key>
+	<string>ホームフォルダに%@</string>
+	<key>%@ inside %@ is selected.</key>
+	<string>%2$@内の%1$@が選択されています。</string>
+	<key>%@ is a whole top-level folder</key>
+	<string>%@は最上位のフォルダ全体です</string>
+	<key>%@ is allowed again and starts at the next login.</key>
+	<string>%@は再び許可され、次回のログイン時に起動します。</string>
+	<key>%@ is already inside %@.</key>
+	<string>%@はすでに%@の中にあります。</string>
+	<key>%@ is being scanned or cleaned. You can clean here when that is done.</key>
+	<string>%@をスキャン中またはクリーンアップ中です。完了すると、ここでクリーンアップできます。</string>
+	<key>%@ is free now</key>
+	<string>現在の空きは%@</string>
+	<key>%@ is free. A scan shows what is safe to clear and what deserves a look.</key>
+	<string>%@が空いています。スキャンすると、安全に消去できるものと確認が必要なものが分かります。</string>
+	<key>%@ is in progress in it</key>
+	<string>%@がその中で進行中です</string>
+	<key>%@ is larger than a release file should be; not installing.</key>
+	<string>%@はリリースファイルとして大きすぎます。インストールしません。</string>
+	<key>%@ is no longer there. Scan again.</key>
+	<string>%@はもうありません。再スキャンしてください。</string>
+	<key>%@ is not a folder.</key>
+	<string>%@はフォルダではありません。</string>
+	<key>%@ is not a full path</key>
+	<string>%@はフルパスではありません</string>
+	<key>%@ is not in the form Sauber knows, so it was left alone</key>
+	<string>%@はSauberが認識できる形式ではないため、そのままにしました</string>
+	<key>%@ is not installed</key>
+	<string>%@はインストールされていません</string>
+	<key>%@ is not there any more.</key>
+	<string>%@はもうありません。</string>
+	<key>%@ is now the same file as the copy that stays and was left alone</key>
+	<string>%@は残すコピーと同じファイルになったため、そのままにしました</string>
+	<key>%@ is off from the next login. It is still running now.</key>
+	<string>%@は次回のログインからオフになります。現在はまだ実行中です。</string>
+	<key>%@ is off.</key>
+	<string>%@がオフです。</string>
+	<key>%@ is on another disk, which Sauber does not clean</key>
+	<string>%@は別のディスクにあり、Sauberのクリーンアップ対象外です</string>
+	<key>%@ is open</key>
+	<string>%@が開いています</string>
+	<key>%@ is open. Quit it to uninstall it.</key>
+	<string>%@が開いています。アンインストールするには終了してください。</string>
+	<key>%@ is open. Quit it to uninstall or reset it.</key>
+	<string>%@が開いています。アンインストールまたはリセットするには終了してください。</string>
+	<key>%@ is open. Quit it, then try again.</key>
+	<string>%@が開いています。終了してから、やり直してください。</string>
+	<key>%@ is opening. It offers the update itself, or choose Check for Updates in its menu.</key>
+	<string>%@を開いています。アプリ自身がアップデートを案内します。案内されない場合は、アプリのメニューから「アップデートを確認」を選択してください。</string>
+	<key>%@ is outside the places Sauber cleans</key>
+	<string>%@はSauberがクリーンアップする場所の外にあります</string>
+	<key>%@ is outside your home folder, so build folders in it are not listed.</key>
+	<string>%@はホームフォルダの外にあるため、その中のビルドフォルダは表示されません。</string>
+	<key>%@ is protected and is never removed</key>
+	<string>%@は保護されており、削除されることはありません</string>
+	<key>%@ is really at %@, which is what a scan searches.</key>
+	<string>%@の実際の場所は%@で、スキャンはそこを検索します。</string>
+	<key>%@ is really at %@. Both are listed, so a scan skips it either way.</key>
+	<string>%@の実際の場所は%@です。両方がリストにあるため、どちらの場合もスキャンはスキップします。</string>
+	<key>%@ is running</key>
+	<string>%@が実行中</string>
+	<key>%@ is selected.</key>
+	<string>%@が選択されています。</string>
+	<key>%@ is set up to open at login but is turned off, so it only opens when you open it.</key>
+	<string>%@はログイン時に開くように設定されていますが、オフになっているため、自分で開いたときにだけ開きます。</string>
+	<key>%@ is stopped first. What it runs stays where it is, and the file can be put back from the Trash.</key>
+	<string>まず%@を停止します。実行対象のプログラムはそのまま残り、ファイルはゴミ箱から元に戻せます。</string>
+	<key>%@ is the largest block at %@, then %@ at %@.</key>
+	<string>最大のブロックは%@（%@）、次が%@（%@）です。</string>
+	<key>%@ is the largest block at %@.</key>
+	<string>最大のブロックは%@（%@）です。</string>
+	<key>%@ is using Sauber</key>
+	<string>%@がSauberを使用中</string>
+	<key>%@ is worth a look</key>
+	<string>%@は要確認</string>
+	<key>%@ leads through a link to somewhere else</key>
+	<string>%@はリンクを経由して別の場所につながっています</string>
+	<key>%@ more in Developer</key>
+	<string>デベロッパにさらに%@</string>
+	<key>%@ moved to the Trash · %@.</key>
+	<string>%@をゴミ箱に移動 · %@。</string>
+	<key>%@ of %@ %@</key>
+	<string>%@ / %@ %@</string>
+	<key>%@ of %@ could not be moved to the Trash: %@</key>
+	<string>%2$@の%1$@をゴミ箱に移動できませんでした: %3$@</string>
+	<key>%@ of %@ stayed: %@.</key>
+	<string>%2$@の%1$@は残りました: %3$@。</string>
+	<key>%@ of %lld devices not booted in %@ days</key>
+	<string>%2$lld台中%1$@台のデバイスが%3$@日間未起動</string>
+	<key>%@ of files whose app is no longer installed. You can put them back until you empty the Trash.</key>
+	<string>インストールされていないアプリのファイルが%@あります。ゴミ箱を空にするまでは元に戻せます。</string>
+	<key>%@ of it is in the Trash and takes up space until you empty it. The rest was deleted.</key>
+	<string>そのうち%@はゴミ箱にあり、空にするまで領域を使用します。残りは削除されました。</string>
+	<key>%@ of it is safe to clear, %@ is worth a look.</key>
+	<string>そのうち%@は安全に消去でき、%@は要確認です。</string>
+	<key>%@ of it is safe to clear.</key>
+	<string>そのうち%@は安全に消去できます。</string>
+	<key>%@ of it is worth a look.</key>
+	<string>そのうち%@は要確認です。</string>
+	<key>%@ opens when you log in.</key>
+	<string>%@はログイン時に開きます。</string>
+	<key>%@ or %@</key>
+	<string>%@または%@</string>
+	<key>%@ returned</key>
+	<string>%@を解放</string>
+	<key>%@ safe to clear</key>
+	<string>%@を安全に消去可能</string>
+	<key>%@ said: %@</key>
+	<string>%@の応答: %@</string>
+	<key>%@ selected</key>
+	<string>%@を選択中</string>
+	<key>%@ so far</key>
+	<string>現時点で%@</string>
+	<key>%@ symbols go; %@ stays</key>
+	<string>%@のシンボルを削除、%@は残ります</string>
+	<key>%@ symbols go; the newest stays</key>
+	<string>%@のシンボルを削除、最新は残ります</string>
+	<key>%@ took too long and was stopped</key>
+	<string>%@は時間がかかりすぎたため、停止されました</string>
+	<key>%@ updates itself. Open it and it offers the new version, or choose Check for Updates in its menu.</key>
+	<string>%@は自身でアップデートします。開くと新しいバージョンが案内されます。案内されない場合は、アプリのメニューから「アップデートを確認」を選択してください。</string>
+	<key>%@ uses the same label as another job, so turning it off or on would change that one too.</key>
+	<string>%@は別のジョブと同じラベルを使っているため、オン/オフを切り替えるとそのジョブも変更されます。</string>
+	<key>%@ was cleared.</key>
+	<string>%@を消去しました。</string>
+	<key>%@ was left alone: %@.</key>
+	<string>%@はそのままにしました: %@。</string>
+	<key>%@ was left alone: it has changed or is in use again since the scan. Scan again.</key>
+	<string>%@はそのままにしました。スキャン後に変更されたか、再び使用されています。再スキャンしてください。</string>
+	<key>%@ was left in place: %@</key>
+	<string>%@はそのまま残しました: %@</string>
+	<key>%@ was not changed.</key>
+	<string>%@は変更されませんでした。</string>
+	<key>%@ was not found</key>
+	<string>%@が見つかりませんでした</string>
+	<key>%@ was not found, so build folders in it are not listed.</key>
+	<string>%@が見つからなかったため、その中のビルドフォルダは表示されません。</string>
+	<key>%@ was not moved: %@.</key>
+	<string>%@は移動されませんでした: %@。</string>
+	<key>%@ was reset · %@ of its data moved to the Trash.</key>
+	<string>%@をリセットしました · データ%@をゴミ箱に移動しました。</string>
+	<key>%@ was safe to clear.</key>
+	<string>%@が安全に消去可能でした。</string>
+	<key>%@ was started there and never finished. Removing the folder would throw that away, so Sauber leaves it alone. Finish or abort it first.</key>
+	<string>そこで%@が開始されたまま完了していません。フォルダを削除するとその作業が失われるため、Sauberは手を付けません。先に完了するか中止してください。</string>
+	<key>%@ was stopped and its file moved to the Trash.</key>
+	<string>%@を停止し、そのファイルをゴミ箱に移動しました。</string>
+	<key>%@ · all selected</key>
+	<string>%@ · すべて選択</string>
+	<key>%@ · none selected</key>
+	<string>%@ · 未選択</string>
+	<key>%@'s disk takes %@</key>
+	<string>%@のディスクは%@を使用</string>
+	<key>%@, %@</key>
+	<string>%@、%@</string>
+	<key>%@, %@ and %lld more</key>
+	<string>%@、%@、ほか%lld件</string>
+	<key>%@, %@, and %@.</key>
+	<string>%@、%@、%@。</string>
+	<key>%@, %@, holds data</key>
+	<string>%@、%@、データあり</string>
+	<key>%@, and %@.</key>
+	<string>%@、%@。</string>
+	<key>%@, cannot be changed</key>
+	<string>%@、変更不可</string>
+	<key>%@, for good</key>
+	<string>%@、完全に削除</string>
+	<key>%@, looking at %@</key>
+	<string>%@、%@を確認中</string>
+	<key>%@, not Sauber %@</key>
+	<string>%@（Sauber %@ではありません）</string>
+	<key>%@, then %@</key>
+	<string>%@、次に%@</string>
+	<key>%@.</key>
+	<string>%@。</string>
+	<key>%@. Sauber leaves it alone until that changes; scan again afterwards.</key>
+	<string>%@。状況が変わるまでSauberは手を付けません。その後で再スキャンしてください。</string>
+	<key>%@. Sauber never removes it.</key>
+	<string>%@。Sauberがこれを削除することはありません。</string>
+	<key>%@. That is not the same as up to date: Sauber simply does not know. The next scan asks again.</key>
+	<string>%@。これは最新という意味ではなく、Sauberには分からないということです。次回のスキャンでもう一度問い合わせます。</string>
+	<key>%@: it is no longer in the Trash</key>
+	<string>%@: もうゴミ箱にありません</string>
+	<key>%@: left alone, Settings excludes it or something in it</key>
+	<string>%@: 設定でこの項目またはその中身が除外されているため、そのままにしました</string>
+	<key>%@: left alone, another disk is mounted in it at %@</key>
+	<string>%@: その中の%@に別のディスクがマウントされているため、そのままにしました</string>
+	<key>%@: system files</key>
+	<string>%@: システムファイル</string>
+	<key>%@: the copy that stays has changed since the scan, so nothing was removed</key>
+	<string>%@: 残すコピーがスキャン後に変更されたため、何も削除しませんでした</string>
+	<key>%lld</key>
+	<string>%lld</string>
+	<key>%lld apps have no valid signature and are worth a look.</key>
+	<string>%lld個のアプリに有効な署名がなく、要確認です。</string>
+	<key>%lld build folders have a source code repository in them, so they are not listed. One is %@.</key>
+	<string>%lld個のビルドフォルダにはソースコードのリポジトリが含まれているため、表示されません。その1つは%@です。</string>
+	<key>%lld could not be checked</key>
+	<string>%lld個は確認不可</string>
+	<key>%lld damaged</key>
+	<string>%lld個が破損</string>
+	<key>%lld h %lld min</key>
+	<string>%lld時間%lld分</string>
+	<key>%lld identical copies · %@ each</key>
+	<string>同一のコピー%lld個 · 各%@</string>
+	<key>%lld min %lld s</key>
+	<string>%lld分%lld秒</string>
+	<key>%lld more</key>
+	<string>ほか%lld件</string>
+	<key>%lld more below</key>
+	<string>下にさらに%lld件</string>
+	<key>%lld more sets</key>
+	<string>ほか%lldセット</string>
+	<key>%lld new</key>
+	<string>新規%lld件</string>
+	<key>%lld not opened in 6 months</key>
+	<string>%lld個は6か月間未使用</string>
+	<key>%lld of %lld areas left</key>
+	<string>残り%lld / %lld領域</string>
+	<key>%lld of %lld checks passed</key>
+	<string>%2$lld件中%1$lld件のチェックに合格</string>
+	<key>%lld of %lld on</key>
+	<string>%2$lld個中%1$lld個がオン</string>
+	<key>%lld percent</key>
+	<string>%lldパーセント</string>
+	<key>%lld s</key>
+	<string>%lld秒</string>
+	<key>%lld saved</key>
+	<string>%lld件保存済み</string>
+	<key>%lld selected</key>
+	<string>%lld件選択中</string>
+	<key>%lld signed by their developer</key>
+	<string>%lld個がデベロッパによる署名済み</string>
+	<key>%lld similar photos · %@ each</key>
+	<string>似た写真%lld枚 · 各%@</string>
+	<key>%lld similar photos · up to %@</key>
+	<string>似た写真%lld枚 · 最大%@</string>
+	<key>%lld smaller</key>
+	<string>ほか小さいもの%lld件</string>
+	<key>%lld things could not be cleared, the first because %@</key>
+	<string>%lld件を消去できませんでした。最初の理由: %@</string>
+	<key>%lld to check</key>
+	<string>%lld件を確認</string>
+	<key>%lld unsigned</key>
+	<string>未署名%lld個</string>
+	<key>%lld weeks ago</key>
+	<string>%lld週間前</string>
+	<key>%lld%%</key>
+	<string>%lld%%</string>
+	<key>%lld%% idle</key>
+	<string>アイドル %lld%%</string>
+	<key>.</key>
+	<string>.</string>
+	<key>/Library/Logs, /private/var/log and /Library/Caches</key>
+	<string>/Library/Logs、/private/var/log、/Library/Caches</string>
+	<key>1 min 52 s</key>
+	<string>1分52秒</string>
+	<key>1 tile = %@ GB</key>
+	<string>1タイル = %@ GB</string>
+	<key>1 tile = %lld GB</key>
+	<string>1タイル = %lld GB</string>
+	<key>10 signed. 1 unsigned script was added on 12 Dec</key>
+	<string>10個は署名済み。未署名のスクリプト1個が12月12日に追加されました</string>
+	<key>12.3 GB cleared, 388 items</key>
+	<string>12.3 GBを消去、388項目</string>
+	<key>18 Dec</key>
+	<string>12月18日</string>
+	<key>19 have not been joined this year</key>
+	<string>19件は今年接続されていません</string>
+	<key>24 Oct</key>
+	<string>10月24日</string>
+	<key>58 apps read</key>
+	<string>58個のアプリを読み取り済み</string>
+	<key>58 apps read · checking for updates</key>
+	<string>58個のアプリを読み取り済み · アップデートを確認中</string>
+	<key>6.2 GB returned</key>
+	<string>6.2 GBを解放</string>
+	<key>A Colima profile that is not running. Its disk holds that profile's images, containers and volumes.</key>
+	<string>実行されていないColimaプロファイルです。そのディスクには、プロファイルのイメージ、コンテナ、ボリュームが入っています。</string>
+	<key>A Gradle daemon is running and gradle is not installed to stop it</key>
+	<string>Gradleデーモンが実行中ですが、停止するためのgradleがインストールされていません</string>
+	<key>A Gradle daemon is still running</key>
+	<string>Gradleデーモンがまだ実行中です</string>
+	<key>A bisect</key>
+	<string>バイセクト</string>
+	<key>A build folder is stale when untouched for</key>
+	<string>ビルドフォルダを古いとみなすまでの未変更期間</string>
+	<key>A build folder. The next build makes it again.</key>
+	<string>ビルドフォルダです。次回のビルドで作り直されます。</string>
+	<key>A cache holds copies an app made to work faster: downloaded pictures, compiled pages, lookups. The app fills it again as you use it.</key>
+	<string>キャッシュには、アプリが動作を速くするために作ったコピー（ダウンロードした画像、コンパイル済みのページ、検索結果など）が入っています。アプリを使ううちに再び作られます。</string>
+	<key>A check reads Apple’s own results, every app’s signature and the protections of macOS. It changes nothing.</key>
+	<string>チェックでは、Apple自身のスキャン結果、すべてのアプリの署名、macOSの保護機能を読み取ります。何も変更しません。</string>
+	<key>A cherry-pick</key>
+	<string>チェリーピック</string>
+	<key>A command handed straight to %@, added %@.</key>
+	<string>%@に直接渡されるコマンドです（追加: %@）。</string>
+	<key>A command handed straight to %@, run as root, added %@.</key>
+	<string>%@に直接渡され、rootとして実行されるコマンドです（追加: %@）。</string>
+	<key>A command handed straight to %@, run as root.</key>
+	<string>%@に直接渡され、rootとして実行されるコマンドです。</string>
+	<key>A command handed straight to %@.</key>
+	<string>%@に直接渡されるコマンドです。</string>
+	<key>A command handed straight to an interpreter, added %@.</key>
+	<string>インタプリタに直接渡されるコマンドです（追加: %@）。</string>
+	<key>A command handed straight to an interpreter, run as root, added %@.</key>
+	<string>インタプリタに直接渡され、rootとして実行されるコマンドです（追加: %@）。</string>
+	<key>A command handed straight to an interpreter, run as root.</key>
+	<string>インタプリタに直接渡され、rootとして実行されるコマンドです。</string>
+	<key>A command handed straight to an interpreter.</key>
+	<string>インタプリタに直接渡されるコマンドです。</string>
+	<key>A connected agent can do everything you can do in Sauber, removing things included, and is not asked again. So can any program that runs as you and starts the sauber command.</key>
+	<string>接続されたエージェントは、削除を含め、あなたがSauberでできることをすべて実行でき、再度の確認もありません。あなたのアカウントで動作してsauberコマンドを起動するプログラムも同様です。</string>
+	<key>A copy here has another name elsewhere on the disk (a hard link). Removing it frees nothing while that name stays.</key>
+	<string>ここにあるコピーには、ディスク上の別の場所に別の名前（ハードリンク）があります。その名前が残っている間は、削除しても領域は解放されません。</string>
+	<key>A copy here is part of %@ and may be needed where it is. Sauber never ticks such a copy for you.</key>
+	<string>ここにあるコピーは%@の一部で、その場所で必要な可能性があります。Sauberがこのようなコピーに自動でチェックを入れることはありません。</string>
+	<key>A data file. Keep it if it is the source of work you still need.</key>
+	<string>データファイルです。まだ必要な作業の元データであれば、残してください。</string>
+	<key>A database export. It can be made again only while the database it came from still exists.</key>
+	<string>データベースの書き出しです。元のデータベースが残っている間だけ作り直せます。</string>
+	<key>A database file. An app may still read it, so find out which one before it goes.</key>
+	<string>データベースファイルです。アプリがまだ読み込んでいる可能性があるため、削除する前にどのアプリのものか確認してください。</string>
+	<key>A developer</key>
+	<string>デベロッパ</string>
+	<key>A disk image that was made or copied here. Open it to see what is inside before it goes.</key>
+	<string>ここで作成またはコピーされたディスクイメージです。削除する前に、開いて中身を確認してください。</string>
+	<key>A disk image you downloaded. It can be downloaded again, so this is one of the easier calls.</key>
+	<string>ダウンロードしたディスクイメージです。もう一度ダウンロードできるため、判断しやすい項目です。</string>
+	<key>A file is listed when it is both this large and unopened this long. Nothing there is selected for you.</key>
+	<string>このサイズ以上で、かつこの期間開かれていないファイルが表示されます。自動では何も選択されません。</string>
+	<key>A free key comes with a VirusTotal account. Sauber keeps it in your Keychain, not in its settings file.</key>
+	<string>VirusTotalのアカウントを作ると、無料のキーが発行されます。Sauberはキーを設定ファイルではなくキーチェーンに保存します。</string>
+	<key>A full scan takes about a minute on this Mac. Scanning only reads; it changes nothing.</key>
+	<string>このMacでは、フルスキャンに約1分かかります。スキャンは読み取るだけで、何も変更しません。</string>
+	<key>A large file you have not opened or changed for %lld years.</key>
+	<string>%lld年間、開くことも変更することもなかった大きなファイルです。</string>
+	<key>A large file you have not opened or changed for a year.</key>
+	<string>1年間、開くことも変更することもなかった大きなファイルです。</string>
+	<key>A log. Programs write these as they run, and an old one is rarely read again.</key>
+	<string>ログです。プログラムが実行中に書き込むもので、古いログが再び読まれることはほとんどありません。</string>
+	<key>A merge</key>
+	<string>マージ</string>
+	<key>A notification when %@ runs short</key>
+	<string>%@の空きが少なくなったら通知</string>
+	<key>A package manager's downloads. It fetches them again when a build needs them.</key>
+	<string>パッケージマネージャがダウンロードしたものです。ビルドで必要になると再び取得されます。</string>
+	<key>A program signed on the Mac that built it, not by a developer, added %@.</key>
+	<string>デベロッパではなく、ビルドしたMac上で署名されたプログラムです（追加: %@）。</string>
+	<key>A program signed on the Mac that built it, not by a developer, run as root, added %@.</key>
+	<string>デベロッパではなく、ビルドしたMac上で署名され、rootとして実行されるプログラムです（追加: %@）。</string>
+	<key>A program signed on the Mac that built it, not by a developer, run as root.</key>
+	<string>デベロッパではなく、ビルドしたMac上で署名され、rootとして実行されるプログラムです。</string>
+	<key>A program signed on the Mac that built it, not by a developer.</key>
+	<string>デベロッパではなく、ビルドしたMac上で署名されたプログラムです。</string>
+	<key>A program with no signature, added %@.</key>
+	<string>署名のないプログラムです（追加: %@）。</string>
+	<key>A program with no signature, run as root, added %@.</key>
+	<string>署名がなく、rootとして実行されるプログラムです（追加: %@）。</string>
+	<key>A program with no signature, run as root.</key>
+	<string>署名がなく、rootとして実行されるプログラムです。</string>
+	<key>A program with no signature.</key>
+	<string>署名のないプログラムです。</string>
+	<key>A read-only First Aid check of %@. The Mac pauses briefly while it runs.</key>
+	<string>%@に対する読み出し専用のFirst Aidチェックです。実行中、Macが少しの間停止します。</string>
+	<key>A rebase</key>
+	<string>リベース</string>
+	<key>A revert</key>
+	<string>リバート</string>
+	<key>A scan compares your files and lists the ones that are here more than once. It only reads.</key>
+	<string>スキャンでファイルを比較し、2つ以上あるものを一覧にします。読み取るだけです。</string>
+	<key>A scan does not look inside an excluded folder, so nothing in it is listed, measured or cleaned. Excluding a path removes nothing, and taking it off the list brings it back at the next scan.</key>
+	<string>スキャンは除外したフォルダの中を見ないため、その中のものは表示も計測もクリーンアップもされません。パスを除外しても何も削除されず、リストから外せば次回のスキャンで再び対象になります。</string>
+	<key>A scan lists big files you have not opened in a long time. It only reads.</key>
+	<string>スキャンで、長い間開いていない大きなファイルを一覧にします。読み取るだけです。</string>
+	<key>A scan lists every app with its data, the unused ones, leftovers and updates.</key>
+	<string>スキャンで、すべてのアプリとそのデータ、使っていないアプリ、残存ファイル、アップデートを一覧にします。</string>
+	<key>A scan measures package caches, Xcode's leftovers, build folders, containers and AI tools. It only reads.</key>
+	<string>スキャンで、パッケージキャッシュ、Xcodeの残存ファイル、ビルドフォルダ、コンテナ、AIツールを計測します。読み取るだけです。</string>
+	<key>A scan shows what logs, caches and updater leftovers take up.</key>
+	<string>スキャンで、ログ、キャッシュ、アップデータの残存ファイルが使用している領域が分かります。</string>
+	<key>A screen recording. If it was already shared or cut into something else, the original is spare.</key>
+	<string>画面収録です。すでに共有したり、ほかの作品に編集したりしていれば、元のファイルは不要です。</string>
+	<key>A script on a timer, added %@.</key>
+	<string>タイマーで実行されるスクリプトです（追加: %@）。</string>
+	<key>A script on a timer, run as root, added %@.</key>
+	<string>タイマーでrootとして実行されるスクリプトです（追加: %@）。</string>
+	<key>A script on a timer, run as root.</key>
+	<string>タイマーでrootとして実行されるスクリプトです。</string>
+	<key>A script on a timer.</key>
+	<string>タイマーで実行されるスクリプトです。</string>
+	<key>A script that is kept running, added %@.</key>
+	<string>常に実行されるスクリプトです（追加: %@）。</string>
+	<key>A script that is kept running, run as root, added %@.</key>
+	<string>rootとして常に実行されるスクリプトです（追加: %@）。</string>
+	<key>A script that is kept running, run as root.</key>
+	<string>rootとして常に実行されるスクリプトです。</string>
+	<key>A script that is kept running.</key>
+	<string>常に実行されるスクリプトです。</string>
+	<key>A script that runs at login, added %@.</key>
+	<string>ログイン時に実行されるスクリプトです（追加: %@）。</string>
+	<key>A script that runs at login.</key>
+	<string>ログイン時に実行されるスクリプトです。</string>
+	<key>A script that runs at startup, run as root, added %@.</key>
+	<string>起動時にrootとして実行されるスクリプトです（追加: %@）。</string>
+	<key>A script that runs at startup, run as root.</key>
+	<string>起動時にrootとして実行されるスクリプトです。</string>
+	<key>A self-hosted GitHub Actions runner. It waits for jobs from your repository and runs them on this Mac.</key>
+	<string>セルフホストのGitHub Actionsランナーです。リポジトリからのジョブを待ち受け、このMacで実行します。</string>
+	<key>A service you started with Homebrew. Turning it off here stops it, the same as brew services stop.</key>
+	<string>Homebrewで開始したサービスです。ここでオフにすると、brew services stopと同じように停止します。</string>
+	<key>A signature says who made an app and that nothing changed it since. These apps have none that holds. That is common for tools you built yourself and for old apps; for anything else, get a fresh copy from its maker.</key>
+	<string>署名は、アプリの作成者と、その後に改変されていないことを示します。これらのアプリには有効な署名がありません。自分でビルドしたツールや古いアプリではよくあることです。それ以外の場合は、開発元から新しいコピーを入手してください。</string>
+	<key>A simulator is stale when not booted for</key>
+	<string>シミュレータを古いとみなすまでの未起動期間</string>
+	<key>A source code repository is checked out in this build folder, so Sauber leaves it alone.</key>
+	<string>このビルドフォルダにはソースコードのリポジトリがチェックアウトされているため、Sauberは手を付けません。</string>
+	<key>A stopped profile still has its virtual disk, with every image and volume in it.</key>
+	<string>停止中のプロファイルにも仮想ディスクが残っており、すべてのイメージとボリュームが入っています。</string>
+	<key>A system daemon can only be changed by the helper tool.</key>
+	<string>システムデーモンはヘルパーツールでのみ変更できます。</string>
+	<key>A system service keeps working files here, so Sauber leaves it to macOS.</key>
+	<string>システムサービスがここに作業ファイルを置いているため、SauberはmacOSに任せます。</string>
+	<key>A test run made them (they carry the Testcontainers label) and did not clean up after itself. They stopped more than a day ago.</key>
+	<string>テストの実行で作られ（Testcontainersのラベルが付いています）、後片付けされなかったものです。1日以上前に停止しています。</string>
+	<key>A tool keeps a browser profile in this folder, with the cookies and sign-ins of the sites it was used on. Nothing brings those back, so Sauber does not remove it.</key>
+	<string>ツールがこのフォルダにブラウザプロファイルを保存しており、利用したサイトのCookieとサインイン情報が含まれています。これらは元に戻せないため、Sauberは削除しません。</string>
+	<key>A video you downloaded. If you can get it again, it does not need to stay here.</key>
+	<string>ダウンロードしたビデオです。もう一度入手できるなら、ここに残しておく必要はありません。</string>
+	<key>A video. It may be the only copy, so look at it before it goes.</key>
+	<string>ビデオです。唯一のコピーかもしれないため、削除する前に確認してください。</string>
+	<key>A virtual machine's disk. Everything set up inside that machine lives in it, so remove it only if you are done with the machine.</key>
+	<string>仮想マシンのディスクです。そのマシン内で設定したものがすべて入っているため、マシンが不要になった場合にのみ削除してください。</string>
+	<key>AI tools</key>
+	<string>AIツール</string>
+	<key>API key</key>
+	<string>APIキー</string>
+	<key>About every %lld minutes</key>
+	<string>約%lld分ごと</string>
+	<key>Accepted by macOS as checked by Apple</key>
+	<string>Appleによる確認済みとしてmacOSが受け入れました</string>
+	<key>Access</key>
+	<string>アクセス</string>
+	<key>Activity</key>
+	<string>アクティビティ</string>
+	<key>Activity log</key>
+	<string>アクティビティログ</string>
+	<key>Add</key>
+	<string>追加</string>
+	<key>Add Folder or File…</key>
+	<string>フォルダまたはファイルを追加…</string>
+	<key>Add Folder…</key>
+	<string>フォルダを追加…</string>
+	<key>Added</key>
+	<string>追加日</string>
+	<key>Adds this to the exclusions in Settings, so scans skip it</key>
+	<string>設定の除外リストに追加し、スキャンでスキップします</string>
+	<key>After a scheduled scan</key>
+	<string>スケジュールスキャンの後</string>
+	<key>After cleaning</key>
+	<string>クリーンアップ後</string>
+	<key>Agent Settings…</key>
+	<string>エージェント設定…</string>
+	<key>Agent caches and logs</key>
+	<string>エージェントのキャッシュとログ</string>
+	<key>Agents</key>
+	<string>エージェント</string>
+	<key>Agents are stopped</key>
+	<string>エージェントは停止中です</string>
+	<key>Agents can read, but start, change and show nothing</key>
+	<string>エージェントは読み取れますが、開始、変更、表示はできません</string>
+	<key>Agents cannot connect. %@</key>
+	<string>エージェントが接続できません。%@</string>
+	<key>All</key>
+	<string>すべて</string>
+	<key>All apps</key>
+	<string>すべてのアプリ</string>
+	<key>All kinds</key>
+	<string>すべての種類</string>
+	<key>All of it is safe to clear.</key>
+	<string>すべて安全に消去できます。</string>
+	<key>All of it is worth a look.</key>
+	<string>すべて要確認です。</string>
+	<key>All of them were opened in the last 6 months.</key>
+	<string>すべて過去6か月以内に開かれています。</string>
+	<key>Allow</key>
+	<string>許可</string>
+	<key>Allow %@</key>
+	<string>%@を許可</string>
+	<key>Allow Sauber in System Settings, Login Items &amp; Extensions</key>
+	<string>システム設定の「ログイン項目と機能拡張」でSauberを許可してください</string>
+	<key>Allow Sauber in System Settings, Privacy &amp; Security, App Management, then try again.</key>
+	<string>システム設定の「プライバシーとセキュリティ」&gt;「アプリの管理」でSauberを許可してから、やり直してください。</string>
+	<key>Allowed</key>
+	<string>許可</string>
+	<key>Also checked</key>
+	<string>その他の確認項目</string>
+	<key>Also used by %@ in %@</key>
+	<string>%2$@内の%1$@でも使用されています</string>
+	<key>An Apple app from outside the App Store</key>
+	<string>App Store以外から入手したAppleのアプリ</string>
+	<key>An Xcode archive from Apple. Once Xcode is installed it is not needed, and Apple offers it again.</key>
+	<string>AppleからのXcodeアーカイブです。Xcodeをインストールした後は不要で、Appleからもう一度入手できます。</string>
+	<key>An agent</key>
+	<string>エージェント</string>
+	<key>An agent is using Sauber</key>
+	<string>エージェントがSauberを使用中</string>
+	<key>An app from the App Store sees only the folders you choose for it. Sauber needs your home folder: that is where caches, downloads and old files are.</key>
+	<string>App Storeから入手したアプリは、あなたが選んだフォルダしか見ることができません。Sauberにはホームフォルダが必要です。キャッシュ、ダウンロード、古いファイルはそこにあります。</string>
+	<key>An archive that was made here. It may be the only copy of what is inside, so check before it goes.</key>
+	<string>ここで作成されたアーカイブです。中身の唯一のコピーかもしれないため、削除する前に確認してください。</string>
+	<key>An archive you downloaded. If its contents are already unpacked or installed, the archive is spare.</key>
+	<string>ダウンロードしたアーカイブです。中身をすでに展開またはインストールしていれば、アーカイブは不要です。</string>
+	<key>An audio file. It may be the only copy, so listen to it before it goes.</key>
+	<string>オーディオファイルです。唯一のコピーかもしれないため、削除する前に聴いて確認してください。</string>
+	<key>An installer image you used once. It can be downloaded again, so this is one of the easier calls.</key>
+	<string>一度使ったインストーライメージです。もう一度ダウンロードできるため、判断しやすい項目です。</string>
+	<key>An installer. Once the software is installed it is spare, and it can be downloaded again.</key>
+	<string>インストーラです。ソフトウェアをインストールした後は不要で、もう一度ダウンロードできます。</string>
+	<key>Another %@ is worth a look. Nothing is removed until you choose Clean.</key>
+	<string>ほかに%@が要確認です。「クリーンアップ」を選ぶまで何も削除されません。</string>
+	<key>Another change to the login item is under way.</key>
+	<string>ログイン項目に対する別の変更が進行中です。</string>
+	<key>Another client</key>
+	<string>別のクライアント</string>
+	<key>Another copy of %@ is installed and uses the same data, so the data stays.</key>
+	<string>%@の別のコピーがインストールされていて同じデータを使用しているため、データは残ります。</string>
+	<key>Another disk is mounted in it</key>
+	<string>その中に別のディスクがマウントされています</string>
+	<key>Antigravity logs</key>
+	<string>Antigravityのログ</string>
+	<key>Antigravity update downloads</key>
+	<string>Antigravityのアップデートのダウンロード</string>
+	<key>Anything an app or a build rebuilds on its own</key>
+	<string>アプリやビルドが自動的に作り直すもの</string>
+	<key>App</key>
+	<string>アプリ</string>
+	<key>App caches</key>
+	<string>アプリのキャッシュ</string>
+	<key>App data</key>
+	<string>アプリのデータ</string>
+	<key>App signatures</key>
+	<string>アプリの署名</string>
+	<key>Appearance</key>
+	<string>外観</string>
+	<key>Apple developer</key>
+	<string>Appleデベロッパ</string>
+	<key>Apple menu and Open Recent menus</key>
+	<string>アップルメニューと「最近使った項目を開く」メニュー</string>
+	<key>Apple’s background scan flagged %@</key>
+	<string>Appleのバックグラウンドスキャンが%@を検出しました</string>
+	<key>Apple’s background scan flagged %@ %@</key>
+	<string>Appleのバックグラウンドスキャンが%@を検出しました（%@）</string>
+	<key>Apple’s background scan last ran %@. It runs when the Mac is idle and plugged in</key>
+	<string>Appleのバックグラウンドスキャンの前回の実行は%@です。Macがアイドル状態で電源に接続されているときに実行されます</string>
+	<key>Apple’s background scan ran %@ and found nothing</key>
+	<string>Appleのバックグラウンドスキャンが実行され（%@）、何も見つかりませんでした</string>
+	<key>Apple’s background scan ran %@. macOS did not say what it found</key>
+	<string>Appleのバックグラウンドスキャンが実行されました（%@）。macOSは検出内容を示しませんでした</string>
+	<key>Apple’s background scan ran today at 03:12 and found nothing</key>
+	<string>Appleのバックグラウンドスキャンが実行され（今日 03:12）、何も見つかりませんでした</string>
+	<key>Apple’s built-in malware rules</key>
+	<string>Apple内蔵のマルウェアルール</string>
+	<key>Apple’s built-in malware rules were last updated %@. macOS normally refreshes them every week or two</key>
+	<string>Apple内蔵のマルウェアルールの最終更新は%@です。macOSは通常1〜2週間ごとに更新します</string>
+	<key>Apple’s built-in malware rules, last updated %@</key>
+	<string>Apple内蔵のマルウェアルール、最終更新: %@</string>
+	<key>Apple’s built-in malware rules, last updated 16 Dec</key>
+	<string>Apple内蔵のマルウェアルール、最終更新: 12月16日</string>
+	<key>Apple’s built-in malware rules, version %@</key>
+	<string>Apple内蔵のマルウェアルール、バージョン%@</string>
+	<key>Apple’s malware rules are out of date.</key>
+	<string>Appleのマルウェアルールが古くなっています。</string>
+	<key>Apple’s malware rules were not found.</key>
+	<string>Appleのマルウェアルールが見つかりませんでした。</string>
+	<key>Applications</key>
+	<string>アプリケーション</string>
+	<key>Apps and their data go to the Trash; system files are deleted.</key>
+	<string>アプリとそのデータはゴミ箱に入り、システムファイルは削除されます。</string>
+	<key>Apps and their data go to the Trash; your own files stay.</key>
+	<string>アプリとそのデータはゴミ箱に入り、あなた自身のファイルは残ります。</string>
+	<key>Apps are read from /Applications and ~/Applications. Apps that are part of macOS are never offered for removal.</key>
+	<string>アプリは/Applicationsと~/Applicationsから読み取ります。macOSの一部であるアプリが削除候補になることはありません。</string>
+	<key>Apps, their data and the files of yours that you ticked go to the Trash.</key>
+	<string>アプリ、そのデータ、チェックを入れたあなた自身のファイルがゴミ箱に入ります。</string>
+	<key>Apr</key>
+	<string>4月</string>
+	<key>Archive</key>
+	<string>アーカイブ</string>
+	<key>Archives Homebrew downloaded to install or upgrade packages. Installed packages do not need them; Homebrew downloads an archive again when it does.</key>
+	<string>パッケージのインストールやアップグレードのためにHomebrewがダウンロードしたアーカイブです。インストール済みのパッケージには不要で、必要になればHomebrewがもう一度ダウンロードします。</string>
+	<key>Asking launchd what is turned off</key>
+	<string>オフになっているものをlaunchdに問い合わせ中</string>
+	<key>At login</key>
+	<string>ログイン時</string>
+	<key>At login, and kept running</key>
+	<string>ログイン時、その後は常に実行</string>
+	<key>At login, and kept running while it is needed</key>
+	<string>ログイン時、必要な間は常に実行</string>
+	<key>At login, and restarted if it fails</key>
+	<string>ログイン時、失敗した場合は再起動</string>
+	<key>At startup</key>
+	<string>起動時</string>
+	<key>At startup, and kept running</key>
+	<string>起動時、その後は常に実行</string>
+	<key>At startup, and kept running while it is needed</key>
+	<string>起動時、必要な間は常に実行</string>
+	<key>At startup, and restarted if it fails</key>
+	<string>起動時、失敗した場合は再起動</string>
+	<key>Audio</key>
+	<string>オーディオ</string>
+	<key>Aug</key>
+	<string>8月</string>
+	<key>Available</key>
+	<string>利用可能</string>
+	<key>Back to %@</key>
+	<string>%@に戻る</string>
+	<key>Below %@ free</key>
+	<string>空きが%@未満</string>
+	<key>Big files you have not opened in a long time</key>
+	<string>長い間開いていない大きなファイル</string>
+	<key>Binary</key>
+	<string>2進</string>
+	<key>Blocks incoming connections that apps on this Mac did not ask for.</key>
+	<string>このMacのアプリが要求していない外部からの接続をブロックします。</string>
+	<key>Broken signature</key>
+	<string>署名が破損</string>
+	<key>Browser builds Playwright downloaded for tests. `playwright install` downloads them again.</key>
+	<string>Playwrightがテスト用にダウンロードしたブラウザビルドです。`playwright install`でもう一度ダウンロードできます。</string>
+	<key>Browser cache</key>
+	<string>ブラウザのキャッシュ</string>
+	<key>Browser caches</key>
+	<string>ブラウザのキャッシュ</string>
+	<key>Browser history, recent items and saved Wi-Fi networks. Not checked yet.</key>
+	<string>ブラウザの履歴、最近使った項目、保存済みのWi-Fiネットワーク。まだ確認されていません。</string>
+	<key>Browsers Playwright downloaded for tests. It downloads them again when a test needs them.</key>
+	<string>Playwrightがテスト用にダウンロードしたブラウザです。テストで必要になるともう一度ダウンロードされます。</string>
+	<key>Build cache</key>
+	<string>ビルドキャッシュ</string>
+	<key>Build folders</key>
+	<string>ビルドフォルダ</string>
+	<key>Build folders are looked for inside these folders. With none listed, Sauber searches your whole home folder.</key>
+	<string>ビルドフォルダはこれらのフォルダ内で検索されます。フォルダの指定がない場合、Sauberはホームフォルダ全体を検索します。</string>
+	<key>Build output and installed dependencies. The next build or install puts them back.</key>
+	<string>ビルド出力とインストール済みの依存関係です。次回のビルドまたはインストールで元に戻ります。</string>
+	<key>Build output. The next build makes it again.</key>
+	<string>ビルド出力です。次回のビルドで作り直されます。</string>
+	<key>Build products and indexes. Xcode makes them again when you open a project.</key>
+	<string>ビルド生成物とインデックスです。プロジェクトを開くとXcodeが作り直します。</string>
+	<key>Bun empties its own cache.</key>
+	<string>Bunが自身のキャッシュを空にします。</string>
+	<key>Cache file</key>
+	<string>キャッシュファイル</string>
+	<key>Cache folder</key>
+	<string>キャッシュフォルダ</string>
+	<key>Caches</key>
+	<string>キャッシュ</string>
+	<key>Caches and build folders</key>
+	<string>キャッシュとビルドフォルダ</string>
+	<key>Caches and build folders are deleted. Your own files go to the Trash.</key>
+	<string>キャッシュとビルドフォルダは削除されます。あなた自身のファイルはゴミ箱に入ります。</string>
+	<key>Caches and logs of an AI coding tool. The tool rebuilds what it needs.</key>
+	<string>AIコーディングツールのキャッシュとログです。必要なものはツールが作り直します。</string>
+	<key>Caches and logs that system services wrote outside your home folder. macOS and the services write new ones as they run.</key>
+	<string>システムサービスがホームフォルダの外に書き込んだキャッシュとログです。macOSとサービスが実行中に新しく書き込みます。</string>
+	<key>Caches and your own files all go to the Trash. The space is free once you empty it.</key>
+	<string>キャッシュとあなた自身のファイルはすべてゴミ箱に入ります。ゴミ箱を空にすると領域が解放されます。</string>
+	<key>Caches are deleted. Your own files go to the Trash.</key>
+	<string>キャッシュは削除されます。あなた自身のファイルはゴミ箱に入ります。</string>
+	<key>Caches hold copies of things apps can fetch or work out again. Apps rebuild what they need.</key>
+	<string>キャッシュには、アプリがもう一度取得または計算できるもののコピーが入っています。必要なものはアプリが作り直します。</string>
+	<key>Caches of apps that are open are skipped.</key>
+	<string>開いているアプリのキャッシュはスキップされます。</string>
+	<key>Caches, build folders and your own files all go to the Trash. The space is free once you empty it.</key>
+	<string>キャッシュ、ビルドフォルダ、あなた自身のファイルはすべてゴミ箱に入ります。ゴミ箱を空にすると領域が解放されます。</string>
+	<key>Cancel</key>
+	<string>キャンセル</string>
+	<key>Cargo registry</key>
+	<string>Cargoレジストリ</string>
+	<key>Changed</key>
+	<string>変更日</string>
+	<key>Changed a moment ago. An update may be running</key>
+	<string>たった今変更されました。アップデートが実行中の可能性があります</string>
+	<key>Changed a moment ago. Something may be using it</key>
+	<string>たった今変更されました。何かが使用中の可能性があります</string>
+	<key>Changes apply from the next scan.</key>
+	<string>変更は次回のスキャンから適用されます。</string>
+	<key>Check Now</key>
+	<string>今すぐ確認</string>
+	<key>Check again</key>
+	<string>再確認</string>
+	<key>Check daily for new versions?</key>
+	<string>新しいバージョンを毎日確認しますか？</string>
+	<key>Check for Updates…</key>
+	<string>アップデートを確認…</string>
+	<key>Check once a day for new versions</key>
+	<string>新しいバージョンを1日1回確認</string>
+	<key>Checked %@. Check again</key>
+	<string>確認: %@。再確認</string>
+	<key>Checked before it installs</key>
+	<string>インストール前に検証</string>
+	<key>Checked before it was installed</key>
+	<string>インストール前に検証済み</string>
+	<key>Checking</key>
+	<string>確認中</string>
+	<key>Checking for new versions</key>
+	<string>新しいバージョンを確認中</string>
+	<key>Checking the download</key>
+	<string>ダウンロードを検証中</string>
+	<key>Checking the signature of %@</key>
+	<string>%@の署名を確認中</string>
+	<key>Checking what runs at login and in the background</key>
+	<string>ログイン時とバックグラウンドで実行されるものを確認中</string>
+	<key>Checking who signed them</key>
+	<string>署名者を確認中</string>
+	<key>Checksum</key>
+	<string>チェックサム</string>
+	<key>Choose Again…</key>
+	<string>選択し直す…</string>
+	<key>Choose Home Folder…</key>
+	<string>ホームフォルダを選択…</string>
+	<key>Choose folders for the deep scan to read.</key>
+	<string>ディープスキャンで読み取るフォルダを選択してください。</string>
+	<key>Choose the folders that hold your projects.</key>
+	<string>プロジェクトが入っているフォルダを選択してください。</string>
+	<key>Choose what every scan should skip.</key>
+	<string>すべてのスキャンでスキップするものを選択してください。</string>
+	<key>Choose…</key>
+	<string>選択…</string>
+	<key>Chosen</key>
+	<string>選択済み</string>
+	<key>ClamAV ended with status %@.</key>
+	<string>ClamAVがステータス%@で終了しました。</string>
+	<key>ClamAV is not installed.</key>
+	<string>ClamAVがインストールされていません。</string>
+	<key>ClamAV is not installed. It is an optional second opinion that reads every file in the places you pick. Sauber does not install it; to add it yourself, run this in Terminal:</key>
+	<string>ClamAVがインストールされていません。ClamAVは、選んだ場所のすべてのファイルを読み取る、オプションのセカンドオピニオンです。Sauberはインストールしません。自分で追加するには、ターミナルで次のコマンドを実行してください:</string>
+	<key>ClamAV matched these files against its signatures. A match can be a false alarm, so Sauber leaves them where they are: reveal a file, look at it, and decide.</key>
+	<string>これらのファイルがClamAVのシグネチャに一致しました。一致は誤検出の場合もあるため、Sauberはファイルをそのまま残します。ファイルを表示し、確認してから判断してください。</string>
+	<key>ClamAV stopped: %@</key>
+	<string>ClamAVが停止しました: %@</string>
+	<key>ClamAV’s signatures are up to date.</key>
+	<string>ClamAVのシグネチャは最新です。</string>
+	<key>Claude Code debug logs</key>
+	<string>Claude Codeのデバッグログ</string>
+	<key>Claude Code, Codex and other programs that speak MCP</key>
+	<string>Claude Code、Codex、その他MCPに対応したプログラム</string>
+	<key>Claude update downloads</key>
+	<string>Claudeのアップデートのダウンロード</string>
+	<key>Clean</key>
+	<string>クリーンアップ</string>
+	<key>Clean %@</key>
+	<string>%@をクリーンアップ</string>
+	<key>Clean %@?</key>
+	<string>%@をクリーンアップしますか？</string>
+	<key>Clean Developer</key>
+	<string>デベロッパをクリーンアップ</string>
+	<key>Clean system logs and caches</key>
+	<string>システムのログとキャッシュをクリーンアップ</string>
+	<key>Clean up</key>
+	<string>クリーンアップ</string>
+	<key>Clean what is safe</key>
+	<string>安全なものをクリーンアップ</string>
+	<key>Cleaned %@</key>
+	<string>クリーンアップ: %@</string>
+	<key>Cleaning</key>
+	<string>クリーンアップ中</string>
+	<key>Cleaning log</key>
+	<string>クリーンアップログ</string>
+	<key>Clear</key>
+	<string>消去</string>
+	<key>Clear %@</key>
+	<string>%@を消去</string>
+	<key>Clear Marks</key>
+	<string>マークを消去</string>
+	<key>Clear privacy traces</key>
+	<string>プライバシーの痕跡を消去</string>
+	<key>Clear the traces of %@?</key>
+	<string>%@の痕跡を消去しますか？</string>
+	<key>Clearable so far</key>
+	<string>現時点で消去可能</string>
+	<key>Cleared</key>
+	<string>消去済み</string>
+	<key>Cleared %@</key>
+	<string>消去（%@）</string>
+	<key>Cleared %@ of traces from %@.</key>
+	<string>%2$@の痕跡%1$@を消去しました。</string>
+	<key>Cleared by Sauber's helper tool, which keeps its own short list of folders. Deleted right away.</key>
+	<string>Sauberのヘルパーツールが消去します。ヘルパーツールは対象フォルダの短いリストを独自に持っています。すぐに削除されます。</string>
+	<key>Cleared with</key>
+	<string>消去方法</string>
+	<key>Clearing</key>
+	<string>消去中</string>
+	<key>Clearing %@</key>
+	<string>%@を消去中</string>
+	<key>Clearing %@…</key>
+	<string>%@を消去中…</string>
+	<key>Clearing %@… %@ of %@</key>
+	<string>%@を消去中… %@ / %@</string>
+	<key>Clearing traces</key>
+	<string>痕跡を消去中</string>
+	<key>Clearing…</key>
+	<string>消去中…</string>
+	<key>Clears only what is safe to clear</key>
+	<string>安全に消去できるものだけを消去</string>
+	<key>Click +, pick Sauber, and confirm the warnings macOS shows.</key>
+	<string>「+」をクリックしてSauberを選び、macOSが表示する警告を確認します。</string>
+	<key>Click Choose Home Folder. It opens with your home folder selected.</key>
+	<string>「ホームフォルダを選択」をクリックします。ホームフォルダが選択された状態で開きます。</string>
+	<key>Click Let Sauber In, without choosing another folder.</key>
+	<string>ほかのフォルダを選ばずに、「Sauberに許可」をクリックします。</string>
+	<key>Click the icon for the disk, a scan and what needs a look</key>
+	<string>アイコンをクリックすると、ディスク、スキャン、要確認の項目を表示</string>
+	<key>Close</key>
+	<string>閉じる</string>
+	<key>CocoaPods empties its own cache.</key>
+	<string>CocoaPodsが自身のキャッシュを空にします。</string>
+	<key>Codex logs</key>
+	<string>Codexのログ</string>
+	<key>Codex runtimes</key>
+	<string>Codexのランタイム</string>
+	<key>Colima deletes each profile together with its disk.</key>
+	<string>Colimaが各プロファイルをディスクごと削除します。</string>
+	<key>Colima deletes each profile.</key>
+	<string>Colimaが各プロファイルを削除します。</string>
+	<key>Colima deletes the profile and its disk.</key>
+	<string>Colimaがプロファイルとそのディスクを削除します。</string>
+	<key>Colima profile %@</key>
+	<string>Colimaプロファイル %@</string>
+	<key>Colima profiles that are not running. Their disks hold those profiles' images, containers and volumes.</key>
+	<string>実行されていないColimaプロファイルです。そのディスクには、各プロファイルのイメージ、コンテナ、ボリュームが入っています。</string>
+	<key>Commits on no branch</key>
+	<string>どのブランチにもないコミット</string>
+	<key>Compared by what they show</key>
+	<string>見た目で比較</string>
+	<key>Compared byte for byte</key>
+	<string>バイト単位で比較</string>
+	<key>Compiled output. The next build makes it again.</key>
+	<string>コンパイル出力です。次回のビルドで作り直されます。</string>
+	<key>Compiled packages from earlier builds. The next build compiles them again.</key>
+	<string>以前のビルドでコンパイルされたパッケージです。次回のビルドでもう一度コンパイルされます。</string>
+	<key>Connect</key>
+	<string>接続</string>
+	<key>Connected now</key>
+	<string>接続中</string>
+	<key>Connected to a Sauber in another place</key>
+	<string>別の場所にあるSauberに接続中</string>
+	<key>Connected. Takes effect the next time it starts</key>
+	<string>接続済み。次回の起動時に有効になります</string>
+	<key>Containers</key>
+	<string>コンテナ</string>
+	<key>Containers of a project that is gone</key>
+	<string>存在しないプロジェクトのコンテナ</string>
+	<key>Containers of projects that are gone</key>
+	<string>存在しないプロジェクトのコンテナ</string>
+	<key>Containers that never started</key>
+	<string>一度も起動されていないコンテナ</string>
+	<key>Containers that stopped long ago</key>
+	<string>かなり前に停止したコンテナ</string>
+	<key>Cookies and caches. History shares a file with bookmarks</key>
+	<string>Cookieとキャッシュ。履歴はブックマークと同じファイルにあります</string>
+	<key>Copied</key>
+	<string>コピーしました</string>
+	<key>Copied. Paste it into Terminal to update %@.</key>
+	<string>コピーしました。ターミナルにペーストして%@をアップデートしてください。</string>
+	<key>Copies</key>
+	<string>コピー数</string>
+	<key>Copies of pages Safari kept to load sites faster. Sites load from the network once, then are cached again.</key>
+	<string>サイトを速く読み込むためにSafariが保存したページのコピーです。サイトは一度ネットワークから読み込まれ、再びキャッシュされます。</string>
+	<key>Copies of pages, pictures and scripts the browser kept to load sites faster. History, cookies, passwords and open tabs are stored elsewhere and are not touched.</key>
+	<string>サイトを速く読み込むためにブラウザが保存したページ、画像、スクリプトのコピーです。履歴、Cookie、パスワード、開いているタブは別の場所に保存されており、影響を受けません。</string>
+	<key>Copies the lines most of them take in their list of servers</key>
+	<string>ほとんどのクライアントがサーバリストで使用する行をコピーします</string>
+	<key>Copilot logs</key>
+	<string>Copilotのログ</string>
+	<key>Copy</key>
+	<string>コピー</string>
+	<key>Copy Command</key>
+	<string>コマンドをコピー</string>
+	<key>Copy to keep</key>
+	<string>残すコピー</string>
+	<key>Could not be read</key>
+	<string>読み取れませんでした</string>
+	<key>Could not check</key>
+	<string>確認できませんでした</string>
+	<key>Could not scan</key>
+	<string>スキャンできませんでした</string>
+	<key>Could not tell: the folders macOS guards are not on this Mac</key>
+	<string>判定できませんでした: macOSが保護するフォルダがこのMacにありません</string>
+	<key>Counted from the last day the file was opened</key>
+	<string>ファイルを最後に開いた日から数えます</string>
+	<key>Crates Cargo downloaded. The next build downloads them again.</key>
+	<string>Cargoがダウンロードしたクレートです。次回のビルドでもう一度ダウンロードされます。</string>
+	<key>Created</key>
+	<string>作成日</string>
+	<key>Created %@</key>
+	<string>作成: %@</string>
+	<key>Custom configuration</key>
+	<string>カスタム構成</string>
+	<key>Daily at %@</key>
+	<string>毎日 %@</string>
+	<key>Daily in %@</key>
+	<string>%@は毎日</string>
+	<key>Dark</key>
+	<string>ダーク</string>
+	<key>Data</key>
+	<string>データ</string>
+	<key>Database</key>
+	<string>データベース</string>
+	<key>Database dump</key>
+	<string>データベースダンプ</string>
+	<key>Day</key>
+	<string>曜日</string>
+	<key>Day of the weekly scan</key>
+	<string>週次スキャンの曜日</string>
+	<key>Debug symbols copied from a device. Xcode copies them again when that system version is connected.</key>
+	<string>デバイスからコピーされたデバッグシンボルです。そのシステムバージョンのデバイスを接続すると、Xcodeがもう一度コピーします。</string>
+	<key>Dec</key>
+	<string>12月</string>
+	<key>Decimal, as Finder does</key>
+	<string>10進（Finderと同じ）</string>
+	<key>Decryption in progress</key>
+	<string>復号中</string>
+	<key>Deep scan</key>
+	<string>ディープスキャン</string>
+	<key>Delete right away</key>
+	<string>すぐに削除</string>
+	<key>Deleted right away. Installed packages are not touched.</key>
+	<string>すぐに削除されます。インストール済みのパッケージには影響しません。</string>
+	<key>Deleted right away. Logs never go to the Trash.</key>
+	<string>すぐに削除されます。ログがゴミ箱に入ることはありません。</string>
+	<key>Deleted right away. Sites load from the network once, then are cached again.</key>
+	<string>すぐに削除されます。サイトは一度ネットワークから読み込まれ、再びキャッシュされます。</string>
+	<key>Deleted right away. The app may take a moment longer the first time it opens.</key>
+	<string>すぐに削除されます。アプリを最初に開くときに少し時間がかかることがあります。</string>
+	<key>Deleted right away. Your apps stay on the version they are on.</key>
+	<string>すぐに削除されます。アプリは現在のバージョンのままです。</string>
+	<key>Deleting them erases file history.</key>
+	<string>削除するとファイルの履歴が消去されます。</string>
+	<key>Deleting what is in it</key>
+	<string>中身を削除中</string>
+	<key>Design file</key>
+	<string>デザインファイル</string>
+	<key>Details</key>
+	<string>詳細</string>
+	<key>Developer</key>
+	<string>デベロッパ</string>
+	<key>Developer has not been scanned yet.</key>
+	<string>デベロッパはまだスキャンされていません。</string>
+	<key>Device support</key>
+	<string>デバイスサポート</string>
+	<key>Disconnect</key>
+	<string>接続解除</string>
+	<key>Disconnect %@</key>
+	<string>%@の接続を解除</string>
+	<key>Disk</key>
+	<string>ディスク</string>
+	<key>Disk Map</key>
+	<string>ディスクマップ</string>
+	<key>Disk image</key>
+	<string>ディスクイメージ</string>
+	<key>Disk map after cleaning: %@ kept, %@ still worth a look, %@ cleared %@, %@ already free</key>
+	<string>クリーンアップ後のディスクマップ: %1$@を保持、%2$@がまだ要確認、%3$@を消去（%4$@）、%5$@は以前からの空き</string>
+	<key>Disk map of %@, 1 tile is %lld GB: %@</key>
+	<string>%1$@のディスクマップ、1タイルは%2$lld GB: %3$@</string>
+	<key>Disk map of %@: %@ in use, %@ free</key>
+	<string>%@のディスクマップ: %@使用中、%@空き</string>
+	<key>Disk map of %@: %@ to keep, %@ worth a look, %@ safe to clear, %@ free</key>
+	<string>%@のディスクマップ: %@を保持、%@が要確認、%@を安全に消去可能、%@空き</string>
+	<key>Disk map while scanning: %@ examined, %@ of it clearable, %@ still to scan, %@ free</key>
+	<string>スキャン中のディスクマップ: %@を調査済み、そのうち%@が消去可能、%@が未スキャン、%@空き</string>
+	<key>Do not suggest LD Manager again</key>
+	<string>今後LD Managerを提案しない</string>
+	<key>Do not suggest this again</key>
+	<string>今後これを提案しない</string>
+	<key>Docker did not answer in time, so nothing of it is offered.</key>
+	<string>Dockerが時間内に応答しなかったため、Dockerの項目は表示されません。</string>
+	<key>Docker did not describe its containers one by one, so none of them is offered.</key>
+	<string>Dockerがコンテナの個別の情報を返さなかったため、コンテナは表示されません。</string>
+	<key>Docker did not list what it holds one by one, so untagged images, stopped containers and unused volumes are not shown.</key>
+	<string>Dockerが保持しているものの個別の一覧を返さなかったため、タグのないイメージ、停止中のコンテナ、未使用のボリュームは表示されません。</string>
+	<key>Docker did not say which computer it is connected to, so nothing of it is offered.</key>
+	<string>Dockerが接続先のコンピュータを示さなかったため、Dockerの項目は表示されません。</string>
+	<key>Docker is connected to another computer, so nothing of it is offered.</key>
+	<string>Dockerが別のコンピュータに接続されているため、Dockerの項目は表示されません。</string>
+	<key>Docker is not running, so there is nothing to clean here.</key>
+	<string>Dockerが実行されていないため、ここでクリーンアップするものはありません。</string>
+	<key>Docker is not running. %@. Start Docker to see what is inside; Sauber does not start it for you.</key>
+	<string>Dockerが実行されていません。%@。中身を確認するにはDockerを起動してください。Sauberが代わりに起動することはありません。</string>
+	<key>Docker removes every image that no container uses, with or without a tag.</key>
+	<string>タグの有無にかかわらず、どのコンテナも使用していないイメージをDockerがすべて削除します。</string>
+	<key>Docker removes exactly the containers that were found, by ID, with the nameless volumes they made. Named volumes and images stay.</key>
+	<string>見つかったコンテナだけを、それらが作成した名前のないボリュームとともに、DockerがIDで指定して削除します。名前付きボリュームとイメージは残ります。</string>
+	<key>Docker removes exactly the containers that were found, by ID. Files written inside them are deleted too. Their images and volumes stay.</key>
+	<string>見つかったコンテナだけを、DockerがIDで指定して削除します。コンテナ内に書き込まれたファイルも削除されます。イメージとボリュームは残ります。</string>
+	<key>Docker removes exactly the containers that were found, by ID. Their images and volumes stay.</key>
+	<string>見つかったコンテナだけを、DockerがIDで指定して削除します。イメージとボリュームは残ります。</string>
+	<key>Docker removes exactly the images that were found, by name. One that a container uses by then stays.</key>
+	<string>見つかったイメージだけを、Dockerが名前で指定して削除します。その時点でコンテナが使用しているものは残ります。</string>
+	<key>Docker removes exactly the volumes that were found, by name.</key>
+	<string>見つかったボリュームだけを、Dockerが名前で指定して削除します。</string>
+	<key>Docker removes exactly the volumes that were found, by name. One that a container uses again stays.</key>
+	<string>見つかったボリュームだけを、Dockerが名前で指定して削除します。コンテナが再び使用しているものは残ります。</string>
+	<key>Docker removes the build cache that nothing uses.</key>
+	<string>何も使用していないビルドキャッシュをDockerが削除します。</string>
+	<key>Docker removes the unused images that have no tag. Images with a tag stay.</key>
+	<string>タグのない未使用のイメージをDockerが削除します。タグ付きのイメージは残ります。</string>
+	<key>Docker removes them itself.</key>
+	<string>Docker自身が削除します。</string>
+	<key>Document</key>
+	<string>書類</string>
+	<key>Document versions</key>
+	<string>書類のバージョン</string>
+	<key>Documents, downloads, media and duplicate copies</key>
+	<string>書類、ダウンロード、メディア、重複したコピー</string>
+	<key>Done</key>
+	<string>完了</string>
+	<key>Downloaded crate archives. Cargo downloads them again on the next build. Installed programs and toolchains are not touched.</key>
+	<string>ダウンロードされたクレートのアーカイブです。次回のビルドでCargoがもう一度ダウンロードします。インストール済みのプログラムとツールチェーンには影響しません。</string>
+	<key>Downloaded dependencies and build caches. Gradle fetches them again on the next build.</key>
+	<string>ダウンロードされた依存関係とビルドキャッシュです。次回のビルドでGradleがもう一度取得します。</string>
+	<key>Downloaded from</key>
+	<string>ダウンロード元</string>
+	<key>Downloaded package archives</key>
+	<string>ダウンロードされたパッケージアーカイブ</string>
+	<key>Downloaded runtimes, old versions left by updates and log files. The agents fetch what they need again.</key>
+	<string>ダウンロードされたランタイム、アップデートで残った古いバージョン、ログファイルです。必要なものはエージェントがもう一度取得します。</string>
+	<key>Downloaded update</key>
+	<string>ダウンロードされたアップデート</string>
+	<key>Downloading ClamAV’s current signatures with freshclam.</key>
+	<string>freshclamでClamAVの最新のシグネチャをダウンロード中です。</string>
+	<key>Duplicates</key>
+	<string>重複</string>
+	<key>Each</key>
+	<string>1個あたり</string>
+	<key>Each block is a folder, sized by what it holds.</key>
+	<string>各ブロックはフォルダで、大きさは中身のサイズを表します。</string>
+	<key>Each device is removed with `xcrun simctl delete`, never by deleting its folder. Devices that are running are left out.</key>
+	<string>各デバイスは、フォルダの削除ではなく、必ず`xcrun simctl delete`で削除されます。実行中のデバイスは対象外です。</string>
+	<key>Each device is removed with simctl, never by deleting its folder.</key>
+	<string>各デバイスは、フォルダの削除ではなく、必ずsimctlで削除されます。</string>
+	<key>Earlier versions of files an AI coding tool changed. Only you can tell whether you still need them.</key>
+	<string>AIコーディングツールが変更したファイルの以前のバージョンです。まだ必要かどうかは、あなたにしか判断できません。</string>
+	<key>Edit this job, read its log and see why it fails</key>
+	<string>このジョブを編集し、ログを読み、失敗の原因を調べます</string>
+	<key>Empty</key>
+	<string>空にする</string>
+	<key>Emptying</key>
+	<string>空にしています</string>
+	<key>Emptying the Trash</key>
+	<string>ゴミ箱を空にしています</string>
+	<key>Encryption in progress</key>
+	<string>暗号化中</string>
+	<key>Encrypts the startup disk, so its contents cannot be read without your password.</key>
+	<string>起動ディスクを暗号化し、パスワードがなければ内容を読み取れないようにします。</string>
+	<key>Ends what runs for agents, after the item it is on, and lets them change and show nothing until you press Resume. Escape twice does the same.</key>
+	<string>エージェントのために実行中の処理を現在の項目の後で終了し、「再開」を押すまでエージェントによる変更と表示を止めます。Escapeキーを2回押しても同じです。</string>
+	<key>Every app was opened in the last 6 months.</key>
+	<string>すべてのアプリが過去6か月以内に開かれています。</string>
+	<key>Every hour at %lld past</key>
+	<string>毎時%lld分</string>
+	<key>Every minute</key>
+	<string>毎分</string>
+	<key>Every model in these folders is removed, the ones you made or imported too. Access tokens and keys are not touched.</key>
+	<string>これらのフォルダ内のモデルは、自分で作成または読み込んだものも含めてすべて削除されます。アクセストークンとキーには影響しません。</string>
+	<key>Every old version is in use</key>
+	<string>古いバージョンはすべて使用中です</string>
+	<key>Every path removed, with its size</key>
+	<string>削除したすべてのパスとそのサイズ</string>
+	<key>Every row shows the folder or the exact command Sauber runs. What holds data is marked and never selected for you.</key>
+	<string>各行には、フォルダまたはSauberが実行する正確なコマンドが表示されます。データを含むものには印が付き、自動で選択されることはありません。</string>
+	<key>Every step</key>
+	<string>すべての手順</string>
+	<key>Everything</key>
+	<string>すべて</string>
+	<key>Everything Sauber removes is written down here, with each path and its size.</key>
+	<string>Sauberが削除したものはすべて、パスとサイズとともにここに記録されます。</string>
+	<key>Everything else</key>
+	<string>その他すべて</string>
+	<key>Everything in its branch is in the main branch already and nothing in it is unsaved.</key>
+	<string>このブランチの内容はすべてメインブランチに取り込まれており、未保存のものはありません。</string>
+	<key>Exact copies</key>
+	<string>完全に同一のコピー</string>
+	<key>Examined</key>
+	<string>調査済み</string>
+	<key>Exclude</key>
+	<string>除外</string>
+	<key>Excluded in Settings</key>
+	<string>設定で除外</string>
+	<key>Exclusions</key>
+	<string>除外</string>
+	<key>Failed</key>
+	<string>失敗</string>
+	<key>Failed %@</key>
+	<string>失敗: %@</string>
+	<key>Failed: %@</key>
+	<string>失敗: %@</string>
+	<key>Feb</key>
+	<string>2月</string>
+	<key>File</key>
+	<string>ファイル</string>
+	<key>Files</key>
+	<string>ファイル</string>
+	<key>Files Zoom downloaded to update itself. It downloads them again if it needs them.</key>
+	<string>Zoomが自身のアップデートのためにダウンロードしたファイルです。必要になればもう一度ダウンロードされます。</string>
+	<key>Files an AI coding tool downloaded for itself. It downloads them again when it needs them.</key>
+	<string>AIコーディングツールが自身のためにダウンロードしたファイルです。必要になるともう一度ダウンロードされます。</string>
+	<key>Files an updater downloaded to install a new version. Once the update is in, nothing uses them; if one is still needed, the updater downloads it again.</key>
+	<string>新しいバージョンをインストールするためにアップデータがダウンロードしたファイルです。アップデートの完了後は使用されません。まだ必要なものがあれば、アップデータがもう一度ダウンロードします。</string>
+	<key>Files of apps that are no longer installed. None is ticked for you; what you tick goes to the Trash.</key>
+	<string>インストールされていないアプリのファイルです。自動ではチェックが入りません。チェックを入れたものはゴミ箱に入ります。</string>
+	<key>Filter apps</key>
+	<string>アプリを絞り込む</string>
+	<key>Finder, Dock and Open Recent menus</key>
+	<string>Finder、Dock、「最近使った項目を開く」メニュー</string>
+	<key>Findings</key>
+	<string>検出結果</string>
+	<key>Firefox loses its cookies and cached files, so you will be signed out of websites. Its history stays, because Firefox keeps it in the same file as your bookmarks: clear it in Firefox itself.</key>
+	<string>FirefoxのCookieとキャッシュファイルが消去されるため、Webサイトからサインアウトされます。履歴は残ります。Firefoxは履歴をブックマークと同じファイルに保存しているためです。履歴はFirefoxで消去してください。</string>
+	<key>Firefox updates</key>
+	<string>Firefoxのアップデート</string>
+	<key>Firewall</key>
+	<string>ファイアウォール</string>
+	<key>Flagged as malicious by %@ of %lld scanners on VirusTotal</key>
+	<string>VirusTotalの%2$lld個中%1$@個のスキャナが悪意ありと判定</string>
+	<key>Flush DNS cache</key>
+	<string>DNSキャッシュを消去</string>
+	<key>Flushed</key>
+	<string>消去しました</string>
+	<key>Folder of log files</key>
+	<string>ログファイルのフォルダ</string>
+	<key>Folders only the helper tool can reach</key>
+	<string>ヘルパーツールだけがアクセスできるフォルダ</string>
+	<key>For when a site that works everywhere else will not load here.</key>
+	<string>ほかの場所では開けるサイトが、ここでは読み込めない場合に使います。</string>
+	<key>For when apps cannot save into folders you own.</key>
+	<string>自分のフォルダにアプリが保存できない場合に使います。</string>
+	<key>For when previews or thumbnails are blank or out of date.</key>
+	<string>プレビューやサムネールが空白または古い場合に使います。</string>
+	<key>For when search misses files you know exist. Rebuilding runs in the background and can take hours.</key>
+	<string>あるはずのファイルが検索で見つからない場合に使います。再構築はバックグラウンドで実行され、数時間かかることがあります。</string>
+	<key>Forgetting a network needs an administrator. Sauber opens Wi-Fi settings, where you can remove them</key>
+	<string>ネットワーク設定の削除には管理者権限が必要です。SauberがWi-Fi設定を開くので、そこで削除できます</string>
+	<key>Found</key>
+	<string>検出</string>
+	<key>Free</key>
+	<string>空き</string>
+	<key>Free before</key>
+	<string>以前からの空き</string>
+	<key>Free now</key>
+	<string>現在の空き</string>
+	<key>Free space</key>
+	<string>空き領域</string>
+	<key>Frees</key>
+	<string>解放</string>
+	<key>Frees up to %@</key>
+	<string>最大%@を解放</string>
+	<key>Fresh build folders and idle container disks</key>
+	<string>新しいビルドフォルダと使用されていないコンテナディスク</string>
+	<key>Friday</key>
+	<string>金曜日</string>
+	<key>Fridays</key>
+	<string>毎週金曜日</string>
+	<key>Fridays at %@</key>
+	<string>毎週金曜日 %@</string>
+	<key>From</key>
+	<string>入手元</string>
+	<key>Full Disk Access</key>
+	<string>フルディスクアクセス</string>
+	<key>Full Disk Access and the helper tool carried over to this version.</key>
+	<string>フルディスクアクセスとヘルパーツールはこのバージョンに引き継がれました。</string>
+	<key>Full Disk Access carried over to this version.</key>
+	<string>フルディスクアクセスはこのバージョンに引き継がれました。</string>
+	<key>Full Disk Access may be needed.</key>
+	<string>フルディスクアクセスが必要な可能性があります。</string>
+	<key>Full release notes</key>
+	<string>リリースノート全文</string>
+	<key>Gatekeeper off</key>
+	<string>Gatekeeperオフ</string>
+	<key>General</key>
+	<string>一般</string>
+	<key>Get LD Manager</key>
+	<string>LD Managerを入手</string>
+	<key>Git worktrees</key>
+	<string>Gitワークツリー</string>
+	<key>GitHub Actions runner</key>
+	<string>GitHub Actionsランナー</string>
+	<key>GitHub access</key>
+	<string>GitHubへのアクセス</string>
+	<key>GitHub refused the token. It may have expired: store a new one.</key>
+	<string>GitHubがトークンを拒否しました。期限切れの可能性があります。新しいトークンを保存してください。</string>
+	<key>GitHub token</key>
+	<string>GitHubトークン</string>
+	<key>Go build cache</key>
+	<string>Goのビルドキャッシュ</string>
+	<key>Go empties its own build cache.</key>
+	<string>Goが自身のビルドキャッシュを空にします。</string>
+	<key>Go's build cache. The next build fills it again.</key>
+	<string>Goのビルドキャッシュです。次回のビルドで再び作られます。</string>
+	<key>Google Chrome forgets the pages you visited and its download list, and signs you out of websites. Bookmarks and passwords stay.</key>
+	<string>Google Chromeの閲覧したページとダウンロードリストが消去され、Webサイトからサインアウトされます。ブックマークとパスワードは残ります。</string>
+	<key>Granted</key>
+	<string>許可済み</string>
+	<key>Has not done anything yet</key>
+	<string>まだ何もしていません</string>
+	<key>Helper tool</key>
+	<string>ヘルパーツール</string>
+	<key>Hidden</key>
+	<string>非表示</string>
+	<key>History not readable</key>
+	<string>履歴を読み取れません</string>
+	<key>History, cookies, download list</key>
+	<string>履歴、Cookie、ダウンロードリスト</string>
+	<key>History, cookies, download list, caches</key>
+	<string>履歴、Cookie、ダウンロードリスト、キャッシュ</string>
+	<key>History, cookies, website data</key>
+	<string>履歴、Cookie、Webサイトデータ</string>
+	<key>History, download list, caches</key>
+	<string>履歴、ダウンロードリスト、キャッシュ</string>
+	<key>Holds</key>
+	<string>内容</string>
+	<key>Holds %@, which Sauber never removes</key>
+	<string>%@を含みます。Sauberがこれを削除することはありません</string>
+	<key>Holds a browser profile with sign-ins</key>
+	<string>サインイン情報を含むブラウザプロファイルあり</string>
+	<key>Holds a source code repository</key>
+	<string>ソースコードのリポジトリあり</string>
+	<key>Holds data</key>
+	<string>データあり</string>
+	<key>Holds your files. Yours to empty.</key>
+	<string>あなたのファイルが入っています。空にするかどうかはあなた次第です。</string>
+	<key>Home</key>
+	<string>ホーム</string>
+	<key>Home folder</key>
+	<string>ホームフォルダ</string>
+	<key>Homebrew did not answer</key>
+	<string>Homebrewが応答しませんでした</string>
+	<key>Homebrew downloads</key>
+	<string>Homebrewのダウンロード</string>
+	<key>Homebrew installed %@, so Homebrew updates it. Run this in Terminal:</key>
+	<string>%@はHomebrewでインストールされたため、Homebrewでアップデートします。ターミナルで次のコマンドを実行してください:</string>
+	<key>Homebrew service</key>
+	<string>Homebrewサービス</string>
+	<key>How to update</key>
+	<string>アップデート方法</string>
+	<key>If a check fails, nothing is installed and this version keeps running.</key>
+	<string>チェックに失敗した場合は何もインストールされず、このバージョンがそのまま動作します。</string>
+	<key>Images with a tag that no container uses. Docker can pull the ones that came from a registry again. Images you built, loaded or committed on this Mac may not be recoverable, so this is your call.</key>
+	<string>どのコンテナも使用していないタグ付きのイメージです。レジストリから取得したものは、Dockerでもう一度プルできます。このMacでビルド、ロード、コミットしたイメージは復元できない可能性があるため、判断はあなたに任されます。</string>
+	<key>Images without a tag that no container uses. Most are what a newer build of the same image left behind.</key>
+	<string>どのコンテナも使用していないタグのないイメージです。ほとんどは、同じイメージの新しいビルドによって残されたものです。</string>
+	<key>In all kinds</key>
+	<string>すべての種類で</string>
+	<key>In the menu bar</key>
+	<string>メニューバーに表示</string>
+	<key>In use</key>
+	<string>使用中</string>
+	<key>In use right now</key>
+	<string>現在使用中</string>
+	<key>Include %@</key>
+	<string>%@を含める</string>
+	<key>Include the sets not listed</key>
+	<string>表示されていないセットを含める</string>
+	<key>Inspect</key>
+	<string>調査</string>
+	<key>Install</key>
+	<string>インストール</string>
+	<key>Install and Restart</key>
+	<string>インストールして再起動</string>
+	<key>Install it from Settings</key>
+	<string>設定からインストールしてください</string>
+	<key>Install now</key>
+	<string>今すぐインストール</string>
+	<key>Install the helper tool</key>
+	<string>ヘルパーツールをインストール</string>
+	<key>Installed</key>
+	<string>インストール済み</string>
+	<key>Installed packages. `npm install` puts them back.</key>
+	<string>インストール済みのパッケージです。`npm install`で元に戻ります。</string>
+	<key>Installer</key>
+	<string>インストーラ</string>
+	<key>Installers you have not opened for %lld days. They can usually be downloaded again.</key>
+	<string>%lld日間開いていないインストーラです。通常はもう一度ダウンロードできます。</string>
+	<key>Installing Sauber %@</key>
+	<string>Sauber %@をインストール中</string>
+	<key>Installs Apple’s security responses and malware rules as soon as they are released.</key>
+	<string>Appleのセキュリティ対応とマルウェアルールを、リリースされ次第インストールします。</string>
+	<key>Installs when Sauber has finished what it is doing</key>
+	<string>Sauberが現在の処理を終えるとインストールされます</string>
+	<key>Installs when the clean finishes</key>
+	<string>クリーンアップが終わるとインストールされます</string>
+	<key>Installs when the scan finishes</key>
+	<string>スキャンが終わるとインストールされます</string>
+	<key>Interpreter command</key>
+	<string>インタプリタコマンド</string>
+	<key>It flagged %@ %@.</key>
+	<string>%@を検出しました（%@）。</string>
+	<key>It has changes that are in no commit. Removing it would lose them, so Sauber leaves it alone. Commit or discard them first.</key>
+	<string>どのコミットにも含まれていない変更があります。削除すると変更が失われるため、Sauberは手を付けません。先にコミットするか破棄してください。</string>
+	<key>It is named like a part of macOS and Sauber could not check who signed it, so it is left alone.</key>
+	<string>macOSの一部のような名前が付いており、Sauberは署名者を確認できなかったため、そのままにしています。</string>
+	<key>It is named like a part of macOS and its program is not on this Mac, so it starts nothing. Sauber leaves it alone.</key>
+	<string>macOSの一部のような名前が付いていますが、プログラムがこのMacにないため、何も起動しません。Sauberは手を付けません。</string>
+	<key>It is named like a part of macOS, but Apple did not sign what it runs. That is a common disguise. Turn it off and find out what put it there.</key>
+	<string>macOSの一部のような名前が付いていますが、実行されるプログラムはAppleが署名したものではありません。これはよくある偽装です。オフにして、何がこれを追加したのかを調べてください。</string>
+	<key>It is no longer in the Trash</key>
+	<string>もうゴミ箱にありません</string>
+	<key>It is on no branch, and its last commit is on no branch either. Removing the folder would leave that commit where git deletes it in time, so Sauber leaves it alone. Put a branch on it first.</key>
+	<string>どのブランチ上にもなく、最後のコミットもどのブランチにも含まれていません。フォルダを削除すると、そのコミットはいずれgitによって削除されてしまうため、Sauberは手を付けません。先にブランチを作成してください。</string>
+	<key>It is on no branch; its commits are on another branch and stay in the repository.</key>
+	<string>どのブランチ上にもありませんが、コミットは別のブランチに含まれており、リポジトリに残ります。</string>
+	<key>It is safe to remove.</key>
+	<string>安全に削除できます。</string>
+	<key>It is signed by %@</key>
+	<string>%@によって署名されています</string>
+	<key>It is signed by %@, so it most likely came with an app you installed or updated recently.</key>
+	<string>%@によって署名されているため、最近インストールまたはアップデートしたアプリに付属していた可能性が高いです。</string>
+	<key>It is signed by %@.</key>
+	<string>%@によって署名されています。</string>
+	<key>It leads through a link to somewhere else</key>
+	<string>リンクを経由して別の場所につながっています</string>
+	<key>It runs a program that is part of macOS, set up by you or by an app, added %@.</key>
+	<string>macOSの一部であるプログラムを実行します。あなたまたはアプリが設定したものです（追加: %@）。</string>
+	<key>It runs a program that is part of macOS, set up by you or by an app.</key>
+	<string>macOSの一部であるプログラムを実行します。あなたまたはアプリが設定したものです。</string>
+	<key>It runs as root.</key>
+	<string>rootとして実行されます。</string>
+	<key>It sits inside %@, so it most likely came with that app. If you no longer use %@, turn it off.</key>
+	<string>%1$@の中にあるため、そのアプリに付属していた可能性が高いです。%2$@をもう使っていない場合は、オフにしてください。</string>
+	<key>It usually belongs to an app that needs to do something your account cannot.</key>
+	<string>通常は、あなたのアカウントではできない処理を必要とするアプリのものです。</string>
+	<key>It was merged by squash, but the main branch has since taken that back or changed it, so the branch still differs. Its commits stay in the repository when the folder goes. Sauber does not select it for you.</key>
+	<string>スカッシュでマージされましたが、その後メインブランチで取り消しまたは変更されたため、ブランチにはまだ差分があります。フォルダを削除しても、コミットはリポジトリに残ります。Sauberが自動で選択することはありません。</string>
+	<key>Item</key>
+	<string>項目</string>
+	<key>Items inside apps</key>
+	<string>アプリ内の項目</string>
+	<key>Its branch on the remote was deleted, which often means it was merged or given up, but git cannot tell which.</key>
+	<string>リモートのブランチが削除されています。多くの場合、マージされたか破棄されたことを意味しますが、gitではどちらかを判別できません。</string>
+	<key>Its commits add up to no change at all, and nothing in it is unsaved.</key>
+	<string>コミットを合わせても変更は一切なく、未保存のものもありません。</string>
+	<key>Its data goes to the Trash and %@ stays. It starts again as new. Your own files are not touched.</key>
+	<string>データはゴミ箱に入り、%@は残ります。次回は新規の状態で起動します。あなた自身のファイルには影響しません。</string>
+	<key>Its file can still be removed.</key>
+	<string>ファイルは削除できます。</string>
+	<key>Its program is no longer on this Mac, so it fails every time it starts. This is usually what an uninstalled app left behind.</key>
+	<string>プログラムがこのMacにもうないため、起動するたびに失敗します。通常は、アンインストールされたアプリが残したものです。</string>
+	<key>Its signature no longer matches the program: the file changed after it was signed. Turn it off unless you know why.</key>
+	<string>署名がプログラムと一致しなくなっています。署名後にファイルが変更されました。理由が分からない場合は、オフにしてください。</string>
+	<key>Its update feed could not be read</key>
+	<string>アップデートフィードを読み取れませんでした</string>
+	<key>Its update feed did not answer</key>
+	<string>アップデートフィードが応答しませんでした</string>
+	<key>Its update feed lists no version for this Mac</key>
+	<string>アップデートフィードにこのMac用のバージョンがありません</string>
+	<key>Jan</key>
+	<string>1月</string>
+	<key>Jul</key>
+	<string>7月</string>
+	<key>Jun</key>
+	<string>6月</string>
+	<key>Keep</key>
+	<string>保持</string>
+	<key>Keep the cleaning log for</key>
+	<string>クリーンアップログの保持期間</string>
+	<key>Keep the newest copy</key>
+	<string>最新のコピーを残す</string>
+	<key>Keep the next copy instead</key>
+	<string>代わりに次のコピーを残す</string>
+	<key>Keep the oldest copy</key>
+	<string>最も古いコピーを残す</string>
+	<key>Keeps Google's apps up to date in the background. With it off, they update only while they are open.</key>
+	<string>Googleのアプリをバックグラウンドで最新の状態に保ちます。オフにすると、アプリを開いている間だけアップデートされます。</string>
+	<key>Keeps Microsoft's apps up to date in the background. With it off, they update only when you ask them to.</key>
+	<string>Microsoftのアプリをバックグラウンドで最新の状態に保ちます。オフにすると、自分で操作したときだけアップデートされます。</string>
+	<key>Kept</key>
+	<string>保持</string>
+	<key>Kind</key>
+	<string>種類</string>
+	<key>Kind of file</key>
+	<string>ファイルの種類</string>
+	<key>Kind of match</key>
+	<string>一致の種類</string>
+	<key>Known malware and suspicious launch items</key>
+	<string>既知のマルウェアと不審な起動項目</string>
+	<key>Language files</key>
+	<string>言語ファイル</string>
+	<key>Large &amp; Old Files</key>
+	<string>大きくて古いファイル</string>
+	<key>Large files you have not opened for a year. Installers can usually be downloaded again.</key>
+	<string>1年間開いていない大きなファイルです。インストーラは通常もう一度ダウンロードできます。</string>
+	<key>Large files you have not opened or changed for a year.</key>
+	<string>1年間、開くことも変更することもなかった大きなファイルです。</string>
+	<key>Largest first</key>
+	<string>大きい順</string>
+	<key>Last changed</key>
+	<string>最終変更日</string>
+	<key>Last checked %@</key>
+	<string>前回の確認: %@</string>
+	<key>Last exit</key>
+	<string>前回の終了</string>
+	<key>Last opened</key>
+	<string>最後に開いた日</string>
+	<key>Last run %@</key>
+	<string>前回の実行: %@</string>
+	<key>Last run %@: %@ in %@, %@.</key>
+	<string>前回の実行（%@）: %@を%@で読み取り、%@。</string>
+	<key>Last run %@: stopped after %@, %@ so far.</key>
+	<string>前回の実行（%@）: %@後に停止、それまでに%@。</string>
+	<key>Last stopped %@</key>
+	<string>最後の停止: %@</string>
+	<key>Launch agent</key>
+	<string>起動エージェント</string>
+	<key>Launch agents</key>
+	<string>起動エージェント</string>
+	<key>Launch agents and daemons</key>
+	<string>起動エージェントとデーモン</string>
+	<key>Launch daemon</key>
+	<string>起動デーモン</string>
+	<key>Layers kept from earlier image builds. The next build makes them again.</key>
+	<string>以前のイメージビルドから残されたレイヤーです。次回のビルドで作り直されます。</string>
+	<key>Left alone</key>
+	<string>対象外</string>
+	<key>Left behind by</key>
+	<string>残した元のアプリ</string>
+	<key>Leftover test containers</key>
+	<string>残存テストコンテナ</string>
+	<key>Leftovers</key>
+	<string>残存ファイル</string>
+	<key>Leftovers of %@</key>
+	<string>%@の残存ファイル</string>
+	<key>Let Agents Resume</key>
+	<string>エージェントを再開</string>
+	<key>Let Sauber In</key>
+	<string>Sauberに許可</string>
+	<key>Let Sauber into your home folder</key>
+	<string>Sauberにホームフォルダへのアクセスを許可</string>
+	<key>Let Sauber see the whole disk</key>
+	<string>Sauberにディスク全体へのアクセスを許可</string>
+	<key>Let agents use Sauber</key>
+	<string>エージェントにSauberの使用を許可</string>
+	<key>Lets a scan see Mail, Safari and other apps' data</key>
+	<string>スキャンでメール、Safari、その他のアプリのデータを確認できるようにします</string>
+	<key>Lets only apps from the App Store and known developers open without asking.</key>
+	<string>App Storeと確認済みのデベロッパからのアプリだけを、確認なしで開けるようにします。</string>
+	<key>Light</key>
+	<string>ライト</string>
+	<key>List files over</key>
+	<string>表示する最小ファイルサイズ</string>
+	<key>Listing files</key>
+	<string>ファイルを一覧表示中</string>
+	<key>Listing files in %@</key>
+	<string>%@のファイルを一覧表示中</string>
+	<key>Listing what is inside</key>
+	<string>中身を一覧表示中</string>
+	<key>Live figures</key>
+	<string>リアルタイムの数値</string>
+	<key>Local Time Machine snapshots</key>
+	<string>Time Machineのローカルスナップショット</string>
+	<key>Local Time Machine snapshots hold space until macOS drops them, within a day. This returns the space now.</key>
+	<string>Time Machineのローカルスナップショットは、macOSが1日以内に破棄するまで領域を使用します。これを実行すると、今すぐ領域が解放されます。</string>
+	<key>Locked in git</key>
+	<string>gitでロック中</string>
+	<key>Log</key>
+	<string>ログ</string>
+	<key>Log file</key>
+	<string>ログファイル</string>
+	<key>Login Items</key>
+	<string>ログイン項目</string>
+	<key>Login item</key>
+	<string>ログイン項目</string>
+	<key>Login items</key>
+	<string>ログイン項目</string>
+	<key>Login items could not be read</key>
+	<string>ログイン項目を読み取れませんでした</string>
+	<key>Login items could not be read without the helper tool.</key>
+	<string>ヘルパーツールがないため、ログイン項目を読み取れませんでした。</string>
+	<key>Login items could not be read.</key>
+	<string>ログイン項目を読み取れませんでした。</string>
+	<key>Login items could not be read. Sauber's helper tool reads them; it is installed in Maintenance.</key>
+	<string>ログイン項目を読み取れませんでした。ログイン項目はSauberのヘルパーツールが読み取ります。ヘルパーツールは「メンテナンス」でインストールできます。</string>
+	<key>Logs</key>
+	<string>ログ</string>
+	<key>Logs of an AI coding tool. It starts new ones the next time it runs.</key>
+	<string>AIコーディングツールのログです。次回の実行時に新しいログが作られます。</string>
+	<key>Logs record what an app did. The app starts new ones the next time it runs, so the only thing you lose is history you were not reading.</key>
+	<string>ログはアプリの動作の記録です。次回の実行時にアプリが新しいログを作るため、失われるのは読んでいなかった履歴だけです。</string>
+	<key>Logs record what apps did. Apps start new ones the next time they run.</key>
+	<string>ログはアプリの動作の記録です。次回の実行時にアプリが新しいログを作ります。</string>
+	<key>Logs, app caches, browser caches, updater leftovers</key>
+	<string>ログ、アプリのキャッシュ、ブラウザのキャッシュ、アップデータの残存ファイル</string>
+	<key>Look</key>
+	<string>確認</string>
+	<key>Look at it before you open that file: a match can be a false alarm.</key>
+	<string>そのファイルを開く前に確認してください。一致は誤検出の場合もあります。</string>
+	<key>Look at them before you open those files: a match can be a false alarm.</key>
+	<string>それらのファイルを開く前に確認してください。一致は誤検出の場合もあります。</string>
+	<key>Look for ClamAV Again</key>
+	<string>ClamAVを再検索</string>
+	<key>Look for Startup Items</key>
+	<string>起動項目を調べる</string>
+	<key>Look up flagged files</key>
+	<string>検出されたファイルを照会</string>
+	<key>Look up flagged files on VirusTotal</key>
+	<string>検出されたファイルをVirusTotalで照会</string>
+	<key>Looked around</key>
+	<string>全体を確認</string>
+	<key>Looked at apps</key>
+	<string>アプリを確認</string>
+	<key>Looked at duplicates</key>
+	<string>重複を確認</string>
+	<key>Looked at large files</key>
+	<string>大きなファイルを確認</string>
+	<key>Looked at maintenance</key>
+	<string>メンテナンスを確認</string>
+	<key>Looked at new versions</key>
+	<string>新しいバージョンを確認</string>
+	<key>Looked at protection</key>
+	<string>保護を確認</string>
+	<key>Looked at startup items</key>
+	<string>起動項目を確認</string>
+	<key>Looked at the Trash</key>
+	<string>ゴミ箱を確認</string>
+	<key>Looked at the activity log</key>
+	<string>アクティビティログを確認</string>
+	<key>Looked at the disk map</key>
+	<string>ディスクマップを確認</string>
+	<key>Looked at the findings</key>
+	<string>検出結果を確認</string>
+	<key>Looked at the helper tool</key>
+	<string>ヘルパーツールを確認</string>
+	<key>Looked at the scan</key>
+	<string>スキャンを確認</string>
+	<key>Looked at the settings</key>
+	<string>設定を確認</string>
+	<key>Looked at what a clean would remove</key>
+	<string>クリーンアップで削除されるものを確認</string>
+	<key>Looking at %@</key>
+	<string>%@を確認中</string>
+	<key>Looking at browser history and recent items</key>
+	<string>ブラウザの履歴と最近使った項目を確認中</string>
+	<key>Looking at caches and build folders</key>
+	<string>キャッシュとビルドフォルダを確認中</string>
+	<key>Looking at photos · %lld of %lld</key>
+	<string>写真を確認中 · %lld / %lld</string>
+	<key>Looking at what starts on its own</key>
+	<string>自動的に起動するものを確認中</string>
+	<key>Looking for big files you have not opened in a long time.</key>
+	<string>長い間開いていない大きなファイルを探しています。</string>
+	<key>Looking for copies</key>
+	<string>コピーを検索中</string>
+	<key>Looking for large files</key>
+	<string>大きなファイルを検索中</string>
+	<key>Looking for leftovers of removed apps</key>
+	<string>削除されたアプリの残存ファイルを検索中</string>
+	<key>Looking for the newest version.</key>
+	<string>最新のバージョンを探しています。</string>
+	<key>Looking in %@</key>
+	<string>%@を検索中</string>
+	<key>Loosen the filters or clear the search to see the rest.</key>
+	<string>残りを表示するには、フィルタを緩めるか検索を消去してください。</string>
+	<key>Maintenance</key>
+	<string>メンテナンス</string>
+	<key>Maintenance tasks</key>
+	<string>メンテナンスタスク</string>
+	<key>Manage</key>
+	<string>管理</string>
+	<key>Map all of %@</key>
+	<string>%@全体をマップ表示</string>
+	<key>Mar</key>
+	<string>3月</string>
+	<key>Marked suspicious by %@ of %lld scanners on VirusTotal</key>
+	<string>VirusTotalの%2$lld個中%1$@個のスキャナが不審と判定</string>
+	<key>Marks an agent made</key>
+	<string>エージェントが付けたマーク</string>
+	<key>Match system</key>
+	<string>システムに合わせる</string>
+	<key>Matches the signature %@</key>
+	<string>シグネチャ%@に一致</string>
+	<key>May</key>
+	<string>5月</string>
+	<key>Measured %@</key>
+	<string>計測: %@</string>
+	<key>Measured by</key>
+	<string>計測元</string>
+	<key>Measuring %@</key>
+	<string>%@を計測中</string>
+	<key>Measuring again</key>
+	<string>再計測中</string>
+	<key>Measuring build folders</key>
+	<string>ビルドフォルダを計測中</string>
+	<key>Measuring each app with its data and asking for updates.</key>
+	<string>各アプリとそのデータを計測し、アップデートを問い合わせています。</string>
+	<key>Measuring. This only reads; it changes nothing.</key>
+	<string>計測中です。読み取るだけで、何も変更しません。</string>
+	<key>Memory</key>
+	<string>メモリ</string>
+	<key>Menu Bar</key>
+	<string>メニューバー</string>
+	<key>Menu bar</key>
+	<string>メニューバー</string>
+	<key>Merging this branch into the main branch would change nothing there: the main branch already has everything in it. Nothing in it is unsaved.</key>
+	<string>このブランチをメインブランチにマージしても何も変わりません。メインブランチにすべて取り込まれています。未保存のものはありません。</string>
+	<key>Microsoft AutoUpdate downloads</key>
+	<string>Microsoft AutoUpdateのダウンロード</string>
+	<key>Mixed</key>
+	<string>混在</string>
+	<key>Model downloads</key>
+	<string>モデルのダウンロード</string>
+	<key>Model weights</key>
+	<string>モデルの重み</string>
+	<key>Model weights. They can usually be downloaded again from where they came from.</key>
+	<string>モデルの重みです。通常は入手元からもう一度ダウンロードできます。</string>
+	<key>Models in %@</key>
+	<string>%@内のモデル</string>
+	<key>Models you downloaded can be downloaded again, which takes a while. Models you made or imported yourself are in the same folders, and nothing brings those back.</key>
+	<string>ダウンロードしたモデルはもう一度ダウンロードできますが、時間がかかります。自分で作成または読み込んだモデルも同じフォルダにあり、それらは元に戻せません。</string>
+	<key>Models you downloaded, made or imported. Only the downloaded ones can be fetched again, and that takes a while.</key>
+	<string>ダウンロード、作成、または読み込んだモデルです。もう一度取得できるのはダウンロードしたものだけで、それにも時間がかかります。</string>
+	<key>Models you downloaded. They can be downloaded again, but that takes a while.</key>
+	<string>ダウンロードしたモデルです。もう一度ダウンロードできますが、時間がかかります。</string>
+	<key>Module and index caches Xcode shares between projects</key>
+	<string>Xcodeがプロジェクト間で共有するモジュールとインデックスのキャッシュ</string>
+	<key>Monday</key>
+	<string>月曜日</string>
+	<key>Mondays</key>
+	<string>毎週月曜日</string>
+	<key>Mondays at %@</key>
+	<string>毎週月曜日 %@</string>
+	<key>Monthly on day %lld</key>
+	<string>毎月%lld日</string>
+	<key>More about agents</key>
+	<string>エージェントについての詳細</string>
+	<key>Move %@ to Trash</key>
+	<string>%@をゴミ箱に入れる</string>
+	<key>Move %@ to the Trash?</key>
+	<string>%@をゴミ箱に入れますか？</string>
+	<key>Move %lld to Trash</key>
+	<string>%lld項目をゴミ箱に入れる</string>
+	<key>Move this item to the Trash?</key>
+	<string>この項目をゴミ箱に入れますか？</string>
+	<key>Move to Trash</key>
+	<string>ゴミ箱に入れる</string>
+	<key>Moved to the Trash</key>
+	<string>ゴミ箱に移動しました</string>
+	<key>Moved to the Trash, as chosen in Settings. The space is free once you empty the Trash.</key>
+	<string>設定での選択どおり、ゴミ箱に移動しました。ゴミ箱を空にすると領域が解放されます。</string>
+	<key>Moves the app's data to the Trash and keeps the app</key>
+	<string>アプリのデータをゴミ箱に移動し、アプリは残します</string>
+	<key>Moving to the Trash…</key>
+	<string>ゴミ箱に移動中…</string>
+	<key>Name</key>
+	<string>名前</string>
+	<key>Needs Full Disk Access</key>
+	<string>フルディスクアクセスが必要</string>
+	<key>Needs Full Disk Access to be read</key>
+	<string>読み取りにはフルディスクアクセスが必要</string>
+	<key>Needs approval</key>
+	<string>承認が必要</string>
+	<key>Needs the helper tool</key>
+	<string>ヘルパーツールが必要</string>
+	<key>Network</key>
+	<string>ネットワーク</string>
+	<key>Networks this Mac joins on its own</key>
+	<string>このMacが自動的に接続するネットワーク</string>
+	<key>Never</key>
+	<string>なし</string>
+	<key>Never run</key>
+	<string>未実行</string>
+	<key>New</key>
+	<string>新規</string>
+	<key>New since the last scan.</key>
+	<string>前回のスキャン以降に追加されました。</string>
+	<key>Newest</key>
+	<string>最新</string>
+	<key>Next</key>
+	<string>次の予定</string>
+	<key>No</key>
+	<string>いいえ</string>
+	<key>No Sauber release is published yet.</key>
+	<string>Sauberのリリースはまだ公開されていません。</string>
+	<key>No access</key>
+	<string>アクセス不可</string>
+	<key>No app caches that can be emptied right now.</key>
+	<string>現在、空にできるアプリのキャッシュはありません。</string>
+	<key>No app matches “%@”.</key>
+	<string>「%@」に一致するアプリはありません。</string>
+	<key>No app with the ID %@ is installed, and none left anything behind.</key>
+	<string>IDが%@のアプリはインストールされておらず、残存ファイルもありません。</string>
+	<key>No app with this ID is installed or running, nothing starts it, and nothing in it has changed for two weeks or more. It goes to the Trash, so you can put it back.</key>
+	<string>このIDのアプリはインストールも実行もされておらず、起動するものもなく、2週間以上中身に変更がありません。ゴミ箱に入るため、元に戻せます。</string>
+	<key>No apps found</key>
+	<string>アプリが見つかりません</string>
+	<key>No apps were found in the Applications folders</key>
+	<string>アプリケーションフォルダにアプリが見つかりませんでした</string>
+	<key>No apps were found.</key>
+	<string>アプリが見つかりませんでした。</string>
+	<key>No background item matches the search.</key>
+	<string>検索に一致するバックグラウンド項目はありません。</string>
+	<key>No browser caches were found.</key>
+	<string>ブラウザのキャッシュは見つかりませんでした。</string>
+	<key>No browser history, recent items or saved networks were found.</key>
+	<string>ブラウザの履歴、最近使った項目、保存済みのネットワークは見つかりませんでした。</string>
+	<key>No container uses them, but somebody gave them a name, and they may hold a database. Nothing recreates what is in a volume, so Sauber never selects one for you.</key>
+	<string>どのコンテナも使用していませんが、誰かが名前を付けたもので、データベースが入っている可能性があります。ボリュームの中身は作り直せないため、Sauberが自動で選択することはありません。</string>
+	<key>No developer caches or build folders found</key>
+	<string>デベロッパのキャッシュやビルドフォルダは見つかりませんでした</string>
+	<key>No errors</key>
+	<string>エラーなし</string>
+	<key>No file is here more than once.</key>
+	<string>2つ以上あるファイルはありません。</string>
+	<key>No file matches</key>
+	<string>一致するファイルなし</string>
+	<key>No file over %@ is here more than once.</key>
+	<string>%@を超えるファイルで、2つ以上あるものはありません。</string>
+	<key>No file selected</key>
+	<string>ファイル未選択</string>
+	<key>No file to check</key>
+	<string>確認するファイルなし</string>
+	<key>No files over %@ have gone unopened for %@.</key>
+	<string>%2$@以上開いていない%1$@超のファイルはありません。</string>
+	<key>No files over %@ left unopened for %@</key>
+	<string>%2$@以上開いていない%1$@超のファイルなし</string>
+	<key>No folders listed. The whole home folder is searched.</key>
+	<string>フォルダの指定がありません。ホームフォルダ全体が検索されます。</string>
+	<key>No helper in this copy</key>
+	<string>このコピーにはヘルパーなし</string>
+	<key>No history</key>
+	<string>履歴なし</string>
+	<key>No identical files found</key>
+	<string>同一のファイルは見つかりませんでした</string>
+	<key>No item matches the search.</key>
+	<string>検索に一致する項目はありません。</string>
+	<key>No known malware</key>
+	<string>既知のマルウェアなし</string>
+	<key>No leftover matches “%@”.</key>
+	<string>「%@」に一致する残存ファイルはありません。</string>
+	<key>No leftovers. Sauber lists a folder only when it is sure no installed app uses it.</key>
+	<string>残存ファイルはありません。Sauberは、インストール済みのアプリが使用していないと確認できたフォルダだけを表示します。</string>
+	<key>No local Time Machine snapshots right now. macOS drops them within a day of making them.</key>
+	<string>現在、Time Machineのローカルスナップショットはありません。macOSは作成から1日以内に破棄します。</string>
+	<key>No login item matches the search.</key>
+	<string>検索に一致するログイン項目はありません。</string>
+	<key>No logs in ~/Library/Logs.</key>
+	<string>~/Library/Logsにログはありません。</string>
+	<key>No look-alikes among the largest photos in Pictures, Desktop, Downloads and Documents. %lld smaller ones were not compared.</key>
+	<string>ピクチャ、デスクトップ、ダウンロード、書類にある大きい写真の中に、似たものはありません。小さい写真%lld枚は比較していません。</string>
+	<key>No matches</key>
+	<string>一致なし</string>
+	<key>No one</key>
+	<string>なし</string>
+	<key>No one (signed locally)</key>
+	<string>なし（ローカル署名）</string>
+	<key>No one has signed it</key>
+	<string>誰も署名していません</string>
+	<key>No photos in Pictures, Desktop, Downloads and Documents look alike.</key>
+	<string>ピクチャ、デスクトップ、ダウンロード、書類に似た写真はありません。</string>
+	<key>No photos that look alike were found.</key>
+	<string>似た写真は見つかりませんでした。</string>
+	<key>No places yet. Add a folder to scan.</key>
+	<string>場所がまだありません。スキャンするフォルダを追加してください。</string>
+	<key>No recent run</key>
+	<string>最近の実行なし</string>
+	<key>No set selected</key>
+	<string>セット未選択</string>
+	<key>No update matches “%@”.</key>
+	<string>「%@」に一致するアップデートはありません。</string>
+	<key>No updater has left files behind.</key>
+	<string>アップデータが残したファイルはありません。</string>
+	<key>No updates were found for the apps Sauber can ask about.</key>
+	<string>Sauberが問い合わせできるアプリに、アップデートは見つかりませんでした。</string>
+	<key>None</key>
+	<string>なし</string>
+	<key>None of the places to scan exist.</key>
+	<string>スキャンする場所がどれも存在しません。</string>
+	<key>Not available</key>
+	<string>利用不可</string>
+	<key>Not checked</key>
+	<string>未確認</string>
+	<key>Not checked for a newer version yet.</key>
+	<string>新しいバージョンはまだ確認されていません。</string>
+	<key>Not checked yet</key>
+	<string>未確認</string>
+	<key>Not chosen</key>
+	<string>未選択</string>
+	<key>Not connected</key>
+	<string>未接続</string>
+	<key>Not flagged by any of %lld scanners on VirusTotal</key>
+	<string>VirusTotalの%lld個のスキャナのいずれも検出せず</string>
+	<key>Not found</key>
+	<string>見つかりません</string>
+	<key>Not found in the App Store for this country</key>
+	<string>この国のApp Storeでは見つかりません</string>
+	<key>Not found on this Mac</key>
+	<string>このMacでは見つかりません</string>
+	<key>Not granted</key>
+	<string>未許可</string>
+	<key>Not installed</key>
+	<string>未インストール</string>
+	<key>Not known</key>
+	<string>不明</string>
+	<key>Not read</key>
+	<string>未読み取り</string>
+	<key>Not readable</key>
+	<string>読み取り不可</string>
+	<key>Not run yet.</key>
+	<string>まだ実行されていません。</string>
+	<key>Not run: %@</key>
+	<string>実行されませんでした: %@</string>
+	<key>Not scanned</key>
+	<string>未スキャン</string>
+	<key>Not scanned yet</key>
+	<string>未スキャン</string>
+	<key>Not scanned yet.</key>
+	<string>まだスキャンされていません。</string>
+	<key>Notarization</key>
+	<string>公証</string>
+	<key>Nothing</key>
+	<string>なし</string>
+	<key>Nothing about your files leaves this Mac. There is no account and no
+analytics.</key>
+	<string>ファイルに関する情報がこのMacの外に出ることはありません。アカウントも
+解析もありません。</string>
+	<key>Nothing found in any kind for “%@”.</key>
+	<string>どの種類にも「%@」に一致するものはありません。</string>
+	<key>Nothing in it changed since %@.</key>
+	<string>%@以降、中身に変更はありません。</string>
+	<key>Nothing in it is unsaved, and its commits stay in the repository when the folder goes. The branch is not merged, so Sauber does not select it for you.</key>
+	<string>未保存のものはなく、フォルダを削除してもコミットはリポジトリに残ります。ブランチはマージされていないため、Sauberが自動で選択することはありません。</string>
+	<key>Nothing in them changed since %@.</key>
+	<string>%@以降、中身に変更はありません。</string>
+	<key>Nothing in this folder takes space.</key>
+	<string>このフォルダには領域を使用しているものがありません。</string>
+	<key>Nothing is excluded. A scan looks at everything it can read.</key>
+	<string>除外しているものはありません。スキャンは読み取れるものをすべて確認します。</string>
+	<key>Nothing is removed by Sauber. In Wi-Fi settings, choose Advanced to see the list and forget networks.</key>
+	<string>Sauberは何も削除しません。Wi-Fi設定で「詳細」を選ぶと、リストを表示してネットワーク設定を削除できます。</string>
+	<key>Nothing is removed until you choose Clean.</key>
+	<string>「クリーンアップ」を選ぶまで何も削除されません。</string>
+	<key>Nothing is removed until you open Sauber and choose Clean</key>
+	<string>Sauberを開いて「クリーンアップ」を選ぶまで何も削除されません</string>
+	<key>Nothing is selected.</key>
+	<string>何も選択されていません。</string>
+	<key>Nothing is selected. Tick the copies you want to remove.</key>
+	<string>何も選択されていません。削除したいコピーにチェックを入れてください。</string>
+	<key>Nothing is selected. Tick the files you no longer need.</key>
+	<string>何も選択されていません。不要になったファイルにチェックを入れてください。</string>
+	<key>Nothing is selected. Tick the photos you want to remove.</key>
+	<string>何も選択されていません。削除したい写真にチェックを入れてください。</string>
+	<key>Nothing is ticked here. This is what removing the spare copies would free.</key>
+	<string>ここでは何もチェックされていません。これは、余分なコピーを削除した場合に解放される領域です。</string>
+	<key>Nothing it flagged is there any more.</key>
+	<string>検出されたものはもうありません。</string>
+	<key>Nothing opens at login or runs in the background.</key>
+	<string>ログイン時に開くものも、バックグラウンドで実行されるものもありません。</string>
+	<key>Nothing opens at login.</key>
+	<string>ログイン時に開くものはありません。</string>
+	<key>Nothing runs in the background.</key>
+	<string>バックグラウンドで実行されるものはありません。</string>
+	<key>Nothing runs without asking</key>
+	<string>確認なしで実行されるものはありません</string>
+	<key>Nothing selected</key>
+	<string>未選択</string>
+	<key>Nothing starts on its own.</key>
+	<string>自動的に起動するものはありません。</string>
+	<key>Nothing to check</key>
+	<string>確認するものなし</string>
+	<key>Nothing to clear</key>
+	<string>消去するものなし</string>
+	<key>Nothing to clear. No package caches or build folders were found.</key>
+	<string>消去するものはありません。パッケージキャッシュもビルドフォルダも見つかりませんでした。</string>
+	<key>Nothing to clear. No package caches, simulators, build folders or containers were found.</key>
+	<string>消去するものはありません。パッケージキャッシュ、シミュレータ、ビルドフォルダ、コンテナは見つかりませんでした。</string>
+	<key>Nothing to list</key>
+	<string>表示するものなし</string>
+	<key>Nothing to return</key>
+	<string>解放できる領域なし</string>
+	<key>Nothing was cleared.</key>
+	<string>何も消去されませんでした。</string>
+	<key>Nothing was moved.</key>
+	<string>何も移動されませんでした。</string>
+	<key>Nothing was removed.</key>
+	<string>何も削除されませんでした。</string>
+	<key>Nothing was safe to clear.</key>
+	<string>安全に消去できるものはありませんでした。</string>
+	<key>Nothing went to the Trash, because everything cleared can be rebuilt or downloaded again.</key>
+	<string>消去したものはすべて作り直すかもう一度ダウンロードできるため、ゴミ箱には何も入っていません。</string>
+	<key>Nothing went to the Trash.</key>
+	<string>ゴミ箱には何も入っていません。</string>
+	<key>Nothing with the label %@ starts on its own here.</key>
+	<string>ラベルが%@で自動的に起動するものは、ここにはありません。</string>
+	<key>Nothing yet</key>
+	<string>まだありません</string>
+	<key>Nothing yet. Scans, cleans and maintenance tasks are listed here as they happen.</key>
+	<string>まだありません。スキャン、クリーンアップ、メンテナンスタスクは、実行されるとここに表示されます。</string>
+	<key>Nov</key>
+	<string>11月</string>
+	<key>Oct</key>
+	<string>10月</string>
+	<key>Off</key>
+	<string>オフ</string>
+	<key>Off unless you turn it on</key>
+	<string>オンにしない限りオフ</string>
+	<key>Old device support</key>
+	<string>古いデバイスサポート</string>
+	<key>Old files</key>
+	<string>古いファイル</string>
+	<key>Old installers</key>
+	<string>古いインストーラ</string>
+	<key>Old recordings</key>
+	<string>古い収録</string>
+	<key>Old simulators</key>
+	<string>古いシミュレータ</string>
+	<key>Old versions of %@</key>
+	<string>%@の古いバージョン</string>
+	<key>Old videos</key>
+	<string>古いビデオ</string>
+	<key>Oldest</key>
+	<string>最古</string>
+	<key>On</key>
+	<string>オン</string>
+	<key>One copy of every file always stays. The extra copies go to the Trash.</key>
+	<string>どのファイルも必ず1つは残ります。余分なコピーはゴミ箱に入ります。</string>
+	<key>One unsigned startup script is worth a look.</key>
+	<string>未署名の起動スクリプト1個が要確認です。</string>
+	<key>Only an administrator may read its property list, so Sauber cannot say what it runs. Leave it as it is unless you know what it does.</key>
+	<string>プロパティリストは管理者しか読み取れないため、Sauberには何を実行するのか分かりません。何をするものか分からない場合は、そのままにしてください。</string>
+	<key>Only results</key>
+	<string>結果のみ</string>
+	<key>Only the list of versions is fetched; nothing about you is sent.</key>
+	<string>取得するのはバージョンのリストだけで、あなたに関する情報は送信されません。</string>
+	<key>Only the newest symbols are here; they stay</key>
+	<string>最新のシンボルしかないため、残ります</string>
+	<key>Only when it is started by hand</key>
+	<string>手動で開始したときのみ</string>
+	<key>Open</key>
+	<string>開く</string>
+	<key>Open %@</key>
+	<string>%@を開く</string>
+	<key>Open App Store</key>
+	<string>App Storeを開く</string>
+	<key>Open Login Items</key>
+	<string>ログイン項目を開く</string>
+	<key>Open Privacy &amp; Security</key>
+	<string>プライバシーとセキュリティを開く</string>
+	<key>Open Privacy &amp; Security and choose Full Disk Access.</key>
+	<string>「プライバシーとセキュリティ」を開き、「フルディスクアクセス」を選択します。</string>
+	<key>Open Sauber</key>
+	<string>Sauberを開く</string>
+	<key>Open Sauber at login</key>
+	<string>ログイン時にSauberを開く</string>
+	<key>Open Sauber to see what is safe to clear.</key>
+	<string>安全に消去できるものを確認するには、Sauberを開いてください。</string>
+	<key>Open Settings</key>
+	<string>設定を開く</string>
+	<key>Open in %@</key>
+	<string>%@で開く</string>
+	<key>Open in LD Manager</key>
+	<string>LD Managerで開く</string>
+	<key>OpenCode downloads</key>
+	<string>OpenCodeのダウンロード</string>
+	<key>OpenCode logs</key>
+	<string>OpenCodeのログ</string>
+	<key>Opens at login</key>
+	<string>ログイン時に開く</string>
+	<key>Other</key>
+	<string>その他</string>
+	<key>Out of date</key>
+	<string>古い</string>
+	<key>Over %@</key>
+	<string>%@超</string>
+	<key>Overview</key>
+	<string>概要</string>
+	<key>Own updater</key>
+	<string>独自のアップデータ</string>
+	<key>Package caches</key>
+	<string>パッケージキャッシュ</string>
+	<key>Package caches, stale build folders</key>
+	<string>パッケージキャッシュ、古いビルドフォルダ</string>
+	<key>Package downloads Bun keeps to save time. It downloads them again when needed.</key>
+	<string>時間を節約するためにBunが保存しているパッケージのダウンロードです。必要になるともう一度ダウンロードされます。</string>
+	<key>Package downloads Yarn keeps to save time. It downloads them again when needed.</key>
+	<string>時間を節約するためにYarnが保存しているパッケージのダウンロードです。必要になるともう一度ダウンロードされます。</string>
+	<key>Package downloads npm keeps to save time. It downloads them again when needed.</key>
+	<string>時間を節約するためにnpmが保存しているパッケージのダウンロードです。必要になるともう一度ダウンロードされます。</string>
+	<key>Packages Bun downloaded. The next install downloads them again.</key>
+	<string>Bunがダウンロードしたパッケージです。次回のインストールでもう一度ダウンロードされます。</string>
+	<key>Packages Gradle downloaded. The next build downloads them again.</key>
+	<string>Gradleがダウンロードしたパッケージです。次回のビルドでもう一度ダウンロードされます。</string>
+	<key>Packages Yarn downloaded. The next install downloads them again.</key>
+	<string>Yarnがダウンロードしたパッケージです。次回のインストールでもう一度ダウンロードされます。</string>
+	<key>Packages a tool installed for your projects. Sauber leaves them to that tool.</key>
+	<string>ツールがプロジェクト用にインストールしたパッケージです。Sauberはそのツールに任せます。</string>
+	<key>Packages in the store that no project links to any more. pnpm downloads them again if one does.</key>
+	<string>どのプロジェクトからもリンクされなくなったストア内のパッケージです。リンクするプロジェクトがあれば、pnpmがもう一度ダウンロードします。</string>
+	<key>Packages npm downloaded. The next install downloads them again.</key>
+	<string>npmがダウンロードしたパッケージです。次回のインストールでもう一度ダウンロードされます。</string>
+	<key>Packages pnpm downloaded that no project links to. pnpm downloads them again if one does.</key>
+	<string>pnpmがダウンロードしたパッケージのうち、どのプロジェクトからもリンクされていないものです。リンクするプロジェクトがあれば、pnpmがもう一度ダウンロードします。</string>
+	<key>Packages uv downloaded. uv fetches them again when a project asks for them.</key>
+	<string>uvがダウンロードしたパッケージです。プロジェクトで必要になると、uvがもう一度取得します。</string>
+	<key>Part of macOS</key>
+	<string>macOSの一部</string>
+	<key>Part of macOS, signed by Apple. Sauber leaves Apple's items alone.</key>
+	<string>macOSの一部で、Appleが署名しています。SauberはAppleの項目に手を付けません。</string>
+	<key>Part of this folder could not be read.</key>
+	<string>このフォルダの一部を読み取れませんでした。</string>
+	<key>Partly granted</key>
+	<string>一部許可</string>
+	<key>Passed</key>
+	<string>合格</string>
+	<key>Paste the token</key>
+	<string>トークンをペースト</string>
+	<key>Paste your VirusTotal API key</key>
+	<string>VirusTotalのAPIキーをペースト</string>
+	<key>Path</key>
+	<string>パス</string>
+	<key>Photo</key>
+	<string>写真</string>
+	<key>Places to scan</key>
+	<string>スキャンする場所</string>
+	<key>Playwright browsers</key>
+	<string>Playwrightのブラウザ</string>
+	<key>Playwright keeps browser profiles with sign-ins here. Nothing brings those back, so Sauber leaves them alone.</key>
+	<string>Playwrightがサインイン情報を含むブラウザプロファイルをここに保存しています。これらは元に戻せないため、Sauberは手を付けません。</string>
+	<key>Pods CocoaPods downloaded. The next install downloads them again.</key>
+	<string>CocoaPodsがダウンロードしたPodです。次回のインストールでもう一度ダウンロードされます。</string>
+	<key>Pods downloaded for earlier installs. `pod install` downloads them again.</key>
+	<string>以前のインストールでダウンロードされたPodです。`pod install`でもう一度ダウンロードできます。</string>
+	<key>Preferences</key>
+	<string>環境設定</string>
+	<key>Presentation</key>
+	<string>プレゼンテーション</string>
+	<key>Preview</key>
+	<string>プレビュー</string>
+	<key>Privacy traces</key>
+	<string>プライバシーの痕跡</string>
+	<key>Processor</key>
+	<string>プロセッサ</string>
+	<key>Processor, memory and network, read while the popover is open</key>
+	<string>プロセッサ、メモリ、ネットワーク。ポップオーバーを開いている間だけ読み取ります</string>
+	<key>Profile</key>
+	<string>プロファイル</string>
+	<key>Program is missing</key>
+	<string>プログラムがありません</string>
+	<key>Project %@</key>
+	<string>プロジェクト %@</string>
+	<key>Project folders</key>
+	<string>プロジェクトフォルダ</string>
+	<key>Protected. Sauber never removes it</key>
+	<string>保護されています。Sauberが削除することはありません</string>
+	<key>Protection</key>
+	<string>保護</string>
+	<key>Put Back</key>
+	<string>戻す</string>
+	<key>Put Back %lld</key>
+	<string>%lld項目を戻す</string>
+	<key>Put Back…</key>
+	<string>戻す…</string>
+	<key>Put back</key>
+	<string>戻す</string>
+	<key>Put back %@</key>
+	<string>%@を戻す</string>
+	<key>Python environments. They are made again from the project's requirements.</key>
+	<string>Pythonの環境です。プロジェクトの要件から作り直されます。</string>
+	<key>Queued</key>
+	<string>待機中</string>
+	<key>Quick Look</key>
+	<string>クイックルック</string>
+	<key>Quick Look cache</key>
+	<string>クイックルックのキャッシュ</string>
+	<key>Quick Look generators</key>
+	<string>クイックルックジェネレータ</string>
+	<key>Quick Look thumbnail cache</key>
+	<string>クイックルックのサムネールキャッシュ</string>
+	<key>Quick Look thumbnails</key>
+	<string>クイックルックのサムネール</string>
+	<key>Quit Sauber</key>
+	<string>Sauberを終了</string>
+	<key>Quit and reopen Sauber to use it.</key>
+	<string>使用するには、Sauberを終了して開き直してください。</string>
+	<key>Quit and reopen Sauber. The first scan starts on its own.</key>
+	<string>Sauberを終了して開き直してください。最初のスキャンが自動的に始まります。</string>
+	<key>Ran</key>
+	<string>実行済み</string>
+	<key>Read from: %@</key>
+	<string>読み取り元: %@</string>
+	<key>Read-only is enough. Kept in your Keychain.</key>
+	<string>読み出し専用で十分です。キーチェーンに保存されます。</string>
+	<key>Reading %@ · %lld of %lld</key>
+	<string>%@を読み取り中 · %lld / %lld</string>
+	<key>Reading Apple’s malware rules and scan results</key>
+	<string>Appleのマルウェアルールとスキャン結果を読み取り中</string>
+	<key>Reading apps</key>
+	<string>アプリを読み取り中</string>
+	<key>Reading the Applications folders</key>
+	<string>アプリケーションフォルダを読み取り中</string>
+	<key>Reading the results of Apple’s background scan</key>
+	<string>Appleのバックグラウンドスキャンの結果を読み取り中</string>
+	<key>Reads every file in the places you pick, using ClamAV’s open-source signatures. Optional, and only when you ask.</key>
+	<string>ClamAVのオープンソースのシグネチャを使い、選んだ場所のすべてのファイルを読み取ります。オプションで、実行を指示したときだけ動作します。</string>
+	<key>Reads every file in the places you pick, using open-source signatures updated %@.</key>
+	<string>オープンソースのシグネチャ（更新: %@）を使い、選んだ場所のすべてのファイルを読み取ります。</string>
+	<key>Reads every file in the places you pick, using open-source signatures updated today. Last run on 23 Dec: 412,880 files in 11 minutes, nothing found.</key>
+	<string>オープンソースのシグネチャ（更新: 今日）を使い、選んだ場所のすべてのファイルを読み取ります。前回の実行（12月23日）: 412,880個のファイルを11分で読み取り、何も見つかりませんでした。</string>
+	<key>Reads every file in the places you pick. ClamAV has no signatures yet: update them before the first scan.</key>
+	<string>選んだ場所のすべてのファイルを読み取ります。ClamAVのシグネチャがまだありません。最初のスキャンの前にアップデートしてください。</string>
+	<key>Rebuild the Spotlight index? Search misses files until it is done, which can take hours.</key>
+	<string>Spotlightのインデックスを再構築しますか？完了するまで検索でファイルが見つからないことがあり、数時間かかる場合があります。</string>
+	<key>Rebuilding started</key>
+	<string>再構築を開始しました</string>
+	<key>Recent activity</key>
+	<string>最近のアクティビティ</string>
+	<key>Recent items</key>
+	<string>最近使った項目</string>
+	<key>Refusing a download that is not HTTPS: %@</key>
+	<string>HTTPSではないダウンロードを拒否しました: %@</string>
+	<key>Reindex Spotlight</key>
+	<string>Spotlightのインデックスを再作成</string>
+	<key>Release %@ has no %@; not installing.</key>
+	<string>リリース%@に%@がありません。インストールしません。</string>
+	<key>Release %@ is not signed (no checksums.txt.sig); not installing.</key>
+	<string>リリース%@は署名されていません（checksums.txt.sigがありません）。インストールしません。</string>
+	<key>Release Page</key>
+	<string>リリースページ</string>
+	<key>Release signature</key>
+	<string>リリースの署名</string>
+	<key>Released %@</key>
+	<string>リリース: %@</string>
+	<key>Released 23 Dec, 18 MB</key>
+	<string>12月23日リリース、18 MB</string>
+	<key>Remove</key>
+	<string>削除</string>
+	<key>Remove %@</key>
+	<string>%@を削除</string>
+	<key>Remove %@ from the list</key>
+	<string>%@をリストから削除</string>
+	<key>Remove Key</key>
+	<string>キーを削除</string>
+	<key>Remove data that cannot be recreated?</key>
+	<string>作り直せないデータを削除しますか？</string>
+	<key>Remove from the list</key>
+	<string>リストから削除</string>
+	<key>Remove leftovers</key>
+	<string>残存ファイルを削除</string>
+	<key>Remove startup item</key>
+	<string>起動項目を削除</string>
+	<key>Remove the helper tool</key>
+	<string>ヘルパーツールを削除</string>
+	<key>Remove this mark</key>
+	<string>このマークを削除</string>
+	<key>Remove update leftovers</key>
+	<string>アップデートの残存ファイルを削除</string>
+	<key>Removed</key>
+	<string>削除日</string>
+	<key>Removes only what a scan selects for you: data that rebuilds itself</key>
+	<string>スキャンが自動で選択したもの（自動的に作り直されるデータ）だけを削除します</string>
+	<key>Reopen now</key>
+	<string>今すぐ開き直す</string>
+	<key>Reopening</key>
+	<string>開き直しています</string>
+	<key>Reopens when Sauber has finished what it is doing</key>
+	<string>Sauberが現在の処理を終えると開き直します</string>
+	<key>Reopens when the clean finishes</key>
+	<string>クリーンアップが終わると開き直します</string>
+	<key>Reopens when the scan finishes</key>
+	<string>スキャンが終わると開き直します</string>
+	<key>Report only</key>
+	<string>レポートのみ</string>
+	<key>Rescan</key>
+	<string>再スキャン</string>
+	<key>Rescan to see what is there now.</key>
+	<string>現在の状態を確認するには、再スキャンしてください。</string>
+	<key>Reset</key>
+	<string>リセット</string>
+	<key>Reset %@</key>
+	<string>%@をリセット</string>
+	<key>Reset %@?</key>
+	<string>%@をリセットしますか？</string>
+	<key>Reset Quick Look cache</key>
+	<string>クイックルックのキャッシュをリセット</string>
+	<key>Reset home folder permissions</key>
+	<string>ホームフォルダのアクセス権をリセット</string>
+	<key>Reset the permissions of your home folder? macOS puts ownership and access of what is in it back to the defaults.</key>
+	<string>ホームフォルダのアクセス権をリセットしますか？macOSが中身の所有権とアクセス権をデフォルトに戻します。</string>
+	<key>Resetting an app</key>
+	<string>アプリをリセット中</string>
+	<key>Result</key>
+	<string>結果</string>
+	<key>Resume</key>
+	<string>再開</string>
+	<key>Reveal</key>
+	<string>表示</string>
+	<key>Reveal in Finder</key>
+	<string>Finderに表示</string>
+	<key>Review</key>
+	<string>確認</string>
+	<key>Review everything</key>
+	<string>すべて確認</string>
+	<key>Routine</key>
+	<string>定期実行</string>
+	<key>Rules not found</key>
+	<string>ルールが見つかりません</string>
+	<key>Rules out of date</key>
+	<string>ルールが古い</string>
+	<key>Run</key>
+	<string>実行</string>
+	<key>Run %@</key>
+	<string>%@を実行</string>
+	<key>Running</key>
+	<string>実行中</string>
+	<key>Running Gradle daemons are stopped, then the folder is emptied. Android Studio has to be closed.</key>
+	<string>実行中のGradleデーモンを停止してから、フォルダを空にします。Android Studioを閉じておく必要があります。</string>
+	<key>Running now</key>
+	<string>現在実行中</string>
+	<key>Running profiles</key>
+	<string>実行中のプロファイル</string>
+	<key>Runs</key>
+	<string>実行内容</string>
+	<key>Runs for the whole Mac, as root.</key>
+	<string>Mac全体に対してrootとして実行されます。</string>
+	<key>Runs freshclam, which downloads ClamAV’s current signatures.</key>
+	<string>freshclamを実行し、ClamAVの最新のシグネチャをダウンロードします。</string>
+	<key>Runs in the background</key>
+	<string>バックグラウンドで実行</string>
+	<key>Runs in your account.</key>
+	<string>あなたのアカウントで実行されます。</string>
+	<key>Runs on its own, also while Sauber is closed</key>
+	<string>Sauberを閉じている間も自動的に実行されます</string>
+	<key>Runs the few maintenance tasks that need your password</key>
+	<string>パスワードが必要な一部のメンテナンスタスクを実行します</string>
+	<key>Runs through the helper tool</key>
+	<string>ヘルパーツール経由で実行</string>
+	<key>SIP off</key>
+	<string>SIPオフ</string>
+	<key>Safari forgets the pages you visited and signs you out of websites. Bookmarks and passwords stay.</key>
+	<string>Safariの閲覧したページが消去され、Webサイトからサインアウトされます。ブックマークとパスワードは残ります。</string>
+	<key>Safari forgets the pages you visited, its download list and its cached files. Bookmarks, the reading list, passwords, cookies and website data stay. History kept in iCloud can come back from your other devices.</key>
+	<string>Safariの閲覧したページ、ダウンロードリスト、キャッシュファイルが消去されます。ブックマーク、リーディングリスト、パスワード、Cookie、Webサイトデータは残ります。iCloudに保存された履歴は、ほかのデバイスから戻ってくることがあります。</string>
+	<key>Safe to clear</key>
+	<string>安全に消去可能</string>
+	<key>Same developer as the copy it replaced</key>
+	<string>置き換え前のコピーと同じデベロッパ</string>
+	<key>Same developer as the copy you run now</key>
+	<string>現在実行中のコピーと同じデベロッパ</string>
+	<key>Sample data is showing; nothing is fetched or installed.</key>
+	<string>サンプルデータを表示しています。何も取得もインストールもされません。</string>
+	<key>Sat 26 Dec  09:42</key>
+	<string>12月26日(土)  09:42</string>
+	<key>Saturday</key>
+	<string>土曜日</string>
+	<key>Saturdays</key>
+	<string>毎週土曜日</string>
+	<key>Saturdays at %@</key>
+	<string>毎週土曜日 %@</string>
+	<key>Sauber</key>
+	<string>Sauber</string>
+	<key>Sauber %@ is already the newest version.</key>
+	<string>Sauber %@は最新のバージョンです。</string>
+	<key>Sauber %@ is available</key>
+	<string>Sauber %@を利用できます</string>
+	<key>Sauber %@ is available.</key>
+	<string>Sauber %@を利用できます。</string>
+	<key>Sauber %@ is installed</key>
+	<string>Sauber %@をインストールしました</string>
+	<key>Sauber %@ is installed. Quit and reopen Sauber to use it.</key>
+	<string>Sauber %@をインストールしました。使用するには、Sauberを終了して開き直してください。</string>
+	<key>Sauber Settings</key>
+	<string>Sauber設定</string>
+	<key>Sauber cannot listen at %@: %@</key>
+	<string>Sauberは%@で待ち受けできません: %@</string>
+	<key>Sauber cannot read this without Full Disk Access</key>
+	<string>フルディスクアクセスがないと、Sauberはこれを読み取れません</string>
+	<key>Sauber cannot tell what this file is for. Look at it before it goes.</key>
+	<string>Sauberにはこのファイルの用途が分かりません。削除する前に確認してください。</string>
+	<key>Sauber cannot write to %@, so it cannot replace itself there. Download the new version from the release page.</key>
+	<string>Sauberは%@に書き込めないため、その場所で自身を置き換えられません。リリースページから新しいバージョンをダウンロードしてください。</string>
+	<key>Sauber checks when you ask and on a schedule. Blocking in real time stays with macOS, which already does it.</key>
+	<string>Sauberは、指示したときとスケジュールに従ってチェックします。リアルタイムのブロックは、すでにそれを行っているmacOSに任せます。</string>
+	<key>Sauber could not be added to the login items.</key>
+	<string>Sauberをログイン項目に追加できませんでした。</string>
+	<key>Sauber could not be replaced: %@. Download the new version from the release page instead.</key>
+	<string>Sauberを置き換えられませんでした: %@。代わりに、リリースページから新しいバージョンをダウンロードしてください。</string>
+	<key>Sauber could not be taken off the login items.</key>
+	<string>Sauberをログイン項目から削除できませんでした。</string>
+	<key>Sauber could not check for a running Gradle daemon</key>
+	<string>Sauberは実行中のGradleデーモンがあるかどうかを確認できませんでした</string>
+	<key>Sauber could not check which agents are running</key>
+	<string>Sauberは実行中のエージェントを確認できませんでした</string>
+	<key>Sauber could not check which programs are running</key>
+	<string>Sauberは実行中のプログラムを確認できませんでした</string>
+	<key>Sauber could not check who signed its program. Leave it as it is unless you know what it does.</key>
+	<string>Sauberはプログラムの署名者を確認できませんでした。何をするものか分からない場合は、そのままにしてください。</string>
+	<key>Sauber could not find Apple’s built-in malware rules on this Mac</key>
+	<string>SauberはこのMacでApple内蔵のマルウェアルールを見つけられませんでした</string>
+	<key>Sauber could not open it, so this is only what could be measured.</key>
+	<string>Sauberが開けなかったため、これは計測できた分だけの値です。</string>
+	<key>Sauber could not open this folder.</key>
+	<string>Sauberはこのフォルダを開けませんでした。</string>
+	<key>Sauber could not read %@, so files there are not listed. Full Disk Access lets it look.</key>
+	<string>Sauberは%@を読み取れなかったため、その中のファイルは表示されません。フルディスクアクセスを許可すると確認できます。</string>
+	<key>Sauber could not read %@.</key>
+	<string>Sauberは%@を読み取れませんでした。</string>
+	<key>Sauber could not read the file to hash it</key>
+	<string>Sauberはハッシュを計算するためのファイルを読み取れませんでした</string>
+	<key>Sauber could not read the system log, so it cannot tell when Apple’s background scan last ran</key>
+	<string>Sauberはシステムログを読み取れなかったため、Appleのバックグラウンドスキャンが最後に実行された日時が分かりません</string>
+	<key>Sauber could not read your home folder.</key>
+	<string>Sauberはホームフォルダを読み取れませんでした。</string>
+	<key>Sauber could not reopen itself: %@</key>
+	<string>Sauberは自身を開き直せませんでした: %@</string>
+	<key>Sauber does not hand this label to launchctl.</key>
+	<string>Sauberはこのラベルをlaunchctlに渡しません。</string>
+	<key>Sauber does not hand this label to the helper tool.</key>
+	<string>Sauberはこのラベルをヘルパーツールに渡しません。</string>
+	<key>Sauber does not install other apps' updates. Each app updates itself, through the App Store or through Homebrew.</key>
+	<string>Sauberはほかのアプリのアップデートをインストールしません。各アプリは、自身で、App Store経由で、またはHomebrew経由でアップデートされます。</string>
+	<key>Sauber does not run that git command</key>
+	<string>Sauberはそのgitコマンドを実行しません</string>
+	<key>Sauber icon</key>
+	<string>Sauberアイコン</string>
+	<key>Sauber icon with %@</key>
+	<string>Sauberアイコンと%@</string>
+	<key>Sauber is not in the menu bar</key>
+	<string>Sauberはメニューバーにありません</string>
+	<key>Sauber is not running from its app, so nothing was changed</key>
+	<string>Sauberがアプリから実行されていないため、何も変更されませんでした</string>
+	<key>Sauber is running from its disk image. Drag it to the Applications folder, open it from there and update again.</key>
+	<string>Sauberがディスクイメージから実行されています。アプリケーションフォルダにドラッグし、そこから開いて、もう一度アップデートしてください。</string>
+	<key>Sauber leaves Apple's items alone.</key>
+	<string>SauberはAppleの項目に手を付けません。</string>
+	<key>Sauber leaves all of it alone.</key>
+	<string>Sauberはそのすべてに手を付けません。</string>
+	<key>Sauber leaves it alone.</key>
+	<string>Sauberはこれに手を付けません。</string>
+	<key>Sauber leaves out tasks that no longer do anything on current macOS, such as periodic scripts and cache rebuilds.</key>
+	<string>定期スクリプトやキャッシュの再構築など、現在のmacOSでは意味のなくなったタスクは含めていません。</string>
+	<key>Sauber leaves this item alone</key>
+	<string>Sauberはこの項目に手を付けません</string>
+	<key>Sauber leaves this item alone.</key>
+	<string>Sauberはこの項目に手を付けません。</string>
+	<key>Sauber looks only inside it</key>
+	<string>Sauberはその中だけを確認します</string>
+	<key>Sauber never empties the Trash or deletes your documents on its own.</key>
+	<string>Sauberが勝手にゴミ箱を空にしたり、書類を削除したりすることはありません。</string>
+	<key>Sauber only reads during a scan.</key>
+	<string>スキャン中、Sauberは読み取るだけです。</string>
+	<key>Sauber only removes launch agents in ~/Library/LaunchAgents.</key>
+	<string>Sauberが削除するのは~/Library/LaunchAgents内の起動エージェントだけです。</string>
+	<key>Sauber reopens by itself in a moment.</key>
+	<string>Sauberはまもなく自動的に開き直します。</string>
+	<key>Sauber reopens by itself when this is done.</key>
+	<string>これが完了すると、Sauberは自動的に開き直します。</string>
+	<key>Sauber runs git worktree remove.</key>
+	<string>Sauberがgit worktree removeを実行します。</string>
+	<key>Sauber runs the system's own reset, qlmanage -r cache. Icons in big folders appear a moment later the first time.</key>
+	<string>Sauberがシステム標準のリセットであるqlmanage -r cacheを実行します。大きなフォルダでは、最初だけアイコンの表示が少し遅くなります。</string>
+	<key>Sauber sections</key>
+	<string>Sauberのセクション</string>
+	<key>Sauber sees nothing until you choose it</key>
+	<string>選択するまで、Sauberには何も見えません</string>
+	<key>Sauber was updated while it was open. Quit and reopen it to use the helper tool</key>
+	<string>Sauberを開いている間にアップデートされました。ヘルパーツールを使用するには、終了して開き直してください</string>
+	<key>Sauber%@</key>
+	<string>Sauber%@</string>
+	<key>Sauber's own files.</key>
+	<string>Sauber自身のファイルです。</string>
+	<key>Sauber's read</key>
+	<string>Sauberの見立て</string>
+	<key>Sauber, %@ free</key>
+	<string>Sauber、空き%@</string>
+	<key>Save</key>
+	<string>保存</string>
+	<key>Saved in the Keychain</key>
+	<string>キーチェーンに保存済み</string>
+	<key>Saved state</key>
+	<string>保存された状態</string>
+	<key>Scan</key>
+	<string>スキャン</string>
+	<key>Scan %@</key>
+	<string>%@をスキャン</string>
+	<key>Scan Applications</key>
+	<string>アプリケーションをスキャン</string>
+	<key>Scan Developer</key>
+	<string>デベロッパをスキャン</string>
+	<key>Scan Now</key>
+	<string>今すぐスキャン</string>
+	<key>Scan System Junk</key>
+	<string>システムジャンクをスキャン</string>
+	<key>Scan Without It</key>
+	<string>許可せずにスキャン</string>
+	<key>Scan again</key>
+	<string>再スキャン</string>
+	<key>Scan every week</key>
+	<string>毎週スキャン</string>
+	<key>Scan progress</key>
+	<string>スキャンの進行状況</string>
+	<key>Scan to see what can go.</key>
+	<string>スキャンすると、削除できるものが分かります。</string>
+	<key>Scan your home folder</key>
+	<string>ホームフォルダをスキャン</string>
+	<key>Scanned %@</key>
+	<string>スキャン: %@</string>
+	<key>Scanning</key>
+	<string>スキャン中</string>
+	<key>Scanning %@</key>
+	<string>%@をスキャン中</string>
+	<key>Scanning again. %@</key>
+	<string>再スキャン中。%@</string>
+	<key>Scanning again…</key>
+	<string>再スキャン中…</string>
+	<key>Scanning changes nothing.</key>
+	<string>スキャンは何も変更しません。</string>
+	<key>Scanning only reads. It changes nothing.</key>
+	<string>スキャンは読み取るだけです。何も変更しません。</string>
+	<key>Scanning only reads. Nothing is deleted until you choose Clean.</key>
+	<string>スキャンは読み取るだけです。「クリーンアップ」を選ぶまで何も削除されません。</string>
+	<key>Scanning only reads. Nothing is removed until you choose Clean.</key>
+	<string>スキャンは読み取るだけです。「クリーンアップ」を選ぶまで何も削除されません。</string>
+	<key>Scanning only reads; it changes nothing.</key>
+	<string>スキャンは読み取るだけで、何も変更しません。</string>
+	<key>Scanning this Mac</key>
+	<string>このMacをスキャン中</string>
+	<key>Schedule</key>
+	<string>スケジュール</string>
+	<key>Schedule Again</key>
+	<string>スケジュールを再設定</string>
+	<key>Scheduled scans and their notifications do not need the menu bar icon.</key>
+	<string>スケジュールスキャンとその通知に、メニューバーのアイコンは必要ありません。</string>
+	<key>Script in %@</key>
+	<string>%@内のスクリプト</string>
+	<key>Scripts</key>
+	<string>スクリプト</string>
+	<key>Search</key>
+	<string>検索</string>
+	<key>Search apps</key>
+	<string>アプリを検索</string>
+	<key>Search files</key>
+	<string>ファイルを検索</string>
+	<key>Search items</key>
+	<string>項目を検索</string>
+	<key>Search junk</key>
+	<string>ジャンクを検索</string>
+	<key>Search leftovers</key>
+	<string>残存ファイルを検索</string>
+	<key>Search results</key>
+	<string>検索結果</string>
+	<key>Security check</key>
+	<string>セキュリティチェック</string>
+	<key>Security updates</key>
+	<string>セキュリティアップデート</string>
+	<key>See what opens at login and what runs in the background.</key>
+	<string>ログイン時に開くものと、バックグラウンドで実行されるものを確認します。</string>
+	<key>Select %@</key>
+	<string>%@を選択</string>
+	<key>Select a file to see what Sauber knows about it.</key>
+	<string>ファイルを選択すると、Sauberが把握している情報が表示されます。</string>
+	<key>Select a row to see why it is safe to clear and what happens to it.</key>
+	<string>行を選択すると、安全に消去できる理由と、消去時の処理が表示されます。</string>
+	<key>Select a set to see its copies and which one stays.</key>
+	<string>セットを選択すると、そのコピーとどれが残るかが表示されます。</string>
+	<key>Sep</key>
+	<string>9月</string>
+	<key>Session history</key>
+	<string>セッション履歴</string>
+	<key>Sessions in %@</key>
+	<string>%@内のセッション</string>
+	<key>Settings</key>
+	<string>設定</string>
+	<key>Settings excludes something in it</key>
+	<string>設定でその中の一部が除外されています</string>
+	<key>Settings moves what is cleaned to the Trash, so the traces are gone once you empty it.</key>
+	<string>設定により、クリーンアップしたものはゴミ箱に移動されます。痕跡は、ゴミ箱を空にすると完全に消えます。</string>
+	<key>Settings sections</key>
+	<string>設定のセクション</string>
+	<key>Settings…</key>
+	<string>設定…</string>
+	<key>Shell command</key>
+	<string>シェルコマンド</string>
+	<key>Show Sauber in the menu bar</key>
+	<string>メニューバーにSauberを表示</string>
+	<key>Show free space beside the icon</key>
+	<string>アイコンの横に空き領域を表示</string>
+	<key>Show sizes as</key>
+	<string>サイズの表示形式</string>
+	<key>Show the work</key>
+	<string>作業の表示</string>
+	<key>Shows something in this window</key>
+	<string>このウインドウに表示します</string>
+	<key>Signed by</key>
+	<string>署名者</string>
+	<key>Signed locally</key>
+	<string>ローカル署名</string>
+	<key>Signed with the key built into this copy</key>
+	<string>このコピーに組み込まれた鍵で署名</string>
+	<key>Similar photos</key>
+	<string>似た写真</string>
+	<key>Simulator</key>
+	<string>シミュレータ</string>
+	<key>Simulator %@ (%@)</key>
+	<string>シミュレータ %@（%@）</string>
+	<key>Simulator %lld</key>
+	<string>シミュレータ %lld</string>
+	<key>Simulator devices nobody booted for two months. Xcode creates a new one in seconds.</key>
+	<string>2か月間起動されていないシミュレータデバイスです。Xcodeは数秒で新しいものを作成できます。</string>
+	<key>Simulators</key>
+	<string>シミュレータ</string>
+	<key>Simulators that have not been started for %lld days. Xcode can create them again.</key>
+	<string>%lld日間起動されていないシミュレータです。Xcodeで作り直せます。</string>
+	<key>Simulators, package caches, stale build folders</key>
+	<string>シミュレータ、パッケージキャッシュ、古いビルドフォルダ</string>
+	<key>Since the last scan</key>
+	<string>前回のスキャン以降</string>
+	<key>Size</key>
+	<string>サイズ</string>
+	<key>Skipped</key>
+	<string>スキップ</string>
+	<key>Skipped by every scan</key>
+	<string>すべてのスキャンでスキップ</string>
+	<key>Skipped for now</key>
+	<string>今回はスキップ</string>
+	<key>Skipped: %@</key>
+	<string>スキップ: %@</string>
+	<key>Small gain, and updates put them back.</key>
+	<string>解放される領域はわずかで、アップデートすると元に戻ります。</string>
+	<key>Small previews Finder and Quick Look drew for your files. macOS draws them again when a folder is opened.</key>
+	<string>Finderとクイックルックがファイル用に作成した小さなプレビューです。フォルダを開くとmacOSが作り直します。</string>
+	<key>Smaller copies free too little to be worth a look</key>
+	<string>これより小さいコピーは、解放される領域がわずかなため表示しません</string>
+	<key>Smallest duplicate worth listing</key>
+	<string>表示する重複の最小サイズ</string>
+	<key>Smallest size</key>
+	<string>最小サイズ</string>
+	<key>Some files could not be read.</key>
+	<string>一部のファイルを読み取れませんでした。</string>
+	<key>Some of these copies share their storage with another file (APFS clones). Removing one of them frees little or nothing while the other stays.</key>
+	<string>これらのコピーの一部は、ほかのファイルとストレージを共有しています（APFSクローン）。もう一方が残っている間は、削除してもほとんど、またはまったく領域が解放されません。</string>
+	<key>Someone checked out a source code repository in this folder. It may hold work that exists nowhere else, so Sauber does not remove it.</key>
+	<string>このフォルダにソースコードのリポジトリがチェックアウトされています。ほかのどこにもない作業が含まれている可能性があるため、Sauberは削除しません。</string>
+	<key>Something else is at %@ now</key>
+	<string>現在、%@には別のものがあります</string>
+	<key>Something else is being put back.</key>
+	<string>別のものを元に戻しています。</string>
+	<key>Something you downloaded and have not opened in a long time. If you can get it again, it does not need to stay here.</key>
+	<string>ダウンロードしたまま長い間開いていないものです。もう一度入手できるなら、ここに残しておく必要はありません。</string>
+	<key>Space to clear</key>
+	<string>消去できる領域</string>
+	<key>Sparkle update files</key>
+	<string>Sparkleのアップデートファイル</string>
+	<key>Spreadsheet</key>
+	<string>スプレッドシート</string>
+	<key>Staged update</key>
+	<string>準備済みのアップデート</string>
+	<key>Stale only</key>
+	<string>古いもののみ</string>
+	<key>Stale only leaves alone what you built or ran lately</key>
+	<string>「古いもののみ」では、最近ビルドまたは実行したものには手を付けません</string>
+	<key>Started from %@</key>
+	<string>開始元: %@</string>
+	<key>Starts and results</key>
+	<string>開始と結果</string>
+	<key>Startup Items</key>
+	<string>起動項目</string>
+	<key>Startup Items is worth a look: %@.</key>
+	<string>起動項目が要確認です: %@。</string>
+	<key>Startup items</key>
+	<string>起動項目</string>
+	<key>Status</key>
+	<string>状況</string>
+	<key>Stays</key>
+	<string>残す</string>
+	<key>Step %lld. %@</key>
+	<string>ステップ%lld: %@</string>
+	<key>Still to scan</key>
+	<string>未スキャン</string>
+	<key>Stop</key>
+	<string>停止</string>
+	<key>Stop Agents</key>
+	<string>エージェントを停止</string>
+	<key>Stop Gradle daemons</key>
+	<string>Gradleデーモンを停止</string>
+	<key>Stopped</key>
+	<string>停止</string>
+	<key>Stopped Colima profile</key>
+	<string>停止中のColimaプロファイル</string>
+	<key>Stopped Colima profiles</key>
+	<string>停止中のColimaプロファイル</string>
+	<key>Stopped before the end</key>
+	<string>完了前に停止</string>
+	<key>Stopped by signal %lld</key>
+	<string>シグナル%lldにより停止</string>
+	<key>Stopped profiles</key>
+	<string>停止中のプロファイル</string>
+	<key>Stopped.</key>
+	<string>停止しました。</string>
+	<key>Stops anything, even an administrator, from changing macOS itself. It can only be changed from macOS Recovery.</key>
+	<string>管理者を含め、あらゆるものがmacOS自体を変更できないようにします。変更できるのはmacOS復旧からだけです。</string>
+	<key>Sunday</key>
+	<string>日曜日</string>
+	<key>Sundays</key>
+	<string>毎週日曜日</string>
+	<key>Sundays at %@</key>
+	<string>毎週日曜日 %@</string>
+	<key>Support files</key>
+	<string>サポートファイル</string>
+	<key>Swap</key>
+	<string>入れ替え</string>
+	<key>Symbols for %lld older versions go; the newest of each platform stays</key>
+	<string>古いバージョン%lld個のシンボルを削除、各プラットフォームの最新は残ります</string>
+	<key>Symbols for an older system version. Xcode copies them again when a device with that version is connected.</key>
+	<string>古いシステムバージョンのシンボルです。そのバージョンのデバイスを接続すると、Xcodeがもう一度コピーします。</string>
+	<key>Symbols for older system versions are removed. The newest of each platform stays unless you select it too.</key>
+	<string>古いシステムバージョンのシンボルが削除されます。各プラットフォームの最新は、選択しない限り残ります。</string>
+	<key>System</key>
+	<string>システム</string>
+	<key>System Integrity Protection</key>
+	<string>システム整合性保護</string>
+	<key>System Junk</key>
+	<string>システムジャンク</string>
+	<key>System files</key>
+	<string>システムファイル</string>
+	<key>System files of %@ stayed: %@</key>
+	<string>%@のシステムファイルは残りました: %@</string>
+	<key>System logs and caches</key>
+	<string>システムのログとキャッシュ</string>
+	<key>Tasks marked with a lock change system settings and need a small helper. This copy of Sauber has none: only a copy signed by its developer can install it.</key>
+	<string>鍵のマークが付いたタスクはシステム設定を変更するため、小さなヘルパーが必要です。このSauberのコピーにはヘルパーがありません。インストールできるのは、デベロッパが署名したコピーだけです。</string>
+	<key>Tasks marked with a lock change system settings, so they run through a small helper that asks for your password once. It does nothing unless Sauber asks.</key>
+	<string>鍵のマークが付いたタスクはシステム設定を変更するため、小さなヘルパー経由で実行されます。ヘルパーは一度だけパスワードを求めます。Sauberが要求しない限り、何もしません。</string>
+	<key>Team %@</key>
+	<string>チーム %@</string>
+	<key>That does not look like a GitHub token: a token is one run of letters, digits and marks, without spaces.</key>
+	<string>GitHubトークンではないようです。トークンは、英字、数字、記号がスペースなしで続く文字列です。</string>
+	<key>That includes files of your own that you ticked.</key>
+	<string>チェックを入れたあなた自身のファイルも含まれます。</string>
+	<key>That is normal for something you built or installed with a package manager, and unusual for anything else. If you do not recognise it, turn it off and find out what it is.</key>
+	<string>自分でビルドしたものやパッケージマネージャでインストールしたものでは普通のことですが、それ以外では珍しいことです。心当たりがなければ、オフにして何であるかを調べてください。</string>
+	<key>That is not a SHA-256 hash</key>
+	<string>SHA-256ハッシュではありません</string>
+	<key>That is not your home folder. Choose %@, the folder with your name.</key>
+	<string>それはホームフォルダではありません。自分の名前が付いたフォルダ、%@を選択してください。</string>
+	<key>The %@ command was not found</key>
+	<string>%@コマンドが見つかりませんでした</string>
+	<key>The %@ command was not found. Add Sauber with the lines below</key>
+	<string>%@コマンドが見つかりませんでした。下の行を使ってSauberを追加してください</string>
+	<key>The App Store did not answer</key>
+	<string>App Storeが応答しませんでした</string>
+	<key>The App Store edition of Sauber shows startup items and cannot change them</key>
+	<string>App Store版のSauberは起動項目を表示しますが、変更はできません</string>
+	<key>The App Store gives only the version of its iPhone app</key>
+	<string>App StoreからはiPhoneアプリのバージョンしか取得できません</string>
+	<key>The App Store installs this update. Sauber opens the app's page there.</key>
+	<string>このアップデートはApp Storeがインストールします。SauberはApp Storeでアプリのページを開きます。</string>
+	<key>The GitHub token cannot see %@. Store a token that can read that repository.</key>
+	<string>このGitHubトークンでは%@を参照できません。そのリポジトリを読み取れるトークンを保存してください。</string>
+	<key>The Keychain answered: %@</key>
+	<string>キーチェーンの応答: %@</string>
+	<key>The Keychain said: %@</key>
+	<string>キーチェーンの応答: %@</string>
+	<key>The List Is Right</key>
+	<string>このリストで正しい</string>
+	<key>The Trash has changed. Nothing was deleted</key>
+	<string>ゴミ箱の内容が変更されました。何も削除されていません</string>
+	<key>The Trash is not an ordinary folder</key>
+	<string>ゴミ箱が通常のフォルダではありません</string>
+	<key>The branch and its commits stay in the repository.</key>
+	<string>ブランチとそのコミットはリポジトリに残ります。</string>
+	<key>The browser builds are removed. Saved sessions and browser profiles beside them stay.</key>
+	<string>ブラウザビルドが削除されます。同じ場所にある保存済みのセッションとブラウザプロファイルは残ります。</string>
+	<key>The cache is emptied.</key>
+	<string>キャッシュが空になります。</string>
+	<key>The cache of an app that came with your Mac. The app rebuilds what it needs.</key>
+	<string>Macに付属していたアプリのキャッシュです。必要なものはアプリが作り直します。</string>
+	<key>The check for new versions failed: the server answered %lld.</key>
+	<string>新しいバージョンの確認に失敗しました。サーバの応答は%lldでした。</string>
+	<key>The data disk of a Colima profile that is not running. It holds that profile's images, containers and volumes.</key>
+	<string>実行されていないColimaプロファイルのデータディスクです。そのプロファイルのイメージ、コンテナ、ボリュームが入っています。</string>
+	<key>The deep scan did not finish: %@</key>
+	<string>ディープスキャンが完了しませんでした: %@</string>
+	<key>The deep scan reads every file in these folders and the folders inside them. More places take longer. Paths under Exclusions in Settings are skipped.</key>
+	<string>ディープスキャンは、これらのフォルダとその中のフォルダにあるすべてのファイルを読み取ります。場所が多いほど時間がかかります。設定の「除外」にあるパスはスキップされます。</string>
+	<key>The deep scan was stopped.</key>
+	<string>ディープスキャンを停止しました。</string>
+	<key>The demo does not scan.</key>
+	<string>デモではスキャンしません。</string>
+	<key>The demo does not update.</key>
+	<string>デモではアップデートしません。</string>
+	<key>The disk and what is safe to clear, one click away</key>
+	<string>ディスクの状態と安全に消去できるものをワンクリックで表示</string>
+	<key>The disk image could not be opened: %@</key>
+	<string>ディスクイメージを開けませんでした: %@</string>
+	<key>The disk image has no Sauber.app; not installing.</key>
+	<string>ディスクイメージにSauber.appがありません。インストールしません。</string>
+	<key>The disk image holds %@; not installing.</key>
+	<string>ディスクイメージの中身は%@です。インストールしません。</string>
+	<key>The download</key>
+	<string>ダウンロード</string>
+	<key>The download matches the signed file list</key>
+	<string>ダウンロードが署名済みのファイルリストと一致</string>
+	<key>The first scan starts on its own. Sauber asks only once.</key>
+	<string>最初のスキャンは自動的に始まります。Sauberが確認するのは一度だけです。</string>
+	<key>The folder for agents at %@ is not yours</key>
+	<string>%@にあるエージェント用フォルダはあなたのものではありません</string>
+	<key>The folder goes, and with it files git ignores there, such as .env.</key>
+	<string>フォルダが削除されます。.envなど、gitが無視しているファイルも一緒に削除されます。</string>
+	<key>The folder is emptied.</key>
+	<string>フォルダが空になります。</string>
+	<key>The folder is emptied. Xcode has to be closed.</key>
+	<string>フォルダが空になります。Xcodeを閉じておく必要があります。</string>
+	<key>The folders Xcode made in it are removed, nothing else. Xcode has to be closed.</key>
+	<string>Xcodeがその中に作ったフォルダだけが削除されます。Xcodeを閉じておく必要があります。</string>
+	<key>The folders are deleted. Source files are not touched.</key>
+	<string>フォルダが削除されます。ソースファイルには影響しません。</string>
+	<key>The folders are emptied and old versions are removed. Conversations, settings and sign-ins are not touched.</key>
+	<string>フォルダが空になり、古いバージョンが削除されます。会話、設定、サインイン情報には影響しません。</string>
+	<key>The folders are emptied. Conversations, settings and sign-ins are not touched.</key>
+	<string>フォルダが空になります。会話、設定、サインイン情報には影響しません。</string>
+	<key>The folders go to the Trash. Source files are not touched.</key>
+	<string>フォルダはゴミ箱に入ります。ソースファイルには影響しません。</string>
+	<key>The free space on %@, as a figure</key>
+	<string>%@の空き領域を数値で表示</string>
+	<key>The helper is installed and waits to be allowed. Turn Sauber on under Login Items in System Settings, then come back.</key>
+	<string>ヘルパーはインストール済みで、許可を待っています。システム設定の「ログイン項目」でSauberをオンにしてから、戻ってきてください。</string>
+	<key>The helper tool carried over to this version.</key>
+	<string>ヘルパーツールはこのバージョンに引き継がれました。</string>
+	<key>The helper tool could not be reached</key>
+	<string>ヘルパーツールに接続できませんでした</string>
+	<key>The helper tool could not be started again. Install it once more in Settings, General.</key>
+	<string>ヘルパーツールを再起動できませんでした。「設定」&gt;「一般」でもう一度インストールしてください。</string>
+	<key>The helper tool could not change %@.</key>
+	<string>ヘルパーツールは%@を変更できませんでした。</string>
+	<key>The helper tool could not clear the system folders</key>
+	<string>ヘルパーツールはシステムフォルダを消去できませんでした</string>
+	<key>The helper tool did not answer: %@</key>
+	<string>ヘルパーツールが応答しませんでした: %@</string>
+	<key>The helper tool is not installed</key>
+	<string>ヘルパーツールがインストールされていません</string>
+	<key>The helper tool is waiting to be allowed in System Settings, Login Items</key>
+	<string>ヘルパーツールは、システム設定の「ログイン項目」での許可を待っています</string>
+	<key>The helper tool took too long to answer</key>
+	<string>ヘルパーツールの応答に時間がかかりすぎました</string>
+	<key>The helper tool was not installed. %@</key>
+	<string>ヘルパーツールはインストールされませんでした。%@</string>
+	<key>The helper tool was not removed. %@</key>
+	<string>ヘルパーツールは削除されませんでした。%@</string>
+	<key>The helper tool's answer could not be read</key>
+	<string>ヘルパーツールの応答を読み取れませんでした</string>
+	<key>The history of your sessions with an AI coding tool. Only you can tell whether you still need it.</key>
+	<string>AIコーディングツールとのセッション履歴です。まだ必要かどうかは、あなたにしか判断できません。</string>
+	<key>The last run %@ did not finish: %@.</key>
+	<string>前回の実行（%@）は完了しませんでした: %@。</string>
+	<key>The list is read from the files: an app of the App Store cannot ask launchd what is running.</key>
+	<string>リストはファイルから読み取っています。App Storeのアプリは、実行中のものをlaunchdに問い合わせることができません。</string>
+	<key>The list of versions could not be reached: %@</key>
+	<string>バージョンのリストに接続できませんでした: %@</string>
+	<key>The list of versions could not be read: %@</key>
+	<string>バージョンのリストを読み取れませんでした: %@</string>
+	<key>The lists of recently opened apps, documents and servers are removed. The apps and documents themselves are not touched, and the Finder sidebar keeps its favourites. The menus empty the next time you log in.</key>
+	<string>最近開いたアプリ、書類、サーバのリストが削除されます。アプリと書類そのものには影響せず、Finderサイドバーのよく使う項目も残ります。メニューは次回のログイン時に空になります。</string>
+	<key>The lists of recently opened apps, documents and servers are removed. The apps and documents themselves are not touched.</key>
+	<string>最近開いたアプリ、書類、サーバのリストが削除されます。アプリと書類そのものには影響しません。</string>
+	<key>The lookup was stopped</key>
+	<string>照会を停止しました</string>
+	<key>The main branch has one commit with exactly the changes of this branch: it was merged by squash. Nothing in it is unsaved.</key>
+	<string>メインブランチに、このブランチの変更とまったく同じ内容のコミットが1つあります。スカッシュでマージされました。未保存のものはありません。</string>
+	<key>The new app could not be copied: %@</key>
+	<string>新しいアプリをコピーできませんでした: %@</string>
+	<key>The new app could not be put in place: %@. The version you had is back where it was.</key>
+	<string>新しいアプリを配置できませんでした: %@。これまでのバージョンを元の場所に戻しました。</string>
+	<key>The new app's code signature was not accepted: %@; not installing.</key>
+	<string>新しいアプリのコード署名が受け入れられませんでした: %@。インストールしません。</string>
+	<key>The note for agents could not be written: %@</key>
+	<string>エージェント用のメモを書き込めませんでした: %@</string>
+	<key>The other copies are the ones selected for the Trash</key>
+	<string>ほかのコピーがゴミ箱に入れる対象として選択されています</string>
+	<key>The path of the agents' folder is too long for a socket: %@</key>
+	<string>エージェント用フォルダのパスがソケットには長すぎます: %@</string>
+	<key>The release key built into this copy cannot be read; not installing.</key>
+	<string>このコピーに組み込まれたリリース鍵を読み取れません。インストールしません。</string>
+	<key>The releases of Sauber are in a private GitHub repository. Store a read-only GitHub token to check for new versions.</key>
+	<string>SauberのリリースはGitHubの非公開リポジトリにあります。新しいバージョンを確認するには、読み出し専用のGitHubトークンを保存してください。</string>
+	<key>The request could not be written</key>
+	<string>リクエストを書き込めませんでした</string>
+	<key>The results of Apple’s own background scan</key>
+	<string>Apple自身のバックグラウンドスキャンの結果</string>
+	<key>The running programs could not be listed, so nothing that one of them may be using is selected.</key>
+	<string>実行中のプログラムを一覧にできなかったため、それらが使用している可能性のあるものは選択されません。</string>
+	<key>The same file more than once. This has a scan of its own</key>
+	<string>同じファイルが2つ以上あるもの。専用のスキャンがあります</string>
+	<key>The scan command is missing from the app: %@</key>
+	<string>アプリにスキャンコマンドがありません: %@</string>
+	<key>The scan runs in the background and tells you what it found with a notification.</key>
+	<string>スキャンはバックグラウンドで実行され、結果を通知でお知らせします。</string>
+	<key>The scan was stopped.</key>
+	<string>スキャンを停止しました。</string>
+	<key>The schedule could not be removed: %@</key>
+	<string>スケジュールを削除できませんでした: %@</string>
+	<key>The schedule could not be saved: %@</key>
+	<string>スケジュールを保存できませんでした: %@</string>
+	<key>The schedule was not changed.</key>
+	<string>スケジュールは変更されませんでした。</string>
+	<key>The session folders go to the Trash, so you can put them back.</key>
+	<string>セッションフォルダはゴミ箱に入るため、元に戻せます。</string>
+	<key>The settings file was damaged, so paths you had excluded may be missing from this list. The old file is kept beside it as settings.json.broken. Scheduled cleaning is off until the list is right.</key>
+	<string>設定ファイルが破損していたため、除外していたパスがこのリストから消えている可能性があります。古いファイルは同じ場所にsettings.json.brokenとして残してあります。リストが正しくなるまで、スケジュールによるクリーンアップはオフになります。</string>
+	<key>The signature does not match the app: %@</key>
+	<string>署名がアプリと一致しません: %@</string>
+	<key>The signature is not valid</key>
+	<string>署名が有効ではありません</string>
+	<key>The simulators could not be listed, so none are offered.</key>
+	<string>シミュレータを一覧にできなかったため、表示されません。</string>
+	<key>The smallest file worth a look</key>
+	<string>表示するファイルの最小サイズ</string>
+	<key>The thumbnail cache is empty.</key>
+	<string>サムネールキャッシュは空です。</string>
+	<key>The ticked files in /Library are deleted at once and cannot be put back.</key>
+	<string>/Library内のチェックを入れたファイルはすぐに削除され、元に戻せません。</string>
+	<key>The traces of %@ were cleared.</key>
+	<string>%@の痕跡を消去しました。</string>
+	<key>The update could not clear away: %@</key>
+	<string>アップデートの後片付けができませんでした: %@</string>
+	<key>The weekly scan is switched on, but macOS does not have it scheduled.</key>
+	<string>週次スキャンはオンになっていますが、macOSにスケジュールが登録されていません。</string>
+	<key>The whole disk cannot be excluded: nothing would be left to scan.</key>
+	<string>ディスク全体は除外できません。スキャンする対象がなくなってしまいます。</string>
+	<key>The whole disk is too much to search for projects. Pick a folder.</key>
+	<string>ディスク全体はプロジェクトの検索対象として大きすぎます。フォルダを選んでください。</string>
+	<key>There is no program of its own for Sauber to check. If you do not recognise it, turn it off and read the command.</key>
+	<string>Sauberが確認できる独自のプログラムがありません。心当たりがなければ、オフにしてコマンドを確認してください。</string>
+	<key>There is nothing left to put back.</key>
+	<string>元に戻せるものはもうありません。</string>
+	<key>There is nothing to clear</key>
+	<string>消去するものはありません</string>
+	<key>They are in the Trash until you empty it.</key>
+	<string>ゴミ箱を空にするまでは、ゴミ箱に残っています。</string>
+	<key>They can only read</key>
+	<string>読み取りのみ可能です</string>
+	<key>They were created more than a day ago and never started, so nothing was ever written in them.</key>
+	<string>1日以上前に作成され、一度も起動されていないため、中には何も書き込まれていません。</string>
+	<key>They were started with Docker Compose from a folder that no longer exists, and none of them is running. A stopped container keeps the files that were written inside it.</key>
+	<string>すでに存在しないフォルダからDocker Composeで起動されたもので、どれも実行されていません。停止中のコンテナには、その中に書き込まれたファイルが残っています。</string>
+	<key>Thin local snapshots</key>
+	<string>ローカルスナップショットを削減</string>
+	<key>This Mac forgets the networks it has not joined this year. It asks for their passwords again if you return.</key>
+	<string>このMacから、今年接続していないネットワークの設定が削除されます。再び接続するときは、パスワードの入力を求められます。</string>
+	<key>This Sauber is not inside Sauber.app, so there is no command to connect</key>
+	<string>このSauberはSauber.appの中にないため、接続するコマンドがありません</string>
+	<key>This app is not signed, so nothing says who made it or whether it was changed</key>
+	<string>このアプリは署名されていないため、作成者も改変の有無も確認できません</string>
+	<key>This app is signed without an identity, so nothing says who made it</key>
+	<string>このアプリは識別情報なしで署名されているため、作成者を確認できません</string>
+	<key>This belongs to Sauber.</key>
+	<string>これはSauberのものです。</string>
+	<key>This belongs to Sauber. Change it in Sauber's settings, not here.</key>
+	<string>これはSauberのものです。ここではなく、Sauberの設定で変更してください。</string>
+	<key>This belongs to Sauber. Change it in Sauber's settings.</key>
+	<string>これはSauberのものです。Sauberの設定で変更してください。</string>
+	<key>This cannot be undone.</key>
+	<string>この操作は取り消せません。</string>
+	<key>This copy is not running from Sauber.app, so there is nothing to replace. Download the new version from the release page.</key>
+	<string>このコピーはSauber.appから実行されていないため、置き換える対象がありません。リリースページから新しいバージョンをダウンロードしてください。</string>
+	<key>This copy is not signed by a developer, so Sauber cannot check that a new version comes from the same one. Download the new version from the release page.</key>
+	<string>このコピーはデベロッパによって署名されていないため、新しいバージョンが同じデベロッパのものかどうかをSauberは確認できません。リリースページから新しいバージョンをダウンロードしてください。</string>
+	<key>This copy of Sauber has no helper tool</key>
+	<string>このSauberのコピーにはヘルパーツールがありません</string>
+	<key>This copy of Sauber has no helper tool inside it</key>
+	<string>このSauberのコピーにはヘルパーツールが含まれていません</string>
+	<key>This copy of Sauber is not signed to have a helper tool</key>
+	<string>このSauberのコピーは、ヘルパーツールを持てるように署名されていません</string>
+	<key>This copy of Sauber was built without the release key, so it can check for new versions but cannot verify and install one. Download the new version from the release page.</key>
+	<string>このSauberのコピーはリリース鍵なしでビルドされたため、新しいバージョンの確認はできますが、検証とインストールはできません。リリースページから新しいバージョンをダウンロードしてください。</string>
+	<key>This did not work</key>
+	<string>うまくいきませんでした</string>
+	<key>This disk is tidy</key>
+	<string>このディスクは整理されています</string>
+	<key>This holds a source code repository or a browser profile with sign-ins, so Sauber leaves it alone.</key>
+	<string>ソースコードのリポジトリ、またはサインイン情報を含むブラウザプロファイルが入っているため、Sauberは手を付けません。</string>
+	<key>This holds more than a cache, such as local history, installed programs or files that still have to be uploaded, so Sauber leaves it alone.</key>
+	<string>ローカルの履歴、インストール済みのプログラム、アップロード待ちのファイルなど、キャッシュ以外のものも入っているため、Sauberは手を付けません。</string>
+	<key>This is Sauber</key>
+	<string>これはSauberです</string>
+	<key>This is sample data: nothing was opened.</key>
+	<string>これはサンプルデータです。何も開かれていません。</string>
+	<key>This is the newest version.</key>
+	<string>最新のバージョンです。</string>
+	<key>This is the newest version. Updated %@ from %@.</key>
+	<string>最新のバージョンです。%2$@からアップデートしました（%1$@）。</string>
+	<key>Threat found</key>
+	<string>脅威を検出</string>
+	<key>Thumbnail caches</key>
+	<string>サムネールキャッシュ</string>
+	<key>Thursday</key>
+	<string>木曜日</string>
+	<key>Thursdays</key>
+	<string>毎週木曜日</string>
+	<key>Thursdays at %@</key>
+	<string>毎週木曜日 %@</string>
+	<key>Tick the apps to uninstall. Apps and their data go to the Trash; your own files stay.</key>
+	<string>アンインストールするアプリにチェックを入れてください。アプリとそのデータはゴミ箱に入り、あなた自身のファイルは残ります。</string>
+	<key>Time</key>
+	<string>時刻</string>
+	<key>Time of the weekly scan</key>
+	<string>週次スキャンの時刻</string>
+	<key>Time since last opened</key>
+	<string>最後に開いてからの期間</string>
+	<key>To Trash</key>
+	<string>ゴミ箱へ</string>
+	<key>To edit this job or find out why it fails, there is LD Manager. It is free and by the maker of Sauber.</key>
+	<string>このジョブを編集したり、失敗の原因を調べたりするには、LD Managerが使えます。Sauberの開発元による無料のアプリです。</string>
+	<key>To turn an item off, use Login Items in System Settings. The app stays installed.</key>
+	<string>項目をオフにするには、システム設定の「ログイン項目」を使用してください。アプリはインストールされたままです。</string>
+	<key>Today</key>
+	<string>今日</string>
+	<key>Today, %@</key>
+	<string>今日 %@</string>
+	<key>Today, 09:41</key>
+	<string>今日 09:41</string>
+	<key>Too many checks for now (the server answered %lld). Try again later.</key>
+	<string>現在、確認の回数が多すぎます（サーバの応答は%lldでした）。あとでやり直してください。</string>
+	<key>Trace</key>
+	<string>痕跡</string>
+	<key>Transcripts of past agent sessions and the file versions they kept. Nothing recreates a conversation.</key>
+	<string>過去のエージェントセッションの記録と、保存されたファイルのバージョンです。会話は作り直せません。</string>
+	<key>Transcripts of past agent sessions. Nothing recreates a conversation.</key>
+	<string>過去のエージェントセッションの記録です。会話は作り直せません。</string>
+	<key>Trash</key>
+	<string>ゴミ箱</string>
+	<key>Trash holds %@</key>
+	<string>ゴミ箱に%@</string>
+	<key>Trash, %@</key>
+	<string>ゴミ箱、%@</string>
+	<key>Trash, empty</key>
+	<string>ゴミ箱、空</string>
+	<key>Treemap of %@.</key>
+	<string>%@のツリーマップ。</string>
+	<key>Treemap of the home folder.</key>
+	<string>ホームフォルダのツリーマップ。</string>
+	<key>Tuesday</key>
+	<string>火曜日</string>
+	<key>Tuesdays</key>
+	<string>毎週火曜日</string>
+	<key>Tuesdays at %@</key>
+	<string>毎週火曜日 %@</string>
+	<key>Turn it off if you did not expect it.</key>
+	<string>心当たりがなければ、オフにしてください。</string>
+	<key>Turn it off if you no longer need it.</key>
+	<string>不要になった場合は、オフにしてください。</string>
+	<key>Turn it off in System Settings if you would rather open it yourself.</key>
+	<string>自分で開きたい場合は、システム設定でオフにしてください。</string>
+	<key>Turn off %@</key>
+	<string>%@をオフにする</string>
+	<key>Turn on %@</key>
+	<string>%@をオンにする</string>
+	<key>Turned off by the organisation that manages this Mac</key>
+	<string>このMacを管理している組織によってオフにされています</string>
+	<key>Turning an item off keeps the app installed. It only stops starting on its own.</key>
+	<string>項目をオフにしても、アプリはインストールされたままです。自動的に起動しなくなるだけです。</string>
+	<key>Turning it off keeps the app; the app may only lose what this does in the background.</key>
+	<string>オフにしてもアプリは残ります。この項目がバックグラウンドで行っている機能だけが使えなくなる可能性があります。</string>
+	<key>Unavailable</key>
+	<string>利用不可</string>
+	<key>Uninstall</key>
+	<string>アンインストール</string>
+	<key>Uninstall %@</key>
+	<string>%@をアンインストール</string>
+	<key>Uninstall %@: its data</key>
+	<string>%@をアンインストール: データ</string>
+	<key>Uninstall %@?</key>
+	<string>%@をアンインストールしますか？</string>
+	<key>Unknown</key>
+	<string>不明</string>
+	<key>Unknown developer</key>
+	<string>不明なデベロッパ</string>
+	<key>Unopened for %@</key>
+	<string>%@以上開いていない</string>
+	<key>Unopened for at least</key>
+	<string>開いていない期間の下限</string>
+	<key>Unsaved work</key>
+	<string>未保存の作業</string>
+	<key>Unsigned</key>
+	<string>未署名</string>
+	<key>Unsigned is normal for something you wrote yourself. If you do not recognise it, turn it off and look at the script before removing it.</key>
+	<string>自分で書いたものが未署名なのは普通のことです。心当たりがなければ、オフにして、削除する前にスクリプトを確認してください。</string>
+	<key>Unsigned is normal for something you wrote yourself. If you do not recognise it, turn it off and look at the script.</key>
+	<string>自分で書いたものが未署名なのは普通のことです。心当たりがなければ、オフにしてスクリプトを確認してください。</string>
+	<key>Unsigned program</key>
+	<string>未署名のプログラム</string>
+	<key>Unsigned script</key>
+	<string>未署名のスクリプト</string>
+	<key>Unsigned shell script</key>
+	<string>未署名のシェルスクリプト</string>
+	<key>Unused</key>
+	<string>未使用</string>
+	<key>Unused apps</key>
+	<string>未使用のアプリ</string>
+	<key>Unused apps and leftovers</key>
+	<string>未使用のアプリと残存ファイル</string>
+	<key>Unused images</key>
+	<string>未使用のイメージ</string>
+	<key>Unused named volumes</key>
+	<string>未使用の名前付きボリューム</string>
+	<key>Unused tagged images</key>
+	<string>未使用のタグ付きイメージ</string>
+	<key>Unused volumes</key>
+	<string>未使用のボリューム</string>
+	<key>Up to date</key>
+	<string>最新</string>
+	<key>Update</key>
+	<string>アップデート</string>
+	<key>Update Sauber</key>
+	<string>Sauberをアップデート</string>
+	<key>Update files</key>
+	<string>アップデートファイル</string>
+	<key>Update leftovers</key>
+	<string>アップデートの残存ファイル</string>
+	<key>Update signatures</key>
+	<string>シグネチャをアップデート</string>
+	<key>Updated %@ to %@</key>
+	<string>%@から%@にアップデートしました</string>
+	<key>Updater leftovers</key>
+	<string>アップデータの残存ファイル</string>
+	<key>Updates</key>
+	<string>アップデート</string>
+	<key>Updates, unused apps, leftovers</key>
+	<string>アップデート、未使用のアプリ、残存ファイル</string>
+	<key>Update…</key>
+	<string>アップデート…</string>
+	<key>Updating signatures</key>
+	<string>シグネチャをアップデート中</string>
+	<key>Valid</key>
+	<string>有効</string>
+	<key>Verify startup disk</key>
+	<string>起動ディスクを検証</string>
+	<key>Verify the startup disk now? The Mac can pause for a moment while the check runs.</key>
+	<string>今すぐ起動ディスクを検証しますか？チェックの実行中、Macが少しの間停止することがあります。</string>
+	<key>Version %@</key>
+	<string>バージョン%@</string>
+	<key>Video</key>
+	<string>ビデオ</string>
+	<key>View</key>
+	<string>表示</string>
+	<key>VirusTotal API key</key>
+	<string>VirusTotal APIキー</string>
+	<key>VirusTotal answered with status %@</key>
+	<string>VirusTotalがステータス%@で応答しました</string>
+	<key>VirusTotal could not be reached</key>
+	<string>VirusTotalに接続できませんでした</string>
+	<key>VirusTotal did not accept the API key</key>
+	<string>VirusTotalがAPIキーを受け付けませんでした</string>
+	<key>VirusTotal has never seen this file</key>
+	<string>VirusTotalにこのファイルの記録はありません</string>
+	<key>VirusTotal lookups</key>
+	<string>VirusTotalでの照会</string>
+	<key>VirusTotal’s answer could not be read</key>
+	<string>VirusTotalの応答を読み取れませんでした</string>
+	<key>VirusTotal’s limit for this key was reached. Try again later</key>
+	<string>このキーのVirusTotalの上限に達しました。あとでやり直してください</string>
+	<key>Volume %@</key>
+	<string>ボリューム %@</string>
+	<key>Volumes keep what containers wrote: databases, uploads. Nothing recreates that.</key>
+	<string>ボリュームには、データベースやアップロードなど、コンテナが書き込んだものが保存されています。これらは作り直せません。</string>
+	<key>Volumes without a name that no container uses. Volumes keep what containers wrote: databases, uploads. Nothing recreates that.</key>
+	<string>どのコンテナも使用していない名前のないボリュームです。ボリュームには、データベースやアップロードなど、コンテナが書き込んだものが保存されています。これらは作り直せません。</string>
+	<key>Waiting for the file index</key>
+	<string>ファイルインデックスを待機中</string>
+	<key>Waiting for you</key>
+	<string>操作待ち</string>
+	<key>Waiting to be allowed</key>
+	<string>許可待ち</string>
+	<key>Warn below</key>
+	<string>警告するしきい値</string>
+	<key>Warn when free space is low</key>
+	<string>空き領域が少なくなったら警告</string>
+	<key>Web data</key>
+	<string>Webデータ</string>
+	<key>Wednesday</key>
+	<string>水曜日</string>
+	<key>Wednesdays</key>
+	<string>毎週水曜日</string>
+	<key>Wednesdays at %@</key>
+	<string>毎週水曜日 %@</string>
+	<key>Weekly scan</key>
+	<string>週次スキャン</string>
+	<key>Weekly scan %@</key>
+	<string>週次スキャン: %@</string>
+	<key>Weekly scan schedule</key>
+	<string>週次スキャンのスケジュール</string>
+	<key>Weekly scan, %@: %@</key>
+	<string>週次スキャン、%@: %@</string>
+	<key>What</key>
+	<string>内容</string>
+	<key>What Developer selects</key>
+	<string>デベロッパで選択されるもの</string>
+	<key>What Sauber moved to the Trash goes back to where it was.</key>
+	<string>Sauberがゴミ箱に移動したものを元の場所に戻します。</string>
+	<key>What an agent brings up in Sauber's window while it works</key>
+	<string>エージェントが作業中にSauberのウインドウに表示する内容</string>
+	<key>What goes</key>
+	<string>削除されるもの</string>
+	<key>What happens</key>
+	<string>消去時の処理</string>
+	<key>What runs at login and in the background</key>
+	<string>ログイン時とバックグラウンドで実行されるもの</string>
+	<key>What runs at login and in the background. Not checked yet</key>
+	<string>ログイン時とバックグラウンドで実行されるもの。まだ確認されていません</string>
+	<key>What to select</key>
+	<string>選択対象</string>
+	<key>What was cleared is in the Trash. The space is free once you empty it.</key>
+	<string>消去したものはゴミ箱にあります。ゴミ箱を空にすると領域が解放されます。</string>
+	<key>What went to the Trash can be put back from Large &amp; Old Files, Duplicates and Applications.</key>
+	<string>ゴミ箱に入ったものは、「大きくて古いファイル」、「重複」、「アプリケーション」から元に戻せます。</string>
+	<key>What’s new in %@</key>
+	<string>%@の新機能</string>
+	<key>Wheels and source builds uv downloaded. It fetches them again when an environment needs them.</key>
+	<string>uvがダウンロードしたwheelとソースビルドです。環境で必要になるともう一度取得されます。</string>
+	<key>When</key>
+	<string>いつ</string>
+	<key>When Pixelbarn asks for it</key>
+	<string>Pixelbarnが要求したとき</string>
+	<key>When Tidemark Video asks for it</key>
+	<string>Tidemark Videoが要求したとき</string>
+	<key>When a watched file changes</key>
+	<string>監視対象のファイルが変更されたとき</string>
+	<key>When another program asks for it</key>
+	<string>ほかのプログラムが要求したとき</string>
+	<key>When the deep scan flags a file, or an app’s signature fails, Sauber can ask VirusTotal what dozens of scanners make of it. Only the file’s SHA-256 hash is sent: the file never leaves this Mac. Lookups use your own API key and stay under the public limit of four a minute.</key>
+	<string>ディープスキャンがファイルを検出した場合や、アプリの署名の検証に失敗した場合、Sauberは数十種類のスキャナによる判定をVirusTotalに照会できます。送信されるのはファイルのSHA-256ハッシュだけで、ファイルがこのMacの外に出ることはありません。照会にはあなた自身のAPIキーを使用し、公開の上限である1分あたり4回を超えません。</string>
+	<key>Where</key>
+	<string>場所</string>
+	<key>Whether every app is signed and its program unchanged since</key>
+	<string>すべてのアプリが署名されていて、署名後にプログラムが変更されていないか</string>
+	<key>Which copy stays</key>
+	<string>残すコピー</string>
+	<key>Whole home folder</key>
+	<string>ホームフォルダ全体</string>
+	<key>Why it is safe</key>
+	<string>安全な理由</string>
+	<key>Wi-Fi networks</key>
+	<string>Wi-Fiネットワーク</string>
+	<key>Window</key>
+	<string>ウインドウ</string>
+	<key>With data</key>
+	<string>データ込み</string>
+	<key>Without Full Disk Access, app data in ~/Library/Containers and files in ~/Documents were not read.</key>
+	<string>フルディスクアクセスがないため、~/Library/Containers内のアプリのデータと~/Documents内のファイルは読み取られませんでした。</string>
+	<key>Worked on a clean</key>
+	<string>クリーンアップを操作</string>
+	<key>Worked on apps</key>
+	<string>アプリを操作</string>
+	<key>Worked on duplicates</key>
+	<string>重複を操作</string>
+	<key>Worked on large files</key>
+	<string>大きなファイルを操作</string>
+	<key>Worked on maintenance</key>
+	<string>メンテナンスを操作</string>
+	<key>Worked on new versions</key>
+	<string>新しいバージョンを操作</string>
+	<key>Worked on protection</key>
+	<string>保護を操作</string>
+	<key>Worked on startup items</key>
+	<string>起動項目を操作</string>
+	<key>Worked on the Trash</key>
+	<string>ゴミ箱を操作</string>
+	<key>Worked on the activity log</key>
+	<string>アクティビティログを操作</string>
+	<key>Worked on the disk map</key>
+	<string>ディスクマップを操作</string>
+	<key>Worked on the findings</key>
+	<string>検出結果を操作</string>
+	<key>Worked on the helper tool</key>
+	<string>ヘルパーツールを操作</string>
+	<key>Worked on the scan</key>
+	<string>スキャンを操作</string>
+	<key>Worked on the settings</key>
+	<string>設定を操作</string>
+	<key>Working</key>
+	<string>処理中</string>
+	<key>Worktree %@</key>
+	<string>ワークツリー %@</string>
+	<key>Worth a look</key>
+	<string>要確認</string>
+	<key>XProtect Remediator</key>
+	<string>XProtect Remediator</string>
+	<key>XProtect rules</key>
+	<string>XProtectルール</string>
+	<key>Xcode's build products and indexes. It rebuilds them the next time a project is opened.</key>
+	<string>Xcodeのビルド生成物とインデックスです。次回プロジェクトを開いたときに作り直されます。</string>
+	<key>Xcode's simulator devices and their data</key>
+	<string>Xcodeのシミュレータデバイスとそのデータ</string>
+	<key>Yarn empties its own cache.</key>
+	<string>Yarnが自身のキャッシュを空にします。</string>
+	<key>Yearly on %lld %@</key>
+	<string>毎年%2$@%1$lld日</string>
+	<key>Yes</key>
+	<string>はい</string>
+	<key>Yesterday</key>
+	<string>昨日</string>
+	<key>You can keep working. Sauber only reads during a scan, and never downloads a file from iCloud to compare it.</key>
+	<string>作業を続けてかまいません。スキャン中、Sauberは読み取るだけで、比較のためにiCloudからファイルをダウンロードすることもありません。</string>
+	<key>You can keep working. Sauber only reads during a scan.</key>
+	<string>作業を続けてかまいません。スキャン中、Sauberは読み取るだけです。</string>
+	<key>You can turn it off.</key>
+	<string>オフにできます。</string>
+	<key>You selected %@. Sauber never selects these for you, because they hold data.</key>
+	<string>%@を選択しました。これらはデータを含むため、Sauberが自動で選択することはありません。</string>
+	<key>Your files</key>
+	<string>あなたのファイル</string>
+	<key>Your home folder</key>
+	<string>ホームフォルダ</string>
+	<key>Your home folder cannot be excluded: nothing would be left to scan.</key>
+	<string>ホームフォルダは除外できません。スキャンする対象がなくなってしまいます。</string>
+	<key>Your home folder is already selected. Click Let Sauber In.</key>
+	<string>ホームフォルダはすでに選択されています。「Sauberに許可」をクリックしてください。</string>
+	<key>Your own files</key>
+	<string>あなた自身のファイル</string>
+	<key>Your own files go to the Trash, so you can put them back.</key>
+	<string>あなた自身のファイルはゴミ箱に入るため、元に戻せます。</string>
+	<key>Your own files went to the Trash, so you can put them back.</key>
+	<string>あなた自身のファイルはゴミ箱に入ったため、元に戻せます。</string>
+	<key>Your own work, by the look of it. Sauber leaves this call to you.</key>
+	<string>あなた自身の作業のようです。Sauberは判断をあなたに任せます。</string>
+	<key>Zoom installer</key>
+	<string>Zoomのインストーラ</string>
+	<key>a Gradle build is running</key>
+	<string>Gradleのビルドが実行中</string>
+	<key>a code project</key>
+	<string>コードプロジェクト</string>
+	<key>a day</key>
+	<string>1日</string>
+	<key>a month</key>
+	<string>1か月</string>
+	<key>a month ago</key>
+	<string>1か月前</string>
+	<key>a program is running in it</key>
+	<string>その中でプログラムが実行中</string>
+	<key>a program runs from it</key>
+	<string>そこからプログラムが実行されている</string>
+	<key>a running program uses it</key>
+	<string>実行中のプログラムが使用している</string>
+	<key>a week ago</key>
+	<string>1週間前</string>
+	<key>a year</key>
+	<string>1年</string>
+	<key>a year ago</key>
+	<string>1年前</string>
+	<key>about %lld minutes left</key>
+	<string>残り約%lld分</string>
+	<key>all of it</key>
+	<string>すべて</string>
+	<key>an exclusion in Settings protects %@</key>
+	<string>設定の除外で%@が保護されている</string>
+	<key>and %lld more</key>
+	<string>ほか%lld件</string>
+	<key>at the same time</key>
+	<string>同時刻</string>
+	<key>bad address</key>
+	<string>不正なアドレス</string>
+	<key>being cleared</key>
+	<string>消去中</string>
+	<key>broken signature</key>
+	<string>署名が破損</string>
+	<key>cannot write %@</key>
+	<string>%@に書き込めない</string>
+	<key>checksums.txt has no entry for %@; not installing.</key>
+	<string>checksums.txtに%@のエントリがありません。インストールしません。</string>
+	<key>checksums.txt is not signed with the release key built into this copy; not installing.</key>
+	<string>checksums.txtが、このコピーに組み込まれたリリース鍵で署名されていません。インストールしません。</string>
+	<key>cleared</key>
+	<string>を消去</string>
+	<key>cleared, some of it to the Trash</key>
+	<string>を消去（一部はゴミ箱へ）</string>
+	<key>command</key>
+	<string>コマンド</string>
+	<key>could not start: %@</key>
+	<string>開始できませんでした: %@</string>
+	<key>down, %@ %@ up</key>
+	<string>下り、上り %@ %@</string>
+	<key>down, %@ up</key>
+	<string>下り、上り %@</string>
+	<key>eight months ago</key>
+	<string>8か月前</string>
+	<key>eight years ago</key>
+	<string>8年前</string>
+	<key>eleven months ago</key>
+	<string>11か月前</string>
+	<key>eleven years ago</key>
+	<string>11年前</string>
+	<key>error %@</key>
+	<string>エラー%@</string>
+	<key>five days ago</key>
+	<string>5日前</string>
+	<key>five months ago</key>
+	<string>5か月前</string>
+	<key>five years ago</key>
+	<string>5年前</string>
+	<key>found so far</key>
+	<string>を現時点で検出</string>
+	<key>found so far. Scanning only reads; it changes nothing.</key>
+	<string>を現時点で検出しました。スキャンは読み取るだけで、何も変更しません。</string>
+	<key>found. There is nothing to clear here.</key>
+	<string>が見つかりました。ここに消去するものはありません。</string>
+	<key>four days ago</key>
+	<string>4日前</string>
+	<key>four months ago</key>
+	<string>4か月前</string>
+	<key>four years ago</key>
+	<string>4年前</string>
+	<key>freshclam ended with status %@.</key>
+	<string>freshclamがステータス%@で終了しました。</string>
+	<key>freshclam has no configuration yet. In ClamAV’s etc folder, copy freshclam.conf.sample to freshclam.conf and remove its Example line.</key>
+	<string>freshclamの設定がまだありません。ClamAVのetcフォルダで、freshclam.conf.sampleをfreshclam.confにコピーし、Exampleの行を削除してください。</string>
+	<key>freshclam is not installed.</key>
+	<string>freshclamがインストールされていません。</string>
+	<key>freshclam said: %@</key>
+	<string>freshclamの応答: %@</string>
+	<key>git could not read it</key>
+	<string>gitが読み取れなかった</string>
+	<key>git refuses if something in it changed since this scan.</key>
+	<string>このスキャン以降に中身が変更されていた場合、gitは削除を拒否します。</string>
+	<key>have not been looked at yet. Looking only reads; it changes nothing.</key>
+	<string>はまだ確認されていません。確認は読み取るだけで、何も変更しません。</string>
+	<key>hdiutil ended with status %@</key>
+	<string>hdiutilがステータス%@で終了しました</string>
+	<key>in %@, %@ of what is on %@.</key>
+	<string>が%1$@にあります。%3$@の内容の%2$@です。</string>
+	<key>in %@, %@ of your home folder.</key>
+	<string>が%@にあります。ホームフォルダの%@です。</string>
+	<key>in copies that share their storage or may be needed where they are. None is selected for you.</key>
+	<string>が、ストレージを共有しているコピーや、その場所で必要かもしれないコピーにあります。自動では選択されません。</string>
+	<key>in copies you do not need. One copy of every file always stays.</key>
+	<string>が不要なコピーにあります。どのファイルも必ず1つは残ります。</string>
+	<key>in photos that look alike. Nothing here is selected for you, and one photo of every set always stays.</key>
+	<string>が似た写真にあります。自動では何も選択されず、各セットの写真は必ず1枚残ります。</string>
+	<key>in use of %@</key>
+	<string>使用中（合計%@）</string>
+	<key>in your home folder, %@ of what is on %@.</key>
+	<string>がホームフォルダにあります。%2$@の内容の%1$@です。</string>
+	<key>it cannot be read</key>
+	<string>読み取れない</string>
+	<key>it has a browser profile with sign-ins in it</key>
+	<string>サインイン情報を含むブラウザプロファイルが入っている</string>
+	<key>it has a source code repository in it</key>
+	<string>ソースコードのリポジトリが入っている</string>
+	<key>it holds %@, which Sauber never removes</key>
+	<string>Sauberが決して削除しない%@が入っている</string>
+	<key>it holds data that was not there at the scan</key>
+	<string>スキャン時にはなかったデータが入っている</string>
+	<key>it is no longer only this app's</key>
+	<string>このアプリ専用ではなくなった</string>
+	<key>it is no longer there</key>
+	<string>もう存在しない</string>
+	<key>it is not a release</key>
+	<string>リリースではない</string>
+	<key>it is running</key>
+	<string>実行中</string>
+	<key>it is signed by no developer team, not by team %@</key>
+	<string>チーム%@ではなく、どのデベロッパチームにも署名されていない</string>
+	<key>it is signed by team %@, not by team %@</key>
+	<string>チーム%2$@ではなく、チーム%1$@に署名されている</string>
+	<key>it was being scanned or cleaned on its own screen</key>
+	<string>専用の画面でスキャン中またはクリーンアップ中だった</string>
+	<key>it was used since the scan</key>
+	<string>スキャン後に使用された</string>
+	<key>its commits are on no branch</key>
+	<string>コミットがどのブランチにもない</string>
+	<key>its project changed since the scan</key>
+	<string>スキャン後にプロジェクトが変更された</string>
+	<key>its project is in use</key>
+	<string>プロジェクトが使用中</string>
+	<key>just now</key>
+	<string>たった今</string>
+	<key>largest first</key>
+	<string>大きい順</string>
+	<key>last use not known</key>
+	<string>最終使用日不明</string>
+	<key>launchctl could not be started</key>
+	<string>launchctlを起動できませんでした</string>
+	<key>launchctl could not be started, so %@ was left in place.</key>
+	<string>launchctlを起動できなかったため、%@はそのまま残しました。</string>
+	<key>launchctl could not be started, so nothing was changed.</key>
+	<string>launchctlを起動できなかったため、何も変更されませんでした。</string>
+	<key>launchctl ended with status %@</key>
+	<string>launchctlがステータス%@で終了しました</string>
+	<key>launchd could not be asked, so the switches show what the files say.</key>
+	<string>launchdに問い合わせできなかったため、スイッチはファイルの内容に基づいて表示されています。</string>
+	<key>launchd did not say whether %@ is running, so it was left in place.</key>
+	<string>%@が実行中かどうかをlaunchdが返さなかったため、そのまま残しました。</string>
+	<key>launchd did not say whether %@ is running, so nothing was changed.</key>
+	<string>%@が実行中かどうかをlaunchdが返さなかったため、何も変更されませんでした。</string>
+	<key>launchd would not turn %@ off: %@</key>
+	<string>launchdが%@をオフにできませんでした: %@</string>
+	<key>launchd would not turn %@ on: %@</key>
+	<string>launchdが%@をオンにできませんでした: %@</string>
+	<key>less than 1%</key>
+	<string>1%未満</string>
+	<key>macOS could not read this app’s signature: %@</key>
+	<string>macOSがこのアプリの署名を読み取れませんでした: %@</string>
+	<key>macOS could not remove all of it.</key>
+	<string>macOSがすべてを削除することはできませんでした。</string>
+	<key>macOS deals with what its own scan finds.</key>
+	<string>macOS自身のスキャンで見つかったものは、macOSが対処します。</string>
+	<key>macOS did not accept the helper tool: %@</key>
+	<string>macOSがヘルパーツールを受け入れませんでした: %@</string>
+	<key>macOS did not accept the schedule: %@</key>
+	<string>macOSがスケジュールを受け入れませんでした: %@</string>
+	<key>macOS did not let Sauber into that folder. %@</key>
+	<string>macOSがそのフォルダへのSauberのアクセスを許可しませんでした。%@</string>
+	<key>macOS did not let Sauber keep iCloud files from being downloaded</key>
+	<string>iCloudファイルのダウンロードを防ぐ操作を、macOSがSauberに許可しませんでした</string>
+	<key>macOS did not let Sauber look at: %@. It is left alone. Full Disk Access may be needed.</key>
+	<string>macOSが次の場所の確認をSauberに許可しませんでした: %@。そのままにしています。フルディスクアクセスが必要な可能性があります。</string>
+	<key>macOS did not remove the helper tool: %@</key>
+	<string>macOSがヘルパーツールを削除しませんでした: %@</string>
+	<key>macOS does not accept the new app (%@); not installing.</key>
+	<string>macOSが新しいアプリを受け入れません（%@）。インストールしません。</string>
+	<key>macOS does not accept the new app; not installing.</key>
+	<string>macOSが新しいアプリを受け入れません。インストールしません。</string>
+	<key>macOS gave no random numbers for the secret</key>
+	<string>macOSがシークレット用の乱数を返しませんでした</string>
+	<key>macOS has not turned this on yet. Allow Sauber in System Settings, General, Login Items &amp; Extensions.</key>
+	<string>macOSがまだこれをオンにしていません。システム設定の「一般」&gt;「ログイン項目と機能拡張」でSauberを許可してください。</string>
+	<key>macOS is running Sauber from a temporary place. Move it to the Applications folder and open it again, then set the schedule</key>
+	<string>macOSがSauberを一時的な場所から実行しています。アプリケーションフォルダに移動して開き直してから、スケジュールを設定してください</string>
+	<key>macOS is running Sauber from a temporary, read-only place. Move Sauber to the Applications folder, open it from there and update again.</key>
+	<string>macOSがSauberを読み出し専用の一時的な場所から実行しています。Sauberをアプリケーションフォルダに移動し、そこから開いて、もう一度アップデートしてください。</string>
+	<key>macOS keeps every app out of Mail, Messages, Safari and other apps’ data until you allow it. Without that, a scan misses most caches and cannot say what is filling your disk.</key>
+	<string>macOSは、あなたが許可するまで、メール、メッセージ、Safari、その他のアプリのデータにどのアプリもアクセスできないようにしています。許可がないと、スキャンはほとんどのキャッシュを見つけられず、何がディスクを占めているのかも分かりません。</string>
+	<key>macOS keeps other apps' own data in ~/Library/Containers from an app of the App Store, so the sizes here leave it out.</key>
+	<string>macOSは、~/Library/Containers内にあるほかのアプリのデータにApp Storeのアプリがアクセスできないようにしているため、ここに表示されるサイズには含まれていません。</string>
+	<key>macOS keeps the list of login items from apps of the App Store. Launch agents and daemons are below.</key>
+	<string>macOSは、ログイン項目のリストをApp Storeのアプリに公開していません。起動エージェントとデーモンは下に表示されます。</string>
+	<key>macOS keeps the thumbnail cache closed to other apps, so Sauber cannot measure it. It is left alone.</key>
+	<string>macOSはサムネールキャッシュをほかのアプリに公開していないため、Sauberは計測できません。そのままにしています。</string>
+	<key>macOS lets only you change this one. System Settings is open at Login Items: look for %@.</key>
+	<string>これを変更できるのはあなただけです。システム設定の「ログイン項目」を開いたので、%@を探してください。</string>
+	<key>macOS logged no scan in the last day. It runs when the Mac is idle and plugged in</key>
+	<string>過去1日間、macOSにスキャンの記録はありません。スキャンは、Macがアイドル状態で電源に接続されているときに実行されます</string>
+	<key>macOS protections</key>
+	<string>macOSの保護機能</string>
+	<key>macOS still keeps Sauber out of %@</key>
+	<string>macOSがまだ%@へのSauberのアクセスを許可していません</string>
+	<key>measured so far in your home folder.</key>
+	<string>をホームフォルダでこれまでに計測しました。</string>
+	<key>measured so far on %@.</key>
+	<string>を%@でこれまでに計測しました。</string>
+	<key>measuring</key>
+	<string>計測中</string>
+	<key>merged by squash, changed in %@ since</key>
+	<string>スカッシュマージ後に%@で変更あり</string>
+	<key>merged by squash, changed in the main branch since</key>
+	<string>スカッシュマージ後にメインブランチで変更あり</string>
+	<key>merged into %@</key>
+	<string>%@にマージ済み</string>
+	<key>merged into %@ by squash</key>
+	<string>%@にスカッシュマージ済み</string>
+	<key>merged into the main branch</key>
+	<string>メインブランチにマージ済み</string>
+	<key>merged into the main branch by squash</key>
+	<string>メインブランチにスカッシュマージ済み</string>
+	<key>never</key>
+	<string>なし</string>
+	<key>newest</key>
+	<string>最新</string>
+	<key>nine months ago</key>
+	<string>9か月前</string>
+	<key>nine years ago</key>
+	<string>9年前</string>
+	<key>no branch</key>
+	<string>ブランチなし</string>
+	<key>no changes of its own</key>
+	<string>独自の変更なし</string>
+	<key>node_modules, target, build, dist and .venv folders</key>
+	<string>node_modules、target、build、dist、.venvフォルダ</string>
+	<key>not checked</key>
+	<string>未確認</string>
+	<key>not known</key>
+	<string>不明</string>
+	<key>not known whether merged</key>
+	<string>マージ済みかどうか不明</string>
+	<key>not opened in 6 months</key>
+	<string>6か月間未使用</string>
+	<key>not scanned yet</key>
+	<string>未スキャン</string>
+	<key>not selected</key>
+	<string>未選択</string>
+	<key>nothing found</key>
+	<string>検出なし</string>
+	<key>nothing found yet</key>
+	<string>まだ検出なし</string>
+	<key>nothing unsaved</key>
+	<string>未保存のものなし</string>
+	<key>nothing was moved</key>
+	<string>何も移動されなかった</string>
+	<key>npm empties its own cache.</key>
+	<string>npmが自身のキャッシュを空にします。</string>
+	<key>of %@</key>
+	<string>/ %@</string>
+	<key>of %@ GB</key>
+	<string>/ %@ GB</string>
+	<key>of %@ found</key>
+	<string>/ 検出 %@</string>
+	<key>of junk right now. Logs and caches are small or belong to apps that are open.</key>
+	<string>が現在のジャンクです。ログとキャッシュは小さいか、開いているアプリのものです。</string>
+	<key>off</key>
+	<string>オフ</string>
+	<key>oldest</key>
+	<string>最古</string>
+	<key>on</key>
+	<string>オン</string>
+	<key>on %@</key>
+	<string>%@</string>
+	<key>on %@.</key>
+	<string>が%@にあります。</string>
+	<key>partly selected</key>
+	<string>一部選択</string>
+	<key>pnpm removes the packages nothing uses. Packages your projects use stay.</key>
+	<string>何も使用していないパッケージをpnpmが削除します。プロジェクトが使用しているパッケージは残ります。</string>
+	<key>pnpm store</key>
+	<string>pnpmストア</string>
+	<key>program missing</key>
+	<string>プログラムなし</string>
+	<key>remote branch deleted</key>
+	<string>リモートブランチ削除済み</string>
+	<key>rows that hold data are selected</key>
+	<string>データを含む行が選択されています</string>
+	<key>runtimes, update leftovers, logs</key>
+	<string>ランタイム、アップデートの残存ファイル、ログ</string>
+	<key>safe to clear</key>
+	<string>を安全に消去可能</string>
+	<key>scanned %@</key>
+	<string>スキャン: %@</string>
+	<key>selected</key>
+	<string>選択中</string>
+	<key>seven months ago</key>
+	<string>7か月前</string>
+	<key>seven years ago</key>
+	<string>7年前</string>
+	<key>signed locally</key>
+	<string>ローカル署名</string>
+	<key>six days ago</key>
+	<string>6日前</string>
+	<key>six months ago</key>
+	<string>6か月前</string>
+	<key>six years ago</key>
+	<string>6年前</string>
+	<key>something that is not an app</key>
+	<string>アプリではないもの</string>
+	<key>status %@</key>
+	<string>ステータス%@</string>
+	<key>status %lld</key>
+	<string>ステータス%lld</string>
+	<key>ten months ago</key>
+	<string>10か月前</string>
+	<key>ten years ago</key>
+	<string>10年前</string>
+	<key>that macOS will not run for you. None is needed often; each says when it helps.</key>
+	<string>は、macOSが自動では実行しないものです。頻繁に必要なものはなく、役立つ場面はそれぞれに記載されています。</string>
+	<key>the Calibre library</key>
+	<string>Calibreライブラリ</string>
+	<key>the Colima profiles could not be listed again</key>
+	<string>Colimaプロファイルを再度一覧にできなかった</string>
+	<key>the Logic and GarageBand library</key>
+	<string>LogicとGarageBandのライブラリ</string>
+	<key>the Music library</key>
+	<string>ミュージックライブラリ</string>
+	<key>the TV library</key>
+	<string>TVライブラリ</string>
+	<key>the Zotero library</key>
+	<string>Zoteroライブラリ</string>
+	<key>the answer is not HTTP</key>
+	<string>応答がHTTPではない</string>
+	<key>the app</key>
+	<string>このアプリ</string>
+	<key>the iTunes library</key>
+	<string>iTunesライブラリ</string>
+	<key>the main branch already has everything in it</key>
+	<string>メインブランチにすべて取り込まれています</string>
+	<key>the network is not used here</key>
+	<string>ここではネットワークを使用しない</string>
+	<key>the new app could not be put in place (%@) and the old one could not be moved back (%@); it is at %@</key>
+	<string>新しいアプリを配置できず（%@）、古いアプリも元に戻せませんでした（%@）。古いアプリは%@にあります</string>
+	<key>the permissions database</key>
+	<string>アクセス権データベース</string>
+	<key>the requirement for team %@ cannot be built</key>
+	<string>チーム%@の要件を作成できない</string>
+	<key>the simulators could not be listed again</key>
+	<string>シミュレータを再度一覧にできなかった</string>
+	<key>the startup disk</key>
+	<string>起動ディスク</string>
+	<key>there is nothing left that Sauber can clear</key>
+	<string>Sauberが消去できるものが残っていない</string>
+	<key>this edition of Sauber starts no other program</key>
+	<string>このエディションのSauberはほかのプログラムを起動しない</string>
+	<key>this month</key>
+	<string>今月</string>
+	<key>three days ago</key>
+	<string>3日前</string>
+	<key>three months ago</key>
+	<string>3か月前</string>
+	<key>three weeks ago</key>
+	<string>3週間前</string>
+	<key>three years ago</key>
+	<string>3年前</string>
+	<key>today</key>
+	<string>今日</string>
+	<key>today at %@</key>
+	<string>今日 %@</string>
+	<key>twelve months ago</key>
+	<string>12か月前</string>
+	<key>twelve years ago</key>
+	<string>12年前</string>
+	<key>two days ago</key>
+	<string>2日前</string>
+	<key>two months ago</key>
+	<string>2か月前</string>
+	<key>two weeks ago</key>
+	<string>2週間前</string>
+	<key>two years ago</key>
+	<string>2年前</string>
+	<key>unsaved work not known</key>
+	<string>未保存の作業の有無は不明</string>
+	<key>unsigned</key>
+	<string>未署名</string>
+	<key>used %@</key>
+	<string>使用: %@</string>
+	<key>using %@ with their data.</key>
+	<string>がデータを含めて%@を使用しています。</string>
+	<key>uv empties its own cache.</key>
+	<string>uvが自身のキャッシュを空にします。</string>
+	<key>weekly scan %@</key>
+	<string>週次スキャン: %@</string>
+	<key>xcodebuild is running</key>
+	<string>xcodebuildが実行中</string>
+	<key>yesterday</key>
+	<string>昨日</string>
+	<key>yesterday at %@</key>
+	<string>昨日 %@</string>
+	<key>your call</key>
+	<string>要判断</string>
+	<key>~/Library/Logs and /Library/Logs</key>
+	<string>~/Library/Logsと/Library/Logs</string>
+	<key>…</key>
+	<string>…</string>
+</dict>
+</plist>

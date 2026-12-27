@@ -315,9 +315,9 @@ private struct AppStatusPill: View {
             } else if app.isUnused {
                 Pill(L("Unused"), tone: .amber)
             } else if app.update.update != nil {
-                Pill(L("Update"), tone: .accent)
+                Pill(L("Update (there is one)"), tone: .accent)
             } else if app.isRunning {
-                Pill(L("Open"))
+                Pill(L("Open (it is running)"))
             }
         }
     }

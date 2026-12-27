@@ -217,7 +217,7 @@ public struct RemediatorReader: Sendable {
                 return RemediatorStatus(
                     lastRun: last, detections: [], logReadable: logReadable,
                     detail: L("Apple’s background scan ran \(when) and found nothing"),
-                    verdict: Attention(L("Clear"), tone: .accent))
+                    verdict: Attention(L("Clear (nothing wrong)"), tone: .accent))
             }
             return RemediatorStatus(
                 lastRun: last, detections: [], logReadable: logReadable,

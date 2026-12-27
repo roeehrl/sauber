@@ -1,0 +1,2934 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%@ and %lld more times</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ e mais %2$lld vez</string>
+			<key>other</key>
+			<string>%1$@ e mais %2$lld vezes</string>
+		</dict>
+	</dict>
+	<key>%@ cleared, %lld items</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ removidos, %2$lld item</string>
+			<key>other</key>
+			<string>%1$@ removidos, %2$lld itens</string>
+		</dict>
+	</dict>
+	<key>%@ in %lld files.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ em %2$lld arquivo.</string>
+			<key>other</key>
+			<string>%1$@ em %2$lld arquivos.</string>
+		</dict>
+	</dict>
+	<key>%@ in %lld folders and %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ em %2$lld pasta e %3$@.</string>
+			<key>other</key>
+			<string>%1$@ em %2$lld pastas e %3$@.</string>
+		</dict>
+	</dict>
+	<key>%@ in %lld folders.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ em %2$lld pasta.</string>
+			<key>other</key>
+			<string>%1$@ em %2$lld pastas.</string>
+		</dict>
+	</dict>
+	<key>%@ in %lld items.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ em %2$lld item.</string>
+			<key>other</key>
+			<string>%1$@ em %2$lld itens.</string>
+		</dict>
+	</dict>
+	<key>%@ of %lld folders measured</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ de %2$lld pasta medida</string>
+			<key>other</key>
+			<string>%1$@ de %2$lld pastas medidas</string>
+		</dict>
+	</dict>
+	<key>%@ selected in %lld kinds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ selecionados em %2$lld tipo</string>
+			<key>other</key>
+			<string>%1$@ selecionados em %2$lld tipos</string>
+		</dict>
+	</dict>
+	<key>%lld Time Machine snapshots hold %@. macOS drops them within a day; this returns the space now.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld snapshot do Time Machine ocupa %@. O macOS o descarta em até um dia; isto devolve o espaço agora.</string>
+			<key>other</key>
+			<string>%lld snapshots do Time Machine ocupam %@. O macOS os descarta em até um dia; isto devolve o espaço agora.</string>
+		</dict>
+	</dict>
+	<key>%lld Time Machine snapshots hold space. macOS drops them within a day; this returns the space now.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld snapshot do Time Machine ocupa espaço. O macOS o descarta em até um dia; isto devolve o espaço agora.</string>
+			<key>other</key>
+			<string>%lld snapshots do Time Machine ocupam espaço. O macOS os descarta em até um dia; isto devolve o espaço agora.</string>
+		</dict>
+	</dict>
+	<key>%lld Time Machine snapshots hold up to %@. macOS drops them within a day; this returns the space now.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld snapshot do Time Machine ocupa até %@. O macOS o descarta em até um dia; isto devolve o espaço agora.</string>
+			<key>other</key>
+			<string>%lld snapshots do Time Machine ocupam até %@. O macOS os descarta em até um dia; isto devolve o espaço agora.</string>
+		</dict>
+	</dict>
+	<key>%lld apps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld app</string>
+			<key>other</key>
+			<string>%lld apps</string>
+		</dict>
+	</dict>
+	<key>%lld apps notarised or from the App Store</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld app autenticado pela Apple ou da App Store</string>
+			<key>other</key>
+			<string>%lld apps autenticados pela Apple ou da App Store</string>
+		</dict>
+	</dict>
+	<key>%lld apps read · checking for updates</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld app lido · buscando atualizações</string>
+			<key>other</key>
+			<string>%lld apps lidos · buscando atualizações</string>
+		</dict>
+	</dict>
+	<key>%lld apps selected · %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld app selecionado · %@.</string>
+			<key>other</key>
+			<string>%lld apps selecionados · %@.</string>
+		</dict>
+	</dict>
+	<key>%lld apps signed by their developer</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld app assinado pelo desenvolvedor</string>
+			<key>other</key>
+			<string>%lld apps assinados pelo desenvolvedor</string>
+		</dict>
+	</dict>
+	<key>%lld apps without a valid signature</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld app sem assinatura válida</string>
+			<key>other</key>
+			<string>%lld apps sem assinatura válida</string>
+		</dict>
+	</dict>
+	<key>%lld apps, all in use</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld app, em uso</string>
+			<key>other</key>
+			<string>%lld apps, todos em uso</string>
+		</dict>
+	</dict>
+	<key>%lld are new since the last scan</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld é novo desde a última análise</string>
+			<key>other</key>
+			<string>%lld são novos desde a última análise</string>
+		</dict>
+	</dict>
+	<key>%lld browsers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld navegador</string>
+			<key>other</key>
+			<string>%lld navegadores</string>
+		</dict>
+	</dict>
+	<key>%lld caches</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld cache</string>
+			<key>other</key>
+			<string>%lld caches</string>
+		</dict>
+	</dict>
+	<key>%lld commits not in %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld commit fora de %@</string>
+			<key>other</key>
+			<string>%lld commits fora de %@</string>
+		</dict>
+	</dict>
+	<key>%lld commits not in the main branch</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld commit fora do branch principal</string>
+			<key>other</key>
+			<string>%lld commits fora do branch principal</string>
+		</dict>
+	</dict>
+	<key>%lld copies %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld cópia %@</string>
+			<key>other</key>
+			<string>%lld cópias %@</string>
+		</dict>
+	</dict>
+	<key>%lld copies moved to the Trash · %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld cópia movida para o Lixo · %@.</string>
+			<key>other</key>
+			<string>%lld cópias movidas para o Lixo · %@.</string>
+		</dict>
+	</dict>
+	<key>%lld copies selected · %@. They go to the Trash.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld cópia selecionada · %@. Ela vai para o Lixo.</string>
+			<key>other</key>
+			<string>%lld cópias selecionadas · %@. Elas vão para o Lixo.</string>
+		</dict>
+	</dict>
+	<key>%lld copies stayed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld cópia ficou.</string>
+			<key>other</key>
+			<string>%lld cópias ficaram.</string>
+		</dict>
+	</dict>
+	<key>%lld copies stayed: %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld cópia ficou: %@.</string>
+			<key>other</key>
+			<string>%lld cópias ficaram: %@.</string>
+		</dict>
+	</dict>
+	<key>%lld days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld dia</string>
+			<key>other</key>
+			<string>%lld dias</string>
+		</dict>
+	</dict>
+	<key>%lld days ago</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>há %lld dia</string>
+			<key>other</key>
+			<string>há %lld dias</string>
+		</dict>
+	</dict>
+	<key>%lld days earlier</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld dia antes</string>
+			<key>other</key>
+			<string>%lld dias antes</string>
+		</dict>
+	</dict>
+	<key>%lld days later</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld dia depois</string>
+			<key>other</key>
+			<string>%lld dias depois</string>
+		</dict>
+	</dict>
+	<key>%lld entries</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld entrada</string>
+			<key>other</key>
+			<string>%lld entradas</string>
+		</dict>
+	</dict>
+	<key>%lld environments</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld ambiente</string>
+			<key>other</key>
+			<string>%lld ambientes</string>
+		</dict>
+	</dict>
+	<key>%lld files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld arquivo</string>
+			<key>other</key>
+			<string>%lld arquivos</string>
+		</dict>
+	</dict>
+	<key>%lld files could not be moved.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld arquivo não pôde ser movido.</string>
+			<key>other</key>
+			<string>%lld arquivos não puderam ser movidos.</string>
+		</dict>
+	</dict>
+	<key>%lld files could not be moved: %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld arquivo não pôde ser movido: %@.</string>
+			<key>other</key>
+			<string>%lld arquivos não puderam ser movidos: %@.</string>
+		</dict>
+	</dict>
+	<key>%lld files could not be read.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld arquivo não pôde ser lido.</string>
+			<key>other</key>
+			<string>%lld arquivos não puderam ser lidos.</string>
+		</dict>
+	</dict>
+	<key>%lld files flagged</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld arquivo sinalizado</string>
+			<key>other</key>
+			<string>%lld arquivos sinalizados</string>
+		</dict>
+	</dict>
+	<key>%lld files flagged by the deep scan</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld arquivo sinalizado pela análise profunda</string>
+			<key>other</key>
+			<string>%lld arquivos sinalizados pela análise profunda</string>
+		</dict>
+	</dict>
+	<key>%lld files moved to the Trash · %@. Put them back from there if you change your mind.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld arquivo movido para o Lixo · %@. Devolva-o de lá se mudar de ideia.</string>
+			<key>other</key>
+			<string>%lld arquivos movidos para o Lixo · %@. Devolva-os de lá se mudar de ideia.</string>
+		</dict>
+	</dict>
+	<key>%lld files over %@, unopened for %@ or more</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld arquivo com mais de %@, sem abrir há %@ ou mais</string>
+			<key>other</key>
+			<string>%lld arquivos com mais de %@, sem abrir há %@ ou mais</string>
+		</dict>
+	</dict>
+	<key>%lld files selected · %@ (%@ not shown by the filters). They go to the Trash, so you can put them back.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld arquivo selecionado · %@ (%@ ocultos pelos filtros). Ele vai para o Lixo, então você pode devolvê-lo.</string>
+			<key>other</key>
+			<string>%lld arquivos selecionados · %@ (%@ ocultos pelos filtros). Eles vão para o Lixo, então você pode devolvê-los.</string>
+		</dict>
+	</dict>
+	<key>%lld files selected · %@. They go to the Trash, so you can put them back.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld arquivo selecionado · %@. Ele vai para o Lixo, então você pode devolvê-lo.</string>
+			<key>other</key>
+			<string>%lld arquivos selecionados · %@. Eles vão para o Lixo, então você pode devolvê-los.</string>
+		</dict>
+	</dict>
+	<key>%lld files to read</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld arquivo para ler</string>
+			<key>other</key>
+			<string>%lld arquivos para ler</string>
+		</dict>
+	</dict>
+	<key>%lld files waiting for your call</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld arquivo aguardando sua decisão</string>
+			<key>other</key>
+			<string>%lld arquivos aguardando sua decisão</string>
+		</dict>
+	</dict>
+	<key>%lld files · largest first</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld arquivo · maiores primeiro</string>
+			<key>other</key>
+			<string>%lld arquivos · maiores primeiro</string>
+		</dict>
+	</dict>
+	<key>%lld findings</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld achado</string>
+			<key>other</key>
+			<string>%lld achados</string>
+		</dict>
+	</dict>
+	<key>%lld findings so far.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld achado até agora.</string>
+			<key>other</key>
+			<string>%lld achados até agora.</string>
+		</dict>
+	</dict>
+	<key>%lld flagged files are no longer there.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld arquivo sinalizado não está mais lá.</string>
+			<key>other</key>
+			<string>%lld arquivos sinalizados não estão mais lá.</string>
+		</dict>
+	</dict>
+	<key>%lld folders</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld pasta</string>
+			<key>other</key>
+			<string>%lld pastas</string>
+		</dict>
+	</dict>
+	<key>%lld folders in it could not be read, so it may be larger.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld pasta dentro dele não pôde ser lida, então ele pode ser maior.</string>
+			<key>other</key>
+			<string>%lld pastas dentro dele não puderam ser lidas, então ele pode ser maior.</string>
+		</dict>
+	</dict>
+	<key>%lld folders not read</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld pasta não lida</string>
+			<key>other</key>
+			<string>%lld pastas não lidas</string>
+		</dict>
+	</dict>
+	<key>%lld have not been opened in 6 months.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld não é aberto há 6 meses.</string>
+			<key>other</key>
+			<string>%lld não são abertos há 6 meses.</string>
+		</dict>
+	</dict>
+	<key>%lld have not been opened in 6 months; %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld não é aberto há 6 meses; %@.</string>
+			<key>other</key>
+			<string>%lld não são abertos há 6 meses; %@.</string>
+		</dict>
+	</dict>
+	<key>%lld have updates</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld tem atualização</string>
+			<key>other</key>
+			<string>%lld têm atualização</string>
+		</dict>
+	</dict>
+	<key>%lld have updates.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld tem atualização.</string>
+			<key>other</key>
+			<string>%lld têm atualização.</string>
+		</dict>
+	</dict>
+	<key>%lld hours</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld hora</string>
+			<key>other</key>
+			<string>%lld horas</string>
+		</dict>
+	</dict>
+	<key>%lld hours ago</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>há %lld hora</string>
+			<key>other</key>
+			<string>há %lld horas</string>
+		</dict>
+	</dict>
+	<key>%lld hours earlier</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld hora antes</string>
+			<key>other</key>
+			<string>%lld horas antes</string>
+		</dict>
+	</dict>
+	<key>%lld hours later</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld hora depois</string>
+			<key>other</key>
+			<string>%lld horas depois</string>
+		</dict>
+	</dict>
+	<key>%lld items</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld item</string>
+			<key>other</key>
+			<string>%lld itens</string>
+		</dict>
+	</dict>
+	<key>%lld items back where they were</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld item de volta onde estava</string>
+			<key>other</key>
+			<string>%lld itens de volta onde estavam</string>
+		</dict>
+	</dict>
+	<key>%lld items could not be deleted</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld item não pôde ser apagado</string>
+			<key>other</key>
+			<string>%lld itens não puderam ser apagados</string>
+		</dict>
+	</dict>
+	<key>%lld items could not be removed completely.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld item não pôde ser removido por completo.</string>
+			<key>other</key>
+			<string>%lld itens não puderam ser removidos por completo.</string>
+		</dict>
+	</dict>
+	<key>%lld items removed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld item removido.</string>
+			<key>other</key>
+			<string>%lld itens removidos.</string>
+		</dict>
+	</dict>
+	<key>%lld items run without asking</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld item é executado sem perguntar</string>
+			<key>other</key>
+			<string>%lld itens são executados sem perguntar</string>
+		</dict>
+	</dict>
+	<key>%lld items were skipped: %@, and more.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld item foi pulado: %@.</string>
+			<key>other</key>
+			<string>%lld itens foram pulados: %@, entre outros.</string>
+		</dict>
+	</dict>
+	<key>%lld items, oldest from %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld item, de %@</string>
+			<key>other</key>
+			<string>%lld itens, o mais antigo de %@</string>
+		</dict>
+	</dict>
+	<key>%lld items.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld item.</string>
+			<key>other</key>
+			<string>%lld itens.</string>
+		</dict>
+	</dict>
+	<key>%lld leftovers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld sobra</string>
+			<key>other</key>
+			<string>%lld sobras</string>
+		</dict>
+	</dict>
+	<key>%lld leftovers moved to the Trash · %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld sobra movida para o Lixo · %@.</string>
+			<key>other</key>
+			<string>%lld sobras movidas para o Lixo · %@.</string>
+		</dict>
+	</dict>
+	<key>%lld leftovers selected · %@. They go to the Trash, where you can put them back.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld sobra selecionada · %@. Ela vai para o Lixo, de onde você pode devolvê-la.</string>
+			<key>other</key>
+			<string>%lld sobras selecionadas · %@. Elas vão para o Lixo, de onde você pode devolvê-las.</string>
+		</dict>
+	</dict>
+	<key>%lld minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld minuto</string>
+			<key>other</key>
+			<string>%lld minutos</string>
+		</dict>
+	</dict>
+	<key>%lld minutes ago</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>há %lld minuto</string>
+			<key>other</key>
+			<string>há %lld minutos</string>
+		</dict>
+	</dict>
+	<key>%lld minutes earlier</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld minuto antes</string>
+			<key>other</key>
+			<string>%lld minutos antes</string>
+		</dict>
+	</dict>
+	<key>%lld minutes later</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld minuto depois</string>
+			<key>other</key>
+			<string>%lld minutos depois</string>
+		</dict>
+	</dict>
+	<key>%lld months</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld mês</string>
+			<key>other</key>
+			<string>%lld meses</string>
+		</dict>
+	</dict>
+	<key>%lld months ago</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>há %lld mês</string>
+			<key>other</key>
+			<string>há %lld meses</string>
+		</dict>
+	</dict>
+	<key>%lld months earlier</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld mês antes</string>
+			<key>other</key>
+			<string>%lld meses antes</string>
+		</dict>
+	</dict>
+	<key>%lld months later</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld mês depois</string>
+			<key>other</key>
+			<string>%lld meses depois</string>
+		</dict>
+	</dict>
+	<key>%lld new startup items</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld novo item de inicialização</string>
+			<key>other</key>
+			<string>%lld novos itens de inicialização</string>
+		</dict>
+	</dict>
+	<key>%lld of %@ have no valid signature</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld de %@ não tem assinatura válida</string>
+			<key>other</key>
+			<string>%lld de %@ não têm assinatura válida</string>
+		</dict>
+	</dict>
+	<key>%lld open at login</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld abre ao iniciar a sessão</string>
+			<key>other</key>
+			<string>%lld abrem ao iniciar a sessão</string>
+		</dict>
+	</dict>
+	<key>%lld pages</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld página</string>
+			<key>other</key>
+			<string>%lld páginas</string>
+		</dict>
+	</dict>
+	<key>%lld paths</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld caminho</string>
+			<key>other</key>
+			<string>%lld caminhos</string>
+		</dict>
+	</dict>
+	<key>%lld photos</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld foto</string>
+			<key>other</key>
+			<string>%lld fotos</string>
+		</dict>
+	</dict>
+	<key>%lld photos moved to the Trash · %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld foto movida para o Lixo · %@.</string>
+			<key>other</key>
+			<string>%lld fotos movidas para o Lixo · %@.</string>
+		</dict>
+	</dict>
+	<key>%lld photos selected · %@. They go to the Trash.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld foto selecionada · %@. Ela vai para o Lixo.</string>
+			<key>other</key>
+			<string>%lld fotos selecionadas · %@. Elas vão para o Lixo.</string>
+		</dict>
+	</dict>
+	<key>%lld photos stayed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld foto ficou.</string>
+			<key>other</key>
+			<string>%lld fotos ficaram.</string>
+		</dict>
+	</dict>
+	<key>%lld photos stayed: %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld foto ficou: %@.</string>
+			<key>other</key>
+			<string>%lld fotos ficaram: %@.</string>
+		</dict>
+	</dict>
+	<key>%lld places</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld lugar</string>
+			<key>other</key>
+			<string>%lld lugares</string>
+		</dict>
+	</dict>
+	<key>%lld projects</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld projeto</string>
+			<key>other</key>
+			<string>%lld projetos</string>
+		</dict>
+	</dict>
+	<key>%lld rows</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld linha</string>
+			<key>other</key>
+			<string>%lld linhas</string>
+		</dict>
+	</dict>
+	<key>%lld run in the background</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld é executado em segundo plano</string>
+			<key>other</key>
+			<string>%lld são executados em segundo plano</string>
+		</dict>
+	</dict>
+	<key>%lld seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld segundo</string>
+			<key>other</key>
+			<string>%lld segundos</string>
+		</dict>
+	</dict>
+	<key>%lld sets of identical files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld conjunto de arquivos idênticos</string>
+			<key>other</key>
+			<string>%lld conjuntos de arquivos idênticos</string>
+		</dict>
+	</dict>
+	<key>%lld sets of identical files, nothing selected</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld conjunto de arquivos idênticos, nada selecionado</string>
+			<key>other</key>
+			<string>%lld conjuntos de arquivos idênticos, nada selecionado</string>
+		</dict>
+	</dict>
+	<key>%lld sets of similar photos</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld conjunto de fotos parecidas</string>
+			<key>other</key>
+			<string>%lld conjuntos de fotos parecidas</string>
+		</dict>
+	</dict>
+	<key>%lld sites</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld site</string>
+			<key>other</key>
+			<string>%lld sites</string>
+		</dict>
+	</dict>
+	<key>%lld small cache folders and files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld pasta ou arquivo pequeno de cache</string>
+			<key>other</key>
+			<string>%lld pastas e arquivos pequenos de cache</string>
+		</dict>
+	</dict>
+	<key>%lld small log files and folders</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld arquivo ou pasta pequena de log</string>
+			<key>other</key>
+			<string>%lld arquivos e pastas pequenos de log</string>
+		</dict>
+	</dict>
+	<key>%lld small updater folders</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld pasta pequena de atualizador</string>
+			<key>other</key>
+			<string>%lld pastas pequenas de atualizadores</string>
+		</dict>
+	</dict>
+	<key>%lld smaller caches</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld cache menor</string>
+			<key>other</key>
+			<string>%lld caches menores</string>
+		</dict>
+	</dict>
+	<key>%lld smaller caches in use</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld cache menor em uso</string>
+			<key>other</key>
+			<string>%lld caches menores em uso</string>
+		</dict>
+	</dict>
+	<key>%lld smaller items</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld item menor</string>
+			<key>other</key>
+			<string>%lld itens menores</string>
+		</dict>
+	</dict>
+	<key>%lld smaller items in use</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld item menor em uso</string>
+			<key>other</key>
+			<string>%lld itens menores em uso</string>
+		</dict>
+	</dict>
+	<key>%lld smaller logs</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld log menor</string>
+			<key>other</key>
+			<string>%lld logs menores</string>
+		</dict>
+	</dict>
+	<key>%lld smaller logs in use</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld log menor em uso</string>
+			<key>other</key>
+			<string>%lld logs menores em uso</string>
+		</dict>
+	</dict>
+	<key>%lld snapshots</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld snapshot</string>
+			<key>other</key>
+			<string>%lld snapshots</string>
+		</dict>
+	</dict>
+	<key>%lld startup items</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld item de inicialização</string>
+			<key>other</key>
+			<string>%lld itens de inicialização</string>
+		</dict>
+	</dict>
+	<key>%lld stopped containers are kept in %@:</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld contêiner parado é mantido em %@:</string>
+			<key>other</key>
+			<string>%lld contêineres parados são mantidos em %@:</string>
+		</dict>
+	</dict>
+	<key>%lld stopped containers are kept:</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld contêiner parado é mantido:</string>
+			<key>other</key>
+			<string>%lld contêineres parados são mantidos:</string>
+		</dict>
+	</dict>
+	<key>%lld tasks</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld tarefa</string>
+			<key>other</key>
+			<string>%lld tarefas</string>
+		</dict>
+	</dict>
+	<key>%lld things could not be cleared, the first because %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld coisa não pôde ser removida, porque %@.</string>
+			<key>other</key>
+			<string>%lld coisas não puderam ser removidas, a primeira porque %@.</string>
+		</dict>
+	</dict>
+	<key>%lld things were left alone, the first because %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld coisa ficou como estava, porque %@.</string>
+			<key>other</key>
+			<string>%lld coisas ficaram como estavam, a primeira porque %@.</string>
+		</dict>
+	</dict>
+	<key>%lld unsaved files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld arquivo não salvo</string>
+			<key>other</key>
+			<string>%lld arquivos não salvos</string>
+		</dict>
+	</dict>
+	<key>%lld updates</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld atualização</string>
+			<key>other</key>
+			<string>%lld atualizações</string>
+		</dict>
+	</dict>
+	<key>%lld years</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld ano</string>
+			<key>other</key>
+			<string>%lld anos</string>
+		</dict>
+	</dict>
+	<key>%lld years ago</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>há %lld ano</string>
+			<key>other</key>
+			<string>há %lld anos</string>
+		</dict>
+	</dict>
+	<key>%lld years earlier</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld ano antes</string>
+			<key>other</key>
+			<string>%lld anos antes</string>
+		</dict>
+	</dict>
+	<key>%lld years later</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld ano depois</string>
+			<key>other</key>
+			<string>%lld anos depois</string>
+		</dict>
+	</dict>
+	<key>A build folder in a project that has not changed for %lld days. The next build makes it again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Uma pasta de compilação de um projeto que não muda há %lld dia. A próxima compilação a recria.</string>
+			<key>other</key>
+			<string>Uma pasta de compilação de um projeto que não muda há %lld dias. A próxima compilação a recria.</string>
+		</dict>
+	</dict>
+	<key>A build folder in a project you worked on in the last %lld days. It can be rebuilt, but the next build takes longer.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Uma pasta de compilação de um projeto em que você trabalhou há menos de %lld dia. Ela pode ser recriada, mas a próxima compilação demora mais.</string>
+			<key>other</key>
+			<string>Uma pasta de compilação de um projeto em que você trabalhou há menos de %lld dias. Ela pode ser recriada, mas a próxima compilação demora mais.</string>
+		</dict>
+	</dict>
+	<key>A large file you have not opened or changed for %lld days.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Um arquivo grande que você não abre nem altera há %lld dia.</string>
+			<key>other</key>
+			<string>Um arquivo grande que você não abre nem altera há %lld dias.</string>
+		</dict>
+	</dict>
+	<key>A simulator that has not been started for %lld days. Xcode can create it again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Um simulador que não é iniciado há %lld dia. O Xcode pode criá-lo de novo.</string>
+			<key>other</key>
+			<string>Um simulador que não é iniciado há %lld dias. O Xcode pode criá-lo de novo.</string>
+		</dict>
+	</dict>
+	<key>An installer you have not opened for %lld days. It can usually be downloaded again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Um instalador que você não abre há %lld dia. Em geral, ele pode ser baixado de novo.</string>
+			<key>other</key>
+			<string>Um instalador que você não abre há %lld dias. Em geral, ele pode ser baixado de novo.</string>
+		</dict>
+	</dict>
+	<key>Build products and indexes for %lld projects</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Produtos de compilação e índices de %lld projeto</string>
+			<key>other</key>
+			<string>Produtos de compilação e índices de %lld projetos</string>
+		</dict>
+	</dict>
+	<key>Clear %lld Traces</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Remover %lld Rastro</string>
+			<key>other</key>
+			<string>Remover %lld Rastros</string>
+		</dict>
+	</dict>
+	<key>Cleared %@, %lld items.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ removidos, %2$lld item.</string>
+			<key>other</key>
+			<string>%1$@ removidos, %2$lld itens.</string>
+		</dict>
+	</dict>
+	<key>Comparing %lld files of the same size</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Comparando %lld arquivo do mesmo tamanho</string>
+			<key>other</key>
+			<string>Comparando %lld arquivos do mesmo tamanho</string>
+		</dict>
+	</dict>
+	<key>Delete %lld items?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Apagar %lld item?</string>
+			<key>other</key>
+			<string>Apagar %lld itens?</string>
+		</dict>
+	</dict>
+	<key>Every %lld days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Todos os dias</string>
+			<key>other</key>
+			<string>A cada %lld dias</string>
+		</dict>
+	</dict>
+	<key>Every %lld hours</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>A cada hora</string>
+			<key>other</key>
+			<string>A cada %lld horas</string>
+		</dict>
+	</dict>
+	<key>Every %lld minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>A cada minuto</string>
+			<key>other</key>
+			<string>A cada %lld minutos</string>
+		</dict>
+	</dict>
+	<key>Every %lld seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>A cada segundo</string>
+			<key>other</key>
+			<string>A cada %lld segundos</string>
+		</dict>
+	</dict>
+	<key>Every path removed, with sizes, kept for %lld days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Cada caminho removido, com tamanhos, guardado por %lld dia</string>
+			<key>other</key>
+			<string>Cada caminho removido, com tamanhos, guardado por %lld dias</string>
+		</dict>
+	</dict>
+	<key>Finished in %lld seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Concluído em %lld segundo</string>
+			<key>other</key>
+			<string>Concluído em %lld segundos</string>
+		</dict>
+	</dict>
+	<key>Kept for %lld days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Guardado por %lld dia</string>
+			<key>other</key>
+			<string>Guardado por %lld dias</string>
+		</dict>
+	</dict>
+	<key>Login items: %lld more entries could not be understood.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Itens de início: mais %lld entrada não pôde ser entendida.</string>
+			<key>other</key>
+			<string>Itens de início: mais %lld entradas não puderam ser entendidas.</string>
+		</dict>
+	</dict>
+	<key>Looking at %lld photos</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Analisando %lld foto</string>
+			<key>other</key>
+			<string>Analisando %lld fotos</string>
+		</dict>
+	</dict>
+	<key>Move %lld leftovers to the Trash?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Mover %lld sobra para o Lixo?</string>
+			<key>other</key>
+			<string>Mover %lld sobras para o Lixo?</string>
+		</dict>
+	</dict>
+	<key>Moving %lld copies to the Trash</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Movendo %lld cópia para o Lixo</string>
+			<key>other</key>
+			<string>Movendo %lld cópias para o Lixo</string>
+		</dict>
+	</dict>
+	<key>Moving %lld copies to the Trash.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Movendo %lld cópia para o Lixo.</string>
+			<key>other</key>
+			<string>Movendo %lld cópias para o Lixo.</string>
+		</dict>
+	</dict>
+	<key>Moving %lld files to the Trash</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Movendo %lld arquivo para o Lixo</string>
+			<key>other</key>
+			<string>Movendo %lld arquivos para o Lixo</string>
+		</dict>
+	</dict>
+	<key>Moving %lld files to the Trash.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Movendo %lld arquivo para o Lixo.</string>
+			<key>other</key>
+			<string>Movendo %lld arquivos para o Lixo.</string>
+		</dict>
+	</dict>
+	<key>Moving %lld photos to the Trash.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Movendo %lld foto para o Lixo.</string>
+			<key>other</key>
+			<string>Movendo %lld fotos para o Lixo.</string>
+		</dict>
+	</dict>
+	<key>No known malware in %lld apps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Nenhum malware conhecido em %lld app</string>
+			<key>other</key>
+			<string>Nenhum malware conhecido em %lld apps</string>
+		</dict>
+	</dict>
+	<key>Packages of a project that has not changed for %lld days. The next install downloads them again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Pacotes de um projeto que não muda há %lld dia. A próxima instalação os baixa de novo.</string>
+			<key>other</key>
+			<string>Pacotes de um projeto que não muda há %lld dias. A próxima instalação os baixa de novo.</string>
+		</dict>
+	</dict>
+	<key>Packages of a project you worked on in the last %lld days. They can be installed again, but that takes a while.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Pacotes de um projeto em que você trabalhou há menos de %lld dia. Podem ser instalados de novo, mas isso demora um pouco.</string>
+			<key>other</key>
+			<string>Pacotes de um projeto em que você trabalhou há menos de %lld dias. Podem ser instalados de novo, mas isso demora um pouco.</string>
+		</dict>
+	</dict>
+	<key>Removing %lld leftovers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Removendo %lld sobra</string>
+			<key>other</key>
+			<string>Removendo %lld sobras</string>
+		</dict>
+	</dict>
+	<key>Sauber could not read %@ and %lld more folders, so files there are not listed. Full Disk Access lets it look.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>O Sauber não conseguiu ler %1$@ e mais %2$lld pasta, então os arquivos de lá não aparecem na lista. O Acesso Total ao Disco permite que ele olhe.</string>
+			<key>other</key>
+			<string>O Sauber não conseguiu ler %1$@ e mais %2$lld pastas, então os arquivos de lá não aparecem na lista. O Acesso Total ao Disco permite que ele olhe.</string>
+		</dict>
+	</dict>
+	<key>Sauber selects it once it has not been used for %lld days.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>O Sauber o seleciona quando ele fica %lld dia sem uso.</string>
+			<key>other</key>
+			<string>O Sauber o seleciona quando ele fica %lld dias sem uso.</string>
+		</dict>
+	</dict>
+	<key>Scanning %lld places. %@ so far</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Analisando %lld lugar. %@ até agora</string>
+			<key>other</key>
+			<string>Analisando %lld lugares. %@ até agora</string>
+		</dict>
+	</dict>
+	<key>Selected where the project was not touched for %lld days and nothing runs from it.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Selecionado quando o projeto está intocado há %lld dia e nada é executado a partir dele.</string>
+			<key>other</key>
+			<string>Selecionado quando o projeto está intocado há %lld dias e nada é executado a partir dele.</string>
+		</dict>
+	</dict>
+	<key>Simulator devices that nobody booted for %lld days. Xcode creates a new one in seconds.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Dispositivos de simulador que ninguém inicia há %lld dia. O Xcode cria um novo em segundos.</string>
+			<key>other</key>
+			<string>Dispositivos de simulador que ninguém inicia há %lld dias. O Xcode cria um novo em segundos.</string>
+		</dict>
+	</dict>
+	<key>The Python environment of a project that has not changed for %lld days. It can be created again from the project's requirements.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>O ambiente Python de um projeto que não muda há %lld dia. Pode ser criado de novo a partir dos requisitos do projeto.</string>
+			<key>other</key>
+			<string>O ambiente Python de um projeto que não muda há %lld dias. Pode ser criado de novo a partir dos requisitos do projeto.</string>
+		</dict>
+	</dict>
+	<key>The Python environment of a project you worked on in the last %lld days. It can be created again, but that takes a while.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>O ambiente Python de um projeto em que você trabalhou há menos de %lld dia. Pode ser criado de novo, mas isso demora um pouco.</string>
+			<key>other</key>
+			<string>O ambiente Python de um projeto em que você trabalhou há menos de %lld dias. Pode ser criado de novo, mas isso demora um pouco.</string>
+		</dict>
+	</dict>
+	<key>The deep scan flagged %lld files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>A análise profunda sinalizou %lld arquivo</string>
+			<key>other</key>
+			<string>A análise profunda sinalizou %lld arquivos</string>
+		</dict>
+	</dict>
+	<key>The deep scan flagged %lld files as well.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>A análise profunda também sinalizou %lld arquivo.</string>
+			<key>other</key>
+			<string>A análise profunda também sinalizou %lld arquivos.</string>
+		</dict>
+	</dict>
+	<key>The deep scan flagged %lld files. Sauber leaves them where they are.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>A análise profunda sinalizou %lld arquivo. O Sauber o deixa onde está.</string>
+			<key>other</key>
+			<string>A análise profunda sinalizou %lld arquivos. O Sauber os deixa onde estão.</string>
+		</dict>
+	</dict>
+	<key>The deep scan read %lld files and found nothing.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>A análise profunda leu %lld arquivo e não encontrou nada.</string>
+			<key>other</key>
+			<string>A análise profunda leu %lld arquivos e não encontrou nada.</string>
+		</dict>
+	</dict>
+	<key>The folder goes, and with it %lld files and folders git ignores there, such as .env.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>A pasta é removida, e com ela %lld arquivo ou pasta que o git ignora ali, como .env.</string>
+			<key>other</key>
+			<string>A pasta é removida, e com ela %lld arquivos e pastas que o git ignora ali, como .env.</string>
+		</dict>
+	</dict>
+	<key>They stopped more than %lld days ago and Docker does not start them again by itself. A stopped container keeps the files that were written inside it, and you can start it again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Pararam há mais de %lld dia e o Docker não os inicia de novo sozinho. Um contêiner parado guarda os arquivos gravados dentro dele, e você pode iniciá-lo de novo.</string>
+			<key>other</key>
+			<string>Pararam há mais de %lld dias e o Docker não os inicia de novo sozinho. Um contêiner parado guarda os arquivos gravados dentro dele, e você pode iniciá-lo de novo.</string>
+		</dict>
+	</dict>
+	<key>Uninstall %lld Apps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Desinstalar %lld App</string>
+			<key>other</key>
+			<string>Desinstalar %lld Apps</string>
+		</dict>
+	</dict>
+	<key>Uninstall %lld apps?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Desinstalar %lld app?</string>
+			<key>other</key>
+			<string>Desinstalar %lld apps?</string>
+		</dict>
+	</dict>
+	<key>Uninstalling %lld apps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Desinstalando %lld app</string>
+			<key>other</key>
+			<string>Desinstalando %lld apps</string>
+		</dict>
+	</dict>
+	<key>about %lld seconds left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>falta cerca de %lld segundo</string>
+			<key>other</key>
+			<string>faltam cerca de %lld segundos</string>
+		</dict>
+	</dict>
+	<key>by Apple’s background scan. %lld apps and %@ were checked.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>pela análise em segundo plano da Apple. %lld app e %@ foram verificados.</string>
+			<key>other</key>
+			<string>pela análise em segundo plano da Apple. %lld apps e %@ foram verificados.</string>
+		</dict>
+	</dict>
+	<key>by Apple’s background scan. %lld apps were checked.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>pela análise em segundo plano da Apple. %lld app foi verificado.</string>
+			<key>other</key>
+			<string>pela análise em segundo plano da Apple. %lld apps foram verificados.</string>
+		</dict>
+	</dict>
+	<key>by the deep scan. %lld apps and %@ were checked.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>pela análise profunda. %lld app e %@ foram verificados.</string>
+			<key>other</key>
+			<string>pela análise profunda. %lld apps e %@ foram verificados.</string>
+		</dict>
+	</dict>
+	<key>by the deep scan. %lld apps were checked.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>pela análise profunda. %lld app foi verificado.</string>
+			<key>other</key>
+			<string>pela análise profunda. %lld apps foram verificados.</string>
+		</dict>
+	</dict>
+	<key>found in %lld areas under your home folder. %@ of it is selected.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>encontrados em %lld área da sua pasta pessoal. %@ disso estão selecionados.</string>
+			<key>other</key>
+			<string>encontrados em %lld áreas da sua pasta pessoal. %@ disso estão selecionados.</string>
+		</dict>
+	</dict>
+	<key>found in %lld areas under your home folder. Nothing is selected.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>encontrados em %lld área da sua pasta pessoal. Nada está selecionado.</string>
+			<key>other</key>
+			<string>encontrados em %lld áreas da sua pasta pessoal. Nada está selecionado.</string>
+		</dict>
+	</dict>
+	<key>in %lld apps and %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>em %lld app e %@.</string>
+			<key>other</key>
+			<string>em %lld apps e %@.</string>
+		</dict>
+	</dict>
+	<key>in %lld apps.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>em %lld app.</string>
+			<key>other</key>
+			<string>em %lld apps.</string>
+		</dict>
+	</dict>
+	<key>in %lld files over %@ that you have not opened for %@. Nothing here is selected for you.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>em %lld arquivo com mais de %@ que você não abre há %@. Nada aqui é selecionado por você.</string>
+			<key>other</key>
+			<string>em %lld arquivos com mais de %@ que você não abre há %@. Nada aqui é selecionado por você.</string>
+		</dict>
+	</dict>
+	<key>in %lld kinds of junk. All of it can go; apps rebuild what they need.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>em %lld tipo de resíduo. Tudo pode sair; os apps recriam o que precisam.</string>
+			<key>other</key>
+			<string>em %lld tipos de resíduos. Tudo pode sair; os apps recriam o que precisam.</string>
+		</dict>
+	</dict>
+	<key>in %lld sets</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>em %lld conjunto</string>
+			<key>other</key>
+			<string>em %lld conjuntos</string>
+		</dict>
+	</dict>
+	<key>no answer after %lld seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>sem resposta depois de %lld segundo</string>
+			<key>other</key>
+			<string>sem resposta depois de %lld segundos</string>
+		</dict>
+	</dict>
+	<key>stopped in the last %lld days, or started again by Docker itself.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>parados há menos de %lld dia, ou reiniciados pelo próprio Docker.</string>
+			<key>other</key>
+			<string>parados há menos de %lld dias, ou reiniciados pelo próprio Docker.</string>
+		</dict>
+	</dict>
+	<key>the other %lld apps are signed</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>o outro app está assinado</string>
+			<key>other</key>
+			<string>os outros %lld apps estão assinados</string>
+		</dict>
+	</dict>
+	<key>untouched for %lld days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>intocado há %lld dia</string>
+			<key>other</key>
+			<string>intocado há %lld dias</string>
+		</dict>
+	</dict>
+</dict>
+</plist>
