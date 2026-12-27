@@ -636,9 +636,10 @@ public final class AppModel {
     /// on a section's own screen, or the Trash in the popover.
     private func watchForChanges() {
         changeWatch = Task { [weak self] in
-            for await changing in Observations({ [weak self] in self?.isChanging ?? false }) {
-                guard let self else { return }
+            await observing({ [weak self] in self?.isChanging ?? false }) { [weak self] changing in
+                guard let self else { return false }
                 if !changing { await self.readVolume() }
+                return true
             }
         }
     }

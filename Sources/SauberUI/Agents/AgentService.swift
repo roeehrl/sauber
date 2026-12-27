@@ -122,10 +122,11 @@ public final class AgentService {
     /// Tells agents what changed, wherever the change came from.
     private func watch() async {
         var last: AgentWatched?
-        for await now in Observations({ [weak self] in self.map { AgentWatched($0.app) } }) {
-            guard let now else { return }
+        await observing({ [weak self] in self.map { AgentWatched($0.app) } }) { [events] now in
+            guard let now else { return false }
             if let last { now.post(since: last, to: events) }
             last = now
+            return true
         }
     }
 
