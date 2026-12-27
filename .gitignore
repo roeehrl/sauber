@@ -10,6 +10,7 @@ xcuserdata/
 # Build products
 dist/
 snapshots/
+demo/out/
 
 # Local worktrees used while several parts are built at once
 .worktrees/

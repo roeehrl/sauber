@@ -1,7 +1,8 @@
 import Foundation
 
 /// The sample data: 58 apps using 38.3 GB, three of them unused, five with an update, five
-/// leftovers. Apart from the browsers and Apple's own, the apps and their makers are invented.
+/// leftovers. The ones at the top are apps many Macs have, so that the list looks like a real one;
+/// the others and their makers are invented, and so is every size, date and version.
 /// Nothing here is read from the disk.
 extension ApplicationsReport {
     public static func demo() -> ApplicationsReport {
@@ -59,46 +60,62 @@ extension ApplicationsReport {
                 channel: channel, action: action))
         }
 
-        let reelParts = [
-            AppPart(id: "bundle", kind: .bundle, title: "Homereel.app", evidence: "/Applications",
-                    paths: [appURL("Homereel")], bytes: 3_800_000_000, selected: true),
-            AppPart(id: "container", kind: .container, title: L("App data"), evidence: "~/Library/Containers/com.homereel.mac",
-                    paths: [library("Containers/com.homereel.mac")], bytes: 412_000_000, selected: true),
-            AppPart(id: "caches", kind: .caches, title: L("Caches"), evidence: "~/Library/Caches/com.homereel.mac",
-                    paths: [library("Caches/com.homereel.mac")], bytes: 96_000_000, selected: true),
+        let movieParts = [
+            AppPart(id: "bundle", kind: .bundle, title: "iMovie.app", evidence: "/Applications",
+                    paths: [appURL("iMovie")], bytes: 3_800_000_000, selected: true),
+            AppPart(id: "container", kind: .container, title: L("App data"), evidence: "~/Library/Containers/com.apple.iMovieApp",
+                    paths: [library("Containers/com.apple.iMovieApp")], bytes: 412_000_000, selected: true),
+            AppPart(id: "caches", kind: .caches, title: L("Caches"), evidence: "~/Library/Caches/com.apple.iMovieApp",
+                    paths: [library("Caches/com.apple.iMovieApp")], bytes: 96_000_000, selected: true),
             AppPart(id: "preferences", kind: .preferences, title: L("Preferences"), evidence: "~/Library/Preferences",
-                    paths: [library("Preferences/com.homereel.mac.plist")], bytes: 24_000, selected: true),
-            AppPart(id: "yourFiles:/Users/you/Movies/Homereel Library", kind: .yourFiles, title: "Homereel Library",
-                    evidence: "~/Movies", paths: [home.appendingPathComponent("Movies/Homereel Library")],
+                    paths: [library("Preferences/com.apple.iMovieApp.plist")], bytes: 24_000, selected: true),
+            AppPart(id: "yourFiles:/Users/you/Movies/iMovie Library.imovielibrary", kind: .yourFiles, title: "iMovie Library",
+                    evidence: "~/Movies", paths: [home.appendingPathComponent("Movies/iMovie Library.imovielibrary")],
                     bytes: 2_100_000_000, selected: false),
+        ]
+        // Years of pictures and videos in chats: most of it is data, not the app.
+        let chatParts = [
+            AppPart(id: "bundle", kind: .bundle, title: "WhatsApp.app", evidence: "/Applications",
+                    paths: [appURL("WhatsApp")], bytes: 389_976_000, selected: true),
+            AppPart(id: "container", kind: .container, title: L("App data"), evidence: "~/Library/Containers/net.whatsapp.WhatsApp",
+                    paths: [library("Containers/net.whatsapp.WhatsApp")], bytes: 9_100_000_000, selected: true),
+            AppPart(id: "caches", kind: .caches, title: L("Caches"), evidence: "~/Library/Caches/net.whatsapp.WhatsApp",
+                    paths: [library("Caches/net.whatsapp.WhatsApp")], bytes: 360_000_000, selected: true),
+            AppPart(id: "preferences", kind: .preferences, title: L("Preferences"), evidence: "~/Library/Preferences",
+                    paths: [library("Preferences/net.whatsapp.WhatsApp.plist")], bytes: 24_000, selected: true),
         ]
 
         // The nine largest, largest first.
         var apps: [InstalledApp] = [
-            app("Tidemark Video", "com.tidemark.video", "7.2", "Tidemark", .direct, 9_850_000_000,
-                opened: ago(hours: 5), installed: ago(months: 20), letters: "Tv",
-                update: update("Tidemark Video", "com.tidemark.video", "7.2", "7.3", .sparkle)),
-            app("Homereel", "com.homereel.mac", "4.1", "Homereel", .appStore, 6_408_024_000,
-                opened: ago(months: 14), installed: ago(months: 27), letters: "Hr", unused: true, parts: reelParts),
-            app("Orchard Quest", "com.mosswood.orchardquest", "2.4", "Mosswood Games", .direct, 5_940_000_000,
-                opened: ago(months: 13), installed: ago(months: 14), letters: "Oq", unused: true),
-            app("Pixelbarn", "com.pixelbarn.photo", "3.4", "Pixelbarn", .direct, 3_349_000_000,
-                opened: ago(days: 1), installed: ago(months: 11), letters: "Pb"),
-            app("Low String Studio", "com.lowstring.studio", "3.2", "Low String", .appStore, 1_940_000_000,
-                opened: nil, installed: ago(months: 27), letters: "Ls", unused: true),
-            app("Google Chrome", "com.google.Chrome", "143.0", "Google", .direct, 1_649_000_000,
+            app("WhatsApp", "net.whatsapp.WhatsApp", "26.48", "WhatsApp", .appStore, 9_850_000_000,
+                opened: ago(hours: 3), installed: ago(months: 20), letters: "Wa",
+                update: update("WhatsApp", "net.whatsapp.WhatsApp", "26.48", "26.49", .appStore), parts: chatParts),
+            app("iMovie", "com.apple.iMovieApp", "10.4", "Apple", .appStore, 6_408_024_000,
+                opened: ago(months: 14), installed: ago(months: 27), letters: "iM", unused: true, parts: movieParts),
+            app("GarageBand", "com.apple.garageband10", "10.4", "Apple", .appStore, 5_940_000_000,
+                opened: ago(months: 13), installed: ago(months: 27), letters: "Gb", unused: true),
+            app("Google Chrome", "com.google.Chrome", "159.0", "Google", .direct, 3_349_000_000,
                 opened: ago(hours: 1), installed: ago(months: 20), letters: "Ch"),
-            app("Keynote", "com.apple.iWork.Keynote", "15.1", "Apple", .appStore, 949_000_000,
+            app("Blender", "org.blenderfoundation.blender", "5.3", "Blender Foundation", .direct, 1_940_000_000,
+                opened: nil, installed: ago(months: 11), letters: "Bl", unused: true),
+            app("Keynote", "com.apple.Keynote", "15.2", "Apple", .appStore, 1_649_000_000,
                 opened: ago(months: 2), installed: ago(months: 27), letters: "Ke",
-                update: update("Keynote", "com.apple.iWork.Keynote", "15.1", "15.2", .appStore)),
-            app("Parley", "com.parley.chat", "26.48", "Parley", .direct, 742_000_000,
-                opened: ago(hours: 3), installed: ago(months: 23), letters: "Pa"),
-            app("Lumen Music", "com.lumen.music", "4.1", "Lumen", .direct, 412_000_000,
-                opened: ago(hours: 4), installed: ago(months: 21), letters: "Lm"),
+                update: update("Keynote", "com.apple.Keynote", "15.2", "15.3", .appStore)),
+            app("Pages", "com.apple.Pages", "15.2", "Apple", .appStore, 949_000_000,
+                opened: ago(days: 1), installed: ago(months: 27), letters: "Pg",
+                update: update("Pages", "com.apple.Pages", "15.2", "15.3", .appStore)),
+            app("Numbers", "com.apple.Numbers", "15.3", "Apple", .appStore, 742_000_000,
+                opened: ago(days: 6), installed: ago(months: 27), letters: "Nu"),
+            app("Windows App", "com.microsoft.rdc.macos", "11.4", "Microsoft", .direct, 412_000_000,
+                opened: ago(months: 1), installed: ago(months: 9), letters: "Wi"),
         ]
 
-        // The other 49, all smaller and all opened within the last six months.
+        // The other 49, all smaller and all opened within the last six months. The first
+        // three are real ones too, and the largest of them.
         let others: [(String, String, String, String, AppSource)] = [
+            ("Stats", "eu.exelban.Stats", "3.1", "Serhiy Mytrovtsiy", .direct),
+            ("Rectangle", "com.knollsoft.Rectangle", "2.0", "Ryan Hanson", .direct),
+            ("LD Manager", "io.github.roeehrl.ldmanager", "0.1.5", "Codonic", .direct),
             ("Almanac Calendar", "com.almanac.calendar", "5.1", "Almanac", .appStore),
             ("Bakehouse", "com.bakehouse.recipes", "2.8", "Bakehouse", .appStore),
             ("Birdwatch Log", "com.fernhill.birdwatch", "1.9", "Fernhill Software", .appStore),
@@ -123,37 +140,34 @@ extension ApplicationsReport {
             ("Lamplight", "com.lamplight.dimmer", "1.1", "Lamplight", .appStore),
             ("Language Steps", "com.languagesteps.mac", "3.7", "Language Steps", .appStore),
             ("Letterpress Studio", "com.letterpress.studio", "4.4", "Letterpress", .direct),
+            ("Lumen Music", "com.lumen.music", "4.1", "Lumen", .direct),
             ("Meadow Timer", "com.fernhill.timer", "1.2", "Fernhill Software", .appStore),
             ("Metronome Plus", "com.lowstring.metronome", "2.0", "Low String", .appStore),
-            ("Moodboard", "com.moodboard.mac", "2.6", "Moodboard", .appStore),
-            ("Numbers", "com.apple.iWork.Numbers", "15.1", "Apple", .appStore),
-            ("Pages", "com.apple.iWork.Pages", "15.1", "Apple", .appStore),
+            ("Orchard Quest", "com.mosswood.orchardquest", "2.4", "Mosswood Games", .direct),
             ("Paperclip Scanner", "com.paperclip.scanner", "3.9", "Paperclip", .direct),
+            ("Parley", "com.parley.chat", "26.4", "Parley", .direct),
             ("Pattern Knitter", "com.woolshop.knitter", "1.5", "Wool Shop", .appStore),
             ("PDF Folder", "com.pdffolder.mac", "2.3", "Fernhill Software", .appStore),
+            ("Pixelbarn", "com.pixelbarn.photo", "3.4", "Pixelbarn", .direct),
             ("Podcast Porch", "com.podcastporch.mac", "1.7", "Podcast Porch", .appStore),
             ("Postcard Maker", "com.postcardmaker.mac", "2.9", "Letterpress", .appStore),
-            ("Quiet Hours", "com.quiethours.mac", "1.0", "Lamplight", .appStore),
             ("Radio Attic", "com.radioattic.mac", "4.0", "Radio Attic", .direct),
             ("Roundtable", "com.roundtable.meet", "6.2", "Roundtable", .direct),
             ("Sheet Music Stand", "com.lowstring.stand", "2.2", "Low String", .appStore),
-            ("Sketch Pad Mini", "com.sketchpadmini.mac", "1.6", "Moodboard", .appStore),
             ("Star Chart", "com.starchart.sky", "3.1", "Star Chart", .appStore),
-            ("Stopwatch Bar", "com.fernhill.stopwatch", "1.3", "Fernhill Software", .direct),
-            ("Study Cards", "com.studycards.mac", "2.4", "Language Steps", .appStore),
             ("Sudoku Shelf", "com.mosswood.sudoku", "2.0", "Mosswood Games", .appStore),
             ("Tax Folder", "com.taxfolder.mac", "26.1", "Budget Jar", .direct),
-            ("Tidy Desktop", "com.tidydesktop.mac", "1.4", "Tidy Desktop", .appStore),
+            ("Tidemark Video", "com.tidemark.video", "7.2", "Tidemark", .direct),
             ("Travel Journal", "com.wayfarer.journal", "2.7", "Wayfarer", .appStore),
-            ("Typing Coach", "com.typingcoach.mac", "1.9", "Language Steps", .appStore),
+            ("Trip Ledger", "com.wayfarer.ledger", "1.2", "Wayfarer", .appStore),
             ("Wayfarer Maps", "com.wayfarer.maps", "5.5", "Wayfarer", .appStore),
-            ("Window Snap", "com.windowsnap.mac", "0.93", "Tidy Desktop", .direct),
+            ("Wool Counter", "com.woolshop.counter", "1.1", "Wool Shop", .appStore),
         ]
         let withUpdates: [String: (String, AppUpdate.Channel)] = [
-            "Inkwell Notes": ("5.3", .sparkle), "Roundtable": ("6.3", .sparkle), "Pages": ("15.2", .appStore),
+            "Inkwell Notes": ("5.3", .sparkle), "Roundtable": ("6.3", .sparkle),
         ]
         for (i, (name, id, version, vendor, source)) in others.enumerated() {
-            let bytes = Int64(149 - i % 10) * 1_000_000
+            let bytes = Int64(i < 3 ? 152 - i : 149 - i % 10) * 1_000_000
             let state = withUpdates[name].map { update(name, id, version, $0.0, $0.1) } ?? .upToDate
             apps.append(app(
                 name, id, version, vendor, source, bytes,

@@ -26529,6 +26529,7 @@
       }
     },
     "58 apps read" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -26575,6 +26576,7 @@
       }
     },
     "58 apps read · checking for updates" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -44710,6 +44712,7 @@
       }
     },
     "Docker removes exactly the volumes that were found, by name." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -72321,6 +72324,28 @@
         }
       }
     },
+    "Reading %lld apps" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reading %lld app"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reading %lld apps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Reading Apple’s malware rules and scan results" : {
       "localizations" : {
         "de" : {
@@ -96957,6 +96982,7 @@
       }
     },
     "Volumes keep what containers wrote: databases, uploads. Nothing recreates that." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -98342,7 +98368,9 @@
         }
       }
     },
+    "When Stats asks for it" : {},
     "When Tidemark Video asks for it" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {

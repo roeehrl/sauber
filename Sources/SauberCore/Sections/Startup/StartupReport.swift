@@ -307,8 +307,8 @@ public struct StartupReport: SectionReport {
 // MARK: - The sample data
 
 public extension StartupReport {
-    /// An ordinary Mac: 4 login items and 7 background items, 2 of them new. Apart from
-    /// Google's, the apps and their makers are invented.
+    /// An ordinary Mac: 4 login items and 7 background items, 2 of them new. The apps at
+    /// login are ones many Macs have; the two new items and most of the others are invented.
     static func demo() -> StartupReport {
         let scanned = demoDate(2026, 12, 26, 9, 41)
         func login(_ letters: String, _ name: String, _ vendor: String, _ bundleID: String, _ team: String,
@@ -327,7 +327,7 @@ public extension StartupReport {
         func job(_ letters: String, _ name: String, _ vendor: String, _ kind: StartupKind, _ label: String,
                  _ added: Date, tone: Int, source: StartupSource, program: String, arguments: [String] = [],
                  when: String, signing: StartupSigning, read: String, on: Bool = true, new: Bool = false,
-                 running: Bool = true, exit: StartupExit? = nil) -> StartupItem {
+                 running: Bool = true, exit: StartupExit? = nil, app: String? = nil) -> StartupItem {
             let folder = switch source {
             case .userAgents: "/Users/you/Library/LaunchAgents"
             case .sharedAgents: "/Library/LaunchAgents"
@@ -342,14 +342,14 @@ public extension StartupReport {
                 source: source, path: path, displayPath: shown, added: added, isOn: on, isNew: new,
                 program: program, arguments: arguments, runs: runs, when: when, signing: signing,
                 isRunning: running, lastExit: exit, control: kind == .launchDaemon ? .helper : .launchctl,
-                canRemove: source == .userAgents, read: read, monogram: letters, tone: tone)
+                canRemove: source == .userAgents, appPath: app, read: read, monogram: letters, tone: tone)
         }
 
         let loginItems = [
-            login("Ck", "Cloudkeep", "Cloudkeep", "com.cloudkeep.sync", "4C7L0UDK3P", demoDate(2025, 3, 14), on: true, tone: 0),
-            login("Pa", "Parley", "Parley", "com.parley.chat", "9P4RL3YCH2", demoDate(2024, 11, 8), on: true, tone: 1),
-            login("Lm", "Lumen Music", "Lumen", "com.lumen.music", "7LUM3NMU5C", demoDate(2025, 6, 3), on: true, tone: 2),
-            login("Rt", "Roundtable", "Roundtable", "com.roundtable.meet", "2R0UNDT8BL", demoDate(2025, 1, 21), on: false, tone: 3),
+            login("Wa", "WhatsApp", "WhatsApp Inc.", "net.whatsapp.WhatsApp", "57T9237FN3", demoDate(2025, 3, 14), on: true, tone: 0),
+            login("Re", "Rectangle", "Ryan Hanson", "com.knollsoft.Rectangle", "XSYZ3E4B7D", demoDate(2024, 11, 8), on: true, tone: 1),
+            login("St", "Stats", "Serhiy Mytrovtsiy", "eu.exelban.Stats", "RP2S87B72W", demoDate(2025, 6, 3), on: true, tone: 2),
+            login("Ch", "Google Chrome", "Google LLC", "com.google.Chrome", "EQHXZ8M8AV", demoDate(2025, 1, 21), on: false, tone: 3),
         ]
 
         func daemonRead(_ vendor: String) -> String {
@@ -381,11 +381,11 @@ public extension StartupReport {
                 program: "/Applications/Cloudkeep.app/Contents/Helpers/CloudkeepSync",
                 when: L("At login, and kept running"), signing: .developer(name: "Cloudkeep", team: "4C7L0UDK3P"),
                 read: agentRead("Cloudkeep")),
-            job("Tv", "Tidemark Video Helper", "Tidemark", .launchDaemon, "com.tidemark.video.helper",
-                demoDate(2025, 5, 19), tone: 1, source: .daemons,
-                program: "/Library/PrivilegedHelperTools/com.tidemark.video.helper",
-                when: L("When Tidemark Video asks for it"), signing: .developer(name: "Tidemark", team: "5T1D3M4RK7"),
-                read: daemonRead("Tidemark"), running: false, exit: StartupExit(code: 0)),
+            job("Sh", "Stats SMC Helper", "Serhiy Mytrovtsiy", .launchDaemon, "eu.exelban.Stats.SMC.Helper",
+                demoDate(2025, 6, 3), tone: 1, source: .daemons,
+                program: "/Library/PrivilegedHelperTools/eu.exelban.Stats.SMC.Helper",
+                when: L("When Stats asks for it"), signing: .developer(name: "Serhiy Mytrovtsiy", team: "RP2S87B72W"),
+                read: daemonRead("Serhiy Mytrovtsiy"), running: false, exit: StartupExit(code: 0), app: "/Applications/Stats.app"),
             job("Im", "Inkjet Status Monitor", "Brightleaf Printers", .launchDaemon, "com.brightleaf.inkjet.monitor",
                 demoDate(2025, 8, 4), tone: 2, source: .daemons,
                 program: "/Library/Application Support/Brightleaf/InkjetMonitor",

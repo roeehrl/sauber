@@ -61,7 +61,7 @@ build_app() {
 # right size and is not a flat colour: real ones take 0.1 bytes or more per pixel, a flat
 # one 0.02.
 SCREENS=(
-  Main Ready Scanning Done SystemJunk Developer LargeFiles Duplicates Applications Startup
+  Main Ready Scanning Done SystemJunk Why Developer LargeFiles Duplicates Applications Startup
   Maintenance DiskMap Protection Onboarding Light MenuBar Settings Agents Updates
   UpdateInstalling UpdateDone
 )

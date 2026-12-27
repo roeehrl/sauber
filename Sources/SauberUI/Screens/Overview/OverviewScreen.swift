@@ -348,13 +348,12 @@ struct OverviewScanning: View {
 
     var body: some View {
         let v = app.volume
-        let demo = app.context.isDemo
         let found = app.foundSoFar
         let examined = Int64(Double(v.usedBytes) * app.scanProgress)
         let keptSoFar = max(examined - found, 0)
         let pending = max(v.usedBytes - examined, 0)
         let areas = app.listedSections
-        let left = demo ? areas.count : areas.filter { $0.phase != .ready }.count
+        let left = areas.filter { status($0) != .done }.count
         OverviewLayout(
             tools: {},
             hero: {
@@ -362,7 +361,7 @@ struct OverviewScanning: View {
                     BigFigure(number: app.gb(found), unit: "GB")
                     Tagline(text: L("found so far"))
                 } sub: {
-                    Text(demo ? "~/Library/Caches/com.tidemark.video/offline/previews" : app.currentActivity)
+                    Text(app.currentActivity)
                         .font(.sbMono(12)).foregroundStyle(t.ink3).lineLimit(1).truncationMode(.middle)
                 } trailing: {
                     progress
@@ -379,23 +378,20 @@ struct OverviewScanning: View {
             ],
             left: {
                 SmallPanelHeader(L("Space to clear"), trailing: L("\(left) of \(areas.count) areas left"))
-                scanRow(true, app.systemJunk, .sparkle, L("System Junk"), busyText: L("Logs, app caches, browser caches, updater leftovers"),
-                        demo: (.busy, L("\(app.size(found)) so far")))
-                scanRow(false, app.largeFiles, .archive, L("Large & Old Files"), busyText: L("Waiting for the file index"),
-                        demo: (.idle, L("Queued")))
+                scanRow(true, app.systemJunk, .sparkle, L("System Junk"), busyText: L("Logs, app caches, browser caches, updater leftovers"))
+                scanRow(false, app.largeFiles, .archive, L("Large & Old Files"), busyText: L("Waiting for the file index"))
                 if areas.count > 2 {
-                    scanRow(false, app.developer, .code, L("Developer"), busyText: L("Measuring build folders"),
-                            demo: (.idle, L("Queued")))
+                    scanRow(false, app.developer, .code, L("Developer"), busyText: L("Measuring build folders"))
                 } else {
                     DuplicatesRow()
                 }
             },
             right: {
                 SmallPanelHeader(L("Also checked"))
-                checkRow(true, app.applications, .window, L("Applications"), demo: (.busy, app.edition.has(.appUpdates) ? L("58 apps read · checking for updates") : L("58 apps read")))
-                checkRow(false, app.startup, .power, L("Startup Items"), demo: (.done, app.startup.headline))
+                checkRow(true, app.applications, .window, L("Applications"))
+                checkRow(false, app.startup, .power, L("Startup Items"))
                 if app.edition.has(.malwareScan) {
-                    checkRow(false, app.protection, .shield, L("Protection"), demo: (.idle, L("Queued")))
+                    checkRow(false, app.protection, .shield, L("Protection"))
                 }
             },
             footer: {
@@ -430,7 +426,14 @@ struct OverviewScanning: View {
     }
 
     private func status(_ m: any SectionModel) -> StatusDot.Kind {
-        switch m.phase {
+        if app.context.isDemo {
+            return switch app.demoScan.step(of: m.section) {
+            case .waiting: .idle
+            case .running: .busy
+            case .finished: .done
+            }
+        }
+        return switch m.phase {
         case .ready, .failed: .done
         case .scanning: .busy
         case .idle: .idle
@@ -438,18 +441,24 @@ struct OverviewScanning: View {
     }
 
     private func scanRow(
-        _ first: Bool, _ m: any CleaningSectionModel, _ icon: Icon, _ title: String, busyText: String,
-        demo: (StatusDot.Kind, String)
+        _ first: Bool, _ m: any CleaningSectionModel, _ icon: Icon, _ title: String, busyText: String
     ) -> some View {
-        let isDemo = app.context.isDemo
-        let kind = isDemo ? demo.0 : status(m)
+        let kind = status(m)
         let live: String = switch m.phase {
         case .ready: app.size(m.totals.foundBytes)
         case .scanning: m.totals.foundBytes > 0 ? L("\(app.size(m.totals.foundBytes)) so far") : L("Scanning")
         case .idle: L("Queued")
         case .failed: L("Could not scan")
         }
-        let right = isDemo ? demo.1 : live
+        let right = if !app.context.isDemo {
+            live
+        } else {
+            switch kind {
+            case .idle: L("Queued")
+            case .busy: m.section == .systemJunk ? L("\(app.size(app.foundSoFar)) so far") : L("Scanning")
+            case .done: app.size(m.totals.foundBytes)
+            }
+        }
         return ClearRow(first: first, icon: icon, tone: kind == .idle ? .neutral : .accent, title: title, detail: busyText) {
             StatusDot(kind)
         } action: {
@@ -457,16 +466,23 @@ struct OverviewScanning: View {
         }
     }
 
-    private func checkRow(_ first: Bool, _ m: any SectionModel, _ icon: Icon, _ title: String, demo: (StatusDot.Kind, String)) -> some View {
-        let isDemo = app.context.isDemo
-        let kind = isDemo ? demo.0 : status(m)
+    private func checkRow(_ first: Bool, _ m: any SectionModel, _ icon: Icon, _ title: String) -> some View {
+        let kind = status(m)
         let live: String = switch m.phase {
         case .ready: m.headline
         case .scanning(let what): what.isEmpty ? L("Checking") : what
         case .idle: L("Queued")
         case .failed(let why): why
         }
-        let detail = isDemo ? demo.1 : live
+        let detail = if !app.context.isDemo {
+            live
+        } else {
+            switch kind {
+            case .idle: L("Queued")
+            case .busy: m.section == .applications ? L("Reading \(58) apps") : L("Checking")
+            case .done: m.headline
+            }
+        }
         return HealthRow(first: first, icon: icon, title: title, detail: detail, action: { app.selection = m.section }) {
             if kind != .idle { StatusDot(kind) }
         }
@@ -603,6 +619,15 @@ struct OverviewResults: View {
 struct OverviewDone: View {
     @Environment(AppModel.self) private var app
     @Environment(\.theme) private var t
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.stillMoment) private var still
+    @State private var hasEmptied = false
+
+    /// How far the cleared tiles have emptied. They do that once, right after the clean, and
+    /// not each time somebody comes back to this screen.
+    private var emptied: Double {
+        still?.emptied ?? (app.hasJustCleaned && !hasEmptied && !reduceMotion ? 0 : 1)
+    }
 
     var body: some View {
         let v = app.volume
@@ -631,6 +656,7 @@ struct OverviewDone: View {
             },
             map: {
                 TileMap(app.tiles([(keep, .keep), (app.reviewBytes, .review), (freed, .freed), (app.freeBeforeClean, .free)]),
+                        emptied: emptied,
                         label: L("Disk map after cleaning: \(app.size(keep)) kept, \(app.size(app.reviewBytes)) still worth a look, \(app.size(freed)) cleared \(ago), \(app.size(app.freeBeforeClean)) already free"))
             },
             legend: [
@@ -683,6 +709,9 @@ struct OverviewDone: View {
                     SBButton(L("Done"), kind: .primary, size: .large) { app.finishClean() }
                 }
             })
+            .onAppear {
+                withAnimation(.easeInOut(duration: 0.9)) { hasEmptied = true }
+            }
     }
 
     private var scheduleText: String {

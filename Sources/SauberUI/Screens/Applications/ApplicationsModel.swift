@@ -65,6 +65,7 @@ public final class ApplicationsModel: SectionModel {
     /// have the parts Sauber ticks for them.
     private var partChoices: [String: Set<String>] = [:]
     @ObservationIgnored private var icons: [String: NSImage] = [:]
+    @ObservationIgnored private var missingIcons: Set<String> = []
     /// An app a link asked for before the apps were read.
     @ObservationIgnored private var wantedBundle: String?
 
@@ -128,7 +129,7 @@ public final class ApplicationsModel: SectionModel {
         let demo = ApplicationsReport.demo()
         report = demo
         partChoices = [:]
-        // The picture shows the unused apps ticked and the first of them in the inspector.
+        // The picture shows the unused apps ticked and iMovie in the inspector.
         selectedApps = Set(demo.unusedApps.map(\.id))
         selectedLeftovers = []
         focusedApp = demo.unusedApps.first?.id ?? demo.apps.first?.id
@@ -544,12 +545,17 @@ public final class ApplicationsModel: SectionModel {
         NSWorkspace.shared.activateFileViewerSelecting([url])
     }
 
-    /// The app's own icon, from its bundle; nil for a sample app, which has none: a lettered
-    /// stand-in is drawn. The sample never looks at what is installed on this Mac.
+    /// The app's own icon, from its bundle. A sample app has the icon of the same app on this
+    /// Mac, if it is installed; nil where there is none, and a lettered stand-in is drawn.
     public func icon(for app: InstalledApp) -> NSImage? {
         if let cached = icons[app.id] { return cached }
-        guard !context.isDemo else { return nil }
-        let image = NSWorkspace.shared.icon(forFile: app.url.path)
+        if missingIcons.contains(app.id) { return nil }
+        let bundle = context.isDemo ? NSWorkspace.shared.urlForApplication(withBundleIdentifier: app.bundleID) : app.url
+        guard let bundle else {
+            missingIcons.insert(app.id)
+            return nil
+        }
+        let image = NSWorkspace.shared.icon(forFile: bundle.path)
         icons[app.id] = image
         return image
     }

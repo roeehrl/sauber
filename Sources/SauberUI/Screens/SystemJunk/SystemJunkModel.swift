@@ -296,7 +296,7 @@ public final class SystemJunkModel: CleaningSectionModel {
     }
 
     /// In the demo a clean only takes the selected rows out of the list.
-    private func cleanInDemo() {
+    func cleanInDemo() {
         guard var new = report else { return }
         let summary = CleanSummary(freedBytes: selectedBytes, removedItems: selectedItems)
         let gone = selection

@@ -35,6 +35,8 @@ public final class AppModel {
     public private(set) var cleanSummary: CleanSummary?
     /// When the last clean ended.
     public private(set) var lastClean: Date?
+    /// The clean ended a moment ago, and its result has just come up.
+    var hasJustCleaned: Bool { lastClean.map { Date().timeIntervalSince($0) < 2 } ?? false }
     private(set) var cleanFate: CleanFate = .deleted
     /// What of the last clean is in the Trash, so it still takes up space.
     private(set) var trashedBytes: Int64 = 0
@@ -340,8 +342,12 @@ public final class AppModel {
             ($0.element.totals.foundBytes, $1.offset) > ($1.element.totals.foundBytes, $0.offset)
         }.map(\.element)
     }
-    /// What the scan that is running has found up to now. In the demo, one moment of a scan.
-    var foundSoFar: Int64 { context.isDemo ? 17_900_000_000 : safeBytes }
+    /// What the scan that is running has found up to now.
+    var foundSoFar: Int64 { context.isDemo ? Int64(Double(safeBytes) * demoScan.found) : safeBytes }
+    /// The demo's scan, as far as it has come.
+    var demoScan: DemoScan { DemoScan(progress: scanProgress) }
+    /// How long the demo takes for a scan and a clean, as a share of what it usually takes.
+    @ObservationIgnored var demoPace = 1.0
     /// The sections the Overview only reports on.
     public var checkedSections: [any SectionModel] { edition.has(.malwareScan) ? [applications, startup, protection] : [applications, startup] }
     /// Everything one scan looks at.
@@ -419,6 +425,7 @@ public final class AppModel {
 
     /// What a section is looking at right now, for the line under the headline.
     public var currentActivity: String {
+        if context.isDemo { return demoScan.activity }
         for m in scannedSections {
             if case .scanning(let what) = m.phase, !what.isEmpty { return what }
         }
@@ -430,7 +437,7 @@ public final class AppModel {
     public func startScan() {
         guard phase != .scanning, phase != .cleaning else { return }
         if context.isDemo {
-            loadDemo(.results)
+            playDemoScan()
             return
         }
         phase = .scanning
@@ -515,7 +522,7 @@ public final class AppModel {
         developerFoundBeforeClean = developer.totals.foundBytes
         freeBeforeClean = volume.freeBytes
         if context.isDemo {
-            loadDemo(.done)
+            await playDemoClean()
             return
         }
         phase = .cleaning
@@ -710,10 +717,11 @@ public final class AppModel {
         case .ready:
             lastScan = nil
         case .scanning:
-            scanProgress = 0.62
-            secondsLeft = 25
-        case .results, .cleaning:
+            showDemoScan(at: DemoScan.pictured.progress)
+        case .results:
             break
+        case .cleaning:
+            showDemoCleaning()
         case .done:
             freeBeforeClean = volume.freeBytes
             developerFoundBeforeClean = developer.totals.foundBytes
@@ -725,9 +733,46 @@ public final class AppModel {
                                  freedBytes: $0.selectedBytes, removedItems: $0.selectedItems, skipped: nil, failures: [])
                 }, seconds: 38)
             volume.freeBytes += dev + junk
+            systemJunk.cleanInDemo()
             lastClean = Date()
         }
         self.phase = phase
+    }
+
+    /// Puts the demo's scan at one moment.
+    func showDemoScan(at progress: Double) {
+        scanProgress = progress
+        secondsLeft = demoScan.secondsLeft
+    }
+
+    /// Plays a scan of the sample disk, faster than a real one.
+    private func playDemoScan() {
+        phase = .scanning
+        showDemoScan(at: 0)
+        cleanSummary = nil
+        scanTask = Task { [weak self, demoPace] in
+            let frames = Int(DemoScan.playedIn * 30)
+            for frame in 1...frames {
+                try? await Task.sleep(for: .seconds(demoPace / 30))
+                guard !Task.isCancelled, let self, self.phase == .scanning else { return }
+                self.showDemoScan(at: Double(frame) / Double(frames))
+            }
+            self?.loadDemo(.results)
+        }
+    }
+
+    private func showDemoCleaning() {
+        let first = cleaningSections.first { $0.selectedBytes > 0 }?.section ?? .systemJunk
+        cleanProgress = CleanProgress(done: 0, total: 1, title: first.title, freedBytes: 0)
+    }
+
+    /// Plays a clean. Nothing is removed.
+    private func playDemoClean() async {
+        phase = .cleaning
+        showDemoCleaning()
+        try? await Task.sleep(for: .seconds(1.2 * demoPace))
+        cleanProgress = nil
+        loadDemo(.done)
     }
 
     // MARK: - Remembered between launches

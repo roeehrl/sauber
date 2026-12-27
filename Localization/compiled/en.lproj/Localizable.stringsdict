@@ -2472,6 +2472,22 @@ start on their own.</string>
 			<string>Packages of a project you worked on in the last %lld days. They can be installed again, but that takes a while.</string>
 		</dict>
 	</dict>
+	<key>Reading %lld apps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Reading %lld app</string>
+			<key>other</key>
+			<string>Reading %lld apps</string>
+		</dict>
+	</dict>
 	<key>Removing %lld leftovers</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
