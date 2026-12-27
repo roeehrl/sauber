@@ -281,26 +281,29 @@ func hero(wide: Bool = false) -> Film {
     return f
 }
 
-/// 56 seconds for the site and for posts: a Mac that is full, then one where coding agents work.
+/// 65 seconds for the site and for posts: a Mac that is full, then one where coding agents work, then an agent that cleans.
 func story(voice: Bool) -> Film {
-    var f = Film(size: CGSize(width: 1920, height: 1080), scale: 1, windowScale: 1.1, strip: 124, textSize: 42, seconds: 56)
+    var f = Film(size: CGSize(width: 1920, height: 1080), scale: 1, windowScale: 1.1, strip: 124, textSize: 42, seconds: 65.2)
     let tiles = View(x: 905, y: 330, zoom: 1.75), legend = View(x: 640, y: 440, zoom: 1.3)
     let why = View(x: 930, y: 336, zoom: 2.0), own = View(x: 560, y: 400, zoom: 1.45), result = View(x: 860, y: 320, zoom: 1.4)
     let found = View(x: 660, y: 250, zoom: 1.35), worktrees = View(x: 512, y: 622, zoom: 1.85), builds = View(x: 1004, y: 432, zoom: 1.85)
     let caches = View(x: 512, y: 306, zoom: 1.7), stays = View(x: 512, y: 250, zoom: 1.85)
+    let agent = View(x: 745, y: 215, zoom: 1.55), stop = View(x: 900, y: 185, zoom: 2.0)
     f.screens = [
         (0, still("ready")), (5, scan(5)), (10, still("results")), (15.9, still("logs")), (17, still("why")),
         (22.6, still("own")), (24.5, still("own-ticked")),
         // Unticked again, or the Overview would count it.
         (26.0, still("own")), (27.4, still("results")), (28.4, cleaning), (29.3, done),
         (31.0, still("developer")), (47.35, still("developer-done")),
+        (50.7, still("agent-looks")), (53.6, still("agent-shows")), (56.7, still("agent-done")),
     ]
     f.views = [
         (10.8, View()), (11.7, tiles), (12.8, tiles), (13.6, legend), (14.5, legend), (15.2, View()),
         (17.3, View()), (18.2, why), (21.3, why), (22.1, View()), (22.9, View()), (23.8, own), (26.2, own), (27.0, View()),
         (29.1, View()), (29.9, result), (31.0, result), (31.01, View()),
         (33.4, View()), (34.3, found), (36.0, found), (36.9, worktrees), (38.6, worktrees), (39.3, builds), (40.8, builds), (41.5, caches),
-        (43.6, caches), (44.4, worktrees), (45.9, worktrees), (46.7, View()), (47.6, View()), (48.4, stays),
+        (43.6, caches), (44.4, worktrees), (45.9, worktrees), (46.7, View()), (47.6, View()), (48.4, stays), (50.7, stays), (50.71, View()),
+        (51.3, View()), (52.3, agent), (57.7, agent), (58.5, stop),
     ]
     f.pointer = [
         (0, 720, 600), (2.6, 720, 600), (4.6, 1155, 158), (5.4, 1155, 158), (6.6, 1010, 700), (14.6, 1010, 700), (15.7, 803, 602),
@@ -308,6 +311,8 @@ func story(voice: Bool) -> Film {
         (24.1, 295, 406), (24.7, 295, 406), (25.2, 380, 500), (25.4, 380, 500), (25.8, 295, 406), (26.2, 295, 406), (27.2, 84, 72), (27.5, 84, 72), (28.2, 1172, 789),
         (29.2, 1172, 789), (30.2, 900, 700), (31.0, 900, 700),
         (31.01, 1010, 770), (45.9, 1010, 770), (47.1, 1172, 782), (47.7, 1172, 782), (48.6, 800, 440),
+        // No pointer from here: the agent does it.
+        (50.7, 800, 440), (50.71, -9000, -9000),
     ]
     f.clicks = [4.95, 15.85, 16.95, 22.55, 24.45, 25.95, 27.35, 28.35, 47.25]
     f.captions = voice ? [
@@ -320,6 +325,8 @@ func story(voice: Bool) -> Film {
         (31.2, 36.5, "Do you work with AI coding agents?\nThey build fast, and they leave a lot behind."),
         (36.6, 44.2, "A worktree for every task. Build folders in every worktree.\nCaches, logs, forgotten containers."),
         (44.3, 50.5, "Sauber finds the worktrees that are already merged,\nand clears them away. Unsaved work stays."),
+        (50.9, 56.6, "Or let your agent clean up after itself.\nSauber has an MCP server built in."),
+        (56.7, 60.1, "You see what it does,\nand you can stop it at any time."),
     ] : [
         (-1, 4.9, "Disk almost full. But with what?"), (5.05, 9.95, "A scan only reads"),
         (10.05, 14.95, "Bright: safe to clear. Outlined: worth a look"), (15.05, 21.95, "Every item says why it can go"),
@@ -327,10 +334,12 @@ func story(voice: Bool) -> Film {
         (31.2, 36.5, "Coding agents build fast, and leave a lot behind"), (36.6, 38.8, "A worktree for every task"),
         (38.9, 41.1, "Build folders in every worktree"), (41.2, 44.2, "Caches, logs, forgotten containers"),
         (44.3, 47.3, "Merged worktrees can go"), (47.4, 50.5, "Unsaved work stays"),
+        (50.9, 53.8, "Or let your agent clean up after itself"), (53.9, 56.6, "Sauber has an MCP server built in"),
+        (56.7, 60.1, "You see what it does, and can stop it"),
     ]
     f.shortened = 5...10
-    f.dips = [31.0]
-    f.endCard = 50.6
+    f.dips = [31.0, 50.7]
+    f.endCard = 60.2
     return f
 }
 

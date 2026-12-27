@@ -54,13 +54,7 @@ public enum Snapshot {
             // An agent looked at what could go, and says so in the window.
             window("AgentAtWork", .developer, developer: true) {
                 $0.updates.loadDemo(.updated)
-                let agent = AgentSession(name: "Claude Code")
-                $0.agents.add(agent)
-                agent.did("clean.preview")
-                $0.agents.window.main.marks.add([AgentMark(
-                    shape: .arrow, color: .green, at: .area(CGRect(x: 0.0355, y: 0.086, width: 0.518, height: 0.038)),
-                    from: .point(CGPoint(x: 0.7, y: 0.066)),
-                    text: "164.7 GB can go. 28.7 GB of that is worktrees already merged.")])
+                agent(in: $0, did: "clean.preview", points: true)
             },
             window("LargeFiles", .largeFiles) { $0.updates.loadDemo(.updated) },
             window("Duplicates", .duplicates) { $0.updates.loadDemo(.updated) },
@@ -156,7 +150,26 @@ public enum Snapshot {
             // The Mac of somebody who builds software.
             moment("developer", .developer, phase: .results, developer: true),
             moment("developer-done", .developer, phase: .results, developer: true) { app in Task { await app.developer.clean() } },
+            // The same Mac, with an agent doing it.
+            moment("agent-looks", .developer, phase: .results, developer: true) { agent(in: $0, did: "scan.start") },
+            moment("agent-shows", .developer, phase: .results, developer: true) { agent(in: $0, did: "clean.preview", points: true) },
+            moment("agent-done", .developer, phase: .results, developer: true) { app in
+                agent(in: app, did: "clean.run")
+                Task { await app.developer.clean() }
+            },
         ]
+    }
+
+    /// An agent at work in the sample: what it did last, and its note about what can go.
+    private static func agent(in app: AppModel, did command: String, points: Bool = false) {
+        let agent = AgentSession(name: "Claude Code")
+        app.agents.add(agent)
+        agent.did(command)
+        guard points else { return }
+        app.agents.window.main.marks.add([AgentMark(
+            shape: .arrow, color: .green, at: .area(CGRect(x: 0.0355, y: 0.086, width: 0.518, height: 0.038)),
+            from: .point(CGPoint(x: 0.7, y: 0.066)),
+            text: "164.7 GB can go. 28.7 GB of that is worktrees already merged.")])
     }
 
     /// Draws the film's moments into `directory`.
