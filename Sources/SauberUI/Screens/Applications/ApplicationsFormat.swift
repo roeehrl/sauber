@@ -36,7 +36,7 @@ nonisolated enum AppsFormat {
     static func columnSize(_ bytes: Int64, _ units: ByteUnits) -> String {
         let step: Double = units == .decimal ? 1000 : 1024
         let gb = Double(max(bytes, 0)) / (step * step * step)
-        return gb >= 0.05 ? ByteFormat.gigabytes(bytes, units: units) + " GB" : ByteFormat.string(bytes, units: units)
+        return gb >= 0.05 ? ByteFormat.gigabytes(bytes, units: units) + " " + ByteFormat.unit(.gb) : ByteFormat.string(bytes, units: units)
     }
 
     /// "iMovie", "iMovie and GarageBand", "iMovie, GarageBand and 2 more".

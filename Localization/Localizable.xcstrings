@@ -57984,6 +57984,7 @@
         }
       }
     },
+    "GB" : {},
     "Gatekeeper off" : {
       "localizations" : {
         "de" : {
@@ -62825,6 +62826,7 @@
         }
       }
     },
+    "KB" : {},
     "Keep" : {
       "localizations" : {
         "de" : {
@@ -68543,6 +68545,7 @@
       }
     },
     "Lume virtual machines" : {},
+    "MB" : {},
     "Maintenance" : {
       "localizations" : {
         "de" : {
@@ -98767,6 +98770,7 @@
         }
       }
     },
+    "TB" : {},
     "Tart virtual machines" : {},
     "Tasks marked with a lock change system settings and need a small helper. This copy of Sauber has none: only a copy signed by its developer can install it." : {
       "localizations" : {

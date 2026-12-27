@@ -139,7 +139,7 @@ public enum StatsFormat {
     public static func memoryUsed(_ memory: MemoryUsage?) -> String {
         guard let memory else { return unknown }
         let gb = Double(max(memory.usedBytes, 0)) / Double(memoryGigabyte)
-        return ByteFormat.number(gb, decimals: gb < 9.95 ? 1 : 0) + " GB"
+        return ByteFormat.number(gb, decimals: gb < 9.95 ? 1 : 0) + " " + ByteFormat.unit(.gb)
     }
 
     /// "of 64 GB"

@@ -295,7 +295,7 @@ struct OverviewReady: View {
             tools: {},
             hero: {
                 OverviewHero(eyebrow: "\(v.name) · \(app.scheduledScan.map { L("weekly scan \(Fmt.ago($0.result.date))") } ?? L("not scanned yet"))") {
-                    BigFigure(number: app.gb(v.usedBytes), unit: "GB")
+                    BigFigure(number: app.gb(v.usedBytes), unit: ByteFormat.unit(.gb))
                     Tagline(text: L("in use of \(app.size(v.totalBytes))"))
                 } sub: {
                     HeroSentence(text: app.scheduledScanNote
@@ -358,7 +358,7 @@ struct OverviewScanning: View {
             tools: {},
             hero: {
                 OverviewHero(eyebrow: L("Scanning \(v.name)")) {
-                    BigFigure(number: app.gb(found), unit: "GB")
+                    BigFigure(number: app.gb(found), unit: ByteFormat.unit(.gb))
                     Tagline(text: L("found so far"))
                 } sub: {
                     Text(app.currentActivity)
@@ -505,7 +505,7 @@ struct OverviewResults: View {
             },
             hero: {
                 OverviewHero(eyebrow: "\(v.name) · " + L("scanned \(Fmt.ago(app.lastScan))")) {
-                    BigFigure(number: app.gb(app.safeBytes), unit: "GB")
+                    BigFigure(number: app.gb(app.safeBytes), unit: ByteFormat.unit(.gb))
                     Tagline(text: L("safe to clear"))
                 } sub: {
                     HeroSentence(text: sentence)

@@ -21,12 +21,12 @@ public enum ByteFormat {
         let step: Double = units == .decimal ? 1000 : 1024
         let b = Double(max(bytes, 0))
         let kb = b / step, mb = kb / step, gb = mb / step, tb = gb / step
-        if tb >= 1 { return (number(tb, decimals: 2), "TB") }
+        if tb >= 1 { return (number(tb, decimals: 2), unit(.tb)) }
         // Round first, so 999.96 MB reads as 1.0 GB and not as 1000 MB.
-        if gb >= 0.9995 { return (number(gb, decimals: 1), "GB") }
-        if mb >= 0.9995 { return (number(mb, decimals: mb < 9.95 ? 1 : 0), "MB") }
-        if kb >= 1 { return (number(kb, decimals: 0), "KB") }
-        return (bytes > 0 ? "1" : "0", "KB")
+        if gb >= 0.9995 { return (number(gb, decimals: 1), unit(.gb)) }
+        if mb >= 0.9995 { return (number(mb, decimals: mb < 9.95 ? 1 : 0), unit(.mb)) }
+        if kb >= 1 { return (number(kb, decimals: 0), unit(.kb)) }
+        return (bytes > 0 ? "1" : "0", unit(.kb))
     }
 
     /// A size in gigabytes with one decimal, without the unit: "183.3".
@@ -39,6 +39,19 @@ public enum ByteFormat {
     public static func wholeGigabytes(_ bytes: Int64, units: ByteUnits = .decimal) -> Int {
         let step: Double = units == .decimal ? 1000 : 1024
         return Int((Double(max(bytes, 0)) / (step * step * step)).rounded())
+    }
+
+    /// The units sizes are shown in.
+    public enum Unit: Sendable { case tb, gb, mb, kb }
+
+    /// A unit as the language writes it: "GB", or "Go" in French and "ГБ" in Russian.
+    public static func unit(_ unit: Unit) -> String {
+        switch unit {
+        case .tb: L("TB")
+        case .gb: L("GB")
+        case .mb: L("MB")
+        case .kb: L("KB")
+        }
     }
 
     public static func count(_ n: Int) -> String {

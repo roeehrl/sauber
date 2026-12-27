@@ -97,7 +97,7 @@ public struct TrashStatus: Sendable, Equatable {
     public func size(units: ByteUnits = .decimal) -> String {
         let tenth = Int64(MenuBarTiles.gigabyte(units) / 10)
         guard bytes >= tenth else { return ByteFormat.string(bytes, units: units) }
-        return ByteFormat.gigabytes(bytes, units: units) + " GB"
+        return ByteFormat.gigabytes(bytes, units: units) + " " + ByteFormat.unit(.gb)
     }
 
     /// "Trash holds 0.5 GB"
