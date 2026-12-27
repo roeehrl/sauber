@@ -98,6 +98,38 @@
 			<string>%1$@ em %2$lld itens.</string>
 		</dict>
 	</dict>
+	<key>%@ of %lld disk images not changed in %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ de %2$lld imagem de disco sem alteração há %3$@ dias</string>
+			<key>other</key>
+			<string>%1$@ de %2$lld imagens de disco sem alteração há %3$@ dias</string>
+		</dict>
+	</dict>
+	<key>%@ of %lld emulators not used in %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ de %2$lld emulador sem uso há %3$@ dias</string>
+			<key>other</key>
+			<string>%1$@ de %2$lld emuladores sem uso há %3$@ dias</string>
+		</dict>
+	</dict>
 	<key>%@ of %lld folders measured</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -112,6 +144,70 @@
 			<string>%1$@ de %2$lld pasta medida</string>
 			<key>other</key>
 			<string>%1$@ de %2$lld pastas medidas</string>
+		</dict>
+	</dict>
+	<key>%@ of %lld images not touched in %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ de %2$lld imagem intocada há %3$@ dias</string>
+			<key>other</key>
+			<string>%1$@ de %2$lld imagens intocadas há %3$@ dias</string>
+		</dict>
+	</dict>
+	<key>%@ of %lld images older than %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ de %2$lld imagem com mais de %3$@ dias</string>
+			<key>other</key>
+			<string>%1$@ de %2$lld imagens com mais de %3$@ dias</string>
+		</dict>
+	</dict>
+	<key>%@ of %lld machines not started in %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ de %2$lld máquina não iniciada há %3$@ dias</string>
+			<key>other</key>
+			<string>%1$@ de %2$lld máquinas não iniciadas há %3$@ dias</string>
+		</dict>
+	</dict>
+	<key>%@ of %lld runtimes have no simulator and were not used in %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%1$@ de %2$lld runtime não tem simulador e está sem uso há %3$@ dias</string>
+			<key>other</key>
+			<string>%1$@ de %2$lld runtimes não têm simulador e estão sem uso há %3$@ dias</string>
 		</dict>
 	</dict>
 	<key>%@ selected in %lld kinds</key>
@@ -448,6 +544,22 @@
 			<string>%lld cópia ficou: %@.</string>
 			<key>other</key>
 			<string>%lld cópias ficaram: %@.</string>
+		</dict>
+	</dict>
+	<key>%lld data disks whose profile is gone</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld disco de dados cujo perfil não existe mais</string>
+			<key>other</key>
+			<string>%lld discos de dados cujo perfil não existe mais</string>
 		</dict>
 	</dict>
 	<key>%lld days</key>
@@ -994,6 +1106,44 @@
 			<string>%lld itens</string>
 		</dict>
 	</dict>
+	<key>%lld items
+found.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld item
+encontrado.</string>
+			<key>other</key>
+			<string>%lld itens
+encontrados.</string>
+		</dict>
+	</dict>
+	<key>%lld items
+start on their own.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld item
+inicia sozinho.</string>
+			<key>other</key>
+			<string>%lld itens
+iniciam sozinhos.</string>
+		</dict>
+	</dict>
 	<key>%lld items back where they were</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1520,6 +1670,38 @@
 			<string>%lld é executado em segundo plano</string>
 			<key>other</key>
 			<string>%lld são executados em segundo plano</string>
+		</dict>
+	</dict>
+	<key>%lld running emulators are not listed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld emulador em execução não aparece na lista.</string>
+			<key>other</key>
+			<string>%lld emuladores em execução não aparecem na lista.</string>
+		</dict>
+	</dict>
+	<key>%lld running machines are not listed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>%lld máquina em execução não aparece na lista.</string>
+			<key>other</key>
+			<string>%lld máquinas em execução não aparecem na lista.</string>
 		</dict>
 	</dict>
 	<key>%lld seconds</key>
@@ -2210,6 +2392,54 @@
 			<string>Concluído em %lld segundos</string>
 		</dict>
 	</dict>
+	<key>For %lld emulators</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Para %lld emulador</string>
+			<key>other</key>
+			<string>Para %lld emuladores</string>
+		</dict>
+	</dict>
+	<key>Images that nobody touched for %lld days are deleted. No emulator is changed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>As imagens em que ninguém toca há %lld dia são apagadas. Nenhum emulador é alterado.</string>
+			<key>other</key>
+			<string>As imagens em que ninguém toca há %lld dias são apagadas. Nenhum emulador é alterado.</string>
+		</dict>
+	</dict>
+	<key>Images that were downloaded more than %lld days ago are deleted. The machines made from them stay as they are.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>As imagens baixadas há mais de %lld dia são apagadas. As máquinas criadas a partir delas ficam como estão.</string>
+			<key>other</key>
+			<string>As imagens baixadas há mais de %lld dias são apagadas. As máquinas criadas a partir delas ficam como estão.</string>
+		</dict>
+	</dict>
 	<key>Kept for %lld days</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -2400,6 +2630,22 @@
 			<string>Pacotes de um projeto em que você trabalhou há menos de %lld dia. Podem ser instalados de novo, mas isso demora um pouco.</string>
 			<key>other</key>
 			<string>Pacotes de um projeto em que você trabalhou há menos de %lld dias. Podem ser instalados de novo, mas isso demora um pouco.</string>
+		</dict>
+	</dict>
+	<key>Reading %lld apps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Lendo %lld app</string>
+			<key>other</key>
+			<string>Lendo %lld apps</string>
 		</dict>
 	</dict>
 	<key>Removing %lld leftovers</key>

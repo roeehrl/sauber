@@ -86,6 +86,34 @@
 			<string>%2$lld項目で%1$@。</string>
 		</dict>
 	</dict>
+	<key>%@ of %lld disk images not changed in %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%2$lld個中%1$@個のディスクイメージが%3$@日間変更なし</string>
+		</dict>
+	</dict>
+	<key>%@ of %lld emulators not used in %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%2$lld台中%1$@台のエミュレータが%3$@日間未使用</string>
+		</dict>
+	</dict>
 	<key>%@ of %lld folders measured</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -98,6 +126,62 @@
 			<string>lld</string>
 			<key>other</key>
 			<string>%2$lld個中%1$@個のフォルダを計測済み</string>
+		</dict>
+	</dict>
+	<key>%@ of %lld images not touched in %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%2$lld個中%1$@個のイメージが%3$@日間未使用</string>
+		</dict>
+	</dict>
+	<key>%@ of %lld images older than %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%2$lld個中%1$@個のイメージが%3$@日より前のもの</string>
+		</dict>
+	</dict>
+	<key>%@ of %lld machines not started in %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%2$lld台中%1$@台のマシンが%3$@日間未起動</string>
+		</dict>
+	</dict>
+	<key>%@ of %lld runtimes have no simulator and were not used in %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%2$lld個中%1$@個のランタイムにシミュレータがなく、%3$@日間未使用</string>
 		</dict>
 	</dict>
 	<key>%@ selected in %lld kinds</key>
@@ -392,6 +476,20 @@
 			<string>lld</string>
 			<key>other</key>
 			<string>%lld個のコピーが残りました: %@。</string>
+		</dict>
+	</dict>
+	<key>%lld data disks whose profile is gone</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>プロファイルのないデータディスク%lld個</string>
 		</dict>
 	</dict>
 	<key>%lld days</key>
@@ -870,6 +968,38 @@
 			<string>%lld項目</string>
 		</dict>
 	</dict>
+	<key>%lld items
+found.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%lld項目
+が見つかりました。</string>
+		</dict>
+	</dict>
+	<key>%lld items
+start on their own.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%lld項目
+が自動的に起動します。</string>
+		</dict>
+	</dict>
 	<key>%lld items back where they were</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1330,6 +1460,34 @@
 			<string>lld</string>
 			<key>other</key>
 			<string>バックグラウンドで実行されるものが%lld個</string>
+		</dict>
+	</dict>
+	<key>%lld running emulators are not listed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>実行中のエミュレータ%lld台は表示されません。</string>
+		</dict>
+	</dict>
+	<key>%lld running machines are not listed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>実行中のマシン%lld台は表示されません。</string>
 		</dict>
 	</dict>
 	<key>%lld seconds</key>
@@ -1934,6 +2092,48 @@
 			<string>%lld秒で完了</string>
 		</dict>
 	</dict>
+	<key>For %lld emulators</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>エミュレータ%lld台分</string>
+		</dict>
+	</dict>
+	<key>Images that nobody touched for %lld days are deleted. No emulator is changed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%lld日間使用されていないイメージが削除されます。エミュレータは変更されません。</string>
+		</dict>
+	</dict>
+	<key>Images that were downloaded more than %lld days ago are deleted. The machines made from them stay as they are.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%lld日以上前にダウンロードされたイメージが削除されます。それらから作成したマシンはそのまま残ります。</string>
+		</dict>
+	</dict>
 	<key>Kept for %lld days</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -2100,6 +2300,20 @@
 			<string>lld</string>
 			<key>other</key>
 			<string>過去%lld日以内に作業したプロジェクトのパッケージです。もう一度インストールできますが、時間がかかります。</string>
+		</dict>
+	</dict>
+	<key>Reading %lld apps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>other</key>
+			<string>%lld個のアプリを読み取り中</string>
 		</dict>
 	</dict>
 	<key>Removing %lld leftovers</key>

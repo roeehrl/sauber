@@ -10,6 +10,10 @@
 	<string>Soporte de dispositivos de %@ %@</string>
 	<key>%@ %@ of %@ %@</key>
 	<string>%@ %@ de %@ %@</string>
+	<key>%@ (API %@)</key>
+	<string>%@ (API %@)</string>
+	<key>%@ (API %@, %@)</key>
+	<string>%@ (API %@, %@)</string>
 	<key>%@ (project %@)</key>
 	<string>%@ (proyecto %@)</string>
 	<key>%@ GB clearable so far</key>
@@ -100,6 +104,10 @@
 	<string>%@ no se pudo leer.</string>
 	<key>%@ could not be stopped, so it was left in place.</key>
 	<string>%@ no se pudo detener, así que se dejó donde estaba.</string>
+	<key>%@ could not list its machines again</key>
+	<string>%@ no pudo volver a enumerar sus máquinas</string>
+	<key>%@ did not list its machines, so none of them is offered.</key>
+	<string>%@ no enumeró sus máquinas, así que no se ofrece ninguna.</string>
 	<key>%@ does not match checksums.txt; not installing.</key>
 	<string>%@ no coincide con checksums.txt; no se instala.</string>
 	<key>%@ downloaded</key>
@@ -254,6 +262,8 @@
 	<string>%@ dijo: %@</string>
 	<key>%@ selected</key>
 	<string>%@ seleccionados</string>
+	<key>%@ simulator runtime</key>
+	<string>Entorno de ejecución de simulador %@</string>
 	<key>%@ so far</key>
 	<string>%@ hasta ahora</string>
 	<key>%@ symbols go; %@ stays</key>
@@ -662,6 +672,12 @@
 	<string>Una imagen de instalación que usaste una vez. Se puede volver a descargar, así que es una de las decisiones fáciles.</string>
 	<key>An installer. Once the software is installed it is spare, and it can be downloaded again.</key>
 	<string>Un instalador. Una vez instalado el software sobra, y se puede volver a descargar.</string>
+	<key>Android emulators</key>
+	<string>Emuladores de Android</string>
+	<key>Android systems that emulators start from. No emulator on this Mac uses these, and Android Studio downloads one again when you make an emulator for it.</key>
+	<string>Sistemas Android desde los que arrancan los emuladores. Ningún emulador de este Mac los usa, y Android Studio vuelve a descargar uno cuando creas un emulador para él.</string>
+	<key>Another %@ is on other disks.</key>
+	<string>Otros %@ están en otros discos.</string>
 	<key>Another %@ is worth a look. Nothing is removed until you choose Clean.</key>
 	<string>Conviene revisar otros %@. No se elimina nada hasta que elijas Limpiar.</string>
 	<key>Another change to the login item is under way.</key>
@@ -816,6 +832,8 @@
 	<string>Las cachés guardan copias de cosas que las apps pueden volver a obtener o calcular. Las apps vuelven a crear lo que necesitan.</string>
 	<key>Caches of apps that are open are skipped.</key>
 	<string>Se omiten las cachés de las apps que están abiertas.</string>
+	<key>Caches, and the simulators Xcode makes for previews and tests</key>
+	<string>Cachés y los simuladores que Xcode crea para previsualizaciones y pruebas</string>
 	<key>Caches, build folders and your own files all go to the Trash. The space is free once you empty it.</key>
 	<string>Las cachés, las carpetas de compilación y tus archivos van todos a la papelera. El espacio queda libre cuando la vacías.</string>
 	<key>Cancel</key>
@@ -900,6 +918,8 @@
 	<string>¿Limpiar %@?</string>
 	<key>Clean Developer</key>
 	<string>Limpiar Desarrollo</string>
+	<key>Clean System Junk</key>
+	<string>Limpiar Basura del sistema</string>
 	<key>Clean system logs and caches</key>
 	<string>Limpiar registros y cachés del sistema</string>
 	<key>Clean up</key>
@@ -917,7 +937,7 @@
 	<key>Clear %@</key>
 	<string>Borrar %@</string>
 	<key>Clear (nothing wrong)</key>
-	<string>Clear</string>
+	<string>Sin problemas</string>
 	<key>Clear Marks</key>
 	<string>Borrar marcas</string>
 	<key>Clear privacy traces</key>
@@ -972,6 +992,10 @@
 	<string>Colima elimina cada perfil.</string>
 	<key>Colima deletes the profile and its disk.</key>
 	<string>Colima elimina el perfil y su disco.</string>
+	<key>Colima disk %@</key>
+	<string>Disco de Colima %@</string>
+	<key>Colima disks without a profile</key>
+	<string>Discos de Colima sin perfil</string>
 	<key>Colima profile %@</key>
 	<string>Perfil de Colima %@</string>
 	<key>Colima profiles that are not running. Their disks hold those profiles' images, containers and volumes.</key>
@@ -1082,6 +1106,8 @@
 	<string>Se elimina al instante. La app puede tardar un poco más la primera vez que se abra.</string>
 	<key>Deleted right away. Your apps stay on the version they are on.</key>
 	<string>Se elimina al instante. Tus apps siguen en la versión que tienen.</string>
+	<key>Deleting a Colima profile can leave its data disk behind, with every image and volume that was in it. No profile uses these now; a new profile of the same name would pick its disk up again.</key>
+	<string>Eliminar un perfil de Colima puede dejar atrás su disco de datos, con todas las imágenes y los volúmenes que contenía. Ningún perfil los usa ahora; un perfil nuevo con el mismo nombre volvería a usar su disco.</string>
 	<key>Deleting them erases file history.</key>
 	<string>Eliminarlas borra el historial de archivos.</string>
 	<key>Deleting what is in it</key>
@@ -1104,8 +1130,12 @@
 	<string>Disco</string>
 	<key>Disk Map</key>
 	<string>Mapa del disco</string>
+	<key>Disk files of virtual machines that belong to no machine Sauber could find. Each may hold a whole system with documents in it, so Sauber never selects one for you.</key>
+	<string>Archivos de disco de máquinas virtuales que no pertenecen a ninguna máquina que Sauber haya podido encontrar. Cada uno puede contener un sistema entero con documentos, así que Sauber nunca selecciona uno por ti.</string>
 	<key>Disk image</key>
 	<string>Imagen de disco</string>
+	<key>Disk images of virtual machines</key>
+	<string>Imágenes de disco de máquinas virtuales</string>
 	<key>Disk map after cleaning: %@ kept, %@ still worth a look, %@ cleared %@, %@ already free</key>
 	<string>Mapa del disco tras la limpieza: %@ conservados, %@ que aún conviene revisar, %@ borrados %@, %@ ya libres</string>
 	<key>Disk map of %@, 1 tile is %lld GB: %@</key>
@@ -1186,16 +1216,36 @@
 	<string>Cada dispositivo se elimina con `xcrun simctl delete`, nunca eliminando su carpeta. Los dispositivos en ejecución se dejan fuera.</string>
 	<key>Each device is removed with simctl, never by deleting its folder.</key>
 	<string>Cada dispositivo se elimina con simctl, nunca eliminando su carpeta.</string>
+	<key>Each disk image is moved to the Trash, where it stays until you empty it.</key>
+	<string>Cada imagen de disco se traslada a la papelera, donde se queda hasta que la vacíes.</string>
+	<key>Each disk is moved to the Trash, where it stays until you empty it.</key>
+	<string>Cada disco se traslada a la papelera, donde se queda hasta que la vacíes.</string>
+	<key>Each emulator has its own storage, with the apps and data that were put on it. Android Studio makes a new, empty one in a minute, but not what was on it, so Sauber never selects one for you.</key>
+	<string>Cada emulador tiene su propio almacenamiento, con las apps y los datos que se le pusieron. Android Studio crea uno nuevo y vacío en un minuto, pero no lo que contenía, así que Sauber nunca selecciona uno por ti.</string>
+	<key>Each is a whole computer with its own system and documents. Nothing brings one back once it is removed, so Sauber never selects one for you.</key>
+	<string>Cada una es un ordenador entero con su propio sistema y sus documentos. Nada la recupera una vez eliminada, así que Sauber nunca selecciona una por ti.</string>
+	<key>Each is a whole system for simulators to run, about 8 GB. Xcode downloads one again from Settings, Components.</key>
+	<string>Cada uno es un sistema entero para ejecutar simuladores, de unos 8 GB. Xcode vuelve a descargar uno desde Ajustes, Componentes.</string>
+	<key>Each machine is moved to the Trash, where it stays until you empty it. Machines that are running are left out.</key>
+	<string>Cada máquina se traslada a la papelera, donde se queda hasta que la vacíes. Las máquinas en ejecución se dejan fuera.</string>
+	<key>Each machine is removed with `%@`, never by deleting its files. Machines that are running are left out.</key>
+	<string>Cada máquina se elimina con `%@`, nunca eliminando sus archivos. Las máquinas en ejecución se dejan fuera.</string>
+	<key>Each runtime is removed with `xcrun simctl runtime delete`. Simulators made for it stay and show as unavailable until it is installed again.</key>
+	<string>Cada entorno de ejecución se elimina con `xcrun simctl runtime delete`. Los simuladores creados para él se quedan y aparecen como no disponibles hasta que se vuelva a instalar.</string>
 	<key>Earlier versions of files an AI coding tool changed. Only you can tell whether you still need them.</key>
 	<string>Versiones anteriores de archivos que cambió una herramienta de programación con IA. Solo tú sabes si aún las necesitas.</string>
 	<key>Edit this job, read its log and see why it fails</key>
 	<string>Edita esta tarea, lee su registro y averigua por qué falla</string>
 	<key>Empty</key>
 	<string>Vaciar</string>
+	<key>Empty Trash</key>
+	<string>Vaciar papelera</string>
 	<key>Emptying</key>
 	<string>Vaciando</string>
 	<key>Emptying the Trash</key>
 	<string>Vaciando la papelera</string>
+	<key>Emulators</key>
+	<string>Emuladores</string>
 	<key>Encryption in progress</key>
 	<string>Encriptación en curso</string>
 	<key>Encrypts the startup disk, so its contents cannot be read without your password.</key>
@@ -1322,6 +1372,8 @@
 	<string>Puede hacer falta acceso total al disco.</string>
 	<key>Full release notes</key>
 	<string>Notas completas de la versión</string>
+	<key>GB</key>
+	<string>GB</string>
 	<key>Gatekeeper off</key>
 	<string>Gatekeeper desactivado</string>
 	<key>General</key>
@@ -1426,6 +1478,8 @@
 	<string>Paquetes instalados. `npm install` los repone.</string>
 	<key>Installer</key>
 	<string>Instalador</string>
+	<key>Installer images for virtual machines</key>
+	<string>Imágenes de instalación para máquinas virtuales</string>
 	<key>Installers you have not opened for %lld days. They can usually be downloaded again.</key>
 	<string>Instaladores que no has abierto en %lld días. Normalmente se pueden volver a descargar.</string>
 	<key>Installing Sauber %@</key>
@@ -1506,6 +1560,8 @@
 	<string>jul</string>
 	<key>Jun</key>
 	<string>jun</string>
+	<key>KB</key>
+	<string>KB</string>
 	<key>Keep</key>
 	<string>Conservar</string>
 	<key>Keep the cleaning log for</key>
@@ -1592,6 +1648,8 @@
 	<string>Solo deja que se abran sin preguntar las apps del App Store y de desarrolladores conocidos.</string>
 	<key>Light</key>
 	<string>Claro</string>
+	<key>Lima machines</key>
+	<string>Máquinas de Lima</string>
 	<key>List files over</key>
 	<string>Mostrar archivos de más de</string>
 	<key>Listing files</key>
@@ -1706,6 +1764,10 @@
 	<string>Buscando en %@</string>
 	<key>Loosen the filters or clear the search to see the rest.</key>
 	<string>Relaja los filtros o borra la búsqueda para ver el resto.</string>
+	<key>Lume virtual machines</key>
+	<string>Máquinas virtuales de Lume</string>
+	<key>MB</key>
+	<string>MB</string>
 	<key>Maintenance</key>
 	<string>Mantenimiento</string>
 	<key>Maintenance tasks</key>
@@ -1734,10 +1796,20 @@
 	<string>Midiendo %@</string>
 	<key>Measuring again</key>
 	<string>Midiendo de nuevo</string>
+	<key>Measuring app caches</key>
+	<string>Midiendo cachés de apps</string>
+	<key>Measuring browser caches</key>
+	<string>Midiendo cachés de navegadores</string>
 	<key>Measuring build folders</key>
 	<string>Midiendo carpetas de compilación</string>
 	<key>Measuring each app with its data and asking for updates.</key>
 	<string>Midiendo cada app con sus datos y buscando actualizaciones.</string>
+	<key>Measuring logs</key>
+	<string>Midiendo registros</string>
+	<key>Measuring thumbnail caches</key>
+	<string>Midiendo cachés de miniaturas</string>
+	<key>Measuring updater leftovers</key>
+	<string>Midiendo restos de actualizadores</string>
 	<key>Measuring. This only reads; it changes nothing.</key>
 	<string>Midiendo. Esto solo lee; no cambia nada.</string>
 	<key>Memory</key>
@@ -2085,7 +2157,7 @@ analíticas.</string>
 	<key>Open %@</key>
 	<string>Abrir %@</string>
 	<key>Open (it is running)</key>
-	<string>Open</string>
+	<string>Abierta</string>
 	<key>Open App Store</key>
 	<string>Abrir App Store</string>
 	<key>Open Login Items</key>
@@ -2114,6 +2186,8 @@ analíticas.</string>
 	<string>Se abre al iniciar sesión</string>
 	<key>Other</key>
 	<string>Otro</string>
+	<key>Other virtual machines</key>
+	<string>Otras máquinas virtuales</string>
 	<key>Out of date</key>
 	<string>Desactualizado</string>
 	<key>Over %@</key>
@@ -2148,6 +2222,8 @@ analíticas.</string>
 	<string>Paquetes que pnpm descargó y a los que no enlaza ningún proyecto. pnpm los vuelve a descargar si alguno lo hace.</string>
 	<key>Packages uv downloaded. uv fetches them again when a project asks for them.</key>
 	<string>Paquetes que uv descargó. uv los vuelve a obtener cuando un proyecto los pide.</string>
+	<key>Parallels virtual machines</key>
+	<string>Máquinas virtuales de Parallels</string>
 	<key>Part of macOS</key>
 	<string>Parte de macOS</string>
 	<key>Part of macOS, signed by Apple. Sauber leaves Apple's items alone.</key>
@@ -2224,6 +2300,10 @@ analíticas.</string>
 	<string>Caché de miniaturas de Vista Rápida</string>
 	<key>Quick Look thumbnails</key>
 	<string>Miniaturas de Vista Rápida</string>
+	<key>Quick-boot snapshot of %@</key>
+	<string>Instantánea de arranque rápido de %@</string>
+	<key>Quick-boot snapshots and caches</key>
+	<string>Instantáneas de arranque rápido y cachés</string>
 	<key>Quit Sauber</key>
 	<string>Salir de Sauber</string>
 	<key>Quit and reopen Sauber to use it.</key>
@@ -2464,6 +2544,8 @@ analíticas.</string>
 	<string>Sauber no pasa esta etiqueta a la herramienta auxiliar.</string>
 	<key>Sauber does not install other apps' updates. Each app updates itself, through the App Store or through Homebrew.</key>
 	<string>Sauber no instala las actualizaciones de otras apps. Cada app se actualiza por su cuenta, mediante el App Store o mediante Homebrew.</string>
+	<key>Sauber does not run that %@ command</key>
+	<string>Sauber no ejecuta ese comando de %@</string>
 	<key>Sauber does not run that git command</key>
 	<string>Sauber no ejecuta ese comando de git</string>
 	<key>Sauber icon</key>
@@ -2650,10 +2732,20 @@ analíticas.</string>
 	<string>Simulador %@ (%@)</string>
 	<key>Simulator %lld</key>
 	<string>Simulador %lld</string>
+	<key>Simulator caches</key>
+	<string>Cachés de simuladores</string>
+	<key>Simulator caches, previews and test clones</key>
+	<string>Cachés de simuladores, previsualizaciones y clones de pruebas</string>
+	<key>Simulator clones of test runs</key>
+	<string>Clones de simuladores de ejecuciones de pruebas</string>
 	<key>Simulator devices nobody booted for two months. Xcode creates a new one in seconds.</key>
 	<string>Dispositivos de simulador que nadie ha arrancado en dos meses. Xcode crea uno nuevo en segundos.</string>
+	<key>Simulator runtimes</key>
+	<string>Entornos de ejecución de simuladores</string>
 	<key>Simulators</key>
 	<string>Simuladores</string>
+	<key>Simulators of Xcode previews</key>
+	<string>Simuladores de previsualizaciones de Xcode</string>
 	<key>Simulators that have not been started for %lld days. Xcode can create them again.</key>
 	<string>Simuladores que no se han iniciado en %lld días. Xcode puede volver a crearlos.</string>
 	<key>Simulators, package caches, stale build folders</key>
@@ -2770,8 +2862,18 @@ analíticas.</string>
 	<string>Archivos del sistema</string>
 	<key>System files of %@ stayed: %@</key>
 	<string>Los archivos del sistema de %@ se quedaron: %@</string>
+	<key>System image %@</key>
+	<string>Imagen del sistema %@</string>
+	<key>System images a tool downloaded to make virtual machines from. The tool downloads one again when it needs it.</key>
+	<string>Imágenes del sistema que una herramienta descargó para crear máquinas virtuales. La herramienta vuelve a descargar una cuando la necesita.</string>
+	<key>System images no emulator uses</key>
+	<string>Imágenes del sistema que ningún emulador usa</string>
 	<key>System logs and caches</key>
 	<string>Registros y cachés del sistema</string>
+	<key>TB</key>
+	<string>TB</string>
+	<key>Tart virtual machines</key>
+	<string>Máquinas virtuales de Tart</string>
 	<key>Tasks marked with a lock change system settings and need a small helper. This copy of Sauber has none: only a copy signed by its developer can install it.</key>
 	<string>Las tareas marcadas con un candado cambian ajustes del sistema y necesitan una pequeña herramienta auxiliar. Esta copia de Sauber no la tiene: solo puede instalarla una copia firmada por su desarrollador.</string>
 	<key>Tasks marked with a lock change system settings, so they run through a small helper that asks for your password once. It does nothing unless Sauber asks.</key>
@@ -2780,6 +2882,8 @@ analíticas.</string>
 	<string>Equipo %@</string>
 	<key>That does not look like a GitHub token: a token is one run of letters, digits and marks, without spaces.</key>
 	<string>Eso no parece un token de GitHub: un token es una sola secuencia de letras, dígitos y signos, sin espacios.</string>
+	<key>That frees space on %@, not on this Mac's own disk.</key>
+	<string>Eso libera espacio en %@, no en el disco propio de este Mac.</string>
 	<key>That includes files of your own that you ticked.</key>
 	<string>Eso incluye los archivos tuyos que marcaste.</string>
 	<key>That is normal for something you built or installed with a package manager, and unusual for anything else. If you do not recognise it, turn it off and find out what it is.</key>
@@ -2846,6 +2950,8 @@ analíticas.</string>
 	<string>La descarga</string>
 	<key>The download matches the signed file list</key>
 	<string>La descarga coincide con la lista de archivos firmada</string>
+	<key>The emulator and its settings file are moved to the Trash, where they stay until you empty it. Its system image stays. Emulators that are running are left out.</key>
+	<string>El emulador y su archivo de ajustes se trasladan a la papelera, donde se quedan hasta que la vacíes. Su imagen del sistema se queda. Los emuladores en ejecución se dejan fuera.</string>
 	<key>The first scan starts on its own. Sauber asks only once.</key>
 	<string>El primer análisis empieza solo. Sauber solo pregunta una vez.</string>
 	<key>The folder for agents at %@ is not yours</key>
@@ -2864,6 +2970,8 @@ analíticas.</string>
 	<string>Las carpetas se vacían y se eliminan las versiones antiguas. Las conversaciones, los ajustes y los inicios de sesión no se tocan.</string>
 	<key>The folders are emptied. Conversations, settings and sign-ins are not touched.</key>
 	<string>Las carpetas se vacían. Las conversaciones, los ajustes y los inicios de sesión no se tocan.</string>
+	<key>The folders are emptied. Your own simulators are not touched. Xcode and Simulator have to be closed.</key>
+	<string>Las carpetas se vacían. Tus propios simuladores no se tocan. Xcode y Simulator tienen que estar cerrados.</string>
 	<key>The folders go to the Trash. Source files are not touched.</key>
 	<string>Las carpetas van a la papelera. Los archivos fuente no se tocan.</string>
 	<key>The free space on %@, as a figure</key>
@@ -2918,12 +3026,16 @@ analíticas.</string>
 	<string>No se pudo colocar la nueva app: %@. La versión que tenías vuelve a estar donde estaba.</string>
 	<key>The new app's code signature was not accepted: %@; not installing.</key>
 	<string>No se aceptó la firma de código de la nueva app: %@; no se instala.</string>
+	<key>The next start of each emulator is a full boot, and the snapshot is saved again when it closes. Emulators that are running are left out, and the cache of one with snapshots of your own stays.</key>
+	<string>El próximo inicio de cada emulador es un arranque completo, y la instantánea se vuelve a guardar cuando se cierra. Los emuladores en ejecución se dejan fuera, y la caché de uno con instantáneas tuyas se queda.</string>
 	<key>The note for agents could not be written: %@</key>
 	<string>No se pudo escribir la nota para los agentes: %@</string>
 	<key>The other copies are the ones selected for the Trash</key>
 	<string>Las otras copias son las que se seleccionan para la papelera</string>
 	<key>The path of the agents' folder is too long for a socket: %@</key>
 	<string>La ruta de la carpeta de los agentes es demasiado larga para un socket: %@</string>
+	<key>The picture of itself an emulator saves when it closes, so that it starts in seconds, and its cache partition. Snapshots you saved and named yourself are not touched.</key>
+	<string>La imagen de sí mismo que un emulador guarda al cerrarse para iniciarse en segundos, y su partición de caché. Las instantáneas que guardaste y nombraste tú no se tocan.</string>
 	<key>The release key built into this copy cannot be read; not installing.</key>
 	<string>No se puede leer la clave de versiones integrada en esta copia; no se instala.</string>
 	<key>The releases of Sauber are in a private GitHub repository. Store a read-only GitHub token to check for new versions.</key>
@@ -2932,6 +3044,10 @@ analíticas.</string>
 	<string>No se pudo escribir la solicitud</string>
 	<key>The results of Apple’s own background scan</key>
 	<string>Los resultados del propio análisis en segundo plano de Apple</string>
+	<key>The running programs could not be listed, so no emulator is offered.</key>
+	<string>No se pudieron enumerar los programas en ejecución, así que no se ofrece ningún emulador.</string>
+	<key>The running programs could not be listed, so no virtual machine is offered.</key>
+	<string>No se pudieron enumerar los programas en ejecución, así que no se ofrece ninguna máquina virtual.</string>
 	<key>The running programs could not be listed, so nothing that one of them may be using is selected.</key>
 	<string>No se pudieron enumerar los programas en ejecución, así que no se selecciona nada que alguno pueda estar usando.</string>
 	<key>The same file more than once. This has a scan of its own</key>
@@ -3106,6 +3222,8 @@ analíticas.</string>
 	<string>Desactivar un ítem mantiene la app instalada. Solo deja de iniciarse por sí solo.</string>
 	<key>Turning it off keeps the app; the app may only lose what this does in the background.</key>
 	<string>Desactivarlo conserva la app; la app solo puede perder lo que esto hace en segundo plano.</string>
+	<key>UTM virtual machines</key>
+	<string>Máquinas virtuales de UTM</string>
 	<key>Unavailable</key>
 	<string>No disponible</string>
 	<key>Uninstall</key>
@@ -3157,7 +3275,7 @@ analíticas.</string>
 	<key>Update</key>
 	<string>Actualizar</string>
 	<key>Update (there is one)</key>
-	<string>Update</string>
+	<string>Actualización</string>
 	<key>Update Sauber</key>
 	<string>Actualizar Sauber</string>
 	<key>Update files</key>
@@ -3178,6 +3296,8 @@ analíticas.</string>
 	<string>Actualizar…</string>
 	<key>Updating signatures</key>
 	<string>Actualizando firmas</string>
+	<key>VMware virtual machines</key>
+	<string>Máquinas virtuales de VMware</string>
 	<key>Valid</key>
 	<string>Válida</string>
 	<key>Verify startup disk</key>
@@ -3190,6 +3310,12 @@ analíticas.</string>
 	<string>Vídeo</string>
 	<key>View</key>
 	<string>Vista</string>
+	<key>Virtual machines</key>
+	<string>Máquinas virtuales</string>
+	<key>VirtualBox virtual machines</key>
+	<string>Máquinas virtuales de VirtualBox</string>
+	<key>VirtualBuddy virtual machines</key>
+	<string>Máquinas virtuales de VirtualBuddy</string>
 	<key>VirusTotal API key</key>
 	<string>Clave de API de VirusTotal</string>
 	<key>VirusTotal answered with status %@</key>
@@ -3254,6 +3380,8 @@ analíticas.</string>
 	<string>Qué se ejecuta al iniciar sesión y en segundo plano</string>
 	<key>What runs at login and in the background. Not checked yet</key>
 	<string>Qué se ejecuta al iniciar sesión y en segundo plano. Aún sin comprobar</string>
+	<key>What the simulators cache, and the copies of simulators Xcode makes by itself for previews and for tests that run side by side. Xcode makes them again when it needs them.</key>
+	<string>Lo que los simuladores guardan en caché, y las copias de simuladores que Xcode crea por su cuenta para las previsualizaciones y para las pruebas que se ejecutan en paralelo. Xcode las vuelve a crear cuando las necesita.</string>
 	<key>What to select</key>
 	<string>Qué seleccionar</string>
 	<key>What was cleared is in the Trash. The space is free once you empty it.</key>
@@ -3268,6 +3396,8 @@ analíticas.</string>
 	<string>Cuándo</string>
 	<key>When Pixelbarn asks for it</key>
 	<string>Cuando Pixelbarn lo pide</string>
+	<key>When Stats asks for it</key>
+	<string>Cuando Stats lo pide</string>
 	<key>When Tidemark Video asks for it</key>
 	<string>Cuando Tidemark Video lo pide</string>
 	<key>When a watched file changes</key>
@@ -3382,12 +3512,20 @@ analíticas.</string>
 	<string>un mes</string>
 	<key>a month ago</key>
 	<string>hace un mes</string>
+	<key>a profile uses it again</key>
+	<string>un perfil vuelve a usarlo</string>
 	<key>a program is running in it</key>
 	<string>hay un programa en ejecución dentro</string>
 	<key>a program runs from it</key>
 	<string>un programa se ejecuta desde ahí</string>
 	<key>a running program uses it</key>
 	<string>lo usa un programa en ejecución</string>
+	<key>a simulator that uses it is running</key>
+	<string>hay en ejecución un simulador que lo usa</string>
+	<key>a simulator was made for it since the scan</key>
+	<string>se creó un simulador para él después del análisis</string>
+	<key>a snapshot of your own was saved since the scan</key>
+	<string>se guardó una instantánea tuya después del análisis</string>
 	<key>a week ago</key>
 	<string>hace una semana</string>
 	<key>a year</key>
@@ -3402,6 +3540,8 @@ analíticas.</string>
 	<string>una exclusión de Ajustes protege %@</string>
 	<key>and %lld more</key>
 	<string>y %lld más</string>
+	<key>another disk</key>
+	<string>otro disco</string>
 	<key>at the same time</key>
 	<string>al mismo tiempo</string>
 	<key>bad address</key>
@@ -3448,6 +3588,8 @@ analíticas.</string>
 	<string>encontrados hasta ahora</string>
 	<key>found so far. Scanning only reads; it changes nothing.</key>
 	<string>encontrados hasta ahora. Analizar solo lee; no cambia nada.</string>
+	<key>found under your home folder.</key>
+	<string>encontrados en tu carpeta de inicio.</string>
 	<key>found. There is nothing to clear here.</key>
 	<string>encontrados. Aquí no hay nada que borrar.</string>
 	<key>four days ago</key>
@@ -3486,6 +3628,8 @@ analíticas.</string>
 	<string>en uso de %@</string>
 	<key>in your home folder, %@ of what is on %@.</key>
 	<string>en tu carpeta de inicio, %@ de lo que hay en %@.</string>
+	<key>it cannot be deleted right now</key>
+	<string>no se puede eliminar ahora mismo</string>
 	<key>it cannot be read</key>
 	<string>no se puede leer</string>
 	<key>it has a browser profile with sign-ins in it</key>
@@ -3734,6 +3878,8 @@ analíticas.</string>
 	<string>la base de datos de permisos</string>
 	<key>the requirement for team %@ cannot be built</key>
 	<string>no se puede crear el requisito para el equipo %@</string>
+	<key>the simulator runtimes could not be listed again</key>
+	<string>no se pudieron volver a enumerar los entornos de ejecución de simuladores</string>
 	<key>the simulators could not be listed again</key>
 	<string>no se pudieron volver a enumerar los simuladores</string>
 	<key>the startup disk</key>

@@ -10,28 +10,32 @@
 	<string>Поддержка устройств %@ %@</string>
 	<key>%@ %@ of %@ %@</key>
 	<string>%@ %@ из %@ %@</string>
+	<key>%@ (API %@)</key>
+	<string>%@ (API %@)</string>
+	<key>%@ (API %@, %@)</key>
+	<string>%@ (API %@, %@)</string>
 	<key>%@ (project %@)</key>
 	<string>%@ (проект %@)</string>
 	<key>%@ GB clearable so far</key>
-	<string>Пока можно очистить %@ GB</string>
+	<string>Пока можно очистить %@ ГБ</string>
 	<key>%@ GB cleared %@</key>
-	<string>Очищено %@ GB %@</string>
+	<string>Очищено %@ ГБ %@</string>
 	<key>%@ GB examined</key>
-	<string>Проверено %@ GB</string>
+	<string>Проверено %@ ГБ</string>
 	<key>%@ GB free</key>
-	<string>Свободно %@ GB</string>
+	<string>Свободно %@ ГБ</string>
 	<key>%@ GB free before</key>
-	<string>Было свободно %@ GB</string>
+	<string>Было свободно %@ ГБ</string>
 	<key>%@ GB in use</key>
-	<string>%@ GB используется</string>
+	<string>%@ ГБ используется</string>
 	<key>%@ GB safe to clear</key>
-	<string>%@ GB можно очистить</string>
+	<string>%@ ГБ можно очистить</string>
 	<key>%@ GB still to scan</key>
-	<string>Осталось просканировать %@ GB</string>
+	<string>Осталось просканировать %@ ГБ</string>
 	<key>%@ GB to keep</key>
-	<string>%@ GB остаётся</string>
+	<string>%@ ГБ остаётся</string>
 	<key>%@ GB worth a look</key>
-	<string>%@ GB стоит проверить</string>
+	<string>%@ ГБ стоит проверить</string>
 	<key>%@ already has everything in it</key>
 	<string>В %@ уже всё это есть</string>
 	<key>%@ and %@</key>
@@ -100,6 +104,10 @@
 	<string>Не удалось прочитать %@.</string>
 	<key>%@ could not be stopped, so it was left in place.</key>
 	<string>Не удалось остановить %@, поэтому всё осталось на месте.</string>
+	<key>%@ could not list its machines again</key>
+	<string>%@: не удалось снова получить список машин</string>
+	<key>%@ did not list its machines, so none of them is offered.</key>
+	<string>%@ не выдал список своих машин, поэтому ни одна из них не предлагается.</string>
 	<key>%@ does not match checksums.txt; not installing.</key>
 	<string>%@ не совпадает с checksums.txt; установка отменена.</string>
 	<key>%@ downloaded</key>
@@ -254,6 +262,8 @@
 	<string>%@ сообщает: %@</string>
 	<key>%@ selected</key>
 	<string>Выбрано %@</string>
+	<key>%@ simulator runtime</key>
+	<string>Среда выполнения симулятора %@</string>
 	<key>%@ so far</key>
 	<string>Пока %@</string>
 	<key>%@ symbols go; %@ stays</key>
@@ -401,13 +411,13 @@
 	<key>1 min 52 s</key>
 	<string>1 мин 52 с</string>
 	<key>1 tile = %@ GB</key>
-	<string>1 плитка = %@ GB</string>
+	<string>1 плитка = %@ ГБ</string>
 	<key>1 tile = %lld GB</key>
-	<string>1 плитка = %lld GB</string>
+	<string>1 плитка = %lld ГБ</string>
 	<key>10 signed. 1 unsigned script was added on 12 Dec</key>
 	<string>10 подписаны. 1 неподписанный скрипт добавлен 12 дек</string>
 	<key>12.3 GB cleared, 388 items</key>
-	<string>Очищено 12,3 GB, 388 объектов</string>
+	<string>Очищено 12,3 ГБ, 388 объектов</string>
 	<key>18 Dec</key>
 	<string>18 дек</string>
 	<key>19 have not been joined this year</key>
@@ -419,7 +429,7 @@
 	<key>58 apps read · checking for updates</key>
 	<string>Прочитано 58 приложений · проверка обновлений</string>
 	<key>6.2 GB returned</key>
-	<string>Освобождено 6,2 GB</string>
+	<string>Освобождено 6,2 ГБ</string>
 	<key>A Colima profile that is not running. Its disk holds that profile's images, containers and volumes.</key>
 	<string>Профиль Colima, который не запущен. На его диске хранятся образы, контейнеры и тома этого профиля.</string>
 	<key>A Gradle daemon is running and gradle is not installed to stop it</key>
@@ -662,6 +672,12 @@
 	<string>Образ установщика, который вы использовали один раз. Его можно загрузить снова, так что это одно из простых решений.</string>
 	<key>An installer. Once the software is installed it is spare, and it can be downloaded again.</key>
 	<string>Установщик. После установки программы он не нужен, и его можно загрузить снова.</string>
+	<key>Android emulators</key>
+	<string>Эмуляторы Android</string>
+	<key>Android systems that emulators start from. No emulator on this Mac uses these, and Android Studio downloads one again when you make an emulator for it.</key>
+	<string>Системы Android, с которых запускаются эмуляторы. Ни один эмулятор на этом Mac их не использует, а Android Studio загрузит систему снова, когда вы создадите для неё эмулятор.</string>
+	<key>Another %@ is on other disks.</key>
+	<string>Ещё %@ находится на других дисках.</string>
 	<key>Another %@ is worth a look. Nothing is removed until you choose Clean.</key>
 	<string>Ещё %@ стоит проверить. Ничего не удаляется, пока вы не выберете «Очистить».</string>
 	<key>Another change to the login item is under way.</key>
@@ -816,6 +832,8 @@
 	<string>В кэшах лежат копии того, что приложения могут загрузить или вычислить снова. Приложения воссоздадут то, что им нужно.</string>
 	<key>Caches of apps that are open are skipped.</key>
 	<string>Кэши открытых приложений пропускаются.</string>
+	<key>Caches, and the simulators Xcode makes for previews and tests</key>
+	<string>Кэши и симуляторы, которые Xcode создаёт для предпросмотров и тестов</string>
 	<key>Caches, build folders and your own files all go to the Trash. The space is free once you empty it.</key>
 	<string>Кэши, папки сборки и ваши собственные файлы отправляются в Корзину. Место освободится, когда вы её очистите.</string>
 	<key>Cancel</key>
@@ -900,6 +918,8 @@
 	<string>Очистить %@?</string>
 	<key>Clean Developer</key>
 	<string>Очистить «Разработку»</string>
+	<key>Clean System Junk</key>
+	<string>Очистить системный мусор</string>
 	<key>Clean system logs and caches</key>
 	<string>Очистить системные журналы и кэши</string>
 	<key>Clean up</key>
@@ -917,7 +937,7 @@
 	<key>Clear %@</key>
 	<string>Очистить %@</string>
 	<key>Clear (nothing wrong)</key>
-	<string>Clear</string>
+	<string>В порядке</string>
 	<key>Clear Marks</key>
 	<string>Снять отметки</string>
 	<key>Clear privacy traces</key>
@@ -972,6 +992,10 @@
 	<string>Colima удаляет каждый профиль.</string>
 	<key>Colima deletes the profile and its disk.</key>
 	<string>Colima удаляет профиль и его диск.</string>
+	<key>Colima disk %@</key>
+	<string>Диск Colima %@</string>
+	<key>Colima disks without a profile</key>
+	<string>Диски Colima без профиля</string>
 	<key>Colima profile %@</key>
 	<string>Профиль Colima %@</string>
 	<key>Colima profiles that are not running. Their disks hold those profiles' images, containers and volumes.</key>
@@ -1082,6 +1106,8 @@
 	<string>Удаляется сразу. При первом открытии приложение может запускаться чуть дольше.</string>
 	<key>Deleted right away. Your apps stay on the version they are on.</key>
 	<string>Удаляется сразу. Ваши приложения остаются на своих текущих версиях.</string>
+	<key>Deleting a Colima profile can leave its data disk behind, with every image and volume that was in it. No profile uses these now; a new profile of the same name would pick its disk up again.</key>
+	<string>После удаления профиля Colima может остаться его диск с данными — со всеми образами и томами, которые в нём были. Сейчас их не использует ни один профиль; новый профиль с тем же именем снова подхватил бы свой диск.</string>
 	<key>Deleting them erases file history.</key>
 	<string>Их удаление стирает историю файлов.</string>
 	<key>Deleting what is in it</key>
@@ -1104,12 +1130,16 @@
 	<string>Диск</string>
 	<key>Disk Map</key>
 	<string>Карта диска</string>
+	<key>Disk files of virtual machines that belong to no machine Sauber could find. Each may hold a whole system with documents in it, so Sauber never selects one for you.</key>
+	<string>Файлы дисков виртуальных машин, которые не относятся ни к одной машине, найденной Sauber. В каждом может быть целая система с документами, поэтому Sauber никогда не выбирает их за вас.</string>
 	<key>Disk image</key>
 	<string>Образ диска</string>
+	<key>Disk images of virtual machines</key>
+	<string>Образы дисков виртуальных машин</string>
 	<key>Disk map after cleaning: %@ kept, %@ still worth a look, %@ cleared %@, %@ already free</key>
 	<string>Карта диска после очистки: %@ оставлено, %@ всё ещё стоит проверить, %@ очищено %@, %@ уже было свободно</string>
 	<key>Disk map of %@, 1 tile is %lld GB: %@</key>
-	<string>Карта диска %@, 1 плитка — %lld GB: %@</string>
+	<string>Карта диска %@, 1 плитка — %lld ГБ: %@</string>
 	<key>Disk map of %@: %@ in use, %@ free</key>
 	<string>Карта диска %@: %@ используется, %@ свободно</string>
 	<key>Disk map of %@: %@ to keep, %@ worth a look, %@ safe to clear, %@ free</key>
@@ -1186,16 +1216,36 @@
 	<string>Каждое устройство удаляется командой `xcrun simctl delete`, а не удалением его папки. Запущенные устройства пропускаются.</string>
 	<key>Each device is removed with simctl, never by deleting its folder.</key>
 	<string>Каждое устройство удаляется через simctl, а не удалением его папки.</string>
+	<key>Each disk image is moved to the Trash, where it stays until you empty it.</key>
+	<string>Каждый образ диска перемещается в Корзину и остаётся там, пока вы её не очистите.</string>
+	<key>Each disk is moved to the Trash, where it stays until you empty it.</key>
+	<string>Каждый диск перемещается в Корзину и остаётся там, пока вы её не очистите.</string>
+	<key>Each emulator has its own storage, with the apps and data that were put on it. Android Studio makes a new, empty one in a minute, but not what was on it, so Sauber never selects one for you.</key>
+	<string>У каждого эмулятора своё хранилище с приложениями и данными, которые на него поместили. Android Studio за минуту создаст новый, пустой эмулятор, но не то, что на нём было, поэтому Sauber никогда не выбирает эмулятор за вас.</string>
+	<key>Each is a whole computer with its own system and documents. Nothing brings one back once it is removed, so Sauber never selects one for you.</key>
+	<string>Каждая — это целый компьютер со своей системой и документами. После удаления её ничто не вернёт, поэтому Sauber никогда не выбирает машину за вас.</string>
+	<key>Each is a whole system for simulators to run, about 8 GB. Xcode downloads one again from Settings, Components.</key>
+	<string>Каждая — это целая система для работы симуляторов, около 8 ГБ. Xcode загрузит её снова в настройках, раздел Components.</string>
+	<key>Each machine is moved to the Trash, where it stays until you empty it. Machines that are running are left out.</key>
+	<string>Каждая машина перемещается в Корзину и остаётся там, пока вы её не очистите. Работающие машины пропускаются.</string>
+	<key>Each machine is removed with `%@`, never by deleting its files. Machines that are running are left out.</key>
+	<string>Каждая машина удаляется командой `%@`, а не удалением её файлов. Работающие машины пропускаются.</string>
+	<key>Each runtime is removed with `xcrun simctl runtime delete`. Simulators made for it stay and show as unavailable until it is installed again.</key>
+	<string>Каждая среда выполнения удаляется командой `xcrun simctl runtime delete`. Созданные для неё симуляторы остаются и показываются как недоступные, пока её не установят снова.</string>
 	<key>Earlier versions of files an AI coding tool changed. Only you can tell whether you still need them.</key>
 	<string>Прежние версии файлов, которые изменил инструмент ИИ для программирования. Только вы знаете, нужны ли они ещё.</string>
 	<key>Edit this job, read its log and see why it fails</key>
 	<string>Изменить это задание, прочитать его журнал и узнать, почему оно завершается сбоем</string>
 	<key>Empty</key>
 	<string>Очистить</string>
+	<key>Empty Trash</key>
+	<string>Очистить Корзину</string>
 	<key>Emptying</key>
 	<string>Очистка</string>
 	<key>Emptying the Trash</key>
 	<string>Очистка Корзины</string>
+	<key>Emulators</key>
+	<string>Эмуляторы</string>
 	<key>Encryption in progress</key>
 	<string>Выполняется шифрование</string>
 	<key>Encrypts the startup disk, so its contents cannot be read without your password.</key>
@@ -1322,6 +1372,8 @@
 	<string>Может понадобиться доступ к диску.</string>
 	<key>Full release notes</key>
 	<string>Полные примечания к выпуску</string>
+	<key>GB</key>
+	<string>ГБ</string>
 	<key>Gatekeeper off</key>
 	<string>Gatekeeper выключен</string>
 	<key>General</key>
@@ -1426,6 +1478,8 @@
 	<string>Установленные пакеты. `npm install` вернёт их.</string>
 	<key>Installer</key>
 	<string>Установщик</string>
+	<key>Installer images for virtual machines</key>
+	<string>Образы установщиков для виртуальных машин</string>
 	<key>Installers you have not opened for %lld days. They can usually be downloaded again.</key>
 	<string>Установщики, которые вы не открывали %lld дн. Обычно их можно загрузить снова.</string>
 	<key>Installing Sauber %@</key>
@@ -1506,6 +1560,8 @@
 	<string>июл</string>
 	<key>Jun</key>
 	<string>июн</string>
+	<key>KB</key>
+	<string>КБ</string>
 	<key>Keep</key>
 	<string>Оставить</string>
 	<key>Keep the cleaning log for</key>
@@ -1592,6 +1648,8 @@
 	<string>Позволяет открывать без запроса только приложения из App Store и от известных разработчиков.</string>
 	<key>Light</key>
 	<string>Светлое</string>
+	<key>Lima machines</key>
+	<string>Машины Lima</string>
 	<key>List files over</key>
 	<string>Показывать файлы больше</string>
 	<key>Listing files</key>
@@ -1706,6 +1764,10 @@
 	<string>Поиск в %@</string>
 	<key>Loosen the filters or clear the search to see the rest.</key>
 	<string>Ослабьте фильтры или очистите поиск, чтобы увидеть остальное.</string>
+	<key>Lume virtual machines</key>
+	<string>Виртуальные машины Lume</string>
+	<key>MB</key>
+	<string>МБ</string>
 	<key>Maintenance</key>
 	<string>Обслуживание</string>
 	<key>Maintenance tasks</key>
@@ -1734,10 +1796,20 @@
 	<string>Измерение %@</string>
 	<key>Measuring again</key>
 	<string>Повторное измерение</string>
+	<key>Measuring app caches</key>
+	<string>Измерение кэшей приложений</string>
+	<key>Measuring browser caches</key>
+	<string>Измерение кэшей браузеров</string>
 	<key>Measuring build folders</key>
 	<string>Измерение папок сборки</string>
 	<key>Measuring each app with its data and asking for updates.</key>
 	<string>Измерение каждого приложения с его данными и запрос обновлений.</string>
+	<key>Measuring logs</key>
+	<string>Измерение журналов</string>
+	<key>Measuring thumbnail caches</key>
+	<string>Измерение кэшей миниатюр</string>
+	<key>Measuring updater leftovers</key>
+	<string>Измерение остатков средств обновления</string>
 	<key>Measuring. This only reads; it changes nothing.</key>
 	<string>Измерение. Оно только читает и ничего не меняет.</string>
 	<key>Memory</key>
@@ -2085,7 +2157,7 @@ analytics.</key>
 	<key>Open %@</key>
 	<string>Открыть %@</string>
 	<key>Open (it is running)</key>
-	<string>Open</string>
+	<string>Открыто</string>
 	<key>Open App Store</key>
 	<string>Открыть App Store</string>
 	<key>Open Login Items</key>
@@ -2114,6 +2186,8 @@ analytics.</key>
 	<string>Открывается при входе</string>
 	<key>Other</key>
 	<string>Другое</string>
+	<key>Other virtual machines</key>
+	<string>Другие виртуальные машины</string>
 	<key>Out of date</key>
 	<string>Устарело</string>
 	<key>Over %@</key>
@@ -2148,6 +2222,8 @@ analytics.</key>
 	<string>Пакеты, которые загрузил pnpm и на которые не ссылается ни один проект. pnpm загрузит их снова, если какой-то проект сошлётся.</string>
 	<key>Packages uv downloaded. uv fetches them again when a project asks for them.</key>
 	<string>Пакеты, которые загрузил uv. uv загрузит их снова, когда они понадобятся проекту.</string>
+	<key>Parallels virtual machines</key>
+	<string>Виртуальные машины Parallels</string>
 	<key>Part of macOS</key>
 	<string>Часть macOS</string>
 	<key>Part of macOS, signed by Apple. Sauber leaves Apple's items alone.</key>
@@ -2224,6 +2300,10 @@ analytics.</key>
 	<string>Кэш миниатюр Быстрого просмотра</string>
 	<key>Quick Look thumbnails</key>
 	<string>Миниатюры Быстрого просмотра</string>
+	<key>Quick-boot snapshot of %@</key>
+	<string>Снимок быстрой загрузки %@</string>
+	<key>Quick-boot snapshots and caches</key>
+	<string>Снимки быстрой загрузки и кэши</string>
 	<key>Quit Sauber</key>
 	<string>Завершить Sauber</string>
 	<key>Quit and reopen Sauber to use it.</key>
@@ -2277,7 +2357,7 @@ analytics.</key>
 	<key>Released %@</key>
 	<string>Выпущено %@</string>
 	<key>Released 23 Dec, 18 MB</key>
-	<string>Выпущено 23 дек, 18 MB</string>
+	<string>Выпущено 23 дек, 18 МБ</string>
 	<key>Remove</key>
 	<string>Удалить</string>
 	<key>Remove %@</key>
@@ -2464,6 +2544,8 @@ analytics.</key>
 	<string>Sauber не передаёт эту метку вспомогательной программе.</string>
 	<key>Sauber does not install other apps' updates. Each app updates itself, through the App Store or through Homebrew.</key>
 	<string>Sauber не устанавливает обновления других приложений. Каждое приложение обновляется само, через App Store или через Homebrew.</string>
+	<key>Sauber does not run that %@ command</key>
+	<string>Sauber не выполняет эту команду %@</string>
 	<key>Sauber does not run that git command</key>
 	<string>Sauber не выполняет эту команду git</string>
 	<key>Sauber icon</key>
@@ -2650,10 +2732,20 @@ analytics.</key>
 	<string>Симулятор %@ (%@)</string>
 	<key>Simulator %lld</key>
 	<string>Симулятор %lld</string>
+	<key>Simulator caches</key>
+	<string>Кэши симуляторов</string>
+	<key>Simulator caches, previews and test clones</key>
+	<string>Кэши симуляторов, предпросмотры и тестовые клоны</string>
+	<key>Simulator clones of test runs</key>
+	<string>Клоны симуляторов от тестовых прогонов</string>
 	<key>Simulator devices nobody booted for two months. Xcode creates a new one in seconds.</key>
 	<string>Устройства симулятора, которые никто не запускал два месяца. Xcode создаёт новое за секунды.</string>
+	<key>Simulator runtimes</key>
+	<string>Среды выполнения симуляторов</string>
 	<key>Simulators</key>
 	<string>Симуляторы</string>
+	<key>Simulators of Xcode previews</key>
+	<string>Симуляторы предпросмотров Xcode</string>
 	<key>Simulators that have not been started for %lld days. Xcode can create them again.</key>
 	<string>Симуляторы, которые не запускали %lld дн. Xcode может создать их заново.</string>
 	<key>Simulators, package caches, stale build folders</key>
@@ -2770,8 +2862,18 @@ analytics.</key>
 	<string>Системные файлы</string>
 	<key>System files of %@ stayed: %@</key>
 	<string>Системные файлы %@ остались: %@</string>
+	<key>System image %@</key>
+	<string>Образ системы %@</string>
+	<key>System images a tool downloaded to make virtual machines from. The tool downloads one again when it needs it.</key>
+	<string>Образы систем, которые инструмент загрузил, чтобы создавать из них виртуальные машины. При необходимости инструмент загрузит образ снова.</string>
+	<key>System images no emulator uses</key>
+	<string>Образы систем, которые не использует ни один эмулятор</string>
 	<key>System logs and caches</key>
 	<string>Системные журналы и кэши</string>
+	<key>TB</key>
+	<string>ТБ</string>
+	<key>Tart virtual machines</key>
+	<string>Виртуальные машины Tart</string>
 	<key>Tasks marked with a lock change system settings and need a small helper. This copy of Sauber has none: only a copy signed by its developer can install it.</key>
 	<string>Задачи, помеченные замком, меняют системные настройки, и им нужна небольшая вспомогательная программа. В этой копии Sauber её нет: установить её может только копия, подписанная разработчиком.</string>
 	<key>Tasks marked with a lock change system settings, so they run through a small helper that asks for your password once. It does nothing unless Sauber asks.</key>
@@ -2780,6 +2882,8 @@ analytics.</key>
 	<string>Команда разработчиков %@</string>
 	<key>That does not look like a GitHub token: a token is one run of letters, digits and marks, without spaces.</key>
 	<string>Это не похоже на токен GitHub: токен — это одна последовательность букв, цифр и знаков без пробелов.</string>
+	<key>That frees space on %@, not on this Mac's own disk.</key>
+	<string>Это освободит место на %@, а не на собственном диске этого Mac.</string>
 	<key>That includes files of your own that you ticked.</key>
 	<string>Сюда входят и ваши собственные файлы, которые вы отметили.</string>
 	<key>That is normal for something you built or installed with a package manager, and unusual for anything else. If you do not recognise it, turn it off and find out what it is.</key>
@@ -2846,6 +2950,8 @@ analytics.</key>
 	<string>Загрузка</string>
 	<key>The download matches the signed file list</key>
 	<string>Загрузка совпадает с подписанным списком файлов</string>
+	<key>The emulator and its settings file are moved to the Trash, where they stay until you empty it. Its system image stays. Emulators that are running are left out.</key>
+	<string>Эмулятор и его файл настроек перемещаются в Корзину и остаются там, пока вы её не очистите. Его образ системы остаётся. Работающие эмуляторы пропускаются.</string>
 	<key>The first scan starts on its own. Sauber asks only once.</key>
 	<string>Первое сканирование начнётся само. Sauber спрашивает только один раз.</string>
 	<key>The folder for agents at %@ is not yours</key>
@@ -2864,6 +2970,8 @@ analytics.</key>
 	<string>Папки очищаются, старые версии удаляются. Разговоры, настройки и входы не затрагиваются.</string>
 	<key>The folders are emptied. Conversations, settings and sign-ins are not touched.</key>
 	<string>Папки очищаются. Разговоры, настройки и входы не затрагиваются.</string>
+	<key>The folders are emptied. Your own simulators are not touched. Xcode and Simulator have to be closed.</key>
+	<string>Папки очищаются. Ваши собственные симуляторы не затрагиваются. Xcode и Симулятор нужно закрыть.</string>
 	<key>The folders go to the Trash. Source files are not touched.</key>
 	<string>Папки отправляются в Корзину. Исходные файлы не затрагиваются.</string>
 	<key>The free space on %@, as a figure</key>
@@ -2918,12 +3026,16 @@ analytics.</key>
 	<string>Не удалось поставить новое приложение на место: %@. Прежняя версия возвращена туда, где была.</string>
 	<key>The new app's code signature was not accepted: %@; not installing.</key>
 	<string>Подпись кода нового приложения не принята: %@; установка отменена.</string>
+	<key>The next start of each emulator is a full boot, and the snapshot is saved again when it closes. Emulators that are running are left out, and the cache of one with snapshots of your own stays.</key>
+	<string>Следующий запуск каждого эмулятора будет полной загрузкой, а снимок сохранится снова при закрытии. Работающие эмуляторы пропускаются, а кэш эмулятора с вашими собственными снимками остаётся.</string>
 	<key>The note for agents could not be written: %@</key>
 	<string>Не удалось записать заметку для агентов: %@</string>
 	<key>The other copies are the ones selected for the Trash</key>
 	<string>Остальные копии выбираются для Корзины</string>
 	<key>The path of the agents' folder is too long for a socket: %@</key>
 	<string>Путь к папке агентов слишком длинный для сокета: %@</string>
+	<key>The picture of itself an emulator saves when it closes, so that it starts in seconds, and its cache partition. Snapshots you saved and named yourself are not touched.</key>
+	<string>Снимок самого себя, который эмулятор сохраняет при закрытии, чтобы запускаться за секунды, и его раздел кэша. Снимки, которые вы сохранили и назвали сами, не затрагиваются.</string>
 	<key>The release key built into this copy cannot be read; not installing.</key>
 	<string>Не удаётся прочитать ключ выпуска, встроенный в эту копию; установка отменена.</string>
 	<key>The releases of Sauber are in a private GitHub repository. Store a read-only GitHub token to check for new versions.</key>
@@ -2932,6 +3044,10 @@ analytics.</key>
 	<string>Не удалось записать запрос</string>
 	<key>The results of Apple’s own background scan</key>
 	<string>Результаты собственной фоновой проверки Apple</string>
+	<key>The running programs could not be listed, so no emulator is offered.</key>
+	<string>Не удалось получить список работающих программ, поэтому ни один эмулятор не предлагается.</string>
+	<key>The running programs could not be listed, so no virtual machine is offered.</key>
+	<string>Не удалось получить список работающих программ, поэтому ни одна виртуальная машина не предлагается.</string>
 	<key>The running programs could not be listed, so nothing that one of them may be using is selected.</key>
 	<string>Не удалось получить список работающих программ, поэтому ничего, что может использоваться одной из них, не выбрано.</string>
 	<key>The same file more than once. This has a scan of its own</key>
@@ -3106,6 +3222,8 @@ analytics.</key>
 	<string>При отключении объекта приложение остаётся установленным. Оно лишь перестаёт запускаться само.</string>
 	<key>Turning it off keeps the app; the app may only lose what this does in the background.</key>
 	<string>При отключении приложение остаётся; оно может лишиться только того, что этот объект делает в фоне.</string>
+	<key>UTM virtual machines</key>
+	<string>Виртуальные машины UTM</string>
 	<key>Unavailable</key>
 	<string>Недоступно</string>
 	<key>Uninstall</key>
@@ -3157,7 +3275,7 @@ analytics.</key>
 	<key>Update</key>
 	<string>Обновить</string>
 	<key>Update (there is one)</key>
-	<string>Update</string>
+	<string>Обновление</string>
 	<key>Update Sauber</key>
 	<string>Обновить Sauber</string>
 	<key>Update files</key>
@@ -3178,6 +3296,8 @@ analytics.</key>
 	<string>Обновить…</string>
 	<key>Updating signatures</key>
 	<string>Обновление сигнатур</string>
+	<key>VMware virtual machines</key>
+	<string>Виртуальные машины VMware</string>
 	<key>Valid</key>
 	<string>Действительна</string>
 	<key>Verify startup disk</key>
@@ -3190,6 +3310,12 @@ analytics.</key>
 	<string>Видео</string>
 	<key>View</key>
 	<string>Вид</string>
+	<key>Virtual machines</key>
+	<string>Виртуальные машины</string>
+	<key>VirtualBox virtual machines</key>
+	<string>Виртуальные машины VirtualBox</string>
+	<key>VirtualBuddy virtual machines</key>
+	<string>Виртуальные машины VirtualBuddy</string>
 	<key>VirusTotal API key</key>
 	<string>Ключ API VirusTotal</string>
 	<key>VirusTotal answered with status %@</key>
@@ -3254,6 +3380,8 @@ analytics.</key>
 	<string>Что запускается при входе и в фоне</string>
 	<key>What runs at login and in the background. Not checked yet</key>
 	<string>Что запускается при входе и в фоне. Ещё не проверено</string>
+	<key>What the simulators cache, and the copies of simulators Xcode makes by itself for previews and for tests that run side by side. Xcode makes them again when it needs them.</key>
+	<string>То, что кэшируют симуляторы, и копии симуляторов, которые Xcode сам создаёт для предпросмотров и для тестов, идущих параллельно. Xcode создаст их заново, когда они понадобятся.</string>
 	<key>What to select</key>
 	<string>Что выбирать</string>
 	<key>What was cleared is in the Trash. The space is free once you empty it.</key>
@@ -3268,6 +3396,8 @@ analytics.</key>
 	<string>Когда</string>
 	<key>When Pixelbarn asks for it</key>
 	<string>Когда этого требует Pixelbarn</string>
+	<key>When Stats asks for it</key>
+	<string>Когда этого требует Stats</string>
 	<key>When Tidemark Video asks for it</key>
 	<string>Когда этого требует Tidemark Video</string>
 	<key>When a watched file changes</key>
@@ -3382,12 +3512,20 @@ analytics.</key>
 	<string>месяц</string>
 	<key>a month ago</key>
 	<string>месяц назад</string>
+	<key>a profile uses it again</key>
+	<string>это снова использует профиль</string>
 	<key>a program is running in it</key>
 	<string>внутри работает программа</string>
 	<key>a program runs from it</key>
 	<string>оттуда запущена программа</string>
 	<key>a running program uses it</key>
 	<string>этим пользуется работающая программа</string>
+	<key>a simulator that uses it is running</key>
+	<string>работает симулятор, который это использует</string>
+	<key>a simulator was made for it since the scan</key>
+	<string>после сканирования для этого создан симулятор</string>
+	<key>a snapshot of your own was saved since the scan</key>
+	<string>после сканирования сохранён ваш собственный снимок</string>
 	<key>a week ago</key>
 	<string>неделю назад</string>
 	<key>a year</key>
@@ -3402,6 +3540,8 @@ analytics.</key>
 	<string>исключение в Настройках защищает %@</string>
 	<key>and %lld more</key>
 	<string>и ещё %lld</string>
+	<key>another disk</key>
+	<string>другой диск</string>
 	<key>at the same time</key>
 	<string>одновременно</string>
 	<key>bad address</key>
@@ -3448,6 +3588,8 @@ analytics.</key>
 	<string>найдено на данный момент</string>
 	<key>found so far. Scanning only reads; it changes nothing.</key>
 	<string>найдено на данный момент. Сканирование только читает и ничего не меняет.</string>
+	<key>found under your home folder.</key>
+	<string>найдено в папке пользователя.</string>
 	<key>found. There is nothing to clear here.</key>
 	<string>найдено. Очищать здесь нечего.</string>
 	<key>four days ago</key>
@@ -3486,6 +3628,8 @@ analytics.</key>
 	<string>занято из %@</string>
 	<key>in your home folder, %@ of what is on %@.</key>
 	<string>в папке пользователя — %@ от всего, что есть на %@.</string>
+	<key>it cannot be deleted right now</key>
+	<string>сейчас это удалить нельзя</string>
 	<key>it cannot be read</key>
 	<string>это не удаётся прочитать</string>
 	<key>it has a browser profile with sign-ins in it</key>
@@ -3647,7 +3791,7 @@ analytics.</key>
 	<key>of %@</key>
 	<string>из %@</string>
 	<key>of %@ GB</key>
-	<string>из %@ GB</string>
+	<string>из %@ ГБ</string>
 	<key>of %@ found</key>
 	<string>из %@ найденных</string>
 	<key>of junk right now. Logs and caches are small or belong to apps that are open.</key>
@@ -3734,6 +3878,8 @@ analytics.</key>
 	<string>базу данных разрешений</string>
 	<key>the requirement for team %@ cannot be built</key>
 	<string>не удаётся составить требование для команды %@</string>
+	<key>the simulator runtimes could not be listed again</key>
+	<string>не удалось снова получить список сред выполнения симуляторов</string>
 	<key>the simulators could not be listed again</key>
 	<string>не удалось снова получить список симуляторов</string>
 	<key>the startup disk</key>

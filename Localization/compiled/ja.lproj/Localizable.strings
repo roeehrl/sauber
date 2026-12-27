@@ -10,6 +10,10 @@
 	<string>%@ %@ デバイスサポート</string>
 	<key>%@ %@ of %@ %@</key>
 	<string>%@ %@ / %@ %@</string>
+	<key>%@ (API %@)</key>
+	<string>%@（API %@）</string>
+	<key>%@ (API %@, %@)</key>
+	<string>%@（API %@、%@）</string>
 	<key>%@ (project %@)</key>
 	<string>%@（プロジェクト %@）</string>
 	<key>%@ GB clearable so far</key>
@@ -100,6 +104,10 @@
 	<string>%@を読み取れませんでした。</string>
 	<key>%@ could not be stopped, so it was left in place.</key>
 	<string>%@を停止できなかったため、そのまま残しました。</string>
+	<key>%@ could not list its machines again</key>
+	<string>%@がマシンを再度一覧にできなかった</string>
+	<key>%@ did not list its machines, so none of them is offered.</key>
+	<string>%@がマシンの一覧を返さなかったため、マシンは表示されません。</string>
 	<key>%@ does not match checksums.txt; not installing.</key>
 	<string>%@がchecksums.txtと一致しません。インストールしません。</string>
 	<key>%@ downloaded</key>
@@ -254,6 +262,8 @@
 	<string>%@の応答: %@</string>
 	<key>%@ selected</key>
 	<string>%@を選択中</string>
+	<key>%@ simulator runtime</key>
+	<string>%@シミュレータランタイム</string>
 	<key>%@ so far</key>
 	<string>現時点で%@</string>
 	<key>%@ symbols go; %@ stays</key>
@@ -662,6 +672,12 @@
 	<string>一度使ったインストーライメージです。もう一度ダウンロードできるため、判断しやすい項目です。</string>
 	<key>An installer. Once the software is installed it is spare, and it can be downloaded again.</key>
 	<string>インストーラです。ソフトウェアをインストールした後は不要で、もう一度ダウンロードできます。</string>
+	<key>Android emulators</key>
+	<string>Androidエミュレータ</string>
+	<key>Android systems that emulators start from. No emulator on this Mac uses these, and Android Studio downloads one again when you make an emulator for it.</key>
+	<string>エミュレータの起動元になるAndroidシステムです。このMacのどのエミュレータも使用しておらず、対応するエミュレータを作成するとAndroid Studioがもう一度ダウンロードします。</string>
+	<key>Another %@ is on other disks.</key>
+	<string>ほかに%@が別のディスクにあります。</string>
 	<key>Another %@ is worth a look. Nothing is removed until you choose Clean.</key>
 	<string>ほかに%@が要確認です。「クリーンアップ」を選ぶまで何も削除されません。</string>
 	<key>Another change to the login item is under way.</key>
@@ -816,6 +832,8 @@
 	<string>キャッシュには、アプリがもう一度取得または計算できるもののコピーが入っています。必要なものはアプリが作り直します。</string>
 	<key>Caches of apps that are open are skipped.</key>
 	<string>開いているアプリのキャッシュはスキップされます。</string>
+	<key>Caches, and the simulators Xcode makes for previews and tests</key>
+	<string>キャッシュと、Xcodeがプレビューやテスト用に作成するシミュレータ</string>
 	<key>Caches, build folders and your own files all go to the Trash. The space is free once you empty it.</key>
 	<string>キャッシュ、ビルドフォルダ、あなた自身のファイルはすべてゴミ箱に入ります。ゴミ箱を空にすると領域が解放されます。</string>
 	<key>Cancel</key>
@@ -900,6 +918,8 @@
 	<string>%@をクリーンアップしますか？</string>
 	<key>Clean Developer</key>
 	<string>デベロッパをクリーンアップ</string>
+	<key>Clean System Junk</key>
+	<string>システムジャンクをクリーンアップ</string>
 	<key>Clean system logs and caches</key>
 	<string>システムのログとキャッシュをクリーンアップ</string>
 	<key>Clean up</key>
@@ -917,7 +937,7 @@
 	<key>Clear %@</key>
 	<string>%@を消去</string>
 	<key>Clear (nothing wrong)</key>
-	<string>Clear</string>
+	<string>問題なし</string>
 	<key>Clear Marks</key>
 	<string>マークを消去</string>
 	<key>Clear privacy traces</key>
@@ -972,6 +992,10 @@
 	<string>Colimaが各プロファイルを削除します。</string>
 	<key>Colima deletes the profile and its disk.</key>
 	<string>Colimaがプロファイルとそのディスクを削除します。</string>
+	<key>Colima disk %@</key>
+	<string>Colimaディスク %@</string>
+	<key>Colima disks without a profile</key>
+	<string>プロファイルのないColimaディスク</string>
 	<key>Colima profile %@</key>
 	<string>Colimaプロファイル %@</string>
 	<key>Colima profiles that are not running. Their disks hold those profiles' images, containers and volumes.</key>
@@ -1082,6 +1106,8 @@
 	<string>すぐに削除されます。アプリを最初に開くときに少し時間がかかることがあります。</string>
 	<key>Deleted right away. Your apps stay on the version they are on.</key>
 	<string>すぐに削除されます。アプリは現在のバージョンのままです。</string>
+	<key>Deleting a Colima profile can leave its data disk behind, with every image and volume that was in it. No profile uses these now; a new profile of the same name would pick its disk up again.</key>
+	<string>Colimaプロファイルを削除しても、データディスクが、中にあったすべてのイメージとボリュームとともに残ることがあります。現在はどのプロファイルも使用していませんが、同じ名前の新しいプロファイルを作ると、そのディスクが再び使われます。</string>
 	<key>Deleting them erases file history.</key>
 	<string>削除するとファイルの履歴が消去されます。</string>
 	<key>Deleting what is in it</key>
@@ -1104,8 +1130,12 @@
 	<string>ディスク</string>
 	<key>Disk Map</key>
 	<string>ディスクマップ</string>
+	<key>Disk files of virtual machines that belong to no machine Sauber could find. Each may hold a whole system with documents in it, so Sauber never selects one for you.</key>
+	<string>Sauberが見つけたどのマシンにも属していない仮想マシンのディスクファイルです。それぞれに書類を含むシステム全体が入っている可能性があるため、Sauberが自動で選択することはありません。</string>
 	<key>Disk image</key>
 	<string>ディスクイメージ</string>
+	<key>Disk images of virtual machines</key>
+	<string>仮想マシンのディスクイメージ</string>
 	<key>Disk map after cleaning: %@ kept, %@ still worth a look, %@ cleared %@, %@ already free</key>
 	<string>クリーンアップ後のディスクマップ: %1$@を保持、%2$@がまだ要確認、%3$@を消去（%4$@）、%5$@は以前からの空き</string>
 	<key>Disk map of %@, 1 tile is %lld GB: %@</key>
@@ -1186,16 +1216,36 @@
 	<string>各デバイスは、フォルダの削除ではなく、必ず`xcrun simctl delete`で削除されます。実行中のデバイスは対象外です。</string>
 	<key>Each device is removed with simctl, never by deleting its folder.</key>
 	<string>各デバイスは、フォルダの削除ではなく、必ずsimctlで削除されます。</string>
+	<key>Each disk image is moved to the Trash, where it stays until you empty it.</key>
+	<string>各ディスクイメージはゴミ箱に移動され、ゴミ箱を空にするまで残ります。</string>
+	<key>Each disk is moved to the Trash, where it stays until you empty it.</key>
+	<string>各ディスクはゴミ箱に移動され、ゴミ箱を空にするまで残ります。</string>
+	<key>Each emulator has its own storage, with the apps and data that were put on it. Android Studio makes a new, empty one in a minute, but not what was on it, so Sauber never selects one for you.</key>
+	<string>各エミュレータには専用のストレージがあり、インストールしたアプリとデータが入っています。空の新しいエミュレータはAndroid Studioで1分ほどで作成できますが、中身は元に戻せないため、Sauberが自動で選択することはありません。</string>
+	<key>Each is a whole computer with its own system and documents. Nothing brings one back once it is removed, so Sauber never selects one for you.</key>
+	<string>それぞれが、独自のシステムと書類を持つ1台のコンピュータです。削除すると元に戻せないため、Sauberが自動で選択することはありません。</string>
+	<key>Each is a whole system for simulators to run, about 8 GB. Xcode downloads one again from Settings, Components.</key>
+	<string>それぞれが、シミュレータを動かすためのシステム全体で、約8 GBあります。Xcodeの「設定」&gt;「コンポーネント」からもう一度ダウンロードできます。</string>
+	<key>Each machine is moved to the Trash, where it stays until you empty it. Machines that are running are left out.</key>
+	<string>各マシンはゴミ箱に移動され、ゴミ箱を空にするまで残ります。実行中のマシンは対象外です。</string>
+	<key>Each machine is removed with `%@`, never by deleting its files. Machines that are running are left out.</key>
+	<string>各マシンは、ファイルの削除ではなく、必ず`%@`で削除されます。実行中のマシンは対象外です。</string>
+	<key>Each runtime is removed with `xcrun simctl runtime delete`. Simulators made for it stay and show as unavailable until it is installed again.</key>
+	<string>各ランタイムは`xcrun simctl runtime delete`で削除されます。そのランタイム用に作成したシミュレータは残り、もう一度インストールするまで利用不可と表示されます。</string>
 	<key>Earlier versions of files an AI coding tool changed. Only you can tell whether you still need them.</key>
 	<string>AIコーディングツールが変更したファイルの以前のバージョンです。まだ必要かどうかは、あなたにしか判断できません。</string>
 	<key>Edit this job, read its log and see why it fails</key>
 	<string>このジョブを編集し、ログを読み、失敗の原因を調べます</string>
 	<key>Empty</key>
 	<string>空にする</string>
+	<key>Empty Trash</key>
+	<string>ゴミ箱を空にする</string>
 	<key>Emptying</key>
 	<string>空にしています</string>
 	<key>Emptying the Trash</key>
 	<string>ゴミ箱を空にしています</string>
+	<key>Emulators</key>
+	<string>エミュレータ</string>
 	<key>Encryption in progress</key>
 	<string>暗号化中</string>
 	<key>Encrypts the startup disk, so its contents cannot be read without your password.</key>
@@ -1322,6 +1372,8 @@
 	<string>フルディスクアクセスが必要な可能性があります。</string>
 	<key>Full release notes</key>
 	<string>リリースノート全文</string>
+	<key>GB</key>
+	<string>GB</string>
 	<key>Gatekeeper off</key>
 	<string>Gatekeeperオフ</string>
 	<key>General</key>
@@ -1426,6 +1478,8 @@
 	<string>インストール済みのパッケージです。`npm install`で元に戻ります。</string>
 	<key>Installer</key>
 	<string>インストーラ</string>
+	<key>Installer images for virtual machines</key>
+	<string>仮想マシン用のインストーライメージ</string>
 	<key>Installers you have not opened for %lld days. They can usually be downloaded again.</key>
 	<string>%lld日間開いていないインストーラです。通常はもう一度ダウンロードできます。</string>
 	<key>Installing Sauber %@</key>
@@ -1506,6 +1560,8 @@
 	<string>7月</string>
 	<key>Jun</key>
 	<string>6月</string>
+	<key>KB</key>
+	<string>KB</string>
 	<key>Keep</key>
 	<string>保持</string>
 	<key>Keep the cleaning log for</key>
@@ -1592,6 +1648,8 @@
 	<string>App Storeと確認済みのデベロッパからのアプリだけを、確認なしで開けるようにします。</string>
 	<key>Light</key>
 	<string>ライト</string>
+	<key>Lima machines</key>
+	<string>Limaマシン</string>
 	<key>List files over</key>
 	<string>表示する最小ファイルサイズ</string>
 	<key>Listing files</key>
@@ -1706,6 +1764,10 @@
 	<string>%@を検索中</string>
 	<key>Loosen the filters or clear the search to see the rest.</key>
 	<string>残りを表示するには、フィルタを緩めるか検索を消去してください。</string>
+	<key>Lume virtual machines</key>
+	<string>Lume仮想マシン</string>
+	<key>MB</key>
+	<string>MB</string>
 	<key>Maintenance</key>
 	<string>メンテナンス</string>
 	<key>Maintenance tasks</key>
@@ -1734,10 +1796,20 @@
 	<string>%@を計測中</string>
 	<key>Measuring again</key>
 	<string>再計測中</string>
+	<key>Measuring app caches</key>
+	<string>アプリのキャッシュを計測中</string>
+	<key>Measuring browser caches</key>
+	<string>ブラウザのキャッシュを計測中</string>
 	<key>Measuring build folders</key>
 	<string>ビルドフォルダを計測中</string>
 	<key>Measuring each app with its data and asking for updates.</key>
 	<string>各アプリとそのデータを計測し、アップデートを問い合わせています。</string>
+	<key>Measuring logs</key>
+	<string>ログを計測中</string>
+	<key>Measuring thumbnail caches</key>
+	<string>サムネールキャッシュを計測中</string>
+	<key>Measuring updater leftovers</key>
+	<string>アップデータの残存ファイルを計測中</string>
 	<key>Measuring. This only reads; it changes nothing.</key>
 	<string>計測中です。読み取るだけで、何も変更しません。</string>
 	<key>Memory</key>
@@ -2085,7 +2157,7 @@ analytics.</key>
 	<key>Open %@</key>
 	<string>%@を開く</string>
 	<key>Open (it is running)</key>
-	<string>Open</string>
+	<string>起動中</string>
 	<key>Open App Store</key>
 	<string>App Storeを開く</string>
 	<key>Open Login Items</key>
@@ -2114,6 +2186,8 @@ analytics.</key>
 	<string>ログイン時に開く</string>
 	<key>Other</key>
 	<string>その他</string>
+	<key>Other virtual machines</key>
+	<string>その他の仮想マシン</string>
 	<key>Out of date</key>
 	<string>古い</string>
 	<key>Over %@</key>
@@ -2148,6 +2222,8 @@ analytics.</key>
 	<string>pnpmがダウンロードしたパッケージのうち、どのプロジェクトからもリンクされていないものです。リンクするプロジェクトがあれば、pnpmがもう一度ダウンロードします。</string>
 	<key>Packages uv downloaded. uv fetches them again when a project asks for them.</key>
 	<string>uvがダウンロードしたパッケージです。プロジェクトで必要になると、uvがもう一度取得します。</string>
+	<key>Parallels virtual machines</key>
+	<string>Parallels仮想マシン</string>
 	<key>Part of macOS</key>
 	<string>macOSの一部</string>
 	<key>Part of macOS, signed by Apple. Sauber leaves Apple's items alone.</key>
@@ -2224,6 +2300,10 @@ analytics.</key>
 	<string>クイックルックのサムネールキャッシュ</string>
 	<key>Quick Look thumbnails</key>
 	<string>クイックルックのサムネール</string>
+	<key>Quick-boot snapshot of %@</key>
+	<string>%@のクイックブートスナップショット</string>
+	<key>Quick-boot snapshots and caches</key>
+	<string>クイックブートスナップショットとキャッシュ</string>
 	<key>Quit Sauber</key>
 	<string>Sauberを終了</string>
 	<key>Quit and reopen Sauber to use it.</key>
@@ -2464,6 +2544,8 @@ analytics.</key>
 	<string>Sauberはこのラベルをヘルパーツールに渡しません。</string>
 	<key>Sauber does not install other apps' updates. Each app updates itself, through the App Store or through Homebrew.</key>
 	<string>Sauberはほかのアプリのアップデートをインストールしません。各アプリは、自身で、App Store経由で、またはHomebrew経由でアップデートされます。</string>
+	<key>Sauber does not run that %@ command</key>
+	<string>Sauberはその%@コマンドを実行しません</string>
 	<key>Sauber does not run that git command</key>
 	<string>Sauberはそのgitコマンドを実行しません</string>
 	<key>Sauber icon</key>
@@ -2650,10 +2732,20 @@ analytics.</key>
 	<string>シミュレータ %@（%@）</string>
 	<key>Simulator %lld</key>
 	<string>シミュレータ %lld</string>
+	<key>Simulator caches</key>
+	<string>シミュレータのキャッシュ</string>
+	<key>Simulator caches, previews and test clones</key>
+	<string>シミュレータのキャッシュ、プレビュー、テスト用クローン</string>
+	<key>Simulator clones of test runs</key>
+	<string>テスト実行用のシミュレータクローン</string>
 	<key>Simulator devices nobody booted for two months. Xcode creates a new one in seconds.</key>
 	<string>2か月間起動されていないシミュレータデバイスです。Xcodeは数秒で新しいものを作成できます。</string>
+	<key>Simulator runtimes</key>
+	<string>シミュレータランタイム</string>
 	<key>Simulators</key>
 	<string>シミュレータ</string>
+	<key>Simulators of Xcode previews</key>
+	<string>Xcodeプレビュー用のシミュレータ</string>
 	<key>Simulators that have not been started for %lld days. Xcode can create them again.</key>
 	<string>%lld日間起動されていないシミュレータです。Xcodeで作り直せます。</string>
 	<key>Simulators, package caches, stale build folders</key>
@@ -2770,8 +2862,18 @@ analytics.</key>
 	<string>システムファイル</string>
 	<key>System files of %@ stayed: %@</key>
 	<string>%@のシステムファイルは残りました: %@</string>
+	<key>System image %@</key>
+	<string>システムイメージ %@</string>
+	<key>System images a tool downloaded to make virtual machines from. The tool downloads one again when it needs it.</key>
+	<string>仮想マシンを作成するためにツールがダウンロードしたシステムイメージです。必要になると、ツールがもう一度ダウンロードします。</string>
+	<key>System images no emulator uses</key>
+	<string>どのエミュレータも使用していないシステムイメージ</string>
 	<key>System logs and caches</key>
 	<string>システムのログとキャッシュ</string>
+	<key>TB</key>
+	<string>TB</string>
+	<key>Tart virtual machines</key>
+	<string>Tart仮想マシン</string>
 	<key>Tasks marked with a lock change system settings and need a small helper. This copy of Sauber has none: only a copy signed by its developer can install it.</key>
 	<string>鍵のマークが付いたタスクはシステム設定を変更するため、小さなヘルパーが必要です。このSauberのコピーにはヘルパーがありません。インストールできるのは、デベロッパが署名したコピーだけです。</string>
 	<key>Tasks marked with a lock change system settings, so they run through a small helper that asks for your password once. It does nothing unless Sauber asks.</key>
@@ -2780,6 +2882,8 @@ analytics.</key>
 	<string>チーム %@</string>
 	<key>That does not look like a GitHub token: a token is one run of letters, digits and marks, without spaces.</key>
 	<string>GitHubトークンではないようです。トークンは、英字、数字、記号がスペースなしで続く文字列です。</string>
+	<key>That frees space on %@, not on this Mac's own disk.</key>
+	<string>解放されるのは%@の領域で、このMac本体のディスクの領域ではありません。</string>
 	<key>That includes files of your own that you ticked.</key>
 	<string>チェックを入れたあなた自身のファイルも含まれます。</string>
 	<key>That is normal for something you built or installed with a package manager, and unusual for anything else. If you do not recognise it, turn it off and find out what it is.</key>
@@ -2846,6 +2950,8 @@ analytics.</key>
 	<string>ダウンロード</string>
 	<key>The download matches the signed file list</key>
 	<string>ダウンロードが署名済みのファイルリストと一致</string>
+	<key>The emulator and its settings file are moved to the Trash, where they stay until you empty it. Its system image stays. Emulators that are running are left out.</key>
+	<string>エミュレータとその設定ファイルはゴミ箱に移動され、ゴミ箱を空にするまで残ります。システムイメージは残ります。実行中のエミュレータは対象外です。</string>
 	<key>The first scan starts on its own. Sauber asks only once.</key>
 	<string>最初のスキャンは自動的に始まります。Sauberが確認するのは一度だけです。</string>
 	<key>The folder for agents at %@ is not yours</key>
@@ -2864,6 +2970,8 @@ analytics.</key>
 	<string>フォルダが空になり、古いバージョンが削除されます。会話、設定、サインイン情報には影響しません。</string>
 	<key>The folders are emptied. Conversations, settings and sign-ins are not touched.</key>
 	<string>フォルダが空になります。会話、設定、サインイン情報には影響しません。</string>
+	<key>The folders are emptied. Your own simulators are not touched. Xcode and Simulator have to be closed.</key>
+	<string>フォルダが空になります。あなた自身のシミュレータには影響しません。Xcodeとシミュレータを閉じておく必要があります。</string>
 	<key>The folders go to the Trash. Source files are not touched.</key>
 	<string>フォルダはゴミ箱に入ります。ソースファイルには影響しません。</string>
 	<key>The free space on %@, as a figure</key>
@@ -2918,12 +3026,16 @@ analytics.</key>
 	<string>新しいアプリを配置できませんでした: %@。これまでのバージョンを元の場所に戻しました。</string>
 	<key>The new app's code signature was not accepted: %@; not installing.</key>
 	<string>新しいアプリのコード署名が受け入れられませんでした: %@。インストールしません。</string>
+	<key>The next start of each emulator is a full boot, and the snapshot is saved again when it closes. Emulators that are running are left out, and the cache of one with snapshots of your own stays.</key>
+	<string>各エミュレータの次回の起動は通常の起動になり、終了時にスナップショットがもう一度保存されます。実行中のエミュレータは対象外で、自分で保存したスナップショットがあるエミュレータのキャッシュは残ります。</string>
 	<key>The note for agents could not be written: %@</key>
 	<string>エージェント用のメモを書き込めませんでした: %@</string>
 	<key>The other copies are the ones selected for the Trash</key>
 	<string>ほかのコピーがゴミ箱に入れる対象として選択されています</string>
 	<key>The path of the agents' folder is too long for a socket: %@</key>
 	<string>エージェント用フォルダのパスがソケットには長すぎます: %@</string>
+	<key>The picture of itself an emulator saves when it closes, so that it starts in seconds, and its cache partition. Snapshots you saved and named yourself are not touched.</key>
+	<string>数秒で起動できるように、エミュレータが終了時に保存する自身の状態と、キャッシュパーティションです。自分で名前を付けて保存したスナップショットには影響しません。</string>
 	<key>The release key built into this copy cannot be read; not installing.</key>
 	<string>このコピーに組み込まれたリリース鍵を読み取れません。インストールしません。</string>
 	<key>The releases of Sauber are in a private GitHub repository. Store a read-only GitHub token to check for new versions.</key>
@@ -2932,6 +3044,10 @@ analytics.</key>
 	<string>リクエストを書き込めませんでした</string>
 	<key>The results of Apple’s own background scan</key>
 	<string>Apple自身のバックグラウンドスキャンの結果</string>
+	<key>The running programs could not be listed, so no emulator is offered.</key>
+	<string>実行中のプログラムを一覧にできなかったため、エミュレータは表示されません。</string>
+	<key>The running programs could not be listed, so no virtual machine is offered.</key>
+	<string>実行中のプログラムを一覧にできなかったため、仮想マシンは表示されません。</string>
 	<key>The running programs could not be listed, so nothing that one of them may be using is selected.</key>
 	<string>実行中のプログラムを一覧にできなかったため、それらが使用している可能性のあるものは選択されません。</string>
 	<key>The same file more than once. This has a scan of its own</key>
@@ -3106,6 +3222,8 @@ analytics.</key>
 	<string>項目をオフにしても、アプリはインストールされたままです。自動的に起動しなくなるだけです。</string>
 	<key>Turning it off keeps the app; the app may only lose what this does in the background.</key>
 	<string>オフにしてもアプリは残ります。この項目がバックグラウンドで行っている機能だけが使えなくなる可能性があります。</string>
+	<key>UTM virtual machines</key>
+	<string>UTM仮想マシン</string>
 	<key>Unavailable</key>
 	<string>利用不可</string>
 	<key>Uninstall</key>
@@ -3157,7 +3275,7 @@ analytics.</key>
 	<key>Update</key>
 	<string>アップデート</string>
 	<key>Update (there is one)</key>
-	<string>Update</string>
+	<string>アップデートあり</string>
 	<key>Update Sauber</key>
 	<string>Sauberをアップデート</string>
 	<key>Update files</key>
@@ -3178,6 +3296,8 @@ analytics.</key>
 	<string>アップデート…</string>
 	<key>Updating signatures</key>
 	<string>シグネチャをアップデート中</string>
+	<key>VMware virtual machines</key>
+	<string>VMware仮想マシン</string>
 	<key>Valid</key>
 	<string>有効</string>
 	<key>Verify startup disk</key>
@@ -3190,6 +3310,12 @@ analytics.</key>
 	<string>ビデオ</string>
 	<key>View</key>
 	<string>表示</string>
+	<key>Virtual machines</key>
+	<string>仮想マシン</string>
+	<key>VirtualBox virtual machines</key>
+	<string>VirtualBox仮想マシン</string>
+	<key>VirtualBuddy virtual machines</key>
+	<string>VirtualBuddy仮想マシン</string>
 	<key>VirusTotal API key</key>
 	<string>VirusTotal APIキー</string>
 	<key>VirusTotal answered with status %@</key>
@@ -3254,6 +3380,8 @@ analytics.</key>
 	<string>ログイン時とバックグラウンドで実行されるもの</string>
 	<key>What runs at login and in the background. Not checked yet</key>
 	<string>ログイン時とバックグラウンドで実行されるもの。まだ確認されていません</string>
+	<key>What the simulators cache, and the copies of simulators Xcode makes by itself for previews and for tests that run side by side. Xcode makes them again when it needs them.</key>
+	<string>シミュレータのキャッシュと、プレビューや並列実行のテスト用にXcodeが自動的に作成するシミュレータのコピーです。必要になると、Xcodeが作り直します。</string>
 	<key>What to select</key>
 	<string>選択対象</string>
 	<key>What was cleared is in the Trash. The space is free once you empty it.</key>
@@ -3268,6 +3396,8 @@ analytics.</key>
 	<string>いつ</string>
 	<key>When Pixelbarn asks for it</key>
 	<string>Pixelbarnが要求したとき</string>
+	<key>When Stats asks for it</key>
+	<string>Statsが要求したとき</string>
 	<key>When Tidemark Video asks for it</key>
 	<string>Tidemark Videoが要求したとき</string>
 	<key>When a watched file changes</key>
@@ -3382,12 +3512,20 @@ analytics.</key>
 	<string>1か月</string>
 	<key>a month ago</key>
 	<string>1か月前</string>
+	<key>a profile uses it again</key>
+	<string>プロファイルが再び使用している</string>
 	<key>a program is running in it</key>
 	<string>その中でプログラムが実行中</string>
 	<key>a program runs from it</key>
 	<string>そこからプログラムが実行されている</string>
 	<key>a running program uses it</key>
 	<string>実行中のプログラムが使用している</string>
+	<key>a simulator that uses it is running</key>
+	<string>それを使用するシミュレータが実行中</string>
+	<key>a simulator was made for it since the scan</key>
+	<string>スキャン後にそれ用のシミュレータが作成された</string>
+	<key>a snapshot of your own was saved since the scan</key>
+	<string>スキャン後に自分のスナップショットが保存された</string>
 	<key>a week ago</key>
 	<string>1週間前</string>
 	<key>a year</key>
@@ -3402,6 +3540,8 @@ analytics.</key>
 	<string>設定の除外で%@が保護されている</string>
 	<key>and %lld more</key>
 	<string>ほか%lld件</string>
+	<key>another disk</key>
+	<string>別のディスク</string>
 	<key>at the same time</key>
 	<string>同時刻</string>
 	<key>bad address</key>
@@ -3448,6 +3588,8 @@ analytics.</key>
 	<string>を現時点で検出</string>
 	<key>found so far. Scanning only reads; it changes nothing.</key>
 	<string>を現時点で検出しました。スキャンは読み取るだけで、何も変更しません。</string>
+	<key>found under your home folder.</key>
+	<string>がホームフォルダ内で見つかりました。</string>
 	<key>found. There is nothing to clear here.</key>
 	<string>が見つかりました。ここに消去するものはありません。</string>
 	<key>four days ago</key>
@@ -3486,6 +3628,8 @@ analytics.</key>
 	<string>使用中（合計%@）</string>
 	<key>in your home folder, %@ of what is on %@.</key>
 	<string>がホームフォルダにあります。%2$@の内容の%1$@です。</string>
+	<key>it cannot be deleted right now</key>
+	<string>現在は削除できない</string>
 	<key>it cannot be read</key>
 	<string>読み取れない</string>
 	<key>it has a browser profile with sign-ins in it</key>
@@ -3734,6 +3878,8 @@ analytics.</key>
 	<string>アクセス権データベース</string>
 	<key>the requirement for team %@ cannot be built</key>
 	<string>チーム%@の要件を作成できない</string>
+	<key>the simulator runtimes could not be listed again</key>
+	<string>シミュレータランタイムを再度一覧にできなかった</string>
 	<key>the simulators could not be listed again</key>
 	<string>シミュレータを再度一覧にできなかった</string>
 	<key>the startup disk</key>

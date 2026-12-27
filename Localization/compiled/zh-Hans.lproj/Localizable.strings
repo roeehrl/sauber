@@ -10,6 +10,10 @@
 	<string>%@ %@ 设备支持</string>
 	<key>%@ %@ of %@ %@</key>
 	<string>%@ %@ / %@ %@</string>
+	<key>%@ (API %@)</key>
+	<string>%@（API %@）</string>
+	<key>%@ (API %@, %@)</key>
+	<string>%@（API %@，%@）</string>
 	<key>%@ (project %@)</key>
 	<string>%@（项目 %@）</string>
 	<key>%@ GB clearable so far</key>
@@ -100,6 +104,10 @@
 	<string>无法读取 %@。</string>
 	<key>%@ could not be stopped, so it was left in place.</key>
 	<string>%@ 无法停止，因此留在原处。</string>
+	<key>%@ could not list its machines again</key>
+	<string>%@ 无法再次列出它的虚拟机</string>
+	<key>%@ did not list its machines, so none of them is offered.</key>
+	<string>%@ 没有列出它的虚拟机，因此不提供其中任何一个。</string>
 	<key>%@ does not match checksums.txt; not installing.</key>
 	<string>%@ 与 checksums.txt 不符；不予安装。</string>
 	<key>%@ downloaded</key>
@@ -254,6 +262,8 @@
 	<string>%@ 报告：%@</string>
 	<key>%@ selected</key>
 	<string>已选择 %@</string>
+	<key>%@ simulator runtime</key>
+	<string>%@ 模拟器运行时</string>
 	<key>%@ so far</key>
 	<string>目前 %@</string>
 	<key>%@ symbols go; %@ stays</key>
@@ -662,6 +672,12 @@
 	<string>你用过一次的安装器映像。它可以重新下载，所以这是比较容易决定的一项。</string>
 	<key>An installer. Once the software is installed it is spare, and it can be downloaded again.</key>
 	<string>安装器。软件安装后它就是多余的，而且可以重新下载。</string>
+	<key>Android emulators</key>
+	<string>Android 模拟器</string>
+	<key>Android systems that emulators start from. No emulator on this Mac uses these, and Android Studio downloads one again when you make an emulator for it.</key>
+	<string>模拟器启动时所用的 Android 系统。这台 Mac 上没有模拟器使用它们，你为其创建模拟器时 Android Studio 会重新下载。</string>
+	<key>Another %@ is on other disks.</key>
+	<string>另有 %@ 在其他磁盘上。</string>
 	<key>Another %@ is worth a look. Nothing is removed until you choose Clean.</key>
 	<string>另有 %@ 值得一看。在你选取“清理”之前不会移除任何内容。</string>
 	<key>Another change to the login item is under way.</key>
@@ -816,6 +832,8 @@
 	<string>缓存存放着 App 可以重新获取或重新算出的内容的副本。App 会重建它需要的内容。</string>
 	<key>Caches of apps that are open are skipped.</key>
 	<string>已打开的 App 的缓存会被跳过。</string>
+	<key>Caches, and the simulators Xcode makes for previews and tests</key>
+	<string>缓存，以及 Xcode 为预览和测试创建的模拟器</string>
 	<key>Caches, build folders and your own files all go to the Trash. The space is free once you empty it.</key>
 	<string>缓存、构建文件夹和你自己的文件都将移到废纸篓。清倒废纸篓后空间才会释放。</string>
 	<key>Cancel</key>
@@ -900,6 +918,8 @@
 	<string>清理 %@？</string>
 	<key>Clean Developer</key>
 	<string>清理“开发者”</string>
+	<key>Clean System Junk</key>
+	<string>清理“系统垃圾”</string>
 	<key>Clean system logs and caches</key>
 	<string>清理系统日志和缓存</string>
 	<key>Clean up</key>
@@ -913,11 +933,11 @@
 	<key>Cleaning log</key>
 	<string>清理日志</string>
 	<key>Clear</key>
-	<string>正常</string>
+	<string>清除</string>
 	<key>Clear %@</key>
 	<string>清除 %@</string>
 	<key>Clear (nothing wrong)</key>
-	<string>Clear</string>
+	<string>正常</string>
 	<key>Clear Marks</key>
 	<string>清除标记</string>
 	<key>Clear privacy traces</key>
@@ -972,6 +992,10 @@
 	<string>Colima 会删除每个配置。</string>
 	<key>Colima deletes the profile and its disk.</key>
 	<string>Colima 会删除该配置及其磁盘。</string>
+	<key>Colima disk %@</key>
+	<string>Colima 磁盘 %@</string>
+	<key>Colima disks without a profile</key>
+	<string>没有配置的 Colima 磁盘</string>
 	<key>Colima profile %@</key>
 	<string>Colima 配置 %@</string>
 	<key>Colima profiles that are not running. Their disks hold those profiles' images, containers and volumes.</key>
@@ -1082,6 +1106,8 @@
 	<string>立即删除。App 第一次打开时可能会稍慢一些。</string>
 	<key>Deleted right away. Your apps stay on the version they are on.</key>
 	<string>立即删除。你的 App 保持当前版本不变。</string>
+	<key>Deleting a Colima profile can leave its data disk behind, with every image and volume that was in it. No profile uses these now; a new profile of the same name would pick its disk up again.</key>
+	<string>删除 Colima 配置时可能会留下它的数据磁盘，其中有原来的所有镜像和卷。现在没有配置使用它们；同名的新配置会重新接管这个磁盘。</string>
 	<key>Deleting them erases file history.</key>
 	<string>删除它们会抹掉文件历史记录。</string>
 	<key>Deleting what is in it</key>
@@ -1104,8 +1130,12 @@
 	<string>磁盘</string>
 	<key>Disk Map</key>
 	<string>磁盘地图</string>
+	<key>Disk files of virtual machines that belong to no machine Sauber could find. Each may hold a whole system with documents in it, so Sauber never selects one for you.</key>
+	<string>虚拟机的磁盘文件，不属于 Sauber 能找到的任何虚拟机。每个都可能含有一整套系统和其中的文稿，因此 Sauber 绝不会替你选中。</string>
 	<key>Disk image</key>
 	<string>磁盘映像</string>
+	<key>Disk images of virtual machines</key>
+	<string>虚拟机的磁盘映像</string>
 	<key>Disk map after cleaning: %@ kept, %@ still worth a look, %@ cleared %@, %@ already free</key>
 	<string>清理后的磁盘地图：保留 %1$@，仍值得一看 %2$@，%4$@清除了 %3$@，原本已可用 %5$@</string>
 	<key>Disk map of %@, 1 tile is %lld GB: %@</key>
@@ -1186,16 +1216,36 @@
 	<string>每台设备都用 `xcrun simctl delete` 移除，绝不通过删除其文件夹的方式。正在运行的设备不包括在内。</string>
 	<key>Each device is removed with simctl, never by deleting its folder.</key>
 	<string>每台设备都用 simctl 移除，绝不通过删除其文件夹的方式。</string>
+	<key>Each disk image is moved to the Trash, where it stays until you empty it.</key>
+	<string>每个磁盘映像都将移到废纸篓，在你清倒之前会留在那里。</string>
+	<key>Each disk is moved to the Trash, where it stays until you empty it.</key>
+	<string>每个磁盘都将移到废纸篓，在你清倒之前会留在那里。</string>
+	<key>Each emulator has its own storage, with the apps and data that were put on it. Android Studio makes a new, empty one in a minute, but not what was on it, so Sauber never selects one for you.</key>
+	<string>每个模拟器都有自己的存储空间，其中有装在上面的 App 和数据。Android Studio 一分钟就能创建一个新的空模拟器，但原有的内容无法恢复，因此 Sauber 绝不会替你选中。</string>
+	<key>Each is a whole computer with its own system and documents. Nothing brings one back once it is removed, so Sauber never selects one for you.</key>
+	<string>每台都是一台完整的电脑，有自己的系统和文稿。一旦移除就无法恢复，因此 Sauber 绝不会替你选中。</string>
+	<key>Each is a whole system for simulators to run, about 8 GB. Xcode downloads one again from Settings, Components.</key>
+	<string>每个都是供模拟器运行的一整套系统，约 8 GB。Xcode 可以从“设置”&gt;“组件”中重新下载。</string>
+	<key>Each machine is moved to the Trash, where it stays until you empty it. Machines that are running are left out.</key>
+	<string>每台虚拟机都将移到废纸篓，在你清倒之前会留在那里。正在运行的虚拟机不包括在内。</string>
+	<key>Each machine is removed with `%@`, never by deleting its files. Machines that are running are left out.</key>
+	<string>每台虚拟机都用 `%@` 移除，绝不通过删除其文件的方式。正在运行的虚拟机不包括在内。</string>
+	<key>Each runtime is removed with `xcrun simctl runtime delete`. Simulators made for it stay and show as unavailable until it is installed again.</key>
+	<string>每个运行时都用 `xcrun simctl runtime delete` 移除。为它创建的模拟器会保留，并在重新安装该运行时之前显示为不可用。</string>
 	<key>Earlier versions of files an AI coding tool changed. Only you can tell whether you still need them.</key>
 	<string>AI 编程工具更改过的文件的早期版本。只有你才知道是否还需要它们。</string>
 	<key>Edit this job, read its log and see why it fails</key>
 	<string>编辑此任务、阅读其日志并查看失败原因</string>
 	<key>Empty</key>
 	<string>清倒</string>
+	<key>Empty Trash</key>
+	<string>清倒废纸篓</string>
 	<key>Emptying</key>
 	<string>正在清倒</string>
 	<key>Emptying the Trash</key>
 	<string>正在清倒废纸篓</string>
+	<key>Emulators</key>
+	<string>模拟器</string>
 	<key>Encryption in progress</key>
 	<string>正在加密</string>
 	<key>Encrypts the startup disk, so its contents cannot be read without your password.</key>
@@ -1322,6 +1372,8 @@
 	<string>可能需要完全磁盘访问权限。</string>
 	<key>Full release notes</key>
 	<string>完整发布说明</string>
+	<key>GB</key>
+	<string>GB</string>
 	<key>Gatekeeper off</key>
 	<string>门禁已关闭</string>
 	<key>General</key>
@@ -1426,6 +1478,8 @@
 	<string>已安装的软件包。`npm install` 会重新安装。</string>
 	<key>Installer</key>
 	<string>安装器</string>
+	<key>Installer images for virtual machines</key>
+	<string>虚拟机的安装器映像</string>
 	<key>Installers you have not opened for %lld days. They can usually be downloaded again.</key>
 	<string>你已 %lld 天未打开的安装器。通常可以重新下载。</string>
 	<key>Installing Sauber %@</key>
@@ -1506,6 +1560,8 @@
 	<string>7月</string>
 	<key>Jun</key>
 	<string>6月</string>
+	<key>KB</key>
+	<string>KB</string>
 	<key>Keep</key>
 	<string>保留</string>
 	<key>Keep the cleaning log for</key>
@@ -1592,6 +1648,8 @@
 	<string>只允许来自 App Store 和已知开发者的 App 无需询问即可打开。</string>
 	<key>Light</key>
 	<string>浅色</string>
+	<key>Lima machines</key>
+	<string>Lima 虚拟机</string>
 	<key>List files over</key>
 	<string>列出大于以下大小的文件</string>
 	<key>Listing files</key>
@@ -1706,6 +1764,10 @@
 	<string>正在 %@ 中查找</string>
 	<key>Loosen the filters or clear the search to see the rest.</key>
 	<string>放宽筛选条件或清除搜索内容即可看到其余项目。</string>
+	<key>Lume virtual machines</key>
+	<string>Lume 虚拟机</string>
+	<key>MB</key>
+	<string>MB</string>
 	<key>Maintenance</key>
 	<string>维护</string>
 	<key>Maintenance tasks</key>
@@ -1734,10 +1796,20 @@
 	<string>正在测量 %@</string>
 	<key>Measuring again</key>
 	<string>正在重新测量</string>
+	<key>Measuring app caches</key>
+	<string>正在测量 App 缓存</string>
+	<key>Measuring browser caches</key>
+	<string>正在测量浏览器缓存</string>
 	<key>Measuring build folders</key>
 	<string>正在测量构建文件夹</string>
 	<key>Measuring each app with its data and asking for updates.</key>
 	<string>正在测量每个 App 及其数据，并查询更新。</string>
+	<key>Measuring logs</key>
+	<string>正在测量日志</string>
+	<key>Measuring thumbnail caches</key>
+	<string>正在测量缩略图缓存</string>
+	<key>Measuring updater leftovers</key>
+	<string>正在测量更新程序残留文件</string>
 	<key>Measuring. This only reads; it changes nothing.</key>
 	<string>正在测量。此操作只读取，不更改任何内容。</string>
 	<key>Memory</key>
@@ -2085,7 +2157,7 @@ analytics.</key>
 	<key>Open %@</key>
 	<string>打开 %@</string>
 	<key>Open (it is running)</key>
-	<string>Open</string>
+	<string>已打开</string>
 	<key>Open App Store</key>
 	<string>打开 App Store</string>
 	<key>Open Login Items</key>
@@ -2114,6 +2186,8 @@ analytics.</key>
 	<string>登录时打开</string>
 	<key>Other</key>
 	<string>其他</string>
+	<key>Other virtual machines</key>
+	<string>其他虚拟机</string>
 	<key>Out of date</key>
 	<string>已过时</string>
 	<key>Over %@</key>
@@ -2148,6 +2222,8 @@ analytics.</key>
 	<string>pnpm 下载的、没有项目链接的软件包。如果有项目需要，pnpm 会重新下载。</string>
 	<key>Packages uv downloaded. uv fetches them again when a project asks for them.</key>
 	<string>uv 下载的软件包。项目需要时 uv 会重新获取。</string>
+	<key>Parallels virtual machines</key>
+	<string>Parallels 虚拟机</string>
 	<key>Part of macOS</key>
 	<string>macOS 的一部分</string>
 	<key>Part of macOS, signed by Apple. Sauber leaves Apple's items alone.</key>
@@ -2224,6 +2300,10 @@ analytics.</key>
 	<string>快速查看缩略图缓存</string>
 	<key>Quick Look thumbnails</key>
 	<string>快速查看缩略图</string>
+	<key>Quick-boot snapshot of %@</key>
+	<string>%@ 的快速启动快照</string>
+	<key>Quick-boot snapshots and caches</key>
+	<string>快速启动快照和缓存</string>
 	<key>Quit Sauber</key>
 	<string>退出 Sauber</string>
 	<key>Quit and reopen Sauber to use it.</key>
@@ -2464,6 +2544,8 @@ analytics.</key>
 	<string>Sauber 不会将此标签交给辅助工具。</string>
 	<key>Sauber does not install other apps' updates. Each app updates itself, through the App Store or through Homebrew.</key>
 	<string>Sauber 不安装其他 App 的更新。每个 App 自行更新，或通过 App Store、Homebrew 更新。</string>
+	<key>Sauber does not run that %@ command</key>
+	<string>Sauber 不运行该 %@ 命令</string>
 	<key>Sauber does not run that git command</key>
 	<string>Sauber 不运行该 git 命令</string>
 	<key>Sauber icon</key>
@@ -2650,10 +2732,20 @@ analytics.</key>
 	<string>模拟器 %@（%@）</string>
 	<key>Simulator %lld</key>
 	<string>模拟器 %lld</string>
+	<key>Simulator caches</key>
+	<string>模拟器缓存</string>
+	<key>Simulator caches, previews and test clones</key>
+	<string>模拟器缓存、预览和测试克隆</string>
+	<key>Simulator clones of test runs</key>
+	<string>测试运行的模拟器克隆</string>
 	<key>Simulator devices nobody booted for two months. Xcode creates a new one in seconds.</key>
 	<string>两个月无人启动的模拟器设备。Xcode 几秒钟就能创建新的。</string>
+	<key>Simulator runtimes</key>
+	<string>模拟器运行时</string>
 	<key>Simulators</key>
 	<string>模拟器</string>
+	<key>Simulators of Xcode previews</key>
+	<string>Xcode 预览的模拟器</string>
 	<key>Simulators that have not been started for %lld days. Xcode can create them again.</key>
 	<string>已 %lld 天未启动的模拟器。Xcode 可以重新创建它们。</string>
 	<key>Simulators, package caches, stale build folders</key>
@@ -2770,8 +2862,18 @@ analytics.</key>
 	<string>系统文件</string>
 	<key>System files of %@ stayed: %@</key>
 	<string>%@ 的系统文件留在原处：%@</string>
+	<key>System image %@</key>
+	<string>系统镜像 %@</string>
+	<key>System images a tool downloaded to make virtual machines from. The tool downloads one again when it needs it.</key>
+	<string>某个工具为创建虚拟机而下载的系统镜像。需要时该工具会重新下载。</string>
+	<key>System images no emulator uses</key>
+	<string>没有模拟器使用的系统镜像</string>
 	<key>System logs and caches</key>
 	<string>系统日志和缓存</string>
+	<key>TB</key>
+	<string>TB</string>
+	<key>Tart virtual machines</key>
+	<string>Tart 虚拟机</string>
 	<key>Tasks marked with a lock change system settings and need a small helper. This copy of Sauber has none: only a copy signed by its developer can install it.</key>
 	<string>带锁标记的任务会更改系统设置，需要一个小型辅助工具。此 Sauber 副本没有：只有由开发者签名的副本才能安装它。</string>
 	<key>Tasks marked with a lock change system settings, so they run through a small helper that asks for your password once. It does nothing unless Sauber asks.</key>
@@ -2780,6 +2882,8 @@ analytics.</key>
 	<string>团队 %@</string>
 	<key>That does not look like a GitHub token: a token is one run of letters, digits and marks, without spaces.</key>
 	<string>这看起来不像 GitHub 令牌：令牌是一串连续的字母、数字和符号，不含空格。</string>
+	<key>That frees space on %@, not on this Mac's own disk.</key>
+	<string>这会释放 %@ 上的空间，而不是这台 Mac 自身磁盘上的空间。</string>
 	<key>That includes files of your own that you ticked.</key>
 	<string>其中包括你勾选的自己的文件。</string>
 	<key>That is normal for something you built or installed with a package manager, and unusual for anything else. If you do not recognise it, turn it off and find out what it is.</key>
@@ -2846,6 +2950,8 @@ analytics.</key>
 	<string>下载内容</string>
 	<key>The download matches the signed file list</key>
 	<string>下载内容与已签名的文件列表相符</string>
+	<key>The emulator and its settings file are moved to the Trash, where they stay until you empty it. Its system image stays. Emulators that are running are left out.</key>
+	<string>模拟器及其设置文件将移到废纸篓，在你清倒之前会留在那里。它的系统镜像会保留。正在运行的模拟器不包括在内。</string>
 	<key>The first scan starts on its own. Sauber asks only once.</key>
 	<string>首次扫描会自行开始。Sauber 只询问一次。</string>
 	<key>The folder for agents at %@ is not yours</key>
@@ -2864,6 +2970,8 @@ analytics.</key>
 	<string>文件夹会被清空，旧版本会被移除。对话、设置和登录状态不会被触及。</string>
 	<key>The folders are emptied. Conversations, settings and sign-ins are not touched.</key>
 	<string>文件夹会被清空。对话、设置和登录状态不会被触及。</string>
+	<key>The folders are emptied. Your own simulators are not touched. Xcode and Simulator have to be closed.</key>
+	<string>文件夹会被清空。你自己的模拟器不会被触及。必须先关闭 Xcode 和“模拟器”。</string>
 	<key>The folders go to the Trash. Source files are not touched.</key>
 	<string>文件夹将移到废纸篓。源文件不会被触及。</string>
 	<key>The free space on %@, as a figure</key>
@@ -2918,12 +3026,16 @@ analytics.</key>
 	<string>新 App 无法就位：%@。你原有的版本已恢复原位。</string>
 	<key>The new app's code signature was not accepted: %@; not installing.</key>
 	<string>新 App 的代码签名未被接受：%@；不予安装。</string>
+	<key>The next start of each emulator is a full boot, and the snapshot is saved again when it closes. Emulators that are running are left out, and the cache of one with snapshots of your own stays.</key>
+	<string>每个模拟器下次启动时会完整开机，关闭时会重新存储快照。正在运行的模拟器不包括在内，含有你自己快照的模拟器的缓存会保留。</string>
 	<key>The note for agents could not be written: %@</key>
 	<string>无法写入给智能体的说明：%@</string>
 	<key>The other copies are the ones selected for the Trash</key>
 	<string>其他副本即被选中移到废纸篓的副本</string>
 	<key>The path of the agents' folder is too long for a socket: %@</key>
 	<string>智能体文件夹的路径对套接字来说太长：%@</string>
+	<key>The picture of itself an emulator saves when it closes, so that it starts in seconds, and its cache partition. Snapshots you saved and named yourself are not touched.</key>
+	<string>模拟器关闭时为自己存储的快照（让它几秒钟就能启动），以及它的缓存分区。你自己存储并命名的快照不会被触及。</string>
 	<key>The release key built into this copy cannot be read; not installing.</key>
 	<string>无法读取此副本内建的发布密钥；不予安装。</string>
 	<key>The releases of Sauber are in a private GitHub repository. Store a read-only GitHub token to check for new versions.</key>
@@ -2932,6 +3044,10 @@ analytics.</key>
 	<string>无法写入请求</string>
 	<key>The results of Apple’s own background scan</key>
 	<string>Apple 自己的后台扫描的结果</string>
+	<key>The running programs could not be listed, so no emulator is offered.</key>
+	<string>无法列出正在运行的程序，因此不提供任何模拟器。</string>
+	<key>The running programs could not be listed, so no virtual machine is offered.</key>
+	<string>无法列出正在运行的程序，因此不提供任何虚拟机。</string>
 	<key>The running programs could not be listed, so nothing that one of them may be using is selected.</key>
 	<string>无法列出正在运行的程序，因此不会选中任何可能正被它们使用的内容。</string>
 	<key>The same file more than once. This has a scan of its own</key>
@@ -3106,6 +3222,8 @@ analytics.</key>
 	<string>关闭某个项目后 App 仍保持安装，只是不再自行启动。</string>
 	<key>Turning it off keeps the app; the app may only lose what this does in the background.</key>
 	<string>关闭它后 App 会保留；App 可能只是失去它在后台所做的事。</string>
+	<key>UTM virtual machines</key>
+	<string>UTM 虚拟机</string>
 	<key>Unavailable</key>
 	<string>不可用</string>
 	<key>Uninstall</key>
@@ -3157,7 +3275,7 @@ analytics.</key>
 	<key>Update</key>
 	<string>更新</string>
 	<key>Update (there is one)</key>
-	<string>Update</string>
+	<string>有更新</string>
 	<key>Update Sauber</key>
 	<string>更新 Sauber</string>
 	<key>Update files</key>
@@ -3178,6 +3296,8 @@ analytics.</key>
 	<string>更新…</string>
 	<key>Updating signatures</key>
 	<string>正在更新特征库</string>
+	<key>VMware virtual machines</key>
+	<string>VMware 虚拟机</string>
 	<key>Valid</key>
 	<string>有效</string>
 	<key>Verify startup disk</key>
@@ -3190,6 +3310,12 @@ analytics.</key>
 	<string>视频</string>
 	<key>View</key>
 	<string>视图</string>
+	<key>Virtual machines</key>
+	<string>虚拟机</string>
+	<key>VirtualBox virtual machines</key>
+	<string>VirtualBox 虚拟机</string>
+	<key>VirtualBuddy virtual machines</key>
+	<string>VirtualBuddy 虚拟机</string>
 	<key>VirusTotal API key</key>
 	<string>VirusTotal API 密钥</string>
 	<key>VirusTotal answered with status %@</key>
@@ -3254,6 +3380,8 @@ analytics.</key>
 	<string>登录时和后台运行的项目</string>
 	<key>What runs at login and in the background. Not checked yet</key>
 	<string>登录时和后台运行的项目。尚未检查</string>
+	<key>What the simulators cache, and the copies of simulators Xcode makes by itself for previews and for tests that run side by side. Xcode makes them again when it needs them.</key>
+	<string>模拟器缓存的内容，以及 Xcode 为预览和并行运行的测试自行创建的模拟器副本。需要时 Xcode 会重新创建。</string>
 	<key>What to select</key>
 	<string>选择范围</string>
 	<key>What was cleared is in the Trash. The space is free once you empty it.</key>
@@ -3268,6 +3396,8 @@ analytics.</key>
 	<string>时间</string>
 	<key>When Pixelbarn asks for it</key>
 	<string>Pixelbarn 请求时</string>
+	<key>When Stats asks for it</key>
+	<string>Stats 请求时</string>
 	<key>When Tidemark Video asks for it</key>
 	<string>Tidemark Video 请求时</string>
 	<key>When a watched file changes</key>
@@ -3382,12 +3512,20 @@ analytics.</key>
 	<string>一个月</string>
 	<key>a month ago</key>
 	<string>一个月前</string>
+	<key>a profile uses it again</key>
+	<string>又有配置在使用它</string>
 	<key>a program is running in it</key>
 	<string>有程序正在其中运行</string>
 	<key>a program runs from it</key>
 	<string>有程序从其中运行</string>
 	<key>a running program uses it</key>
 	<string>有正在运行的程序在使用它</string>
+	<key>a simulator that uses it is running</key>
+	<string>使用它的模拟器正在运行</string>
+	<key>a simulator was made for it since the scan</key>
+	<string>扫描后有模拟器为它创建</string>
+	<key>a snapshot of your own was saved since the scan</key>
+	<string>扫描后存储了你自己的快照</string>
 	<key>a week ago</key>
 	<string>一周前</string>
 	<key>a year</key>
@@ -3402,6 +3540,8 @@ analytics.</key>
 	<string>“设置”中的排除项保护着 %@</string>
 	<key>and %lld more</key>
 	<string>及另外 %lld 项</string>
+	<key>another disk</key>
+	<string>另一个磁盘</string>
 	<key>at the same time</key>
 	<string>同时</string>
 	<key>bad address</key>
@@ -3448,6 +3588,8 @@ analytics.</key>
 	<string>目前已发现</string>
 	<key>found so far. Scanning only reads; it changes nothing.</key>
 	<string>目前已发现。扫描只读取，不更改任何内容。</string>
+	<key>found under your home folder.</key>
+	<string>发现于个人文件夹下。</string>
 	<key>found. There is nothing to clear here.</key>
 	<string>已发现。这里没有可清除的内容。</string>
 	<key>four days ago</key>
@@ -3486,6 +3628,8 @@ analytics.</key>
 	<string>使用中，共 %@</string>
 	<key>in your home folder, %@ of what is on %@.</key>
 	<string>位于个人文件夹，占 %2$@ 中内容的 %1$@。</string>
+	<key>it cannot be deleted right now</key>
+	<string>目前无法删除</string>
 	<key>it cannot be read</key>
 	<string>它无法读取</string>
 	<key>it has a browser profile with sign-ins in it</key>
@@ -3734,6 +3878,8 @@ analytics.</key>
 	<string>权限数据库</string>
 	<key>the requirement for team %@ cannot be built</key>
 	<string>无法构建针对团队 %@ 的要求</string>
+	<key>the simulator runtimes could not be listed again</key>
+	<string>无法再次列出模拟器运行时</string>
 	<key>the simulators could not be listed again</key>
 	<string>无法再次列出模拟器</string>
 	<key>the startup disk</key>

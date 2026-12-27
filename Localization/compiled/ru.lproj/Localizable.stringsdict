@@ -122,6 +122,46 @@
 			<string>%1$@ в %2$lld объекта.</string>
 		</dict>
 	</dict>
+	<key>%@ of %lld disk images not changed in %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%1$@ — %2$lld образа диска, которые не менялись %3$@ дн.</string>
+			<key>many</key>
+			<string>%1$@ — %2$lld образов диска, которые не менялись %3$@ дн.</string>
+			<key>one</key>
+			<string>%1$@ — %2$lld образ диска, который не менялся %3$@ дн.</string>
+			<key>other</key>
+			<string>%1$@ — %2$lld образа диска, которые не менялись %3$@ дн.</string>
+		</dict>
+	</dict>
+	<key>%@ of %lld emulators not used in %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%1$@ — %2$lld эмулятора, которые не использовались %3$@ дн.</string>
+			<key>many</key>
+			<string>%1$@ — %2$lld эмуляторов, которые не использовались %3$@ дн.</string>
+			<key>one</key>
+			<string>%1$@ — %2$lld эмулятор, который не использовался %3$@ дн.</string>
+			<key>other</key>
+			<string>%1$@ — %2$lld эмулятора, которые не использовались %3$@ дн.</string>
+		</dict>
+	</dict>
 	<key>%@ of %lld folders measured</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -140,6 +180,86 @@
 			<string>Измерено %1$@ из %2$lld папки</string>
 			<key>other</key>
 			<string>Измерено %1$@ из %2$lld папки</string>
+		</dict>
+	</dict>
+	<key>%@ of %lld images not touched in %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%1$@ — %2$lld образа, которые не трогали %3$@ дн.</string>
+			<key>many</key>
+			<string>%1$@ — %2$lld образов, которые не трогали %3$@ дн.</string>
+			<key>one</key>
+			<string>%1$@ — %2$lld образ, который не трогали %3$@ дн.</string>
+			<key>other</key>
+			<string>%1$@ — %2$lld образа, которые не трогали %3$@ дн.</string>
+		</dict>
+	</dict>
+	<key>%@ of %lld images older than %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%1$@ — %2$lld образа старше %3$@ дн.</string>
+			<key>many</key>
+			<string>%1$@ — %2$lld образов старше %3$@ дн.</string>
+			<key>one</key>
+			<string>%1$@ — %2$lld образ старше %3$@ дн.</string>
+			<key>other</key>
+			<string>%1$@ — %2$lld образа старше %3$@ дн.</string>
+		</dict>
+	</dict>
+	<key>%@ of %lld machines not started in %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%1$@ — %2$lld машины, которые не запускали %3$@ дн.</string>
+			<key>many</key>
+			<string>%1$@ — %2$lld машин, которые не запускали %3$@ дн.</string>
+			<key>one</key>
+			<string>%1$@ — %2$lld машина, которую не запускали %3$@ дн.</string>
+			<key>other</key>
+			<string>%1$@ — %2$lld машины, которые не запускали %3$@ дн.</string>
+		</dict>
+	</dict>
+	<key>%@ of %lld runtimes have no simulator and were not used in %@ days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%1$@ — %2$lld среды выполнения без симулятора, которые не использовались %3$@ дн.</string>
+			<key>many</key>
+			<string>%1$@ — %2$lld сред выполнения без симулятора, которые не использовались %3$@ дн.</string>
+			<key>one</key>
+			<string>%1$@ — %2$lld среда выполнения без симулятора, которая не использовалась %3$@ дн.</string>
+			<key>other</key>
+			<string>%1$@ — %2$lld среды выполнения без симулятора, которые не использовались %3$@ дн.</string>
 		</dict>
 	</dict>
 	<key>%@ selected in %lld kinds</key>
@@ -560,6 +680,26 @@
 			<string>%lld копия осталась: %@.</string>
 			<key>other</key>
 			<string>%lld копии осталось: %@.</string>
+		</dict>
+	</dict>
+	<key>%lld data disks whose profile is gone</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld диска с данными, профилей которых больше нет</string>
+			<key>many</key>
+			<string>%lld дисков с данными, профилей которых больше нет</string>
+			<key>one</key>
+			<string>%lld диск с данными, профиля которого больше нет</string>
+			<key>other</key>
+			<string>%lld диска с данными, профилей которых больше нет</string>
 		</dict>
 	</dict>
 	<key>%lld days</key>
@@ -1242,6 +1382,56 @@
 			<string>%lld объекта</string>
 		</dict>
 	</dict>
+	<key>%lld items
+found.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld объекта
+найдено.</string>
+			<key>many</key>
+			<string>%lld объектов
+найдено.</string>
+			<key>one</key>
+			<string>%lld объект
+найден.</string>
+			<key>other</key>
+			<string>%lld объекта
+найдено.</string>
+		</dict>
+	</dict>
+	<key>%lld items
+start on their own.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld объекта
+запускаются сами.</string>
+			<key>many</key>
+			<string>%lld объектов
+запускаются сами.</string>
+			<key>one</key>
+			<string>%lld объект
+запускается сам.</string>
+			<key>other</key>
+			<string>%lld объекта
+запускаются сами.</string>
+		</dict>
+	</dict>
 	<key>%lld items back where they were</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -1900,6 +2090,46 @@
 			<string>%lld работает в фоне</string>
 			<key>other</key>
 			<string>%lld работают в фоне</string>
+		</dict>
+	</dict>
+	<key>%lld running emulators are not listed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld работающих эмулятора не показаны.</string>
+			<key>many</key>
+			<string>%lld работающих эмуляторов не показаны.</string>
+			<key>one</key>
+			<string>%lld работающий эмулятор не показан.</string>
+			<key>other</key>
+			<string>%lld работающего эмулятора не показано.</string>
+		</dict>
+	</dict>
+	<key>%lld running machines are not listed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld работающие машины не показаны.</string>
+			<key>many</key>
+			<string>%lld работающих машин не показаны.</string>
+			<key>one</key>
+			<string>%lld работающая машина не показана.</string>
+			<key>other</key>
+			<string>%lld работающей машины не показано.</string>
 		</dict>
 	</dict>
 	<key>%lld seconds</key>
@@ -2762,6 +2992,66 @@
 			<string>Завершено за %lld секунды</string>
 		</dict>
 	</dict>
+	<key>For %lld emulators</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Для %lld эмуляторов</string>
+			<key>many</key>
+			<string>Для %lld эмуляторов</string>
+			<key>one</key>
+			<string>Для %lld эмулятора</string>
+			<key>other</key>
+			<string>Для %lld эмулятора</string>
+		</dict>
+	</dict>
+	<key>Images that nobody touched for %lld days are deleted. No emulator is changed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Образы, которые никто не трогал %lld дня, удаляются. Эмуляторы не изменяются.</string>
+			<key>many</key>
+			<string>Образы, которые никто не трогал %lld дней, удаляются. Эмуляторы не изменяются.</string>
+			<key>one</key>
+			<string>Образы, которые никто не трогал %lld день, удаляются. Эмуляторы не изменяются.</string>
+			<key>other</key>
+			<string>Образы, которые никто не трогал %lld дня, удаляются. Эмуляторы не изменяются.</string>
+		</dict>
+	</dict>
+	<key>Images that were downloaded more than %lld days ago are deleted. The machines made from them stay as they are.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Образы, загруженные больше %lld дней назад, удаляются. Созданные из них машины остаются как есть.</string>
+			<key>many</key>
+			<string>Образы, загруженные больше %lld дней назад, удаляются. Созданные из них машины остаются как есть.</string>
+			<key>one</key>
+			<string>Образы, загруженные больше %lld дня назад, удаляются. Созданные из них машины остаются как есть.</string>
+			<key>other</key>
+			<string>Образы, загруженные больше %lld дня назад, удаляются. Созданные из них машины остаются как есть.</string>
+		</dict>
+	</dict>
 	<key>Kept for %lld days</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -3000,6 +3290,26 @@
 			<string>Пакеты проекта, над которым вы работали за последний %lld день. Их можно установить снова, но это займёт время.</string>
 			<key>other</key>
 			<string>Пакеты проекта, над которым вы работали за последние %lld дня. Их можно установить снова, но это займёт время.</string>
+		</dict>
+	</dict>
+	<key>Reading %lld apps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Чтение %lld приложений</string>
+			<key>many</key>
+			<string>Чтение %lld приложений</string>
+			<key>one</key>
+			<string>Чтение %lld приложения</string>
+			<key>other</key>
+			<string>Чтение %lld приложения</string>
 		</dict>
 	</dict>
 	<key>Removing %lld leftovers</key>
