@@ -33,9 +33,11 @@ Then it tells you, in plain words, why each thing can go.
 1. [Download the latest version](https://github.com/roeehrl/sauber/releases/latest), open it
    and drag Sauber to Applications.
 2. Open Sauber. It asks for Full Disk Access, because macOS otherwise hides most of what
-   fills a disk. You can also scan without it and see less.
+   fills a disk: it opens System Settings at the right page and shows the one switch to turn
+   on. You can also scan without it and see less.
 3. Choose **Scan**. It takes about a minute and only reads.
-4. Look at what it found, and choose **Clean** if you agree.
+4. Look at what it found, and choose **Clean** if you agree. You see what is being removed,
+   and **Stop** ends it after the item in hand.
 
 ## What else it does
 
@@ -113,7 +115,8 @@ that hold data are marked and never selected.
 
 - **Worktrees** count as merged when their commits are in the main branch, when the main
   branch has the same changes as commits of its own (rebase), or as one commit (squash). All
-  of that is read from the repository on your Mac; nothing is fetched. A worktree with
+  of that is read from the repository on your Mac; nothing is fetched. One that is merged,
+  with nothing unsaved, is selected after a day without use. A worktree with
   unsaved files, a rebase or bisect left half-way, or a commit that is on no branch is never
   offered.
 - **Containers** are offered for the reason they look left behind: never started, left by a

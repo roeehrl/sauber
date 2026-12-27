@@ -131,7 +131,7 @@ public final class SystemJunkModel: CleaningSectionModel {
 
     /// Every row that can be cleaned now.
     private var cleanable: [SystemJunkItem] { report?.items.filter(\.isCleanable) ?? [] }
-    private var selectedRows: [SystemJunkItem] { cleanable.filter { selection.contains($0.id) } }
+    var selectedRows: [SystemJunkItem] { cleanable.filter { selection.contains($0.id) } }
 
     public var selectedBytes: Int64 { selectedRows.reduce(0) { $0 + $1.bytes } }
     public var selectedItems: Int { selectedRows.reduce(0) { $0 + $1.entries } }

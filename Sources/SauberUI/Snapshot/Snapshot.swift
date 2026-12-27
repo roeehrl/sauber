@@ -154,7 +154,9 @@ public enum Snapshot {
             }
         }
         let cleaning = (0..<27).map { frame in
-            moment(String(format: "cleaning-%03d", frame), phase: .cleaning, StillMoment(turn: Double(frame) / 27))
+            moment(String(format: "cleaning-%03d", frame), phase: .cleaning, StillMoment(turn: Double(frame) / 27)) {
+                $0.showDemoCleaning(at: Double(frame + 1) / 27)
+            }
         }
         let done = (0..<28).map { frame in
             moment(String(format: "done-%03d", frame), phase: .done,
