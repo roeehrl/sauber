@@ -68,6 +68,8 @@ public final class AppModel {
     public let putBack: PutBackModel
     /// The agents that work with this app.
     @ObservationIgnored public private(set) lazy var agents = AgentService(app: self)
+    /// Stays beside System Settings while Full Disk Access is turned on.
+    @ObservationIgnored public private(set) lazy var accessGuide = AccessGuideController(app: self)
 
     private var scanTask: Task<Void, Never>?
     /// Brings the helper tool to this version at start-up.

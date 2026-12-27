@@ -642,6 +642,8 @@
 	<string>Разрешить</string>
 	<key>Allow %@</key>
 	<string>Разрешить %@</string>
+	<key>Allow Full Disk Access</key>
+	<string>Разрешить доступ к диску</string>
 	<key>Allow Sauber in System Settings, Login Items &amp; Extensions</key>
 	<string>Разрешите Sauber в Системных настройках: «Объекты входа и расширения»</string>
 	<key>Allow Sauber in System Settings, Privacy &amp; Security, App Management, then try again.</key>
@@ -774,6 +776,8 @@
 	<string>авг</string>
 	<key>Available</key>
 	<string>Доступно</string>
+	<key>Back</key>
+	<string>Назад</string>
 	<key>Back to %@</key>
 	<string>Назад: %@</string>
 	<key>Below %@ free</key>
@@ -972,6 +976,8 @@
 	<string>Очищает только безопасное</string>
 	<key>Click +, pick Sauber, and confirm the warnings macOS shows.</key>
 	<string>Нажмите «+», выберите Sauber и подтвердите предупреждения, которые покажет macOS.</string>
+	<key>Click Allow Full Disk Access. Sauber stays beside System Settings and shows the one switch.</key>
+	<string>Нажмите «Разрешить доступ к диску». Sauber останется рядом с Системными настройками и покажет нужный переключатель.</string>
 	<key>Click Choose Home Folder. It opens with your home folder selected.</key>
 	<string>Нажмите «Выбрать папку пользователя». Окно откроется с уже выбранной папкой пользователя.</string>
 	<key>Click Let Sauber In, without choosing another folder.</key>
@@ -1206,6 +1212,8 @@
 	<string>Загруженное обновление</string>
 	<key>Downloading ClamAV’s current signatures with freshclam.</key>
 	<string>Загрузка актуальных сигнатур ClamAV с помощью freshclam.</string>
+	<key>Drag into the Full Disk Access list</key>
+	<string>Перетяните в список «Доступ к диску»</string>
 	<key>Duplicates</key>
 	<string>Дубликаты</string>
 	<key>Each</key>
@@ -1442,8 +1450,12 @@
 	<string>Служба Homebrew</string>
 	<key>How to update</key>
 	<string>Как обновить</string>
+	<key>I Turned It On</key>
+	<string>Я включил</string>
 	<key>If a check fails, nothing is installed and this version keeps running.</key>
 	<string>Если проверка не пройдена, ничего не устанавливается и продолжает работать эта версия.</string>
+	<key>If macOS asks, choose Quit &amp; Reopen. Sauber then goes on by itself.</key>
+	<string>Если macOS спросит, выберите «Завершить и открыть снова». Дальше Sauber продолжит сам.</string>
 	<key>Images with a tag that no container uses. Docker can pull the ones that came from a registry again. Images you built, loaded or committed on this Mac may not be recoverable, so this is your call.</key>
 	<string>Образы с тегом, которые не использует ни один контейнер. Те, что получены из реестра, Docker может загрузить снова. Образы, которые вы собрали, загрузили или зафиксировали на этом Mac, возможно, не восстановить, так что решать вам.</string>
 	<key>Images without a tag that no container uses. Most are what a newer build of the same image left behind.</key>
@@ -1956,6 +1968,8 @@
 	<string>Нет остатков по запросу «%@».</string>
 	<key>No leftovers. Sauber lists a folder only when it is sure no installed app uses it.</key>
 	<string>Остатков нет. Sauber показывает папку, только когда уверен, что её не использует ни одно установленное приложение.</string>
+	<key>No list of apps? Click Full Disk Access first.</key>
+	<string>Нет списка приложений? Сначала нажмите «Доступ к диску».</string>
 	<key>No local Time Machine snapshots right now. macOS drops them within a day of making them.</key>
 	<string>Сейчас локальных снимков Time Machine нет. macOS удаляет их в течение суток после создания.</string>
 	<key>No login item matches the search.</key>
@@ -2306,6 +2320,8 @@ analytics.</key>
 	<string>Снимки быстрой загрузки и кэши</string>
 	<key>Quit Sauber</key>
 	<string>Завершить Sauber</string>
+	<key>Quit Sauber and open it again. macOS lets an app in only after that.</key>
+	<string>Завершите Sauber и откройте его снова. macOS впускает приложение только после этого.</string>
 	<key>Quit and reopen Sauber to use it.</key>
 	<string>Завершите и снова откройте Sauber, чтобы ей пользоваться.</string>
 	<key>Quit and reopen Sauber. The first scan starts on its own.</key>
@@ -2384,6 +2400,10 @@ analytics.</key>
 	<string>Удалено</string>
 	<key>Removes only what a scan selects for you: data that rebuilds itself</key>
 	<string>Удаляет только то, что сканирование выбирает за вас: данные, которые воссоздаются сами</string>
+	<key>Reopen Sauber</key>
+	<string>Открыть Sauber снова</string>
+	<key>Reopen Sauber to finish.</key>
+	<string>Откройте Sauber снова, чтобы закончить.</string>
 	<key>Reopen now</key>
 	<string>Открыть снова сейчас</string>
 	<key>Reopening</key>
@@ -2496,6 +2516,8 @@ analytics.</key>
 	<string>Установлена версия Sauber %@. Завершите и снова откройте Sauber, чтобы ей пользоваться.</string>
 	<key>Sauber Settings</key>
 	<string>Настройки Sauber</string>
+	<key>Sauber can see the whole disk now.</key>
+	<string>Теперь Sauber видит весь диск.</string>
 	<key>Sauber cannot listen at %@: %@</key>
 	<string>Sauber не может принимать подключения по адресу %@: %@</string>
 	<key>Sauber cannot read this without Full Disk Access</key>
@@ -2552,6 +2574,8 @@ analytics.</key>
 	<string>Значок Sauber</string>
 	<key>Sauber icon with %@</key>
 	<string>Значок Sauber: %@</string>
+	<key>Sauber is not in the list? Drag this icon into it.</key>
+	<string>Sauber нет в списке? Перетяните в него этот значок.</string>
 	<key>Sauber is not in the menu bar</key>
 	<string>Sauber нет в строке меню</string>
 	<key>Sauber is not running from its app, so nothing was changed</key>
@@ -3218,6 +3242,10 @@ analytics.</key>
 	<string>Отключить %@</string>
 	<key>Turn on %@</key>
 	<string>Включить %@</string>
+	<key>Turn on the switch next to Sauber.</key>
+	<string>Включите переключатель рядом с Sauber.</string>
+	<key>Turn the switch on. The first scan starts on its own.</key>
+	<string>Включите переключатель. Первое сканирование начнётся само.</string>
 	<key>Turned off by the organisation that manages this Mac</key>
 	<string>Отключено организацией, которая управляет этим Mac</string>
 	<key>Turning an item off keeps the app installed. It only stops starting on its own.</key>
@@ -3728,6 +3756,8 @@ analytics.</key>
 	<string>macOS не показывает список объектов входа приложениям из App Store. Агенты и демоны запуска — ниже.</string>
 	<key>macOS keeps the thumbnail cache closed to other apps, so Sauber cannot measure it. It is left alone.</key>
 	<string>macOS держит кэш миниатюр закрытым для других приложений, поэтому Sauber не может его измерить. Он не тронут.</string>
+	<key>macOS lets an app in only after it is opened again. Sauber picks up where it stopped.</key>
+	<string>macOS впускает приложение только после того, как его откроют снова. Sauber продолжит с того места, где остановился.</string>
 	<key>macOS lets only you change this one. System Settings is open at Login Items: look for %@.</key>
 	<string>macOS позволяет изменить это только вам. Системные настройки открыты на разделе «Объекты входа»: найдите %@.</string>
 	<key>macOS logged no scan in the last day. It runs when the Mac is idle and plugged in</key>
@@ -3736,6 +3766,8 @@ analytics.</key>
 	<string>защита macOS</string>
 	<key>macOS still keeps Sauber out of %@</key>
 	<string>macOS всё ещё не пускает Sauber в %@</string>
+	<key>macOS then asks what Sauber may reach. Choose Bypass System Protections, then Turn On Full Disk Access.</key>
+	<string>Затем macOS спросит, к чему у Sauber будет доступ. Выберите «Обойти защиту системы», затем «Включить доступ к диску».</string>
 	<key>measured so far in your home folder.</key>
 	<string>измерено на данный момент в папке пользователя.</string>
 	<key>measured so far on %@.</key>

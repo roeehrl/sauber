@@ -66,21 +66,22 @@ public struct OnboardingSheet: View {
             HStack(spacing: 8) {
                 Spacer(minLength: 0)
                 // The sheet answers the keyboard as a dialog does: Esc goes on without the
-                // permission, Return opens System Settings.
+                // permission, Return opens System Settings with the guide beside it.
                 if !isAppStore {
                     SBButton(L("Scan Without It"), kind: .ghost, size: .large) {
+                        app.accessGuide.stop()
                         app.finishFirstRun()
                     }
                     .keyboardShortcut(.cancelAction)
                 }
-                SBButton(isAppStore ? L("Choose Home Folder…") : L("Open Privacy & Security"), kind: .primary, size: .large) {
+                SBButton(isAppStore ? L("Choose Home Folder…") : L("Allow Full Disk Access"), kind: .primary, size: .large) {
                     if isAppStore {
                         app.access.chooseHomeFolder()
                     } else if app.context.isDemo {
                         // The demo has no System Settings to open: go on as if access was given.
                         app.finishFirstRun()
                     } else {
-                        app.access.open(.privacyAndSecurity)
+                        app.accessGuide.start()
                     }
                 }
                 .keyboardShortcut(.defaultAction)
@@ -101,7 +102,7 @@ public struct OnboardingSheet: View {
         .accessibilityAddTraits(.isModal)
     }
 
-    /// What the user does in System Settings on macOS 27, in order.
+    /// What the user does, in order. In System Settings the panel beside it says the rest.
     private var steps: some View {
         VStack(alignment: .leading, spacing: 2) {
             if isAppStore {
@@ -109,9 +110,8 @@ public struct OnboardingSheet: View {
                 step(2, L("Click Let Sauber In, without choosing another folder."))
                 step(3, L("The first scan starts on its own. Sauber asks only once."))
             } else {
-                step(1, L("Open Privacy & Security and choose Full Disk Access."))
-                step(2, L("Click +, pick Sauber, and confirm the warnings macOS shows."))
-                step(3, L("Quit and reopen Sauber. The first scan starts on its own."))
+                step(1, L("Click Allow Full Disk Access. Sauber stays beside System Settings and shows the one switch."))
+                step(2, L("Turn the switch on. The first scan starts on its own."))
             }
         }
         .padding(.horizontal, 15)
