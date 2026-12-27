@@ -785,9 +785,18 @@ public final class AppModel {
         }
     }
 
-    private func showDemoCleaning() {
+    /// Puts the demo's clean at one moment: 0 is its start. Later, as in a real clean, it names
+    /// the row in hand and what is cleared so far.
+    func showDemoCleaning(at progress: Double = 0) {
         let first = cleaningSections.first { $0.selectedBytes > 0 }?.section ?? .systemJunk
-        cleanProgress = CleanProgress(done: 0, total: 1, title: first.title, freedBytes: 0)
+        let rows = systemJunk.selectedRows
+        guard progress > 0, first == .systemJunk, !rows.isEmpty else {
+            cleanProgress = CleanProgress(done: 0, total: 1, title: first.title, freedBytes: 0)
+            return
+        }
+        let done = min(Int(progress * Double(rows.count)), rows.count - 1)
+        cleanProgress = CleanProgress(done: done, total: rows.count, title: rows[done].title,
+                                      freedBytes: Int64(Double(systemJunk.selectedBytes) * min(progress, 1)))
     }
 
     /// Plays a clean. Nothing is removed.

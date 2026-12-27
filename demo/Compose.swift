@@ -240,7 +240,7 @@ struct Film {
         c.image(icon, in: CGRect(x: x - 90, y: y - 260, width: 180, height: 180))
         c.text("Sauber", size: 104, .semibold, rgb(look.ink), x: x, y: y - 74, width: 1600, centred: true, kern: -4)
         c.text("See what’s filling your Mac", size: 46, .medium, rgb(look.ink), x: x, y: y + 66, width: 1600, centred: true, kern: -0.6)
-        c.text("Free and open source  ·  macOS 15 or later, Apple silicon", size: 30, .regular, rgb(look.grey), x: x, y: y + 142, width: 1600, centred: true)
+        c.text("Free and open source  ·  macOS 15 or later, Apple silicon and Intel", size: 30, .regular, rgb(look.grey), x: x, y: y + 142, width: 1600, centred: true)
         c.cg.endTransparencyLayer()
         c.cg.restoreGState()
     }
@@ -250,7 +250,10 @@ struct Film {
 func scan(_ seconds: Double) -> (Double) -> String {
     { String(format: "scan-%03d", min(Int($0 / seconds * 150), 149)) }
 }
-func cleaning(_ t: Double) -> String { String(format: "cleaning-%03d", Int(t * 30) % 27) }
+/// The clean has 27 pictures.
+func cleaning(_ seconds: Double) -> (Double) -> String {
+    { String(format: "cleaning-%03d", min(Int($0 / seconds * 27 + 0.01), 26)) }
+}
 func done(_ t: Double) -> String { String(format: "done-%03d", min(Int(t * 30 + 0.01), 27)) }
 func still(_ name: String) -> (Double) -> String { { _ in name } }
 
@@ -262,7 +265,7 @@ func hero(wide: Bool = false) -> Film {
     let near = View(x: 945, y: 352, zoom: 1.8)
     f.screens = [
         (0, still("ready")), (2.3, scan(3.7)), (6.0, still("results")), (8.5, still("logs")), (9.05, still("why")),
-        (11.75, still("results")), (12.35, cleaning), (12.95, done),
+        (11.75, still("results")), (12.35, cleaning(0.6)), (12.95, done),
     ]
     f.views = [(9.2, View()), (9.9, near), (11.0, near), (11.55, View())]
     f.pointer = [
@@ -293,7 +296,7 @@ func story(voice: Bool) -> Film {
         (0, still("ready")), (5, scan(5)), (10, still("results")), (15.9, still("logs")), (17, still("why")),
         (22.6, still("own")), (24.5, still("own-ticked")),
         // Unticked again, or the Overview would count it.
-        (26.0, still("own")), (27.4, still("results")), (28.4, cleaning), (29.3, done),
+        (26.0, still("own")), (27.4, still("results")), (28.4, cleaning(0.9)), (29.3, done),
         (31.0, still("developer")), (47.35, still("developer-done")),
         (50.7, still("agent-looks")), (53.6, still("agent-shows")), (56.7, still("agent-done")),
     ]
@@ -385,7 +388,8 @@ case "card" where args.count == 6:
     c.text("Sauber", size: 82, .semibold, rgb(look.ink), x: 64, y: h / 2 - 104, kern: -3)
     let high = c.text("See what’s filling your Mac, and clear what’s safe to clear.", size: 29, .medium, rgb(0xD5DADE), x: 66, y: h / 2 + 8, width: 370, kern: -0.4)
     c.text("Free and open source", size: 22, .medium, rgb(look.mint), x: 66, y: h / 2 + 8 + high + 24)
-    c.text("macOS 15 or later, Apple silicon", size: 22, .regular, rgb(look.grey), x: 66, y: h / 2 + 8 + high + 54)
+    c.text("macOS 15 or later,", size: 22, .regular, rgb(look.grey), x: 66, y: h / 2 + 8 + high + 54)
+    c.text("Apple silicon and Intel", size: 22, .regular, rgb(look.grey), x: 66, y: h / 2 + 8 + high + 82)
     try c.save(to: args[3])
 
 case "film" where args.count >= 5:
