@@ -129,9 +129,11 @@ struct CleanActivityCard: View {
     private var inHand: String {
         if activity.isStopping { return L("Finishing the item in hand") }
         if activity.title.isEmpty { return L("Getting ready…") }
-        guard activity.total > 1 else { return L("Removing \(activity.title)") }
+        // "Clearing", as everywhere else: a row is often named after an app whose cache goes,
+        // and "Removing Safari" would read as if the app itself went.
+        guard activity.total > 1 else { return L("Clearing \(activity.title)…") }
         let position = "\(ByteFormat.count(min(activity.done + 1, activity.total))) / \(ByteFormat.count(activity.total))"
-        return L("Removing \(activity.title)") + "  ·  " + position
+        return L("Clearing \(activity.title)…") + "  ·  " + position
     }
 
     private var bar: some View {
