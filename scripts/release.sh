@@ -11,7 +11,7 @@
 # 3. notarizes the app with notarytool and staples the ticket to it;
 # 4. makes Sauber-<version>.dmg with a window that shows what to do (dmgbuild), signs, notarizes and staples it too;
 # 5. writes checksums.txt, signs it with the release key (checksums.txt.sig);
-# 6. uploads the three files to a draft GitHub release. Publishing stays a separate,
+# 6. uploads them to a draft GitHub release, with the disk image a second time as Sauber.dmg. Publishing stays a separate,
 #    manual step.
 #
 # An installed copy updates only to a release that passes four checks: this signature, the
@@ -230,7 +230,11 @@ if ! gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
   case "$TAG" in *-*) create+=(--prerelease) ;; esac
   "${create[@]}"
 fi
-gh release upload "$TAG" -R "$REPO" --clobber "$DMG" "$OUT/checksums.txt" "$OUT/checksums.txt.sig"
+# The same disk image once more under a name without the version, so that one link always
+# gives the newest release: https://github.com/roeehrl/sauber/releases/latest/download/Sauber.dmg
+# The app and `sauber update` go by the name with the version and the signed checksum of it.
+cp "$DMG" "$OUT/Sauber.dmg"
+gh release upload "$TAG" -R "$REPO" --clobber "$DMG" "$OUT/Sauber.dmg" "$OUT/checksums.txt" "$OUT/checksums.txt.sig"
 
 say "Done. Review the draft, then publish it:"
 echo "  https://github.com/$REPO/releases   (drafts are at the top)"
