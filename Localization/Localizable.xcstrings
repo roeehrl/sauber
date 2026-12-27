@@ -39824,6 +39824,58 @@
         }
       }
     },
+    "Allow Full Disk Access" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Festplattenvollzugriff erlauben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir acceso total al disco"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser l’accès complet au disque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti accesso completo al disco"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フルディスクアクセスを許可"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir Acesso Total ao Disco"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить доступ к диску"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许完全磁盘访问权限"
+          }
+        }
+      }
+    },
     "Allow Sauber in System Settings, Login Items & Extensions" : {
       "localizations" : {
         "de" : {
@@ -43430,6 +43482,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可用版本"
+          }
+        }
+      }
+    },
+    "Back" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atrás"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indietro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "戻る"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назад"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回"
           }
         }
       }
@@ -49047,6 +49151,7 @@
       }
     },
     "Click +, pick Sauber, and confirm the warnings macOS shows." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -49094,6 +49199,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "点按 +，选择 Sauber，并确认 macOS 显示的警告。"
+          }
+        }
+      }
+    },
+    "Click Allow Full Disk Access. Sauber stays beside System Settings and shows the one switch." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke auf „Festplattenvollzugriff erlauben“. Sauber bleibt neben den Systemeinstellungen und zeigt den einen Schalter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic en «Permitir acceso total al disco». Sauber se queda junto a Ajustes del Sistema y te muestra el único interruptor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur « Autoriser l’accès complet au disque ». Sauber reste à côté de Réglages Système et montre le seul interrupteur à activer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai clic su “Consenti accesso completo al disco”. Sauber resta accanto a Impostazioni di Sistema e mostra l’unico interruttore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「フルディスクアクセスを許可」をクリックします。Sauberがシステム設定の横に表示され、オンにするスイッチを示します。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique em “Permitir Acesso Total ao Disco”. O Sauber fica ao lado dos Ajustes do Sistema e mostra o único interruptor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите «Разрешить доступ к диску». Sauber останется рядом с Системными настройками и покажет нужный переключатель."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按“允许完全磁盘访问权限”。Sauber 会停留在“系统设置”旁边，并指出要打开的那个开关。"
           }
         }
       }
@@ -55541,6 +55698,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在用 freshclam 下载 ClamAV 的最新特征库。"
+          }
+        }
+      }
+    },
+    "Drag into the Full Disk Access list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In die Liste „Festplattenvollzugriff“ ziehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra a la lista de Acceso total al disco"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faites glisser dans la liste Accès complet au disque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trascina nell’elenco Accesso completo al disco"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フルディスクアクセスのリストにドラッグ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arraste para a lista de Acesso Total ao Disco"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перетяните в список «Доступ к диску»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖入“完全磁盘访问权限”列表"
           }
         }
       }
@@ -62849,6 +63058,58 @@
         }
       }
     },
+    "I Turned It On" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ist eingeschaltet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya lo activé"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est activé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ho attivato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンにしました"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já Ativei"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я включил"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我已打开"
+          }
+        }
+      }
+    },
     "If a check fails, nothing is installed and this version keeps running." : {
       "localizations" : {
         "de" : {
@@ -62897,6 +63158,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "如果有检查未通过，则不会安装任何内容，当前版本继续运行。"
+          }
+        }
+      }
+    },
+    "If macOS asks, choose Quit & Reopen. Sauber then goes on by itself." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn macOS fragt, wähle „Beenden & erneut öffnen“. Sauber macht dann von selbst weiter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si macOS pregunta, elige «Salir y volver a abrir». Sauber sigue entonces por sí solo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si macOS le demande, choisissez « Quitter et rouvrir ». Sauber continue ensuite tout seul."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se macOS lo chiede, scegli “Esci e riapri”. Sauber poi prosegue da solo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOSに尋ねられたら「終了して再度開く」を選びます。あとはSauberが自動的に進めます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se o macOS perguntar, escolha “Encerrar e Reabrir”. O Sauber então continua sozinho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если macOS спросит, выберите «Завершить и открыть снова». Дальше Sauber продолжит сам."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果 macOS 询问，请选择“退出并重新打开”。之后 Sauber 会自行继续。"
           }
         }
       }
@@ -78253,6 +78566,58 @@
         }
       }
     },
+    "No list of apps? Click Full Disk Access first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Liste mit Apps? Klicke zuerst auf „Festplattenvollzugriff“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿No hay lista de apps? Haz clic primero en «Acceso total al disco»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de liste d’apps ? Cliquez d’abord sur « Accès complet au disque »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun elenco di app? Fai prima clic su “Accesso completo al disco”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリのリストが表示されない場合は、先に「フルディスクアクセス」をクリックしてください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem lista de apps? Clique primeiro em “Acesso Total ao Disco”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет списка приложений? Сначала нажмите «Доступ к диску»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有看到 App 列表？请先点按“完全磁盘访问权限”。"
+          }
+        }
+      }
+    },
     "No local Time Machine snapshots right now. macOS drops them within a day of making them." : {
       "localizations" : {
         "de" : {
@@ -83582,6 +83947,7 @@
       }
     },
     "Open Privacy & Security" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -83634,6 +84000,7 @@
       }
     },
     "Open Privacy & Security and choose Full Disk Access." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -87657,6 +88024,58 @@
         }
       }
     },
+    "Quit Sauber and open it again. macOS lets an app in only after that." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beende Sauber und öffne es erneut. Erst danach lässt macOS eine App hinein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sal de Sauber y vuelve a abrirlo. macOS solo deja entrar a una app después de eso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quittez Sauber et ouvrez-le à nouveau. macOS ne laisse entrer une app qu’après cela."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esci da Sauber e aprilo di nuovo. macOS lascia entrare un’app solo dopo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauberを終了して、もう一度開いてください。macOSはその後でないとアプリにアクセスを許可しません。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerre o Sauber e abra-o de novo. O macOS só deixa um app entrar depois disso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершите Sauber и откройте его снова. macOS впускает приложение только после этого."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请退出 Sauber 并重新打开。macOS 只有在此之后才会放行 App。"
+          }
+        }
+      }
+    },
     "Quit and reopen Sauber to use it." : {
       "localizations" : {
         "de" : {
@@ -87710,6 +88129,7 @@
       }
     },
     "Quit and reopen Sauber. The first scan starts on its own." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -90025,6 +90445,110 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Reopen Sauber" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauber erneut öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a abrir Sauber"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rouvrir Sauber"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riapri Sauber"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauberを開き直す"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabrir o Sauber"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть Sauber снова"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打开 Sauber"
+          }
+        }
+      }
+    },
+    "Reopen Sauber to finish." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne Sauber erneut, um abzuschließen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a abrir Sauber para terminar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rouvrez Sauber pour terminer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riapri Sauber per terminare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了するにはSauberを開き直してください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabra o Sauber para concluir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте Sauber снова, чтобы закончить."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新打开 Sauber 以完成。"
           }
         }
       }
@@ -92941,6 +93465,58 @@
         }
       }
     },
+    "Sauber can see the whole disk now." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauber kann jetzt die ganze Festplatte sehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauber ya puede ver todo el disco."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauber peut maintenant voir tout le disque."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora Sauber può vedere tutto il disco."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauberがディスク全体を見られるようになりました。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Sauber agora pode ver o disco inteiro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Теперь Sauber видит весь диск."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauber 现在可以查看整个磁盘了。"
+          }
+        }
+      }
+    },
     "Sauber cannot listen at %@: %@" : {
       "localizations" : {
         "de" : {
@@ -94565,6 +95141,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sauber 图标，%@"
+          }
+        }
+      }
+    },
+    "Sauber is not in the list? Drag this icon into it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauber steht nicht in der Liste? Ziehe dieses Symbol hinein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Sauber no está en la lista? Arrastra este icono a ella."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauber n’est pas dans la liste ? Faites-y glisser cette icône."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauber non è nell’elenco? Trascinaci questa icona."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リストにSauberがない場合は、このアイコンをリストにドラッグしてください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Sauber não está na lista? Arraste este ícone para ela."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauber нет в списке? Перетяните в него этот значок."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列表中没有 Sauber？请将此图标拖入列表。"
           }
         }
       }
@@ -113855,6 +114483,110 @@
         }
       }
     },
+    "Turn on the switch next to Sauber." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte den Schalter neben Sauber ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa el interruptor junto a Sauber."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez l’interrupteur à côté de Sauber."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva l’interruttore accanto a Sauber."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauberの横のスイッチをオンにします。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative o interruptor ao lado do Sauber."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите переключатель рядом с Sauber."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Sauber 旁边的开关。"
+          }
+        }
+      }
+    },
+    "Turn the switch on. The first scan starts on its own." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte den Schalter ein. Der erste Scan startet von selbst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa el interruptor. El primer análisis empieza solo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez l’interrupteur. La première analyse démarre toute seule."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva l’interruttore. La prima scansione parte da sola."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スイッチをオンにします。最初のスキャンは自動的に始まります。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative o interruptor. A primeira análise começa sozinha."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите переключатель. Первое сканирование начнётся само."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开开关。首次扫描会自行开始。"
+          }
+        }
+      }
+    },
     "Turned off by the organisation that manages this Mac" : {
       "localizations" : {
         "de" : {
@@ -129674,6 +130406,58 @@
         }
       }
     },
+    "macOS lets an app in only after it is opened again. Sauber picks up where it stopped." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS lässt eine App erst hinein, nachdem sie erneut geöffnet wurde. Sauber macht dort weiter, wo es aufgehört hat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS solo deja entrar a una app después de volver a abrirla. Sauber sigue donde lo dejó."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS ne laisse entrer une app qu’après sa réouverture. Sauber reprend là où il s’était arrêté."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS lascia entrare un’app solo dopo che è stata riaperta. Sauber riprende da dove si era fermato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOSは、アプリを開き直した後でないとアクセスを許可しません。Sauberは中断したところから続けます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS só deixa um app entrar depois que ele é aberto de novo. O Sauber continua de onde parou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS впускает приложение только после того, как его откроют снова. Sauber продолжит с того места, где остановился."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 只有在 App 重新打开后才会放行。Sauber 会从停下的地方继续。"
+          }
+        }
+      }
+    },
     "macOS lets only you change this one. System Settings is open at Login Items: look for %@." : {
       "localizations" : {
         "de" : {
@@ -129878,6 +130662,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS 仍不让 Sauber 访问 %@"
+          }
+        }
+      }
+    },
+    "macOS then asks what Sauber may reach. Choose Bypass System Protections, then Turn On Full Disk Access." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS fragt dann, worauf Sauber zugreifen darf. Wähle „Systemschutz umgehen“ und dann „Festplattenvollzugriff aktivieren“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS pregunta entonces a qué puede acceder Sauber. Elige «Omitir protecciones del sistema» y luego «Activar acceso total al disco»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS demande ensuite ce à quoi Sauber peut accéder. Choisissez « Contourner les protections du système », puis « Activer l’accès complet au disque »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS chiede poi a cosa può accedere Sauber. Scegli “Ignora protezioni di sistema”, poi “Attiva accesso completo al disco”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "続いてmacOSが、Sauberにアクセスを許可する範囲を尋ねます。「システム保護をバイパス」を選び、次に「フルディスクアクセスをオンにする」を選びます。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS então pergunta o que o Sauber pode acessar. Escolha “Ignorar Proteções do Sistema” e depois “Ativar Acesso Total ao Disco”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Затем macOS спросит, к чему у Sauber будет доступ. Выберите «Обойти защиту системы», затем «Включить доступ к диску»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随后 macOS 会询问 Sauber 可以访问哪些内容。请选择“绕过系统保护”，然后选择“打开完全磁盘访问权限”。"
           }
         }
       }

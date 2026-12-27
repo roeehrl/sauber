@@ -68,6 +68,9 @@ public enum Snapshot {
                 $0.showsOnboarding = true
             },
             window("Light", .overview, dark: false) { $0.updates.loadDemo(.updated) },
+            guide("AccessGuide", .turnOn),
+            guide("AccessGuideReopen", .reopen),
+            guide("AccessGuideDone", .done),
             Shot(name: "MenuBar", size: CGSize(width: 440, height: 658), dark: true) {
                 let app = demoModel(.results, dark: true)
                 return AnyView(MenuBarStage().environment(app))
@@ -78,6 +81,15 @@ public enum Snapshot {
             settings("UpdateInstalling", .updates, .installing),
             settings("UpdateDone", .updates, .updated),
         ]
+    }
+
+    /// The panel that stands beside System Settings, at one of its steps.
+    static func guide(_ name: String, _ step: AccessGuide.Step) -> Shot {
+        Shot(name: name, size: CGSize(width: AccessGuideCard.width + 48, height: step == .turnOn ? 400 : 220), dark: true) {
+            let app = demoModel(.ready, dark: true)
+            app.accessGuide.show(step)
+            return AnyView(AccessGuideCard(guide: app.accessGuide).padding(24).environment(app))
+        }
     }
 
     static func demoModel(_ phase: AppModel.Phase, dark: Bool, developer: Bool = false) -> AppModel {
