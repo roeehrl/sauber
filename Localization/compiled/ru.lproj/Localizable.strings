@@ -930,6 +930,8 @@
 	<string>Очищено %@</string>
 	<key>Cleaning</key>
 	<string>Очистка</string>
+	<key>Cleaning %@</key>
+	<string>Очистка: %@</string>
 	<key>Cleaning log</key>
 	<string>Журнал очистки</string>
 	<key>Clear</key>
@@ -1312,6 +1314,8 @@
 	<string>Finder, Dock и меню «Открыть недавние»</string>
 	<key>Findings</key>
 	<string>Находки</string>
+	<key>Finishing the item in hand</key>
+	<string>Завершается текущий объект</string>
 	<key>Firefox loses its cookies and cached files, so you will be signed out of websites. Its history stays, because Firefox keeps it in the same file as your bookmarks: clear it in Firefox itself.</key>
 	<string>Firefox потеряет файлы cookie и кэшированные файлы, поэтому вы выйдете из учётных записей на сайтах. История останется, потому что Firefox хранит её в одном файле с закладками: очистите её в самом Firefox.</string>
 	<key>Firefox updates</key>
@@ -1380,6 +1384,8 @@
 	<string>Основные</string>
 	<key>Get LD Manager</key>
 	<string>Загрузить LD Manager</string>
+	<key>Getting ready…</key>
+	<string>Подготовка…</string>
 	<key>Git worktrees</key>
 	<string>Git worktree</string>
 	<key>GitHub Actions runner</key>
@@ -2384,6 +2390,8 @@ analytics.</key>
 	<string>Удалено</string>
 	<key>Removes only what a scan selects for you: data that rebuilds itself</key>
 	<string>Удаляет только то, что сканирование выбирает за вас: данные, которые воссоздаются сами</string>
+	<key>Removing %@</key>
+	<string>Удаление: %@</string>
 	<key>Reopen now</key>
 	<string>Открыть снова сейчас</string>
 	<key>Reopening</key>
@@ -2834,6 +2842,10 @@ analytics.</key>
 	<string>Остановленные профили</string>
 	<key>Stopped.</key>
 	<string>Остановлено.</string>
+	<key>Stopping…</key>
+	<string>Остановка…</string>
+	<key>Stops after the item in hand. What is removed stays removed.</key>
+	<string>Остановится после текущего объекта. Удалённое остаётся удалённым.</string>
 	<key>Stops anything, even an administrator, from changing macOS itself. It can only be changed from macOS Recovery.</key>
 	<string>Не даёт никому, даже администратору, изменять саму macOS. Изменить это можно только из режима восстановления macOS.</string>
 	<key>Sunday</key>
@@ -3376,6 +3388,8 @@ analytics.</key>
 	<string>Что удаляется</string>
 	<key>What happens</key>
 	<string>Что произойдёт</string>
+	<key>What is removed stays removed. The rest stays where it is.</key>
+	<string>Удалённое остаётся удалённым. Остальное остаётся на месте.</string>
 	<key>What runs at login and in the background</key>
 	<string>Что запускается при входе и в фоне</string>
 	<key>What runs at login and in the background. Not checked yet</key>
@@ -3558,6 +3572,8 @@ analytics.</key>
 	<string>checksums.txt не подписан ключом выпуска, встроенным в эту копию; установка отменена.</string>
 	<key>cleared</key>
 	<string>очищено</string>
+	<key>cleared so far</key>
+	<string>освобождено на данный момент</string>
 	<key>cleared, some of it to the Trash</key>
 	<string>очищено, часть — в Корзину</string>
 	<key>command</key>

@@ -28,7 +28,7 @@ public struct DeveloperCleaner: Sendable {
     /// changed and the summary says what would be freed.
     public func clean(
         _ report: DeveloperReport, selection: [String: DeveloperSelection], dryRun: Bool = false,
-        logTitle: String = L("Clean Developer"),
+        logTitle: String = L("Clean Developer"), stop: CleanStop? = nil,
         progress: (@Sendable (CleanProgress) -> Void)? = nil
     ) async -> CleanSummary {
         let parts = report.selectedParts(selection)
@@ -109,7 +109,7 @@ public struct DeveloperCleaner: Sendable {
             }
         }
 
-        var summary = await context.engine.run(requests, dryRun: dryRun, logTitle: logTitle, progress: progress)
+        var summary = await context.engine.run(requests, dryRun: dryRun, logTitle: logTitle, stop: stop, progress: progress)
         if dryRun {
             settleDryRun(&summary, parts: parts)
         } else {

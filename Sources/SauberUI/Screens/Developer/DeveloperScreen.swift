@@ -97,7 +97,9 @@ public struct DeveloperScreen: View {
             return title.isEmpty ? L("Clearing…") : L("Clearing \(title)…")
         }
         if model.phase.isScanning { return activity(model) }
-        if let done = model.lastClean { return cleanResult(done) }
+        if let done = model.lastClean {
+            return (model.lastCleanWasStopped ? L("Stopped.") + Localization.gap : "") + cleanResult(done)
+        }
         if let note = report.notes.first { return note }
         return L("Every row shows the folder or the exact command Sauber runs. What holds data is marked and never selected for you.")
     }

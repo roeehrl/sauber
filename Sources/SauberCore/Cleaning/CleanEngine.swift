@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// How something is removed.
 public enum CleanMethod: Sendable, Hashable, Codable {
@@ -115,17 +116,33 @@ public struct CleanSummary: Sendable, Codable {
     }
 }
 
+/// Stop, as the person asks for it: the engine finishes the folder or the command in hand and
+/// begins nothing more. Unlike ending the task, it never cuts a running tool short, so a
+/// worktree or a container is not left half removed.
+public final class CleanStop: Sendable {
+    private let asked = Mutex(false)
+
+    public init() {}
+
+    public func stop() { asked.withLock { $0 = true } }
+
+    public var isAsked: Bool { asked.withLock { $0 } }
+}
+
 public struct CleanProgress: Sendable {
     public var done: Int
     public var total: Int
     public var title: String
     public var freedBytes: Int64
+    /// The folder, file or command in hand, as it is shown. Nil between two of them.
+    public var path: String?
 
-    public init(done: Int, total: Int, title: String, freedBytes: Int64) {
+    public init(done: Int, total: Int, title: String, freedBytes: Int64, path: String? = nil) {
         self.done = done
         self.total = total
         self.title = title
         self.freedBytes = freedBytes
+        self.path = path
     }
 }
 
@@ -233,6 +250,7 @@ public struct CleanEngine: Sendable {
         dryRun: Bool = false,
         logTitle: String = L("Clean"),
         logTask: String? = nil,
+        stop: CleanStop? = nil,
         progress: (@Sendable (CleanProgress) -> Void)? = nil
     ) async -> CleanSummary {
         let start = Date()
@@ -241,9 +259,14 @@ public struct CleanEngine: Sendable {
         guard !env.isDemo else { return summary }
 
         for (i, request) in requests.enumerated() {
-            if Task.isCancelled { break }
+            if Task.isCancelled || stop?.isAsked == true { break }
             progress?(CleanProgress(done: i, total: requests.count, title: request.title, freedBytes: summary.freedBytes))
-            let outcome = await run(request, dryRun: dryRun, details: &details)
+            // Within one request: what is in hand now, and what it has freed so far.
+            let freedBefore = summary.freedBytes
+            let total = requests.count
+            let outcome = await run(request, dryRun: dryRun, details: &details, stop: stop) { path, freed in
+                progress?(CleanProgress(done: i, total: total, title: request.title, freedBytes: freedBefore + freed, path: path))
+            }
             summary.freedBytes += outcome.freedBytes
             summary.removedItems += outcome.removedItems
             summary.outcomes.append(outcome)
@@ -260,7 +283,10 @@ public struct CleanEngine: Sendable {
         return summary
     }
 
-    private func run(_ request: CleanRequest, dryRun: Bool, details: inout [ActivityDetail]) async -> CleanOutcome {
+    private func run(
+        _ request: CleanRequest, dryRun: Bool, details: inout [ActivityDetail], stop: CleanStop? = nil,
+        note: (_ path: String, _ freedSoFar: Int64) -> Void = { _, _ in }
+    ) async -> CleanOutcome {
         var outcome = CleanOutcome(
             id: request.id, section: request.section, title: request.title,
             freedBytes: 0, removedItems: 0, skipped: nil, failures: [])
@@ -311,6 +337,7 @@ public struct CleanEngine: Sendable {
                 outcome.removedItems = max(before.files, 1)
                 return outcome
             }
+            note(request.paths.first.map { env.display($0) } ?? ([tool] + arguments).joined(separator: " "), 0)
             do {
                 let result = try await ProcessRunner.run(
                     exe, arguments, currentDirectory: URL(fileURLWithPath: "/"), timeout: 900)
@@ -332,7 +359,7 @@ public struct CleanEngine: Sendable {
 
         case .delete, .deleteContents, .trash:
             for url in request.paths {
-                if Task.isCancelled { break }
+                if Task.isCancelled || stop?.isAsked == true { break }
                 do {
                     try safety.check(url, method: request.method, machineFiles: request.removesMachineFiles)
                 } catch {
@@ -347,7 +374,7 @@ public struct CleanEngine: Sendable {
                 let isTrash = url.standardizedFileURL.path == env.home.appendingPathComponent(".Trash").path
                 let toTrash = request.method == .trash || (!isTrash && cacheRemoval() == .trash)
                 for target in targets {
-                    if Task.isCancelled { break }
+                    if Task.isCancelled || stop?.isAsked == true { break }
                     if request.method == .deleteContents {
                         do {
                             // What is in the Trash may be of any kind, but not another disk.
@@ -381,6 +408,7 @@ public struct CleanEngine: Sendable {
                         outcome.removedItems += max(size.files, 1)
                         continue
                     }
+                    note(shown, outcome.freedBytes)
                     do {
                         if toTrash {
                             let trashed = try moveToTrash(target)

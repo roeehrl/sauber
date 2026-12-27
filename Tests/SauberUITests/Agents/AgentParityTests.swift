@@ -30,6 +30,7 @@ import Testing
         "loadDemo": "sample data", "applySampleTicks": "sample data", "start": "at launch", "stop": "the clock of the menu bar figures",
         "appBecameActive": "when Sauber comes to the front", "becameActive": "when Sauber comes to the front", "syncSettings": "keeps two copies the same",
         "model": "finds a model",
+        "stopCleaning": "the person's Stop button; an agent's clean ends with its own job",
         "DiskMapModel.show": "where the map stands; sauber_gui_show has it", "StatsModel.start": "the clock of the menu bar figures",
     ]
 

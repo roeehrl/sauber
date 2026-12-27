@@ -33,6 +33,15 @@ private struct MainWindowBody: View {
                 SectionView(section: app.selection)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .modifier(MarkedByAgents(view: app.context.isDemo && !app.agents.window.hasMarks ? nil : app.agents.window.main))
+                    // What a clean is doing while it runs, over the section it runs in.
+                    .overlay(alignment: .bottom) {
+                        if app.showsCleanActivity, let activity = app.cleanActivity {
+                            CleanActivityCard(activity: activity)
+                                .padding(.bottom, 88)
+                                .transition(.move(edge: .bottom).combined(with: .opacity))
+                        }
+                    }
+                    .animation(.easeOut(duration: 0.25), value: app.showsCleanActivity)
             }
         }
         .background(t.bg)

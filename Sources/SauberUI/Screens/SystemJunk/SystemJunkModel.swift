@@ -30,6 +30,11 @@ public final class SystemJunkModel: CleaningSectionModel {
     public private(set) var isCleaning = false
     public var isWorking: Bool { isCleaning }
     public private(set) var cleanProgress: CleanProgress?
+    /// Stop was asked for; the item in hand is being finished.
+    public private(set) var isStopping = false
+    /// The last clean was stopped before it got to everything.
+    public private(set) var lastCleanWasStopped = false
+    @ObservationIgnored private var cleanStop: CleanStop?
     /// What the last clean from this screen did, for the line at the foot.
     public private(set) var lastClean: CleanSummary?
 
@@ -233,24 +238,39 @@ public final class SystemJunkModel: CleaningSectionModel {
     private func clean(_ rows: [SystemJunkItem], dryRun: Bool) async -> CleanSummary {
         guard !context.isDemo, !isCleaning, !phase.isScanning, !rows.isEmpty else { return .nothing }
         isCleaning = true
+        isStopping = false
+        lastCleanWasStopped = false
         defer {
             isCleaning = false
             cleanProgress = nil
+            lastCleanWasStopped = isStopping
+            isStopping = false
+            cleanStop = nil
         }
         let scanner = SystemJunkScanner(context: context)
         let plan = await scanner.cleanRequests(for: rows)
-        var summary = await context.engine.run(plan.requests, dryRun: dryRun, logTitle: L("Clean System Junk")) { progress in
+        let stop = CleanStop()
+        cleanStop = stop
+        var summary = await context.engine.run(plan.requests, dryRun: dryRun, logTitle: L("Clean System Junk"), stop: stop) { progress in
             Task { @MainActor in self.noteProgress(progress) }
         }
         summary.outcomes += plan.held
-        for row in rows where row.source == .helper {
+        for row in rows where row.source == .helper && !isStopping {
             let outcome = await scanner.cleanSystemFolders(row, dryRun: dryRun)
             summary.freedBytes += outcome.freedBytes
             summary.removedItems += outcome.removedItems
             summary.outcomes.append(outcome)
         }
-        if !dryRun { forget(rows, after: summary) }
+        if !dryRun, !isStopping { forget(rows, after: summary) }
         return summary
+    }
+
+    /// Stops the clean after the item in hand. What is removed stays removed; the rest stays
+    /// where it is.
+    public func stopCleaning() {
+        guard isCleaning, !isStopping else { return }
+        isStopping = true
+        cleanStop?.stop()
     }
 
     /// Takes the rows that were cleaned without a hitch out of the list, so nothing that is
