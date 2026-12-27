@@ -43,7 +43,8 @@ def english_one(entry):
 
 
 def placeholders(text):
-    return sorted(p for p in PLACEHOLDER.findall(text) if p != "%%")
+    # "%2$@" is "%@" put in another place.
+    return sorted(re.sub(r"\d+\$", "", p) for p in PLACEHOLDER.findall(text) if p != "%%")
 
 
 def texts(localization):
