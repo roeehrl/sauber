@@ -95557,7 +95557,60 @@
         }
       }
     },
+    "Sauber selects it once it has been left alone for a day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauber wählt es aus, sobald es einen Tag lang nicht angerührt wurde."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauber lo selecciona cuando lleva un día sin tocarse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauber le sélectionne une fois qu’il est resté intact pendant un jour."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauber lo seleziona dopo che è rimasto intatto per un giorno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日間手が付けられないままになると、Sauberが選択します。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Sauber o seleciona depois que ele fica um dia sem ser tocado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauber выберет его, когда к нему не прикасались сутки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "闲置一天后，Sauber 会选中它。"
+          }
+        }
+      }
+    },
     "Sauber selects it once it has not been used for %lld days." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "variations" : {

@@ -2590,6 +2590,8 @@ analíticas.</string>
 	<string>Secciones de Sauber</string>
 	<key>Sauber sees nothing until you choose it</key>
 	<string>Sauber no ve nada hasta que la elijas</string>
+	<key>Sauber selects it once it has been left alone for a day.</key>
+	<string>Sauber lo selecciona cuando lleva un día sin tocarse.</string>
 	<key>Sauber was updated while it was open. Quit and reopen it to use the helper tool</key>
 	<string>Sauber se actualizó mientras estaba abierto. Sal y vuelve a abrirlo para usar la herramienta auxiliar</string>
 	<key>Sauber%@</key>

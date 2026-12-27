@@ -106,6 +106,23 @@ import Testing
         #expect(d.defaultSelection(scope: scope) == .nothing, "an agent may have just made it")
     }
 
+    @Test func aMergedWorktreeIsSelectedAfterADayNotAMonth() async throws {
+        let repo = try Repo()
+        for name in ["yesterday", "today"] {
+            let tree = try repo.worktree(name)
+            try Data("two\n".utf8).write(to: tree.appendingPathComponent("\(name).txt"))
+            try repo.commit(name, in: tree)
+            try repo.git("merge", "-q", name)
+        }
+        try repo.age("yesterday", days: 2)
+        let rows = await repo.scan()
+        let old = try row(rows, "yesterday")
+        #expect(old.defaultSelection(scope: .staleOnly) != .nothing && old.blocked == nil, "everything in it is in main")
+        #expect(old.why.contains("left alone for a day"))
+        let new = try row(rows, "today")
+        #expect(new.defaultSelection(scope: .staleOnly) == .nothing && new.blocked == nil, "it was used within the day")
+    }
+
     @Test func aWorktreeAProgramRunsInIsLeftAlone() async throws {
         let repo = try Repo()
         let tree = try repo.worktree("busy")
@@ -374,6 +391,6 @@ import Testing
             mainBranch: "origin/main", isMerged: false, commitsAhead: 2, unsavedFiles: 0, isLocked: false, lastUsed: nil)
         tree.upstreamGone = true
         #expect(WorktreeScanner.detail(tree, now: Date()).hasPrefix("2 commits not in main, remote branch deleted"))
-        #expect(WorktreeScanner.why(tree, days: 30).contains("git cannot tell which"))
+        #expect(WorktreeScanner.why(tree).contains("git cannot tell which"))
     }
 }

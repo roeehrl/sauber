@@ -2590,6 +2590,8 @@ analytics.</key>
 	<string>Sauberのセクション</string>
 	<key>Sauber sees nothing until you choose it</key>
 	<string>選択するまで、Sauberには何も見えません</string>
+	<key>Sauber selects it once it has been left alone for a day.</key>
+	<string>1日間手が付けられないままになると、Sauberが選択します。</string>
 	<key>Sauber was updated while it was open. Quit and reopen it to use the helper tool</key>
 	<string>Sauberを開いている間にアップデートされました。ヘルパーツールを使用するには、終了して開き直してください</string>
 	<key>Sauber%@</key>

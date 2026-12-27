@@ -2590,6 +2590,8 @@ coleta de dados de uso.</string>
 	<string>Seções do Sauber</string>
 	<key>Sauber sees nothing until you choose it</key>
 	<string>O Sauber não vê nada até você escolhê-la</string>
+	<key>Sauber selects it once it has been left alone for a day.</key>
+	<string>O Sauber o seleciona depois que ele fica um dia sem ser tocado.</string>
 	<key>Sauber was updated while it was open. Quit and reopen it to use the helper tool</key>
 	<string>O Sauber foi atualizado enquanto estava aberto. Encerre e reabra para usar a ferramenta auxiliar</string>
 	<key>Sauber%@</key>

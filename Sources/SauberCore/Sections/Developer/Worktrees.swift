@@ -57,6 +57,8 @@ struct WorktreeScanner: Sendable {
     let running: [String]?
 
     static let rowPrefix = "worktree:"
+    /// How long a merged worktree is left alone before Sauber selects it.
+    static let restHours = 24
     /// How deep below a searched folder a repository is looked for.
     static let depth = 6
 
@@ -86,7 +88,10 @@ struct WorktreeScanner: Sendable {
                 && !exclusions.contains { SettingsPaths.covers($0, tree.folder) }
         }
         let sizes = await FSScan.measure(all: found.map(\.folder))
-        let cutoff = env.now().addingTimeInterval(-Double(settings.staleBuildFolderDays) * 86_400)
+        // A merged worktree holds nothing the main branch lacks, so it need not wait as long
+        // as a build folder does. One day keeps a worktree that was only just made, and whose
+        // branch still equals the main branch, from looking finished.
+        let cutoff = env.now().addingTimeInterval(-Double(Self.restHours) * 3600)
         // A program that runs from a worktree is using it, whatever the dates say. So is
         // every worktree while the running programs are not known.
         let inUse = running.map { CommandText($0 + RunningCommands.backgroundJobs(env)) }
@@ -95,7 +100,7 @@ struct WorktreeScanner: Sendable {
             let busy = inUse.map { $0.names(tree.folder) } ?? true
             let old = tree.lastUsed.map { $0 < cutoff } ?? false
             let clean = tree.unsavedFiles == 0
-            // What Sauber selects by itself: merged, nothing unsaved, left alone for a while.
+            // What Sauber selects by itself: merged, nothing unsaved, left alone for a day.
             let stale = tree.isMerged == true && clean && old && !busy && !tree.isLocked && tree.operation == nil && !tree.looseCommits
             let blocked: String? = if tree.unsavedFiles == nil {
                 L("git could not read it")
@@ -120,7 +125,7 @@ struct WorktreeScanner: Sendable {
                 id: Self.rowPrefix + tree.folder.path,
                 title: "\(tree.repository.lastPathComponent) · \(tree.branch ?? L("no branch"))",
                 detail: Self.detail(tree, now: env.now()), evidence: env.display(tree.folder), layout: .twoLine, parts: [part],
-                blocked: blocked, why: Self.why(tree, days: settings.staleBuildFolderDays),
+                blocked: blocked, why: Self.why(tree),
                 whatHappens: Self.whatHappens(tree))
         }
         return DeveloperGroup(id: .worktrees, rows: rows.sorted { ($0.totalBytes, $1.id) > ($1.totalBytes, $0.id) })
@@ -176,7 +181,7 @@ struct WorktreeScanner: Sendable {
         return line.prefix(1).uppercased() + line.dropFirst()
     }
 
-    static func why(_ tree: Worktree, days: Int) -> String {
+    static func why(_ tree: Worktree) -> String {
         if tree.unsavedFiles != 0 {
             return L("It has changes that are in no commit. Removing it would lose them, so Sauber leaves it alone. Commit or discard them first.")
         }
@@ -186,7 +191,7 @@ struct WorktreeScanner: Sendable {
         if tree.looseCommits {
             return L("It is on no branch, and its last commit is on no branch either. Removing the folder would leave that commit where git deletes it in time, so Sauber leaves it alone. Put a branch on it first.")
         }
-        let select = L("Sauber selects it once it has not been used for \(days) days.")
+        let select = L("Sauber selects it once it has been left alone for a day.")
         switch tree.landed {
         case .squashed?:
             return L("The main branch has one commit with exactly the changes of this branch: it was merged by squash. Nothing in it is unsaved.") + Localization.gap + select
