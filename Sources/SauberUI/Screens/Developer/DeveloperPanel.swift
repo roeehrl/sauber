@@ -43,6 +43,8 @@ struct DeveloperPanel: View {
         switch id {
         case .packageCaches: .box
         case .containers: .layers
+        case .virtualMachines: .screen
+        case .emulators: .phone
         case .xcode: .hammer
         case .buildFolders: .folder
         case .worktrees: .copies

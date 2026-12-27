@@ -14,6 +14,8 @@ struct SimulatorDevice: Sendable, Equatable {
     var isAvailable: Bool
     var lastUsed: Date?
     var dataPath: String?
+    /// "com.apple.CoreSimulator.SimRuntime.iOS-27-2", as simctl names the runtime.
+    var runtimeID = ""
 
     /// Reads simctl's answer. Nil when it is not the JSON Sauber knows.
     static func parse(_ data: Data) -> [SimulatorDevice]? {
@@ -38,7 +40,8 @@ struct SimulatorDevice: Sendable, Equatable {
                 let used = d.lastUsedAt.flatMap { plain.date(from: $0) ?? fractional.date(from: $0) }
                 out.append(SimulatorDevice(
                     udid: d.udid, name: d.name ?? L("Simulator"), runtime: runtimeName(runtime),
-                    state: d.state ?? "", isAvailable: d.isAvailable ?? true, lastUsed: used, dataPath: d.dataPath))
+                    state: d.state ?? "", isAvailable: d.isAvailable ?? true, lastUsed: used, dataPath: d.dataPath,
+                    runtimeID: runtime))
             }
         }
         return out
@@ -108,8 +111,9 @@ struct XcodeScanner: Sendable {
         async let derived = derivedData(progress: progress)
         async let sims = simulators(progress: progress)
         async let support = deviceSupport(progress: progress)
-        let (a, b, c) = await (derived, sims, support)
-        return ([a, b.row, c].compactMap { $0 }, b.note.map { [$0] } ?? [])
+        async let systems = runtimes(progress: progress)
+        let (a, b, c, d) = await (derived, sims, support, systems)
+        return ([a, b.row, d, simulatorCaches(), c].compactMap { $0 }, b.note.map { [$0] } ?? [])
     }
 
     private var exclusions: DeveloperExclusions {
