@@ -36,10 +36,13 @@ public struct CleanRequest: Sendable, Identifiable {
     /// For `.deleteContents`: remove only the children with these names. What was added to
     /// the folder since they were listed stays.
     public var onlyChildren: Set<String>?
+    /// The request names a virtual machine or a disk of one, found and checked as such.
+    /// Without this `PathSafety` refuses those kinds of file.
+    public var removesMachineFiles: Bool
 
     public init(
         id: String, section: SectionID, title: String, paths: [URL], method: CleanMethod,
-        requiresClosedApps: [String] = [], onlyChildren: Set<String>? = nil
+        requiresClosedApps: [String] = [], onlyChildren: Set<String>? = nil, removesMachineFiles: Bool = false
     ) {
         self.id = id
         self.section = section
@@ -48,6 +51,7 @@ public struct CleanRequest: Sendable, Identifiable {
         self.method = method
         self.requiresClosedApps = requiresClosedApps
         self.onlyChildren = onlyChildren
+        self.removesMachineFiles = removesMachineFiles
     }
 }
 
@@ -143,8 +147,36 @@ public struct CleanEngine: Sendable {
     /// anything read off the disk.
     public static let allowedTools: Set<String> = [
         "xcrun", "go", "uv", "pnpm", "npm", "yarn", "bun", "pod", "brew", "docker", "colima", "cargo",
-        "gradle", "pip3", "flutter", "dart", "dotnet", "qlmanage", "git",
+        "gradle", "pip3", "flutter", "dart", "dotnet", "qlmanage", "git", "lume", "limactl", "tart",
     ]
+
+    /// The tools that keep virtual machines may be given one command each, to delete one
+    /// machine by its name: `lume delete <name> --storage <place> --force`,
+    /// `limactl delete <name>`, `tart delete <name>`. A name that could be read as an option
+    /// or a path is refused.
+    static func isAllowedMachineCommand(_ tool: String, _ arguments: [String]) -> Bool {
+        switch tool {
+        case "lume":
+            arguments.count == 5 && arguments[0] == "delete" && isPlainName(arguments[1])
+                && arguments[2] == "--storage" && isPlainName(arguments[3]) && arguments[4] == "--force"
+        case "limactl", "tart":
+            arguments.count == 2 && arguments[0] == "delete" && isPlainName(arguments[1])
+        default:
+            false
+        }
+    }
+
+    static let machineTools: Set<String> = ["lume", "limactl", "tart"]
+
+    /// A name that is safe as one argument of a command: it starts with a letter or a digit
+    /// and has only letters, digits, ".", "_" and "-" in it, so it is no option and no path.
+    public static func isPlainName(_ name: String) -> Bool {
+        guard let first = name.unicodeScalars.first, CharacterSet.alphanumerics.contains(first), name.count <= 128 else {
+            return false
+        }
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "._-"))
+        return name.unicodeScalars.allSatisfy(allowed.contains) && !name.contains("..")
+    }
 
     /// git can do anything to a repository, so a clean may give it one command only:
     /// `git -c status.showUntrackedFiles=all -C <repository> worktree remove <folder>`, without
@@ -250,6 +282,10 @@ public struct CleanEngine: Sendable {
                 outcome.skipped = L("Sauber does not run that git command")
                 return outcome
             }
+            if Self.machineTools.contains(tool), !Self.isAllowedMachineCommand(tool, arguments) {
+                outcome.skipped = L("Sauber does not run that \(tool) command")
+                return outcome
+            }
             // The tool knows nothing about exclusions, so it may not run on a folder with one.
             if request.paths.contains(where: { SettingsPaths.touchesExclusion($0, exclusions: exclusions(), env: env) }) {
                 outcome.skipped = L("Settings excludes something in it")
@@ -298,7 +334,7 @@ public struct CleanEngine: Sendable {
             for url in request.paths {
                 if Task.isCancelled { break }
                 do {
-                    try safety.check(url, method: request.method)
+                    try safety.check(url, method: request.method, machineFiles: request.removesMachineFiles)
                 } catch {
                     outcome.failures.append("\(error)")
                     continue
@@ -372,6 +408,8 @@ public struct CleanEngine: Sendable {
             "com.docker.docker": "Docker", "com.brave.Browser": "Brave",
             "org.mozilla.firefoxdeveloperedition": "Firefox Developer Edition", "org.mozilla.nightly": "Firefox Nightly",
             "com.vivaldi.Vivaldi": "Vivaldi", "com.operasoftware.Opera": "Opera", "org.chromium.Chromium": "Chromium",
+            "com.utmapp.UTM": "UTM", "com.parallels.desktop.console": "Parallels Desktop", "com.vmware.fusion": "VMware Fusion",
+            "org.virtualbox.app.VirtualBox": "VirtualBox", "codes.rambo.VirtualBuddy": "VirtualBuddy",
         ]
         return known[bundleID] ?? bundleID.split(separator: ".").last.map(String.init) ?? bundleID
     }

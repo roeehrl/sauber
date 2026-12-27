@@ -151,7 +151,9 @@ public final class AppModel {
     public var visibleSections: [SectionID] {
         availableSections.filter { $0 != .developer || showsDeveloper }
     }
-    var showsDeveloper: Bool { developer.totals.foundBytes > 0 || selection == .developer }
+    var showsDeveloper: Bool {
+        developer.totals.foundBytes > 0 || developer.report?.rows.isEmpty == false || selection == .developer
+    }
 
     /// What a section is called. In the App Store edition Maintenance has no tasks left, only
     /// the record of what Sauber removed, and is named after that.
@@ -369,11 +371,17 @@ public final class AppModel {
     }
 
     /// Safe to clear: what is selected across the cleaning sections.
-    public var safeBytes: Int64 { cleaningSections.reduce(0) { $0 + $1.selectedBytes } }
+    ///
+    /// These are figures for the startup disk, so a virtual machine on an external drive
+    /// that the user ticked in Developer is not part of them.
+    public var safeBytes: Int64 { cleaningSections.reduce(0) { $0 + startupSelectedBytes($1) } }
+    private func startupSelectedBytes(_ model: any CleaningSectionModel) -> Int64 {
+        max(model.selectedBytes - (model.section == .developer ? developer.selectedBytesOnOtherDisks : 0), 0)
+    }
     public var selectedItems: Int { cleaningSections.reduce(0) { $0 + $1.selectedItems } }
     /// Worth a look: what was found and is not selected.
     public var reviewBytes: Int64 {
-        cleaningSections.reduce(0) { $0 + max($1.totals.foundBytes - $1.selectedBytes, 0) }
+        cleaningSections.reduce(0) { $0 + max($1.totals.foundBytes - startupSelectedBytes($1), 0) }
     }
     public var keepBytes: Int64 { max(volume.usedBytes - safeBytes - reviewBytes, 0) }
     /// What will be free after a clean. What goes to the Trash does not count: it takes up

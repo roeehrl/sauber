@@ -73,11 +73,17 @@ public struct DeveloperScreen: View {
 
     private func summary(_ report: DeveloperReport, _ model: DeveloperModel) -> String {
         let areas = report.areasWithFindings
-        guard report.totals.foundBytes > 0 else { return L("found. There is nothing to clear here.") }
-        let selected = model.selectedBytes
-        return selected > 0
+        // Virtual machines a tool keeps on an external drive are listed, but they are not
+        // under the home folder and removing them wins no space on the Mac.
+        let elsewhere = report.otherDiskBytes
+        let more = elsewhere > 0 ? " " + L("Another \(app.size(elsewhere)) is on other disks.") : ""
+        guard report.totals.foundBytes > 0 else {
+            return elsewhere > 0 ? L("found under your home folder.") + more : L("found. There is nothing to clear here.")
+        }
+        let selected = model.selectedBytes - model.selectedBytesOnOtherDisks
+        return (selected > 0
             ? L("found in \(areas) areas under your home folder. \(app.size(selected)) of it is selected.")
-            : L("found in \(areas) areas under your home folder. Nothing is selected.")
+            : L("found in \(areas) areas under your home folder. Nothing is selected.")) + more
     }
 
     private func activity(_ model: DeveloperModel) -> String {
@@ -118,8 +124,8 @@ public struct DeveloperScreen: View {
     // MARK: - Panels
 
     private func panels(_ report: DeveloperReport, _ model: DeveloperModel) -> some View {
-        let left: [DeveloperGroupID] = [.packageCaches, .containers, .worktrees]
-        let right: [DeveloperGroupID] = [.xcode, .buildFolders, .aiTools]
+        let left: [DeveloperGroupID] = [.packageCaches, .containers, .virtualMachines, .worktrees]
+        let right: [DeveloperGroupID] = [.xcode, .emulators, .buildFolders, .aiTools]
         return ScrollView {
             HStack(alignment: .top, spacing: 14) {
                 column(report.groups.filter { left.contains($0.id) }, report, model)

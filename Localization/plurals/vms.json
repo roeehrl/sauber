@@ -1,0 +1,14 @@
+{
+  "%lld running machines are not listed.": "%lld running machine is not listed.",
+  "%@ of %lld machines not started in %@ days": "%@ of %lld machine not started in %@ days",
+  "%@ of %lld disk images not changed in %@ days": "%@ of %lld disk image not changed in %@ days",
+  "%@ of %lld images older than %@ days": "%@ of %lld image older than %@ days",
+  "Images that were downloaded more than %lld days ago are deleted. The machines made from them stay as they are.": "Images that were downloaded more than %lld day ago are deleted. The machines made from them stay as they are.",
+  "For %lld emulators": "For %lld emulator",
+  "%@ of %lld emulators not used in %@ days": "%@ of %lld emulator not used in %@ days",
+  "%lld running emulators are not listed.": "%lld running emulator is not listed.",
+  "%@ of %lld images not touched in %@ days": "%@ of %lld image not touched in %@ days",
+  "Images that nobody touched for %lld days are deleted. No emulator is changed.": "Images that nobody touched for %lld day are deleted. No emulator is changed.",
+  "%lld data disks whose profile is gone": "%lld data disk whose profile is gone",
+  "%@ of %lld runtimes have no simulator and were not used in %@ days": "%@ of %lld runtime has no simulator and was not used in %@ days"
+}

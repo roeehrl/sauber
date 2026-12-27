@@ -43,7 +43,10 @@ public struct DeveloperCleaner: Sendable {
         // What is running, and what simctl, Docker and Colima say now, is only asked when
         // something selected depends on it.
         let needsRunning = parts.contains { part in
-            ["packages.", "build.", "ai.", WorktreeScanner.rowPrefix].contains { part.id.hasPrefix($0) } || part.id == Self.derivedDataPartID
+            [
+                "packages.", "build.", "ai.", WorktreeScanner.rowPrefix, VirtualMachineScanner.partPrefix, "emulators.",
+                ContainerScanner.orphanDiskPrefix,
+            ].contains { part.id.hasPrefix($0) } || part.id == Self.derivedDataPartID
         }
         var running: [String]? = needsRunning && !dryRun ? await runningCommands() : []
         let env = context.env
@@ -79,6 +82,19 @@ public struct DeveloperCleaner: Sendable {
                 }
             } else if part.id.hasPrefix("build.") {
                 if let why = Self.buildFolderInUse(part, folders) { skip(part, why) } else { requests.append(part.request()) }
+            } else if VirtualMachineScanner.kind(of: part) != nil {
+                // Asked again now: a machine may have been started since the scan.
+                let machines = VirtualMachineScanner(context: context, running: running)
+                if let why = machines.problem(with: part, listings: state.machines) { skip(part, why) } else { requests.append(part.request()) }
+            } else if part.id.hasPrefix(EmulatorScanner.snapshotPrefix) || part.id.hasPrefix(EmulatorScanner.devicePrefix) {
+                if let why = EmulatorScanner(context: context, running: running).problem(with: part) {
+                    skip(part, why)
+                } else {
+                    requests.append(part.request())
+                }
+            } else if part.id.hasPrefix(ContainerScanner.orphanDiskPrefix) {
+                let why = ContainerScanner(context: context).orphanDiskProblem(part, profiles: state.profiles, running: running)
+                if let why { skip(part, why) } else { requests.append(part.request()) }
             } else if let why = state.problem(with: part) {
                 skip(part, why)
             } else if part.id.hasPrefix("ai.sessions:") || part.id.hasPrefix("ai.models:") {
@@ -98,6 +114,7 @@ public struct DeveloperCleaner: Sendable {
             settleDryRun(&summary, parts: parts)
         } else {
             await settleDocker(&summary, parts: parts)
+            settleRuntimes(&summary, parts: parts)
         }
         summary.outcomes += skipped
         summary.freedBytes = summary.outcomes.reduce(0) { $0 + $1.freedBytes }
@@ -164,6 +181,9 @@ public struct DeveloperCleaner: Sendable {
         /// Nil when simctl was not asked or did not answer.
         var devices: [SimulatorDevice]?
         var profiles: [ColimaProfile]?
+        var runtimes: [SimulatorRuntime]?
+        /// What Lume, Lima and Tart say they have, for the ones that were asked.
+        var machines = MachineListings()
         /// Why Docker must not be told to remove anything, by context ("" is the current one).
         var dockerProblems: [String: String] = [:]
 
@@ -176,6 +196,21 @@ public struct DeveloperCleaner: Sendable {
                 if part.stale, let used = device.lastUsed, let known = part.modified,
                    used > known.addingTimeInterval(1) {
                     return L("it was used since the scan")
+                }
+            } else if part.id.hasPrefix(XcodeScanner.runtimePrefix) {
+                guard let runtimes else { return L("the simulator runtimes could not be listed again") }
+                let key = part.id.dropFirst(XcodeScanner.runtimePrefix.count)
+                guard let runtime = runtimes.first(where: { $0.key == key }) else { return L("it is no longer there") }
+                guard runtime.state == "Ready", runtime.deletable else { return L("it cannot be deleted right now") }
+                guard let devices else { return L("the simulators could not be listed again") }
+                let made = devices.filter { $0.runtimeID == runtime.identifier }
+                if made.contains(where: { $0.state != "Shutdown" }) { return L("a simulator that uses it is running") }
+                // It was offered as unused. Chosen by hand, it may go with simulators made for it.
+                if part.stale {
+                    if !made.isEmpty { return L("a simulator was made for it since the scan") }
+                    if let used = runtime.lastUsed, let known = part.modified, used > known.addingTimeInterval(1) {
+                        return L("it was used since the scan")
+                    }
                 }
             } else if part.id.hasPrefix("containers.colima.") {
                 guard let profiles else { return L("the Colima profiles could not be listed again") }
@@ -191,11 +226,17 @@ public struct DeveloperCleaner: Sendable {
 
     private func currentState(for parts: [DeveloperPart]) async -> CurrentState {
         var state = CurrentState()
-        if parts.contains(where: { $0.id.hasPrefix("xcode.simulators.") }) {
+        let hasRuntimes = parts.contains { $0.id.hasPrefix(XcodeScanner.runtimePrefix) }
+        if hasRuntimes || parts.contains(where: { $0.id.hasPrefix("xcode.simulators.") }) {
             state.devices = await XcodeScanner(context: context).listDevices()
         }
-        if parts.contains(where: { $0.id.hasPrefix("containers.colima.") }) {
+        if hasRuntimes { state.runtimes = await XcodeScanner(context: context).listRuntimes() }
+        if parts.contains(where: { $0.id.hasPrefix("containers.colima.") || $0.id.hasPrefix(ContainerScanner.orphanDiskPrefix) }) {
             state.profiles = await ContainerScanner(context: context).colimaProfiles()
+        }
+        let kinds = Set(parts.compactMap(VirtualMachineScanner.kind(of:)).filter { $0.tool != nil })
+        if !kinds.isEmpty {
+            state.machines = await VirtualMachineScanner(context: context).listings(only: kinds)
         }
         for place in Set(parts.filter(Self.isDocker).map { ContainerScanner.place(of: $0) ?? "" }) {
             state.dockerProblems[place] = await ContainerScanner(context: context).dockerProblem(context: place.isEmpty ? nil : place)
@@ -299,6 +340,17 @@ public struct DeveloperCleaner: Sendable {
             guard let part = commands[summary.outcomes[i].id] else { continue }
             summary.outcomes[i].freedBytes = part.bytes
             summary.outcomes[i].removedItems = part.items
+        }
+    }
+
+    /// A simulator runtime is kept by the system, in no folder the engine could measure.
+    /// When simctl reported no error, what it said the runtime takes is what was freed.
+    private func settleRuntimes(_ summary: inout CleanSummary, parts: [DeveloperPart]) {
+        let runtimes = Dictionary(uniqueKeysWithValues: parts.filter { $0.id.hasPrefix(XcodeScanner.runtimePrefix) }.map { ($0.id, $0) })
+        for i in summary.outcomes.indices where summary.outcomes[i].skipped == nil && summary.outcomes[i].failures.isEmpty {
+            guard let part = runtimes[summary.outcomes[i].id] else { continue }
+            summary.outcomes[i].freedBytes = part.bytes
+            summary.outcomes[i].removedItems = 1
         }
     }
 

@@ -29,6 +29,34 @@ final class DeveloperFixture {
         return context
     }
 
+    /// The same Mac with an external drive: everything below "/Volumes/<name>" of the
+    /// stand-in root passes for another disk than the one the home folder is on.
+    func contextWithDrives(settings: (inout SauberSettings) -> Void = { _ in }) -> AppContext {
+        var env = SystemEnvironment.fixture(home: home, root: root, tools: [tools])
+        let volumes = root.appendingPathComponent("Volumes").path + "/"
+        env.volume = { path, device in path.hasPrefix(volumes) ? device &+ 1 : device }
+        let context = AppContext(
+            env: env, paths: AppPaths(support: home.appendingPathComponent("Library/Application Support/Sauber")),
+            settings: SettingsStore(file: nil), log: ActivityLog(directory: nil), journal: TrashJournal(file: nil),
+            helper: UnavailableHelper(), moveToTrash: CleanEngine.fixtureTrash(home: home))
+        context.settings.update(settings)
+        return context
+    }
+
+    /// A path below the stand-in root: "/Volumes/Drive/x".
+    func systemURL(_ path: String) -> URL {
+        root.appendingPathComponent(String(path.dropFirst()))
+    }
+
+    /// A file below the stand-in root. Its folders are made as needed.
+    @discardableResult
+    func systemFile(_ path: String, bytes: Int = 8192) throws -> URL {
+        let url = systemURL(path)
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(repeating: 0x5A, count: bytes).write(to: url)
+        return url
+    }
+
     /// A path below the home folder.
     func url(_ path: String) -> URL {
         home.appendingPathComponent(path)

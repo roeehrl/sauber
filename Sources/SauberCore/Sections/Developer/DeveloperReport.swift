@@ -1,10 +1,12 @@
 import Foundation
 
-/// The five areas of the Developer section, in the order the screen lists them.
+/// The areas of the Developer section, in the order the screen lists them.
 public enum DeveloperGroupID: String, Codable, Sendable, CaseIterable, Identifiable {
     case packageCaches
     case containers
+    case virtualMachines
     case xcode
+    case emulators
     case buildFolders
     case worktrees
     case aiTools
@@ -15,6 +17,8 @@ public enum DeveloperGroupID: String, Codable, Sendable, CaseIterable, Identifia
         switch self {
         case .packageCaches: L("Package caches")
         case .containers: L("Containers")
+        case .virtualMachines: L("Virtual machines")
+        case .emulators: L("Android emulators")
         case .xcode: "Xcode"
         case .buildFolders: L("Build folders")
         case .worktrees: L("Git worktrees")
@@ -51,10 +55,18 @@ public struct DeveloperPart: Sendable, Codable, Hashable, Identifiable {
     public var modified: Date?
     /// Apps that must be closed first, by bundle ID.
     public var requiresClosedApps: [String]
+    /// The name of the disk it is on when that is not the startup disk: a virtual machine a
+    /// tool keeps on an external drive. Removing it frees space there, not on the Mac, so it
+    /// is left out of the section's totals. Nil for everything on the startup disk.
+    public var volume: String?
+    /// It is a virtual machine or a disk of one, which `PathSafety` protects from every
+    /// other rule. Only the rows that list machines by name set this.
+    public var removesMachineFiles: Bool
 
     public init(
         id: String, title: String, paths: [URL], method: CleanMethod, bytes: Int64, items: Int = 1,
-        stale: Bool = true, modified: Date? = nil, requiresClosedApps: [String] = []
+        stale: Bool = true, modified: Date? = nil, requiresClosedApps: [String] = [], volume: String? = nil,
+        removesMachineFiles: Bool = false
     ) {
         self.id = id
         self.title = title
@@ -65,12 +77,17 @@ public struct DeveloperPart: Sendable, Codable, Hashable, Identifiable {
         self.stale = stale
         self.modified = modified
         self.requiresClosedApps = requiresClosedApps
+        self.volume = volume
+        self.removesMachineFiles = removesMachineFiles
     }
+
+    /// What removing it frees on the startup disk: nothing, when it is on another one.
+    public var startupBytes: Int64 { volume == nil ? bytes : 0 }
 
     public func request() -> CleanRequest {
         CleanRequest(
             id: id, section: .developer, title: title, paths: paths, method: method,
-            requiresClosedApps: requiresClosedApps)
+            requiresClosedApps: requiresClosedApps, removesMachineFiles: removesMachineFiles)
     }
 }
 
@@ -133,6 +150,8 @@ public struct DeveloperRow: Sendable, Codable, Hashable, Identifiable {
     public var totalBytes: Int64 { parts.reduce(0) { $0 + $1.bytes } }
     public var staleBytes: Int64 { parts.reduce(0) { $0 + ($1.stale ? $1.bytes : 0) } }
     public var totalItems: Int { parts.reduce(0) { $0 + $1.items } }
+    /// The part of the row that is on the startup disk.
+    public var startupBytes: Int64 { parts.reduce(0) { $0 + $1.startupBytes } }
     /// Only a part of the row is stale.
     public var isPartial: Bool { staleBytes < totalBytes }
 
@@ -146,6 +165,11 @@ public struct DeveloperRow: Sendable, Codable, Hashable, Identifiable {
 
     public func bytes(_ selection: DeveloperSelection) -> Int64 {
         parts(selection).reduce(0) { $0 + $1.bytes }
+    }
+
+    /// What a selection frees on the startup disk.
+    public func startupBytes(_ selection: DeveloperSelection) -> Int64 {
+        parts(selection).reduce(0) { $0 + $1.startupBytes }
     }
 
     public func items(_ selection: DeveloperSelection) -> Int {
@@ -278,6 +302,15 @@ public struct DeveloperReport: CleanableReport {
         rows.reduce(0) { $0 + $1.bytes(selection[$1.id] ?? .nothing) }
     }
 
+    /// What a selection frees on the startup disk. `selectedBytes` also counts what is on
+    /// other disks.
+    public func selectedStartupBytes(_ selection: [String: DeveloperSelection]) -> Int64 {
+        rows.reduce(0) { $0 + $1.startupBytes(selection[$1.id] ?? .nothing) }
+    }
+
+    /// What was found on disks other than the startup disk. The totals leave it out.
+    public var otherDiskBytes: Int64 { rows.reduce(0) { $0 + $1.totalBytes - $1.startupBytes } }
+
     public func selectedItems(_ selection: [String: DeveloperSelection]) -> Int {
         rows.reduce(0) { $0 + $1.items(selection[$1.id] ?? .nothing) }
     }
@@ -297,13 +330,15 @@ public struct DeveloperReport: CleanableReport {
 
     /// Works the totals and the headline out again after the rows or the scope changed.
     /// Found is everything, safe is what Sauber selects on its own, review is the rest.
+    /// These are figures for the startup disk: a machine on an external drive shows its size
+    /// in its row, but removing it wins no space on the Mac.
     public mutating func retotal() {
         let selection = defaultSelection()
-        let found = rows.reduce(0) { $0 + $1.totalBytes }
-        let safe = selectedBytes(selection)
+        let found = rows.reduce(0) { $0 + $1.startupBytes }
+        let safe = selectedStartupBytes(selection)
         totals = SectionTotals(
             foundBytes: found, safeBytes: safe, reviewBytes: max(found - safe, 0), items: selectedItems(selection))
-        headline = found > 0 ? Self.foundHeadline : Self.emptyHeadline
+        headline = found > 0 || !rows.isEmpty ? Self.foundHeadline : Self.emptyHeadline
     }
 
     /// The report without the parts that were removed. Rows and areas left with nothing go.
