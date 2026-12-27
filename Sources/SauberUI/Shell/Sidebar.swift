@@ -61,10 +61,11 @@ private struct NavRow: View {
         } label: {
             HStack(spacing: 0) {
                 SBIcon(icon, size: 17).foregroundStyle(on ? t.accentText : t.ink3).padding(.trailing, 10)
-                Text(app.title(of: section)).font(.sb(13, .medium)).foregroundStyle(on ? t.ink : t.ink2).lineLimit(1).fixedSize().layoutPriority(1)
+                Text(app.title(of: section)).font(.sb(13, .medium)).foregroundStyle(on ? t.ink : t.ink2).lineLimit(1).minimumScaleFactor(0.86).truncationMode(.tail)
+                    .help(app.title(of: section))
                 Spacer(minLength: 6)
                 if app.phase != .ready, app.phase != .scanning, let badge = app.sidebarBadge(for: section) {
-                    Text(badge).font(.sb(11.5)).foregroundStyle(on ? t.ink2 : t.ink3).tabular().lineLimit(1).fixedSize()
+                    Text(badge).font(.sb(11.5)).foregroundStyle(on ? t.ink2 : t.ink3).tabular().lineLimit(1).fixedSize().layoutPriority(1)
                 }
             }
             .padding(.horizontal, 10)
