@@ -23,6 +23,8 @@ Then it tells you, in plain words, why each thing can go.
   you. Your own files wait until you choose them, and then go to the Trash, where Sauber can put
   them back. In Duplicates it ticks the spare copies of identical files; one always stays.
 - **No account, no analytics, no ads.**
+- **In your language.** English, German, Spanish, French, Italian, Japanese, Brazilian
+  Portuguese, Russian and Simplified Chinese. It follows your Mac's language.
 
 <img src="docs/assets/why.png" alt="The cache of a music app, 6.6 GB. Beside it: why it is safe to clear, and what happens when it goes">
 
@@ -91,8 +93,9 @@ Apple silicon with macOS 15 or later.
 ## How it keeps your files safe
 
 - Every removal goes through one checkpoint. It refuses protected places (keychains, mail,
-  messages, photo libraries, cloud folders, virtual machine disks, SSH keys and more), whole
-  top-level folders, and anything reached through a link.
+  messages, photo libraries, cloud folders, SSH keys and more), whole top-level folders, and
+  anything reached through a link.
+- A virtual machine is never selected for you, and one that is running is left alone.
 - Nothing is removed from an app that is running.
 - Every clean is written to a log, with each path and its size.
 - The helper tool, which some maintenance tasks need, does a short, fixed list of jobs and
@@ -104,8 +107,9 @@ Found a security problem? Please see [SECURITY.md](SECURITY.md).
 ## For developers
 
 If you build software on your Mac, a **Developer** section appears after a scan. It finds
-package caches, Xcode data, stale build folders, containers, the caches of AI tools, and git
-worktrees that are merged and left behind. Rows that hold data are marked and never selected.
+package caches, Xcode data, stale build folders, containers, virtual machines, Android
+emulators, the caches of AI tools, and git worktrees that are merged and left behind. Rows
+that hold data are marked and never selected.
 
 - **Worktrees** count as merged when their commits are in the main branch, when the main
   branch has the same changes as commits of its own (rebase), or as one commit (squash). All
@@ -116,6 +120,13 @@ worktrees that are merged and left behind. Rows that hold data are marked and ne
   test run, started from a project folder that is gone, or stopped long ago. One that
   stopped recently or that Docker restarts by itself is kept. Every Docker on the Mac is
   read (a second Colima profile, for example), and Docker is never started to look inside.
+- **Virtual machines** of Lume, Lima, Tart, UTM, Parallels, VMware, VirtualBox and
+  VirtualBuddy are listed with their size, and never selected for you: nothing brings one
+  back. Running ones are left out. Old installer images their tools downloaded are selected.
+- **Android emulators.** Their quick-boot snapshots and the system images no emulator uses can
+  go. The emulators themselves hold data, so you choose those.
+- **Simulator runtimes** are selected when no simulator is made for them, nothing used them
+  for a while, and a newer one is installed.
 
 ![The Developer section](docs/assets/developer.png)
 
@@ -132,7 +143,11 @@ $S update --check  # whether a newer version exists
 
 Sauber can be an MCP server: a coding agent or a chat assistant can then scan, explain and
 clean with it, and you see its work in the window. It is **off** until you turn it on or
-connect an agent in Settings, Agents. For a client that is not listed there:
+connect an agent in Settings, Agents.
+
+![An agent at work: a bar names it and has a Stop button, and its note points at what can go](docs/assets/agent.png)
+
+For a client that is not listed there:
 
 ```json
 { "mcpServers": { "sauber": {
