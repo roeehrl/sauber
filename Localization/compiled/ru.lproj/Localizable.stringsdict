@@ -1,0 +1,3666 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%@ and %lld more times</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%1$@ и ещё %2$lld раза</string>
+			<key>many</key>
+			<string>%1$@ и ещё %2$lld раз</string>
+			<key>one</key>
+			<string>%1$@ и ещё %2$lld раз</string>
+			<key>other</key>
+			<string>%1$@ и ещё %2$lld раза</string>
+		</dict>
+	</dict>
+	<key>%@ cleared, %lld items</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Очищено %1$@, %2$lld объекта</string>
+			<key>many</key>
+			<string>Очищено %1$@, %2$lld объектов</string>
+			<key>one</key>
+			<string>Очищено %1$@, %2$lld объект</string>
+			<key>other</key>
+			<string>Очищено %1$@, %2$lld объекта</string>
+		</dict>
+	</dict>
+	<key>%@ in %lld files.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%1$@ в %2$lld файлах.</string>
+			<key>many</key>
+			<string>%1$@ в %2$lld файлах.</string>
+			<key>one</key>
+			<string>%1$@ в %2$lld файле.</string>
+			<key>other</key>
+			<string>%1$@ в %2$lld файла.</string>
+		</dict>
+	</dict>
+	<key>%@ in %lld folders and %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%1$@ в %2$lld папках и %3$@.</string>
+			<key>many</key>
+			<string>%1$@ в %2$lld папках и %3$@.</string>
+			<key>one</key>
+			<string>%1$@ в %2$lld папке и %3$@.</string>
+			<key>other</key>
+			<string>%1$@ в %2$lld папки и %3$@.</string>
+		</dict>
+	</dict>
+	<key>%@ in %lld folders.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%1$@ в %2$lld папках.</string>
+			<key>many</key>
+			<string>%1$@ в %2$lld папках.</string>
+			<key>one</key>
+			<string>%1$@ в %2$lld папке.</string>
+			<key>other</key>
+			<string>%1$@ в %2$lld папки.</string>
+		</dict>
+	</dict>
+	<key>%@ in %lld items.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%1$@ в %2$lld объектах.</string>
+			<key>many</key>
+			<string>%1$@ в %2$lld объектах.</string>
+			<key>one</key>
+			<string>%1$@ в %2$lld объекте.</string>
+			<key>other</key>
+			<string>%1$@ в %2$lld объекта.</string>
+		</dict>
+	</dict>
+	<key>%@ of %lld folders measured</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Измерено %1$@ из %2$lld папок</string>
+			<key>many</key>
+			<string>Измерено %1$@ из %2$lld папок</string>
+			<key>one</key>
+			<string>Измерено %1$@ из %2$lld папки</string>
+			<key>other</key>
+			<string>Измерено %1$@ из %2$lld папки</string>
+		</dict>
+	</dict>
+	<key>%@ selected in %lld kinds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Выбрано %1$@ в %2$lld типах</string>
+			<key>many</key>
+			<string>Выбрано %1$@ в %2$lld типах</string>
+			<key>one</key>
+			<string>Выбрано %1$@ в %2$lld типе</string>
+			<key>other</key>
+			<string>Выбрано %1$@ в %2$lld типа</string>
+		</dict>
+	</dict>
+	<key>%lld Time Machine snapshots hold %@. macOS drops them within a day; this returns the space now.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld снимка Time Machine занимают %@. macOS сама удаляет такие снимки в течение суток; так место вернётся сразу.</string>
+			<key>many</key>
+			<string>%lld снимков Time Machine занимают %@. macOS сама удаляет такие снимки в течение суток; так место вернётся сразу.</string>
+			<key>one</key>
+			<string>%lld снимок Time Machine занимает %@. macOS сама удаляет такие снимки в течение суток; так место вернётся сразу.</string>
+			<key>other</key>
+			<string>%lld снимка Time Machine занимают %@. macOS сама удаляет такие снимки в течение суток; так место вернётся сразу.</string>
+		</dict>
+	</dict>
+	<key>%lld Time Machine snapshots hold space. macOS drops them within a day; this returns the space now.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld снимка Time Machine занимают место. macOS сама удаляет такие снимки в течение суток; так место вернётся сразу.</string>
+			<key>many</key>
+			<string>%lld снимков Time Machine занимают место. macOS сама удаляет такие снимки в течение суток; так место вернётся сразу.</string>
+			<key>one</key>
+			<string>%lld снимок Time Machine занимает место. macOS сама удаляет такие снимки в течение суток; так место вернётся сразу.</string>
+			<key>other</key>
+			<string>%lld снимка Time Machine занимают место. macOS сама удаляет такие снимки в течение суток; так место вернётся сразу.</string>
+		</dict>
+	</dict>
+	<key>%lld Time Machine snapshots hold up to %@. macOS drops them within a day; this returns the space now.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld снимка Time Machine занимают до %@. macOS сама удаляет такие снимки в течение суток; так место вернётся сразу.</string>
+			<key>many</key>
+			<string>%lld снимков Time Machine занимают до %@. macOS сама удаляет такие снимки в течение суток; так место вернётся сразу.</string>
+			<key>one</key>
+			<string>%lld снимок Time Machine занимает до %@. macOS сама удаляет такие снимки в течение суток; так место вернётся сразу.</string>
+			<key>other</key>
+			<string>%lld снимка Time Machine занимают до %@. macOS сама удаляет такие снимки в течение суток; так место вернётся сразу.</string>
+		</dict>
+	</dict>
+	<key>%lld apps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld приложения</string>
+			<key>many</key>
+			<string>%lld приложений</string>
+			<key>one</key>
+			<string>%lld приложение</string>
+			<key>other</key>
+			<string>%lld приложения</string>
+		</dict>
+	</dict>
+	<key>%lld apps notarised or from the App Store</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld приложения заверены Apple или из App Store</string>
+			<key>many</key>
+			<string>%lld приложений заверено Apple или из App Store</string>
+			<key>one</key>
+			<string>%lld приложение заверено Apple или из App Store</string>
+			<key>other</key>
+			<string>%lld приложения заверено Apple или из App Store</string>
+		</dict>
+	</dict>
+	<key>%lld apps read · checking for updates</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Прочитано %lld приложения · проверка обновлений</string>
+			<key>many</key>
+			<string>Прочитано %lld приложений · проверка обновлений</string>
+			<key>one</key>
+			<string>Прочитано %lld приложение · проверка обновлений</string>
+			<key>other</key>
+			<string>Прочитано %lld приложения · проверка обновлений</string>
+		</dict>
+	</dict>
+	<key>%lld apps selected · %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Выбрано %lld приложения · %@.</string>
+			<key>many</key>
+			<string>Выбрано %lld приложений · %@.</string>
+			<key>one</key>
+			<string>Выбрано %lld приложение · %@.</string>
+			<key>other</key>
+			<string>Выбрано %lld приложения · %@.</string>
+		</dict>
+	</dict>
+	<key>%lld apps signed by their developer</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld приложения подписаны разработчиком</string>
+			<key>many</key>
+			<string>%lld приложений подписано разработчиком</string>
+			<key>one</key>
+			<string>%lld приложение подписано разработчиком</string>
+			<key>other</key>
+			<string>%lld приложения подписано разработчиком</string>
+		</dict>
+	</dict>
+	<key>%lld apps without a valid signature</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld приложения без действительной подписи</string>
+			<key>many</key>
+			<string>%lld приложений без действительной подписи</string>
+			<key>one</key>
+			<string>%lld приложение без действительной подписи</string>
+			<key>other</key>
+			<string>%lld приложения без действительной подписи</string>
+		</dict>
+	</dict>
+	<key>%lld apps, all in use</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld приложения, все используются</string>
+			<key>many</key>
+			<string>%lld приложений, все используются</string>
+			<key>one</key>
+			<string>%lld приложение, используется</string>
+			<key>other</key>
+			<string>%lld приложения, все используются</string>
+		</dict>
+	</dict>
+	<key>%lld are new since the last scan</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld новых с прошлого сканирования</string>
+			<key>many</key>
+			<string>%lld новых с прошлого сканирования</string>
+			<key>one</key>
+			<string>%lld новый с прошлого сканирования</string>
+			<key>other</key>
+			<string>%lld новых с прошлого сканирования</string>
+		</dict>
+	</dict>
+	<key>%lld browsers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld браузера</string>
+			<key>many</key>
+			<string>%lld браузеров</string>
+			<key>one</key>
+			<string>%lld браузер</string>
+			<key>other</key>
+			<string>%lld браузера</string>
+		</dict>
+	</dict>
+	<key>%lld caches</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld кэша</string>
+			<key>many</key>
+			<string>%lld кэшей</string>
+			<key>one</key>
+			<string>%lld кэш</string>
+			<key>other</key>
+			<string>%lld кэша</string>
+		</dict>
+	</dict>
+	<key>%lld commits not in %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld коммита, которых нет в %@</string>
+			<key>many</key>
+			<string>%lld коммитов, которых нет в %@</string>
+			<key>one</key>
+			<string>%lld коммит, которого нет в %@</string>
+			<key>other</key>
+			<string>%lld коммита, которых нет в %@</string>
+		</dict>
+	</dict>
+	<key>%lld commits not in the main branch</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld коммита, которых нет в основной ветке</string>
+			<key>many</key>
+			<string>%lld коммитов, которых нет в основной ветке</string>
+			<key>one</key>
+			<string>%lld коммит, которого нет в основной ветке</string>
+			<key>other</key>
+			<string>%lld коммита, которых нет в основной ветке</string>
+		</dict>
+	</dict>
+	<key>%lld copies %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld копии %@</string>
+			<key>many</key>
+			<string>%lld копий %@</string>
+			<key>one</key>
+			<string>%lld копия %@</string>
+			<key>other</key>
+			<string>%lld копии %@</string>
+		</dict>
+	</dict>
+	<key>%lld copies moved to the Trash · %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld копии перемещены в Корзину · %@.</string>
+			<key>many</key>
+			<string>%lld копий перемещено в Корзину · %@.</string>
+			<key>one</key>
+			<string>%lld копия перемещена в Корзину · %@.</string>
+			<key>other</key>
+			<string>%lld копии перемещено в Корзину · %@.</string>
+		</dict>
+	</dict>
+	<key>%lld copies selected · %@. They go to the Trash.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Выбрано %lld копии · %@. Всё выбранное отправится в Корзину.</string>
+			<key>many</key>
+			<string>Выбрано %lld копий · %@. Всё выбранное отправится в Корзину.</string>
+			<key>one</key>
+			<string>Выбрана %lld копия · %@. Всё выбранное отправится в Корзину.</string>
+			<key>other</key>
+			<string>Выбрано %lld копии · %@. Всё выбранное отправится в Корзину.</string>
+		</dict>
+	</dict>
+	<key>%lld copies stayed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld копии остались.</string>
+			<key>many</key>
+			<string>%lld копий осталось.</string>
+			<key>one</key>
+			<string>%lld копия осталась.</string>
+			<key>other</key>
+			<string>%lld копии осталось.</string>
+		</dict>
+	</dict>
+	<key>%lld copies stayed: %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld копии остались: %@.</string>
+			<key>many</key>
+			<string>%lld копий осталось: %@.</string>
+			<key>one</key>
+			<string>%lld копия осталась: %@.</string>
+			<key>other</key>
+			<string>%lld копии осталось: %@.</string>
+		</dict>
+	</dict>
+	<key>%lld days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld дня</string>
+			<key>many</key>
+			<string>%lld дней</string>
+			<key>one</key>
+			<string>%lld день</string>
+			<key>other</key>
+			<string>%lld дня</string>
+		</dict>
+	</dict>
+	<key>%lld days ago</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld дня назад</string>
+			<key>many</key>
+			<string>%lld дней назад</string>
+			<key>one</key>
+			<string>%lld день назад</string>
+			<key>other</key>
+			<string>%lld дня назад</string>
+		</dict>
+	</dict>
+	<key>%lld days earlier</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>на %lld дня раньше</string>
+			<key>many</key>
+			<string>на %lld дней раньше</string>
+			<key>one</key>
+			<string>на %lld день раньше</string>
+			<key>other</key>
+			<string>на %lld дня раньше</string>
+		</dict>
+	</dict>
+	<key>%lld days later</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>на %lld дня позже</string>
+			<key>many</key>
+			<string>на %lld дней позже</string>
+			<key>one</key>
+			<string>на %lld день позже</string>
+			<key>other</key>
+			<string>на %lld дня позже</string>
+		</dict>
+	</dict>
+	<key>%lld entries</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld записи</string>
+			<key>many</key>
+			<string>%lld записей</string>
+			<key>one</key>
+			<string>%lld запись</string>
+			<key>other</key>
+			<string>%lld записи</string>
+		</dict>
+	</dict>
+	<key>%lld environments</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld окружения</string>
+			<key>many</key>
+			<string>%lld окружений</string>
+			<key>one</key>
+			<string>%lld окружение</string>
+			<key>other</key>
+			<string>%lld окружения</string>
+		</dict>
+	</dict>
+	<key>%lld files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld файла</string>
+			<key>many</key>
+			<string>%lld файлов</string>
+			<key>one</key>
+			<string>%lld файл</string>
+			<key>other</key>
+			<string>%lld файла</string>
+		</dict>
+	</dict>
+	<key>%lld files could not be moved.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Не удалось переместить %lld файла.</string>
+			<key>many</key>
+			<string>Не удалось переместить %lld файлов.</string>
+			<key>one</key>
+			<string>Не удалось переместить %lld файл.</string>
+			<key>other</key>
+			<string>Не удалось переместить %lld файла.</string>
+		</dict>
+	</dict>
+	<key>%lld files could not be moved: %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Не удалось переместить %lld файла: %@.</string>
+			<key>many</key>
+			<string>Не удалось переместить %lld файлов: %@.</string>
+			<key>one</key>
+			<string>Не удалось переместить %lld файл: %@.</string>
+			<key>other</key>
+			<string>Не удалось переместить %lld файла: %@.</string>
+		</dict>
+	</dict>
+	<key>%lld files could not be read.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Не удалось прочитать %lld файла.</string>
+			<key>many</key>
+			<string>Не удалось прочитать %lld файлов.</string>
+			<key>one</key>
+			<string>Не удалось прочитать %lld файл.</string>
+			<key>other</key>
+			<string>Не удалось прочитать %lld файла.</string>
+		</dict>
+	</dict>
+	<key>%lld files flagged</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld файла помечено</string>
+			<key>many</key>
+			<string>%lld файлов помечено</string>
+			<key>one</key>
+			<string>%lld файл помечен</string>
+			<key>other</key>
+			<string>%lld файла помечено</string>
+		</dict>
+	</dict>
+	<key>%lld files flagged by the deep scan</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld файла помечено глубоким сканированием</string>
+			<key>many</key>
+			<string>%lld файлов помечено глубоким сканированием</string>
+			<key>one</key>
+			<string>%lld файл помечен глубоким сканированием</string>
+			<key>other</key>
+			<string>%lld файла помечено глубоким сканированием</string>
+		</dict>
+	</dict>
+	<key>%lld files moved to the Trash · %@. Put them back from there if you change your mind.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld файла перемещено в Корзину · %@. Если передумаете, всё можно вернуть оттуда.</string>
+			<key>many</key>
+			<string>%lld файлов перемещено в Корзину · %@. Если передумаете, всё можно вернуть оттуда.</string>
+			<key>one</key>
+			<string>%lld файл перемещён в Корзину · %@. Если передумаете, всё можно вернуть оттуда.</string>
+			<key>other</key>
+			<string>%lld файла перемещено в Корзину · %@. Если передумаете, всё можно вернуть оттуда.</string>
+		</dict>
+	</dict>
+	<key>%lld files over %@, unopened for %@ or more</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld файла больше %@, не открывались %@ или дольше</string>
+			<key>many</key>
+			<string>%lld файлов больше %@, не открывались %@ или дольше</string>
+			<key>one</key>
+			<string>%lld файл больше %@, не открывался %@ или дольше</string>
+			<key>other</key>
+			<string>%lld файла больше %@, не открывались %@ или дольше</string>
+		</dict>
+	</dict>
+	<key>%lld files selected · %@ (%@ not shown by the filters). They go to the Trash, so you can put them back.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Выбрано %lld файла · %@ (%@ скрыто фильтрами). Всё выбранное отправится в Корзину, откуда его можно вернуть.</string>
+			<key>many</key>
+			<string>Выбрано %lld файлов · %@ (%@ скрыто фильтрами). Всё выбранное отправится в Корзину, откуда его можно вернуть.</string>
+			<key>one</key>
+			<string>Выбран %lld файл · %@ (%@ скрыто фильтрами). Всё выбранное отправится в Корзину, откуда его можно вернуть.</string>
+			<key>other</key>
+			<string>Выбрано %lld файла · %@ (%@ скрыто фильтрами). Всё выбранное отправится в Корзину, откуда его можно вернуть.</string>
+		</dict>
+	</dict>
+	<key>%lld files selected · %@. They go to the Trash, so you can put them back.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Выбрано %lld файла · %@. Всё выбранное отправится в Корзину, откуда его можно вернуть.</string>
+			<key>many</key>
+			<string>Выбрано %lld файлов · %@. Всё выбранное отправится в Корзину, откуда его можно вернуть.</string>
+			<key>one</key>
+			<string>Выбран %lld файл · %@. Всё выбранное отправится в Корзину, откуда его можно вернуть.</string>
+			<key>other</key>
+			<string>Выбрано %lld файла · %@. Всё выбранное отправится в Корзину, откуда его можно вернуть.</string>
+		</dict>
+	</dict>
+	<key>%lld files to read</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Осталось прочитать %lld файла</string>
+			<key>many</key>
+			<string>Осталось прочитать %lld файлов</string>
+			<key>one</key>
+			<string>Осталось прочитать %lld файл</string>
+			<key>other</key>
+			<string>Осталось прочитать %lld файла</string>
+		</dict>
+	</dict>
+	<key>%lld files waiting for your call</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld файла ждут вашего решения</string>
+			<key>many</key>
+			<string>%lld файлов ждут вашего решения</string>
+			<key>one</key>
+			<string>%lld файл ждёт вашего решения</string>
+			<key>other</key>
+			<string>%lld файла ждут вашего решения</string>
+		</dict>
+	</dict>
+	<key>%lld files · largest first</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld файла · сначала большие</string>
+			<key>many</key>
+			<string>%lld файлов · сначала большие</string>
+			<key>one</key>
+			<string>%lld файл · сначала большие</string>
+			<key>other</key>
+			<string>%lld файла · сначала большие</string>
+		</dict>
+	</dict>
+	<key>%lld findings</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld находки</string>
+			<key>many</key>
+			<string>%lld находок</string>
+			<key>one</key>
+			<string>%lld находка</string>
+			<key>other</key>
+			<string>%lld находки</string>
+		</dict>
+	</dict>
+	<key>%lld findings so far.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Пока %lld находки.</string>
+			<key>many</key>
+			<string>Пока %lld находок.</string>
+			<key>one</key>
+			<string>Пока %lld находка.</string>
+			<key>other</key>
+			<string>Пока %lld находки.</string>
+		</dict>
+	</dict>
+	<key>%lld flagged files are no longer there.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld помеченных файлов больше нет на месте.</string>
+			<key>many</key>
+			<string>%lld помеченных файлов больше нет на месте.</string>
+			<key>one</key>
+			<string>%lld помеченного файла больше нет на месте.</string>
+			<key>other</key>
+			<string>%lld помеченного файла больше нет на месте.</string>
+		</dict>
+	</dict>
+	<key>%lld folders</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld папки</string>
+			<key>many</key>
+			<string>%lld папок</string>
+			<key>one</key>
+			<string>%lld папка</string>
+			<key>other</key>
+			<string>%lld папки</string>
+		</dict>
+	</dict>
+	<key>%lld folders in it could not be read, so it may be larger.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Не удалось прочитать %lld папки внутри, поэтому размер может быть больше.</string>
+			<key>many</key>
+			<string>Не удалось прочитать %lld папок внутри, поэтому размер может быть больше.</string>
+			<key>one</key>
+			<string>Не удалось прочитать %lld папку внутри, поэтому размер может быть больше.</string>
+			<key>other</key>
+			<string>Не удалось прочитать %lld папки внутри, поэтому размер может быть больше.</string>
+		</dict>
+	</dict>
+	<key>%lld folders not read</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Не прочитано %lld папки</string>
+			<key>many</key>
+			<string>Не прочитано %lld папок</string>
+			<key>one</key>
+			<string>Не прочитана %lld папка</string>
+			<key>other</key>
+			<string>Не прочитано %lld папки</string>
+		</dict>
+	</dict>
+	<key>%lld have not been opened in 6 months.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld не открывались 6 месяцев.</string>
+			<key>many</key>
+			<string>%lld не открывались 6 месяцев.</string>
+			<key>one</key>
+			<string>%lld не открывалось 6 месяцев.</string>
+			<key>other</key>
+			<string>%lld не открывались 6 месяцев.</string>
+		</dict>
+	</dict>
+	<key>%lld have not been opened in 6 months; %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld не открывались 6 месяцев; %@.</string>
+			<key>many</key>
+			<string>%lld не открывались 6 месяцев; %@.</string>
+			<key>one</key>
+			<string>%lld не открывалось 6 месяцев; %@.</string>
+			<key>other</key>
+			<string>%lld не открывались 6 месяцев; %@.</string>
+		</dict>
+	</dict>
+	<key>%lld have updates</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld с обновлениями</string>
+			<key>many</key>
+			<string>%lld с обновлениями</string>
+			<key>one</key>
+			<string>%lld с обновлением</string>
+			<key>other</key>
+			<string>%lld с обновлениями</string>
+		</dict>
+	</dict>
+	<key>%lld have updates.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld с обновлениями.</string>
+			<key>many</key>
+			<string>%lld с обновлениями.</string>
+			<key>one</key>
+			<string>%lld с обновлением.</string>
+			<key>other</key>
+			<string>%lld с обновлениями.</string>
+		</dict>
+	</dict>
+	<key>%lld hours</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld часа</string>
+			<key>many</key>
+			<string>%lld часов</string>
+			<key>one</key>
+			<string>%lld час</string>
+			<key>other</key>
+			<string>%lld часа</string>
+		</dict>
+	</dict>
+	<key>%lld hours ago</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld часа назад</string>
+			<key>many</key>
+			<string>%lld часов назад</string>
+			<key>one</key>
+			<string>%lld час назад</string>
+			<key>other</key>
+			<string>%lld часа назад</string>
+		</dict>
+	</dict>
+	<key>%lld hours earlier</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>на %lld часа раньше</string>
+			<key>many</key>
+			<string>на %lld часов раньше</string>
+			<key>one</key>
+			<string>на %lld час раньше</string>
+			<key>other</key>
+			<string>на %lld часа раньше</string>
+		</dict>
+	</dict>
+	<key>%lld hours later</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>на %lld часа позже</string>
+			<key>many</key>
+			<string>на %lld часов позже</string>
+			<key>one</key>
+			<string>на %lld час позже</string>
+			<key>other</key>
+			<string>на %lld часа позже</string>
+		</dict>
+	</dict>
+	<key>%lld items</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld объекта</string>
+			<key>many</key>
+			<string>%lld объектов</string>
+			<key>one</key>
+			<string>%lld объект</string>
+			<key>other</key>
+			<string>%lld объекта</string>
+		</dict>
+	</dict>
+	<key>%lld items back where they were</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld объекта возвращены на место</string>
+			<key>many</key>
+			<string>%lld объектов возвращено на место</string>
+			<key>one</key>
+			<string>%lld объект возвращён на место</string>
+			<key>other</key>
+			<string>%lld объекта возвращено на место</string>
+		</dict>
+	</dict>
+	<key>%lld items could not be deleted</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Не удалось удалить %lld объекта</string>
+			<key>many</key>
+			<string>Не удалось удалить %lld объектов</string>
+			<key>one</key>
+			<string>Не удалось удалить %lld объект</string>
+			<key>other</key>
+			<string>Не удалось удалить %lld объекта</string>
+		</dict>
+	</dict>
+	<key>%lld items could not be removed completely.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Не удалось полностью удалить %lld объекта.</string>
+			<key>many</key>
+			<string>Не удалось полностью удалить %lld объектов.</string>
+			<key>one</key>
+			<string>Не удалось полностью удалить %lld объект.</string>
+			<key>other</key>
+			<string>Не удалось полностью удалить %lld объекта.</string>
+		</dict>
+	</dict>
+	<key>%lld items removed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Удалено %lld объекта.</string>
+			<key>many</key>
+			<string>Удалено %lld объектов.</string>
+			<key>one</key>
+			<string>Удалён %lld объект.</string>
+			<key>other</key>
+			<string>Удалено %lld объекта.</string>
+		</dict>
+	</dict>
+	<key>%lld items run without asking</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld объекта запускаются без спроса</string>
+			<key>many</key>
+			<string>%lld объектов запускаются без спроса</string>
+			<key>one</key>
+			<string>%lld объект запускается без спроса</string>
+			<key>other</key>
+			<string>%lld объекта запускаются без спроса</string>
+		</dict>
+	</dict>
+	<key>%lld items were skipped: %@, and more.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Пропущено %lld объекта: %@ и другие.</string>
+			<key>many</key>
+			<string>Пропущено %lld объектов: %@ и другие.</string>
+			<key>one</key>
+			<string>Пропущен %lld объект: %@.</string>
+			<key>other</key>
+			<string>Пропущено %lld объекта: %@ и другие.</string>
+		</dict>
+	</dict>
+	<key>%lld items, oldest from %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld объекта, самый старый от %@</string>
+			<key>many</key>
+			<string>%lld объектов, самый старый от %@</string>
+			<key>one</key>
+			<string>%lld объект, от %@</string>
+			<key>other</key>
+			<string>%lld объекта, самый старый от %@</string>
+		</dict>
+	</dict>
+	<key>%lld items.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld объекта.</string>
+			<key>many</key>
+			<string>%lld объектов.</string>
+			<key>one</key>
+			<string>%lld объект.</string>
+			<key>other</key>
+			<string>%lld объекта.</string>
+		</dict>
+	</dict>
+	<key>%lld leftovers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld остатка</string>
+			<key>many</key>
+			<string>%lld остатков</string>
+			<key>one</key>
+			<string>%lld остаток</string>
+			<key>other</key>
+			<string>%lld остатка</string>
+		</dict>
+	</dict>
+	<key>%lld leftovers moved to the Trash · %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld остатка перемещено в Корзину · %@.</string>
+			<key>many</key>
+			<string>%lld остатков перемещено в Корзину · %@.</string>
+			<key>one</key>
+			<string>%lld остаток перемещён в Корзину · %@.</string>
+			<key>other</key>
+			<string>%lld остатка перемещено в Корзину · %@.</string>
+		</dict>
+	</dict>
+	<key>%lld leftovers selected · %@. They go to the Trash, where you can put them back.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Выбрано %lld остатка · %@. Всё выбранное отправится в Корзину, откуда его можно вернуть.</string>
+			<key>many</key>
+			<string>Выбрано %lld остатков · %@. Всё выбранное отправится в Корзину, откуда его можно вернуть.</string>
+			<key>one</key>
+			<string>Выбран %lld остаток · %@. Всё выбранное отправится в Корзину, откуда его можно вернуть.</string>
+			<key>other</key>
+			<string>Выбрано %lld остатка · %@. Всё выбранное отправится в Корзину, откуда его можно вернуть.</string>
+		</dict>
+	</dict>
+	<key>%lld minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld минуты</string>
+			<key>many</key>
+			<string>%lld минут</string>
+			<key>one</key>
+			<string>%lld минута</string>
+			<key>other</key>
+			<string>%lld минуты</string>
+		</dict>
+	</dict>
+	<key>%lld minutes ago</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld минуты назад</string>
+			<key>many</key>
+			<string>%lld минут назад</string>
+			<key>one</key>
+			<string>%lld минуту назад</string>
+			<key>other</key>
+			<string>%lld минуты назад</string>
+		</dict>
+	</dict>
+	<key>%lld minutes earlier</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>на %lld минуты раньше</string>
+			<key>many</key>
+			<string>на %lld минут раньше</string>
+			<key>one</key>
+			<string>на %lld минуту раньше</string>
+			<key>other</key>
+			<string>на %lld минуты раньше</string>
+		</dict>
+	</dict>
+	<key>%lld minutes later</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>на %lld минуты позже</string>
+			<key>many</key>
+			<string>на %lld минут позже</string>
+			<key>one</key>
+			<string>на %lld минуту позже</string>
+			<key>other</key>
+			<string>на %lld минуты позже</string>
+		</dict>
+	</dict>
+	<key>%lld months</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld месяца</string>
+			<key>many</key>
+			<string>%lld месяцев</string>
+			<key>one</key>
+			<string>%lld месяц</string>
+			<key>other</key>
+			<string>%lld месяца</string>
+		</dict>
+	</dict>
+	<key>%lld months ago</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld месяца назад</string>
+			<key>many</key>
+			<string>%lld месяцев назад</string>
+			<key>one</key>
+			<string>%lld месяц назад</string>
+			<key>other</key>
+			<string>%lld месяца назад</string>
+		</dict>
+	</dict>
+	<key>%lld months earlier</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>на %lld месяца раньше</string>
+			<key>many</key>
+			<string>на %lld месяцев раньше</string>
+			<key>one</key>
+			<string>на %lld месяц раньше</string>
+			<key>other</key>
+			<string>на %lld месяца раньше</string>
+		</dict>
+	</dict>
+	<key>%lld months later</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>на %lld месяца позже</string>
+			<key>many</key>
+			<string>на %lld месяцев позже</string>
+			<key>one</key>
+			<string>на %lld месяц позже</string>
+			<key>other</key>
+			<string>на %lld месяца позже</string>
+		</dict>
+	</dict>
+	<key>%lld new startup items</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld новых объекта автозапуска</string>
+			<key>many</key>
+			<string>%lld новых объектов автозапуска</string>
+			<key>one</key>
+			<string>%lld новый объект автозапуска</string>
+			<key>other</key>
+			<string>%lld нового объекта автозапуска</string>
+		</dict>
+	</dict>
+	<key>%lld of %@ have no valid signature</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld из %@ не имеют действительной подписи</string>
+			<key>many</key>
+			<string>%lld из %@ не имеют действительной подписи</string>
+			<key>one</key>
+			<string>%lld из %@ не имеет действительной подписи</string>
+			<key>other</key>
+			<string>%lld из %@ не имеют действительной подписи</string>
+		</dict>
+	</dict>
+	<key>%lld open at login</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld открываются при входе</string>
+			<key>many</key>
+			<string>%lld открываются при входе</string>
+			<key>one</key>
+			<string>%lld открывается при входе</string>
+			<key>other</key>
+			<string>%lld открываются при входе</string>
+		</dict>
+	</dict>
+	<key>%lld pages</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld страницы</string>
+			<key>many</key>
+			<string>%lld страниц</string>
+			<key>one</key>
+			<string>%lld страница</string>
+			<key>other</key>
+			<string>%lld страницы</string>
+		</dict>
+	</dict>
+	<key>%lld paths</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld пути</string>
+			<key>many</key>
+			<string>%lld путей</string>
+			<key>one</key>
+			<string>%lld путь</string>
+			<key>other</key>
+			<string>%lld пути</string>
+		</dict>
+	</dict>
+	<key>%lld photos</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld фото</string>
+			<key>many</key>
+			<string>%lld фото</string>
+			<key>one</key>
+			<string>%lld фото</string>
+			<key>other</key>
+			<string>%lld фото</string>
+		</dict>
+	</dict>
+	<key>%lld photos moved to the Trash · %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld фото перемещено в Корзину · %@.</string>
+			<key>many</key>
+			<string>%lld фото перемещено в Корзину · %@.</string>
+			<key>one</key>
+			<string>%lld фото перемещено в Корзину · %@.</string>
+			<key>other</key>
+			<string>%lld фото перемещено в Корзину · %@.</string>
+		</dict>
+	</dict>
+	<key>%lld photos selected · %@. They go to the Trash.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Выбрано %lld фото · %@. Всё выбранное отправится в Корзину.</string>
+			<key>many</key>
+			<string>Выбрано %lld фото · %@. Всё выбранное отправится в Корзину.</string>
+			<key>one</key>
+			<string>Выбрано %lld фото · %@. Всё выбранное отправится в Корзину.</string>
+			<key>other</key>
+			<string>Выбрано %lld фото · %@. Всё выбранное отправится в Корзину.</string>
+		</dict>
+	</dict>
+	<key>%lld photos stayed.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld фото осталось.</string>
+			<key>many</key>
+			<string>%lld фото осталось.</string>
+			<key>one</key>
+			<string>%lld фото осталось.</string>
+			<key>other</key>
+			<string>%lld фото осталось.</string>
+		</dict>
+	</dict>
+	<key>%lld photos stayed: %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld фото осталось: %@.</string>
+			<key>many</key>
+			<string>%lld фото осталось: %@.</string>
+			<key>one</key>
+			<string>%lld фото осталось: %@.</string>
+			<key>other</key>
+			<string>%lld фото осталось: %@.</string>
+		</dict>
+	</dict>
+	<key>%lld places</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld места</string>
+			<key>many</key>
+			<string>%lld мест</string>
+			<key>one</key>
+			<string>%lld место</string>
+			<key>other</key>
+			<string>%lld места</string>
+		</dict>
+	</dict>
+	<key>%lld projects</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld проекта</string>
+			<key>many</key>
+			<string>%lld проектов</string>
+			<key>one</key>
+			<string>%lld проект</string>
+			<key>other</key>
+			<string>%lld проекта</string>
+		</dict>
+	</dict>
+	<key>%lld rows</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld строки</string>
+			<key>many</key>
+			<string>%lld строк</string>
+			<key>one</key>
+			<string>%lld строка</string>
+			<key>other</key>
+			<string>%lld строки</string>
+		</dict>
+	</dict>
+	<key>%lld run in the background</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld работают в фоне</string>
+			<key>many</key>
+			<string>%lld работают в фоне</string>
+			<key>one</key>
+			<string>%lld работает в фоне</string>
+			<key>other</key>
+			<string>%lld работают в фоне</string>
+		</dict>
+	</dict>
+	<key>%lld seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld секунды</string>
+			<key>many</key>
+			<string>%lld секунд</string>
+			<key>one</key>
+			<string>%lld секунда</string>
+			<key>other</key>
+			<string>%lld секунды</string>
+		</dict>
+	</dict>
+	<key>%lld sets of identical files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld группы одинаковых файлов</string>
+			<key>many</key>
+			<string>%lld групп одинаковых файлов</string>
+			<key>one</key>
+			<string>%lld группа одинаковых файлов</string>
+			<key>other</key>
+			<string>%lld группы одинаковых файлов</string>
+		</dict>
+	</dict>
+	<key>%lld sets of identical files, nothing selected</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld группы одинаковых файлов, ничего не выбрано</string>
+			<key>many</key>
+			<string>%lld групп одинаковых файлов, ничего не выбрано</string>
+			<key>one</key>
+			<string>%lld группа одинаковых файлов, ничего не выбрано</string>
+			<key>other</key>
+			<string>%lld группы одинаковых файлов, ничего не выбрано</string>
+		</dict>
+	</dict>
+	<key>%lld sets of similar photos</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld группы похожих фото</string>
+			<key>many</key>
+			<string>%lld групп похожих фото</string>
+			<key>one</key>
+			<string>%lld группа похожих фото</string>
+			<key>other</key>
+			<string>%lld группы похожих фото</string>
+		</dict>
+	</dict>
+	<key>%lld sites</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld сайта</string>
+			<key>many</key>
+			<string>%lld сайтов</string>
+			<key>one</key>
+			<string>%lld сайт</string>
+			<key>other</key>
+			<string>%lld сайта</string>
+		</dict>
+	</dict>
+	<key>%lld small cache folders and files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld небольших папки и файла кэша</string>
+			<key>many</key>
+			<string>%lld небольших папок и файлов кэша</string>
+			<key>one</key>
+			<string>%lld небольшая папка или файл кэша</string>
+			<key>other</key>
+			<string>%lld небольших папки и файла кэша</string>
+		</dict>
+	</dict>
+	<key>%lld small log files and folders</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld небольших файла и папки журналов</string>
+			<key>many</key>
+			<string>%lld небольших файлов и папок журналов</string>
+			<key>one</key>
+			<string>%lld небольшой файл или папка журналов</string>
+			<key>other</key>
+			<string>%lld небольших файла и папки журналов</string>
+		</dict>
+	</dict>
+	<key>%lld small updater folders</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld небольшие папки средств обновления</string>
+			<key>many</key>
+			<string>%lld небольших папок средств обновления</string>
+			<key>one</key>
+			<string>%lld небольшая папка средств обновления</string>
+			<key>other</key>
+			<string>%lld небольшой папки средств обновления</string>
+		</dict>
+	</dict>
+	<key>%lld smaller caches</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld кэша поменьше</string>
+			<key>many</key>
+			<string>%lld кэшей поменьше</string>
+			<key>one</key>
+			<string>%lld кэш поменьше</string>
+			<key>other</key>
+			<string>%lld кэша поменьше</string>
+		</dict>
+	</dict>
+	<key>%lld smaller caches in use</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld кэша поменьше, используются</string>
+			<key>many</key>
+			<string>%lld кэшей поменьше, используются</string>
+			<key>one</key>
+			<string>%lld кэш поменьше, используется</string>
+			<key>other</key>
+			<string>%lld кэша поменьше, используются</string>
+		</dict>
+	</dict>
+	<key>%lld smaller items</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld объекта поменьше</string>
+			<key>many</key>
+			<string>%lld объектов поменьше</string>
+			<key>one</key>
+			<string>%lld объект поменьше</string>
+			<key>other</key>
+			<string>%lld объекта поменьше</string>
+		</dict>
+	</dict>
+	<key>%lld smaller items in use</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld объекта поменьше, используются</string>
+			<key>many</key>
+			<string>%lld объектов поменьше, используются</string>
+			<key>one</key>
+			<string>%lld объект поменьше, используется</string>
+			<key>other</key>
+			<string>%lld объекта поменьше, используются</string>
+		</dict>
+	</dict>
+	<key>%lld smaller logs</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld журнала поменьше</string>
+			<key>many</key>
+			<string>%lld журналов поменьше</string>
+			<key>one</key>
+			<string>%lld журнал поменьше</string>
+			<key>other</key>
+			<string>%lld журнала поменьше</string>
+		</dict>
+	</dict>
+	<key>%lld smaller logs in use</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld журнала поменьше, используются</string>
+			<key>many</key>
+			<string>%lld журналов поменьше, используются</string>
+			<key>one</key>
+			<string>%lld журнал поменьше, используется</string>
+			<key>other</key>
+			<string>%lld журнала поменьше, используются</string>
+		</dict>
+	</dict>
+	<key>%lld snapshots</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld снимка</string>
+			<key>many</key>
+			<string>%lld снимков</string>
+			<key>one</key>
+			<string>%lld снимок</string>
+			<key>other</key>
+			<string>%lld снимка</string>
+		</dict>
+	</dict>
+	<key>%lld startup items</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld объекта автозапуска</string>
+			<key>many</key>
+			<string>%lld объектов автозапуска</string>
+			<key>one</key>
+			<string>%lld объект автозапуска</string>
+			<key>other</key>
+			<string>%lld объекта автозапуска</string>
+		</dict>
+	</dict>
+	<key>%lld stopped containers are kept in %@:</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld остановленных контейнера остаются в %@:</string>
+			<key>many</key>
+			<string>%lld остановленных контейнеров остаются в %@:</string>
+			<key>one</key>
+			<string>%lld остановленный контейнер остаётся в %@:</string>
+			<key>other</key>
+			<string>%lld остановленного контейнера остаётся в %@:</string>
+		</dict>
+	</dict>
+	<key>%lld stopped containers are kept:</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld остановленных контейнера остаются:</string>
+			<key>many</key>
+			<string>%lld остановленных контейнеров остаются:</string>
+			<key>one</key>
+			<string>%lld остановленный контейнер остаётся:</string>
+			<key>other</key>
+			<string>%lld остановленного контейнера остаётся:</string>
+		</dict>
+	</dict>
+	<key>%lld tasks</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld задачи</string>
+			<key>many</key>
+			<string>%lld задач</string>
+			<key>one</key>
+			<string>%lld задача</string>
+			<key>other</key>
+			<string>%lld задачи</string>
+		</dict>
+	</dict>
+	<key>%lld things could not be cleared, the first because %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Не удалось очистить %lld объекта. Причина для первого: %@.</string>
+			<key>many</key>
+			<string>Не удалось очистить %lld объектов. Причина для первого: %@.</string>
+			<key>one</key>
+			<string>Не удалось очистить %lld объект: %@.</string>
+			<key>other</key>
+			<string>Не удалось очистить %lld объекта. Причина для первого: %@.</string>
+		</dict>
+	</dict>
+	<key>%lld things were left alone, the first because %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld объекта не тронуты. Причина для первого: %@.</string>
+			<key>many</key>
+			<string>%lld объектов не тронуты. Причина для первого: %@.</string>
+			<key>one</key>
+			<string>%lld объект не тронут: %@.</string>
+			<key>other</key>
+			<string>%lld объекта не тронуты. Причина для первого: %@.</string>
+		</dict>
+	</dict>
+	<key>%lld unsaved files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld несохранённых файла</string>
+			<key>many</key>
+			<string>%lld несохранённых файлов</string>
+			<key>one</key>
+			<string>%lld несохранённый файл</string>
+			<key>other</key>
+			<string>%lld несохранённого файла</string>
+		</dict>
+	</dict>
+	<key>%lld updates</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld обновления</string>
+			<key>many</key>
+			<string>%lld обновлений</string>
+			<key>one</key>
+			<string>%lld обновление</string>
+			<key>other</key>
+			<string>%lld обновления</string>
+		</dict>
+	</dict>
+	<key>%lld years</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld года</string>
+			<key>many</key>
+			<string>%lld лет</string>
+			<key>one</key>
+			<string>%lld год</string>
+			<key>other</key>
+			<string>%lld года</string>
+		</dict>
+	</dict>
+	<key>%lld years ago</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld года назад</string>
+			<key>many</key>
+			<string>%lld лет назад</string>
+			<key>one</key>
+			<string>%lld год назад</string>
+			<key>other</key>
+			<string>%lld года назад</string>
+		</dict>
+	</dict>
+	<key>%lld years earlier</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>на %lld года раньше</string>
+			<key>many</key>
+			<string>на %lld лет раньше</string>
+			<key>one</key>
+			<string>на %lld год раньше</string>
+			<key>other</key>
+			<string>на %lld года раньше</string>
+		</dict>
+	</dict>
+	<key>%lld years later</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>на %lld года позже</string>
+			<key>many</key>
+			<string>на %lld лет позже</string>
+			<key>one</key>
+			<string>на %lld год позже</string>
+			<key>other</key>
+			<string>на %lld года позже</string>
+		</dict>
+	</dict>
+	<key>A build folder in a project that has not changed for %lld days. The next build makes it again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Папка сборки в проекте, который не менялся %lld дня. Следующая сборка создаст её заново.</string>
+			<key>many</key>
+			<string>Папка сборки в проекте, который не менялся %lld дней. Следующая сборка создаст её заново.</string>
+			<key>one</key>
+			<string>Папка сборки в проекте, который не менялся %lld день. Следующая сборка создаст её заново.</string>
+			<key>other</key>
+			<string>Папка сборки в проекте, который не менялся %lld дня. Следующая сборка создаст её заново.</string>
+		</dict>
+	</dict>
+	<key>A build folder in a project you worked on in the last %lld days. It can be rebuilt, but the next build takes longer.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Папка сборки в проекте, над которым вы работали за последние %lld дня. Её можно собрать заново, но следующая сборка займёт больше времени.</string>
+			<key>many</key>
+			<string>Папка сборки в проекте, над которым вы работали за последние %lld дней. Её можно собрать заново, но следующая сборка займёт больше времени.</string>
+			<key>one</key>
+			<string>Папка сборки в проекте, над которым вы работали за последний %lld день. Её можно собрать заново, но следующая сборка займёт больше времени.</string>
+			<key>other</key>
+			<string>Папка сборки в проекте, над которым вы работали за последние %lld дня. Её можно собрать заново, но следующая сборка займёт больше времени.</string>
+		</dict>
+	</dict>
+	<key>A large file you have not opened or changed for %lld days.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Большой файл, который вы не открывали и не меняли %lld дня.</string>
+			<key>many</key>
+			<string>Большой файл, который вы не открывали и не меняли %lld дней.</string>
+			<key>one</key>
+			<string>Большой файл, который вы не открывали и не меняли %lld день.</string>
+			<key>other</key>
+			<string>Большой файл, который вы не открывали и не меняли %lld дня.</string>
+		</dict>
+	</dict>
+	<key>A simulator that has not been started for %lld days. Xcode can create it again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Симулятор, который не запускали %lld дня. Xcode может создать его заново.</string>
+			<key>many</key>
+			<string>Симулятор, который не запускали %lld дней. Xcode может создать его заново.</string>
+			<key>one</key>
+			<string>Симулятор, который не запускали %lld день. Xcode может создать его заново.</string>
+			<key>other</key>
+			<string>Симулятор, который не запускали %lld дня. Xcode может создать его заново.</string>
+		</dict>
+	</dict>
+	<key>An installer you have not opened for %lld days. It can usually be downloaded again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Установщик, который вы не открывали %lld дня. Обычно его можно загрузить снова.</string>
+			<key>many</key>
+			<string>Установщик, который вы не открывали %lld дней. Обычно его можно загрузить снова.</string>
+			<key>one</key>
+			<string>Установщик, который вы не открывали %lld день. Обычно его можно загрузить снова.</string>
+			<key>other</key>
+			<string>Установщик, который вы не открывали %lld дня. Обычно его можно загрузить снова.</string>
+		</dict>
+	</dict>
+	<key>Build products and indexes for %lld projects</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Продукты сборки и индексы для %lld проектов</string>
+			<key>many</key>
+			<string>Продукты сборки и индексы для %lld проектов</string>
+			<key>one</key>
+			<string>Продукты сборки и индексы для %lld проекта</string>
+			<key>other</key>
+			<string>Продукты сборки и индексы для %lld проекта</string>
+		</dict>
+	</dict>
+	<key>Clear %lld Traces</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Очистить %lld следа</string>
+			<key>many</key>
+			<string>Очистить %lld следов</string>
+			<key>one</key>
+			<string>Очистить %lld след</string>
+			<key>other</key>
+			<string>Очистить %lld следа</string>
+		</dict>
+	</dict>
+	<key>Cleared %@, %lld items.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Очищено %1$@, %2$lld объекта.</string>
+			<key>many</key>
+			<string>Очищено %1$@, %2$lld объектов.</string>
+			<key>one</key>
+			<string>Очищено %1$@, %2$lld объект.</string>
+			<key>other</key>
+			<string>Очищено %1$@, %2$lld объекта.</string>
+		</dict>
+	</dict>
+	<key>Comparing %lld files of the same size</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сравнение %lld файлов одинакового размера</string>
+			<key>many</key>
+			<string>Сравнение %lld файлов одинакового размера</string>
+			<key>one</key>
+			<string>Сравнение %lld файла одинакового размера</string>
+			<key>other</key>
+			<string>Сравнение %lld файла одинакового размера</string>
+		</dict>
+	</dict>
+	<key>Delete %lld items?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Удалить %lld объекта?</string>
+			<key>many</key>
+			<string>Удалить %lld объектов?</string>
+			<key>one</key>
+			<string>Удалить %lld объект?</string>
+			<key>other</key>
+			<string>Удалить %lld объекта?</string>
+		</dict>
+	</dict>
+	<key>Every %lld days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Раз в %lld дня</string>
+			<key>many</key>
+			<string>Раз в %lld дней</string>
+			<key>one</key>
+			<string>Раз в %lld день</string>
+			<key>other</key>
+			<string>Раз в %lld дня</string>
+		</dict>
+	</dict>
+	<key>Every %lld hours</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Раз в %lld часа</string>
+			<key>many</key>
+			<string>Раз в %lld часов</string>
+			<key>one</key>
+			<string>Раз в %lld час</string>
+			<key>other</key>
+			<string>Раз в %lld часа</string>
+		</dict>
+	</dict>
+	<key>Every %lld minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Раз в %lld минуты</string>
+			<key>many</key>
+			<string>Раз в %lld минут</string>
+			<key>one</key>
+			<string>Раз в %lld минуту</string>
+			<key>other</key>
+			<string>Раз в %lld минуты</string>
+		</dict>
+	</dict>
+	<key>Every %lld seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Раз в %lld секунды</string>
+			<key>many</key>
+			<string>Раз в %lld секунд</string>
+			<key>one</key>
+			<string>Раз в %lld секунду</string>
+			<key>other</key>
+			<string>Раз в %lld секунды</string>
+		</dict>
+	</dict>
+	<key>Every path removed, with sizes, kept for %lld days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Каждый удалённый путь с размерами, хранится %lld дня</string>
+			<key>many</key>
+			<string>Каждый удалённый путь с размерами, хранится %lld дней</string>
+			<key>one</key>
+			<string>Каждый удалённый путь с размерами, хранится %lld день</string>
+			<key>other</key>
+			<string>Каждый удалённый путь с размерами, хранится %lld дня</string>
+		</dict>
+	</dict>
+	<key>Finished in %lld seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Завершено за %lld секунды</string>
+			<key>many</key>
+			<string>Завершено за %lld секунд</string>
+			<key>one</key>
+			<string>Завершено за %lld секунду</string>
+			<key>other</key>
+			<string>Завершено за %lld секунды</string>
+		</dict>
+	</dict>
+	<key>Kept for %lld days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Хранится %lld дня</string>
+			<key>many</key>
+			<string>Хранится %lld дней</string>
+			<key>one</key>
+			<string>Хранится %lld день</string>
+			<key>other</key>
+			<string>Хранится %lld дня</string>
+		</dict>
+	</dict>
+	<key>Login items: %lld more entries could not be understood.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Объекты входа: не удалось разобрать ещё %lld записи.</string>
+			<key>many</key>
+			<string>Объекты входа: не удалось разобрать ещё %lld записей.</string>
+			<key>one</key>
+			<string>Объекты входа: не удалось разобрать ещё %lld запись.</string>
+			<key>other</key>
+			<string>Объекты входа: не удалось разобрать ещё %lld записи.</string>
+		</dict>
+	</dict>
+	<key>Looking at %lld photos</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Просмотр %lld фото</string>
+			<key>many</key>
+			<string>Просмотр %lld фото</string>
+			<key>one</key>
+			<string>Просмотр %lld фото</string>
+			<key>other</key>
+			<string>Просмотр %lld фото</string>
+		</dict>
+	</dict>
+	<key>Move %lld leftovers to the Trash?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Переместить %lld остатка в Корзину?</string>
+			<key>many</key>
+			<string>Переместить %lld остатков в Корзину?</string>
+			<key>one</key>
+			<string>Переместить %lld остаток в Корзину?</string>
+			<key>other</key>
+			<string>Переместить %lld остатка в Корзину?</string>
+		</dict>
+	</dict>
+	<key>Moving %lld copies to the Trash</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Перемещение %lld копий в Корзину</string>
+			<key>many</key>
+			<string>Перемещение %lld копий в Корзину</string>
+			<key>one</key>
+			<string>Перемещение %lld копии в Корзину</string>
+			<key>other</key>
+			<string>Перемещение %lld копии в Корзину</string>
+		</dict>
+	</dict>
+	<key>Moving %lld copies to the Trash.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Перемещение %lld копий в Корзину.</string>
+			<key>many</key>
+			<string>Перемещение %lld копий в Корзину.</string>
+			<key>one</key>
+			<string>Перемещение %lld копии в Корзину.</string>
+			<key>other</key>
+			<string>Перемещение %lld копии в Корзину.</string>
+		</dict>
+	</dict>
+	<key>Moving %lld files to the Trash</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Перемещение %lld файлов в Корзину</string>
+			<key>many</key>
+			<string>Перемещение %lld файлов в Корзину</string>
+			<key>one</key>
+			<string>Перемещение %lld файла в Корзину</string>
+			<key>other</key>
+			<string>Перемещение %lld файла в Корзину</string>
+		</dict>
+	</dict>
+	<key>Moving %lld files to the Trash.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Перемещение %lld файлов в Корзину.</string>
+			<key>many</key>
+			<string>Перемещение %lld файлов в Корзину.</string>
+			<key>one</key>
+			<string>Перемещение %lld файла в Корзину.</string>
+			<key>other</key>
+			<string>Перемещение %lld файла в Корзину.</string>
+		</dict>
+	</dict>
+	<key>Moving %lld photos to the Trash.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Перемещение %lld фото в Корзину.</string>
+			<key>many</key>
+			<string>Перемещение %lld фото в Корзину.</string>
+			<key>one</key>
+			<string>Перемещение %lld фото в Корзину.</string>
+			<key>other</key>
+			<string>Перемещение %lld фото в Корзину.</string>
+		</dict>
+	</dict>
+	<key>No known malware in %lld apps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>В %lld приложениях нет известного вредоносного ПО</string>
+			<key>many</key>
+			<string>В %lld приложениях нет известного вредоносного ПО</string>
+			<key>one</key>
+			<string>В %lld приложении нет известного вредоносного ПО</string>
+			<key>other</key>
+			<string>В %lld приложения нет известного вредоносного ПО</string>
+		</dict>
+	</dict>
+	<key>Packages of a project that has not changed for %lld days. The next install downloads them again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Пакеты проекта, который не менялся %lld дня. Следующая установка загрузит их снова.</string>
+			<key>many</key>
+			<string>Пакеты проекта, который не менялся %lld дней. Следующая установка загрузит их снова.</string>
+			<key>one</key>
+			<string>Пакеты проекта, который не менялся %lld день. Следующая установка загрузит их снова.</string>
+			<key>other</key>
+			<string>Пакеты проекта, который не менялся %lld дня. Следующая установка загрузит их снова.</string>
+		</dict>
+	</dict>
+	<key>Packages of a project you worked on in the last %lld days. They can be installed again, but that takes a while.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Пакеты проекта, над которым вы работали за последние %lld дня. Их можно установить снова, но это займёт время.</string>
+			<key>many</key>
+			<string>Пакеты проекта, над которым вы работали за последние %lld дней. Их можно установить снова, но это займёт время.</string>
+			<key>one</key>
+			<string>Пакеты проекта, над которым вы работали за последний %lld день. Их можно установить снова, но это займёт время.</string>
+			<key>other</key>
+			<string>Пакеты проекта, над которым вы работали за последние %lld дня. Их можно установить снова, но это займёт время.</string>
+		</dict>
+	</dict>
+	<key>Removing %lld leftovers</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Удаление %lld остатков</string>
+			<key>many</key>
+			<string>Удаление %lld остатков</string>
+			<key>one</key>
+			<string>Удаление %lld остатка</string>
+			<key>other</key>
+			<string>Удаление %lld остатка</string>
+		</dict>
+	</dict>
+	<key>Sauber could not read %@ and %lld more folders, so files there are not listed. Full Disk Access lets it look.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%2$#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Sauber не смог прочитать %1$@ и ещё %2$lld папки, поэтому файлы оттуда не показаны. С доступом к диску он сможет туда заглянуть.</string>
+			<key>many</key>
+			<string>Sauber не смог прочитать %1$@ и ещё %2$lld папок, поэтому файлы оттуда не показаны. С доступом к диску он сможет туда заглянуть.</string>
+			<key>one</key>
+			<string>Sauber не смог прочитать %1$@ и ещё %2$lld папку, поэтому файлы оттуда не показаны. С доступом к диску он сможет туда заглянуть.</string>
+			<key>other</key>
+			<string>Sauber не смог прочитать %1$@ и ещё %2$lld папки, поэтому файлы оттуда не показаны. С доступом к диску он сможет туда заглянуть.</string>
+		</dict>
+	</dict>
+	<key>Sauber selects it once it has not been used for %lld days.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Sauber выберет это, когда оно не будет использоваться %lld дня.</string>
+			<key>many</key>
+			<string>Sauber выберет это, когда оно не будет использоваться %lld дней.</string>
+			<key>one</key>
+			<string>Sauber выберет это, когда оно не будет использоваться %lld день.</string>
+			<key>other</key>
+			<string>Sauber выберет это, когда оно не будет использоваться %lld дня.</string>
+		</dict>
+	</dict>
+	<key>Scanning %lld places. %@ so far</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Сканирование %lld мест. Пока %@</string>
+			<key>many</key>
+			<string>Сканирование %lld мест. Пока %@</string>
+			<key>one</key>
+			<string>Сканирование %lld места. Пока %@</string>
+			<key>other</key>
+			<string>Сканирование %lld места. Пока %@</string>
+		</dict>
+	</dict>
+	<key>Selected where the project was not touched for %lld days and nothing runs from it.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Выбирается там, где проект не трогали %lld дня и из него ничего не запущено.</string>
+			<key>many</key>
+			<string>Выбирается там, где проект не трогали %lld дней и из него ничего не запущено.</string>
+			<key>one</key>
+			<string>Выбирается там, где проект не трогали %lld день и из него ничего не запущено.</string>
+			<key>other</key>
+			<string>Выбирается там, где проект не трогали %lld дня и из него ничего не запущено.</string>
+		</dict>
+	</dict>
+	<key>Simulator devices that nobody booted for %lld days. Xcode creates a new one in seconds.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Устройства симулятора, которые никто не запускал %lld дня. Xcode создаёт новое за секунды.</string>
+			<key>many</key>
+			<string>Устройства симулятора, которые никто не запускал %lld дней. Xcode создаёт новое за секунды.</string>
+			<key>one</key>
+			<string>Устройства симулятора, которые никто не запускал %lld день. Xcode создаёт новое за секунды.</string>
+			<key>other</key>
+			<string>Устройства симулятора, которые никто не запускал %lld дня. Xcode создаёт новое за секунды.</string>
+		</dict>
+	</dict>
+	<key>The Python environment of a project that has not changed for %lld days. It can be created again from the project's requirements.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Окружение Python проекта, который не менялся %lld дня. Его можно создать заново по требованиям проекта.</string>
+			<key>many</key>
+			<string>Окружение Python проекта, который не менялся %lld дней. Его можно создать заново по требованиям проекта.</string>
+			<key>one</key>
+			<string>Окружение Python проекта, который не менялся %lld день. Его можно создать заново по требованиям проекта.</string>
+			<key>other</key>
+			<string>Окружение Python проекта, который не менялся %lld дня. Его можно создать заново по требованиям проекта.</string>
+		</dict>
+	</dict>
+	<key>The Python environment of a project you worked on in the last %lld days. It can be created again, but that takes a while.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Окружение Python проекта, над которым вы работали за последние %lld дня. Его можно создать заново, но это займёт время.</string>
+			<key>many</key>
+			<string>Окружение Python проекта, над которым вы работали за последние %lld дней. Его можно создать заново, но это займёт время.</string>
+			<key>one</key>
+			<string>Окружение Python проекта, над которым вы работали за последний %lld день. Его можно создать заново, но это займёт время.</string>
+			<key>other</key>
+			<string>Окружение Python проекта, над которым вы работали за последние %lld дня. Его можно создать заново, но это займёт время.</string>
+		</dict>
+	</dict>
+	<key>The deep scan flagged %lld files</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Глубокое сканирование пометило %lld файла</string>
+			<key>many</key>
+			<string>Глубокое сканирование пометило %lld файлов</string>
+			<key>one</key>
+			<string>Глубокое сканирование пометило %lld файл</string>
+			<key>other</key>
+			<string>Глубокое сканирование пометило %lld файла</string>
+		</dict>
+	</dict>
+	<key>The deep scan flagged %lld files as well.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Глубокое сканирование также пометило %lld файла.</string>
+			<key>many</key>
+			<string>Глубокое сканирование также пометило %lld файлов.</string>
+			<key>one</key>
+			<string>Глубокое сканирование также пометило %lld файл.</string>
+			<key>other</key>
+			<string>Глубокое сканирование также пометило %lld файла.</string>
+		</dict>
+	</dict>
+	<key>The deep scan flagged %lld files. Sauber leaves them where they are.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Глубокое сканирование пометило %lld файла. Sauber оставляет всё на месте.</string>
+			<key>many</key>
+			<string>Глубокое сканирование пометило %lld файлов. Sauber оставляет всё на месте.</string>
+			<key>one</key>
+			<string>Глубокое сканирование пометило %lld файл. Sauber оставляет всё на месте.</string>
+			<key>other</key>
+			<string>Глубокое сканирование пометило %lld файла. Sauber оставляет всё на месте.</string>
+		</dict>
+	</dict>
+	<key>The deep scan read %lld files and found nothing.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Глубокое сканирование прочитало %lld файла и ничего не нашло.</string>
+			<key>many</key>
+			<string>Глубокое сканирование прочитало %lld файлов и ничего не нашло.</string>
+			<key>one</key>
+			<string>Глубокое сканирование прочитало %lld файл и ничего не нашло.</string>
+			<key>other</key>
+			<string>Глубокое сканирование прочитало %lld файла и ничего не нашло.</string>
+		</dict>
+	</dict>
+	<key>The folder goes, and with it %lld files and folders git ignores there, such as .env.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Папка удаляется, а с ней %lld файла и папки, которые git там игнорирует, например .env.</string>
+			<key>many</key>
+			<string>Папка удаляется, а с ней %lld файлов и папок, которые git там игнорирует, например .env.</string>
+			<key>one</key>
+			<string>Папка удаляется, а с ней %lld файл или папка, которые git там игнорирует, например .env.</string>
+			<key>other</key>
+			<string>Папка удаляется, а с ней %lld файла и папки, которые git там игнорирует, например .env.</string>
+		</dict>
+	</dict>
+	<key>They stopped more than %lld days ago and Docker does not start them again by itself. A stopped container keeps the files that were written inside it, and you can start it again.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Они остановлены больше %lld дней назад, и Docker сам их снова не запускает. Остановленный контейнер сохраняет файлы, записанные внутри него, и его можно запустить снова.</string>
+			<key>many</key>
+			<string>Они остановлены больше %lld дней назад, и Docker сам их снова не запускает. Остановленный контейнер сохраняет файлы, записанные внутри него, и его можно запустить снова.</string>
+			<key>one</key>
+			<string>Они остановлены больше %lld дня назад, и Docker сам их снова не запускает. Остановленный контейнер сохраняет файлы, записанные внутри него, и его можно запустить снова.</string>
+			<key>other</key>
+			<string>Они остановлены больше %lld дня назад, и Docker сам их снова не запускает. Остановленный контейнер сохраняет файлы, записанные внутри него, и его можно запустить снова.</string>
+		</dict>
+	</dict>
+	<key>Uninstall %lld Apps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Удалить %lld приложения</string>
+			<key>many</key>
+			<string>Удалить %lld приложений</string>
+			<key>one</key>
+			<string>Удалить %lld приложение</string>
+			<key>other</key>
+			<string>Удалить %lld приложения</string>
+		</dict>
+	</dict>
+	<key>Uninstall %lld apps?</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Удалить %lld приложения?</string>
+			<key>many</key>
+			<string>Удалить %lld приложений?</string>
+			<key>one</key>
+			<string>Удалить %lld приложение?</string>
+			<key>other</key>
+			<string>Удалить %lld приложения?</string>
+		</dict>
+	</dict>
+	<key>Uninstalling %lld apps</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>Удаление %lld приложений</string>
+			<key>many</key>
+			<string>Удаление %lld приложений</string>
+			<key>one</key>
+			<string>Удаление %lld приложения</string>
+			<key>other</key>
+			<string>Удаление %lld приложения</string>
+		</dict>
+	</dict>
+	<key>about %lld seconds left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>осталось около %lld секунд</string>
+			<key>many</key>
+			<string>осталось около %lld секунд</string>
+			<key>one</key>
+			<string>осталось около %lld секунды</string>
+			<key>other</key>
+			<string>осталось около %lld секунды</string>
+		</dict>
+	</dict>
+	<key>by Apple’s background scan. %lld apps and %@ were checked.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>фоновой проверкой Apple. Проверено: %lld приложения и %@.</string>
+			<key>many</key>
+			<string>фоновой проверкой Apple. Проверено: %lld приложений и %@.</string>
+			<key>one</key>
+			<string>фоновой проверкой Apple. Проверено: %lld приложение и %@.</string>
+			<key>other</key>
+			<string>фоновой проверкой Apple. Проверено: %lld приложения и %@.</string>
+		</dict>
+	</dict>
+	<key>by Apple’s background scan. %lld apps were checked.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>фоновой проверкой Apple. Проверено %lld приложения.</string>
+			<key>many</key>
+			<string>фоновой проверкой Apple. Проверено %lld приложений.</string>
+			<key>one</key>
+			<string>фоновой проверкой Apple. Проверено %lld приложение.</string>
+			<key>other</key>
+			<string>фоновой проверкой Apple. Проверено %lld приложения.</string>
+		</dict>
+	</dict>
+	<key>by the deep scan. %lld apps and %@ were checked.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>глубоким сканированием. Проверено: %lld приложения и %@.</string>
+			<key>many</key>
+			<string>глубоким сканированием. Проверено: %lld приложений и %@.</string>
+			<key>one</key>
+			<string>глубоким сканированием. Проверено: %lld приложение и %@.</string>
+			<key>other</key>
+			<string>глубоким сканированием. Проверено: %lld приложения и %@.</string>
+		</dict>
+	</dict>
+	<key>by the deep scan. %lld apps were checked.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>глубоким сканированием. Проверено %lld приложения.</string>
+			<key>many</key>
+			<string>глубоким сканированием. Проверено %lld приложений.</string>
+			<key>one</key>
+			<string>глубоким сканированием. Проверено %lld приложение.</string>
+			<key>other</key>
+			<string>глубоким сканированием. Проверено %lld приложения.</string>
+		</dict>
+	</dict>
+	<key>found in %lld areas under your home folder. %@ of it is selected.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>найдено в %lld областях папки пользователя. Из этого выбрано %@.</string>
+			<key>many</key>
+			<string>найдено в %lld областях папки пользователя. Из этого выбрано %@.</string>
+			<key>one</key>
+			<string>найдено в %lld области папки пользователя. Из этого выбрано %@.</string>
+			<key>other</key>
+			<string>найдено в %lld области папки пользователя. Из этого выбрано %@.</string>
+		</dict>
+	</dict>
+	<key>found in %lld areas under your home folder. Nothing is selected.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>найдено в %lld областях папки пользователя. Ничего не выбрано.</string>
+			<key>many</key>
+			<string>найдено в %lld областях папки пользователя. Ничего не выбрано.</string>
+			<key>one</key>
+			<string>найдено в %lld области папки пользователя. Ничего не выбрано.</string>
+			<key>other</key>
+			<string>найдено в %lld области папки пользователя. Ничего не выбрано.</string>
+		</dict>
+	</dict>
+	<key>in %lld apps and %@.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>в %lld приложениях; также проверено: %@.</string>
+			<key>many</key>
+			<string>в %lld приложениях; также проверено: %@.</string>
+			<key>one</key>
+			<string>в %lld приложении; также проверено: %@.</string>
+			<key>other</key>
+			<string>в %lld приложения; также проверено: %@.</string>
+		</dict>
+	</dict>
+	<key>in %lld apps.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>в %lld приложениях.</string>
+			<key>many</key>
+			<string>в %lld приложениях.</string>
+			<key>one</key>
+			<string>в %lld приложении.</string>
+			<key>other</key>
+			<string>в %lld приложения.</string>
+		</dict>
+	</dict>
+	<key>in %lld files over %@ that you have not opened for %@. Nothing here is selected for you.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>в %lld файлах больше %@, которые вы не открывали %@. Здесь ничего не выбирается за вас.</string>
+			<key>many</key>
+			<string>в %lld файлах больше %@, которые вы не открывали %@. Здесь ничего не выбирается за вас.</string>
+			<key>one</key>
+			<string>в %lld файле больше %@, который вы не открывали %@. Здесь ничего не выбирается за вас.</string>
+			<key>other</key>
+			<string>в %lld файла больше %@, которые вы не открывали %@. Здесь ничего не выбирается за вас.</string>
+		</dict>
+	</dict>
+	<key>in %lld kinds of junk. All of it can go; apps rebuild what they need.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>в %lld типах мусора. Всё это можно удалить; приложения воссоздадут то, что им нужно.</string>
+			<key>many</key>
+			<string>в %lld типах мусора. Всё это можно удалить; приложения воссоздадут то, что им нужно.</string>
+			<key>one</key>
+			<string>в %lld типе мусора. Всё это можно удалить; приложения воссоздадут то, что им нужно.</string>
+			<key>other</key>
+			<string>в %lld типа мусора. Всё это можно удалить; приложения воссоздадут то, что им нужно.</string>
+		</dict>
+	</dict>
+	<key>in %lld sets</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>в %lld группах</string>
+			<key>many</key>
+			<string>в %lld группах</string>
+			<key>one</key>
+			<string>в %lld группе</string>
+			<key>other</key>
+			<string>в %lld группы</string>
+		</dict>
+	</dict>
+	<key>no answer after %lld seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>нет ответа через %lld секунды</string>
+			<key>many</key>
+			<string>нет ответа через %lld секунд</string>
+			<key>one</key>
+			<string>нет ответа через %lld секунду</string>
+			<key>other</key>
+			<string>нет ответа через %lld секунды</string>
+		</dict>
+	</dict>
+	<key>stopped in the last %lld days, or started again by Docker itself.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>остановлены за последние %lld дня или снова запущены самим Docker.</string>
+			<key>many</key>
+			<string>остановлены за последние %lld дней или снова запущены самим Docker.</string>
+			<key>one</key>
+			<string>остановлены за последний %lld день или снова запущены самим Docker.</string>
+			<key>other</key>
+			<string>остановлены за последние %lld дня или снова запущены самим Docker.</string>
+		</dict>
+	</dict>
+	<key>the other %lld apps are signed</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>остальные %lld приложения подписаны</string>
+			<key>many</key>
+			<string>остальные %lld приложений подписаны</string>
+			<key>one</key>
+			<string>оставшееся %lld приложение подписано</string>
+			<key>other</key>
+			<string>остальные %lld приложения подписаны</string>
+		</dict>
+	</dict>
+	<key>untouched for %lld days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@value@</string>
+		<key>value</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>не трогали %lld дня</string>
+			<key>many</key>
+			<string>не трогали %lld дней</string>
+			<key>one</key>
+			<string>не трогали %lld день</string>
+			<key>other</key>
+			<string>не трогали %lld дня</string>
+		</dict>
+	</dict>
+</dict>
+</plist>
