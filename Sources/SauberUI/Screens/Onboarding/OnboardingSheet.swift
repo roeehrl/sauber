@@ -50,14 +50,14 @@ public struct OnboardingSheet: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(isAppStore ? L("Let Sauber into your home folder") : L("Let Sauber see the whole disk"))
                     .font(.sb(23, .semibold)).kerning(-0.46)
-                    .lineHeight(.exact(points: 31))
+                    .sbLineHeight(31, size: 23)
                     .offset(y: Self.titleDrop)
                     .accessibilityAddTraits(.isHeader)
                 Text(isAppStore
                     ? L("An app from the App Store sees only the folders you choose for it. Sauber needs your home folder: that is where caches, downloads and old files are.")
                     : L("macOS keeps every app out of Mail, Messages, Safari and other apps\u{2019} data until you allow it. Without that, a scan misses most caches and cannot say what is filling your disk."))
                     .font(.sb(13.5)).foregroundStyle(t.ink2)
-                    .lineHeight(.exact(points: 20.25))
+                    .sbLineHeight(20.25, size: 13.5)
                     .fixedSize(horizontal: false, vertical: true)
                     .offset(y: Self.textDrop)
             }
@@ -153,7 +153,7 @@ public struct OnboardingSheet: View {
                 .padding(.top, 2)
             Text(text)
                 .font(.sb(12.5)).foregroundStyle(t.ink2)
-                .lineHeight(.exact(points: 18))
+                .sbLineHeight(18, size: 12.5)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)

@@ -240,7 +240,7 @@ struct Film {
         c.image(icon, in: CGRect(x: x - 90, y: y - 260, width: 180, height: 180))
         c.text("Sauber", size: 104, .semibold, rgb(look.ink), x: x, y: y - 74, width: 1600, centred: true, kern: -4)
         c.text("See what’s filling your Mac", size: 46, .medium, rgb(look.ink), x: x, y: y + 66, width: 1600, centred: true, kern: -0.6)
-        c.text("Free and open source  ·  macOS 27, Apple silicon", size: 30, .regular, rgb(look.grey), x: x, y: y + 142, width: 1600, centred: true)
+        c.text("Free and open source  ·  macOS 15 or later, Apple silicon", size: 30, .regular, rgb(look.grey), x: x, y: y + 142, width: 1600, centred: true)
         c.cg.endTransparencyLayer()
         c.cg.restoreGState()
     }
@@ -376,7 +376,7 @@ case "card" where args.count == 6:
     c.text("Sauber", size: 82, .semibold, rgb(look.ink), x: 64, y: h / 2 - 104, kern: -3)
     let high = c.text("See what’s filling your Mac, and clear what’s safe to clear.", size: 29, .medium, rgb(0xD5DADE), x: 66, y: h / 2 + 8, width: 370, kern: -0.4)
     c.text("Free and open source", size: 22, .medium, rgb(look.mint), x: 66, y: h / 2 + 8 + high + 24)
-    c.text("macOS 27, Apple silicon", size: 22, .regular, rgb(look.grey), x: 66, y: h / 2 + 8 + high + 54)
+    c.text("macOS 15 or later, Apple silicon", size: 22, .regular, rgb(look.grey), x: 66, y: h / 2 + 8 + high + 54)
     try c.save(to: args[3])
 
 case "film" where args.count >= 5:
