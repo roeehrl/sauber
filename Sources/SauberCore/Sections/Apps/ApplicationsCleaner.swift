@@ -66,13 +66,14 @@ public struct ApplicationsCleaner: Sendable {
 
         let request = CleanRequest(
             id: app.id + "#bundle", section: .applications, title: app.name, paths: [app.url], method: .trash,
-            requiresClosedApps: [app.bundleID])
+            requiresClosedApps: [app.bundleID], isApplication: true)
         let first = await context.engine.run([request], dryRun: dryRun, logTitle: L("Uninstall \(app.name)"))
         result.summary.merge(first)
         let outcome = first.outcomes.first
         let clean = outcome.map { $0.skipped == nil && $0.failures.isEmpty } ?? false
         guard dryRun ? clean : (clean && !FSScan.exists(app.url)) else {
-            result.problems.append(Self.explain(outcome, app: app))
+            let helper = access(app.url.path, W_OK) != 0 ? await context.helper.status() : nil
+            result.problems.append(Self.explain(outcome, app: app, helper: helper))
             return result
         }
         result.removedApps.insert(app.id)
@@ -301,12 +302,25 @@ public struct ApplicationsCleaner: Sendable {
     }
 
     /// Why an app stayed, in words that say what to do next.
-    static func explain(_ outcome: CleanOutcome?, app: InstalledApp) -> String {
+    /// `helper` is where the helper tool stands when the app belongs to the administrator,
+    /// and nil when it does not.
+    static func explain(_ outcome: CleanOutcome?, app: InstalledApp, helper: HelperStatus? = nil) -> String {
         if let skipped = outcome?.skipped { return L("\(app.name) was not moved: \(skipped).") }
         // Apps the App Store or an installer put in /Applications belong to the system
-        // administrator. Finder asks for a password to move them; Sauber cannot.
-        if access(app.url.path, W_OK) != 0 {
-            return L("\(app.name) belongs to the administrator of this Mac, so Sauber could not move it. Drag it to the Trash in Finder, which asks for your password. Nothing of it was removed.")
+        // administrator. This account may not move them; Sauber's helper tool may.
+        if let helper {
+            let nothing = Localization.gap + L("Nothing of it was removed.")
+            switch helper {
+            case .notInstalled:
+                return L("\(app.name) belongs to the administrator of this Mac. Sauber's helper tool moves such apps to the Trash: install it in Settings, General, then uninstall again.") + nothing
+            case .needsApproval:
+                return L("\(app.name) belongs to the administrator of this Mac. Sauber's helper tool moves such apps to the Trash, and it is waiting to be allowed in System Settings, Login Items. Allow it, then uninstall again.") + nothing
+            case .installed:
+                let why = outcome?.failures.first.map { Localization.gap + $0 } ?? ""
+                return L("\(app.name) belongs to the administrator of this Mac, and the helper tool could not move it.") + why + nothing
+            case .unavailable:
+                return L("\(app.name) belongs to the administrator of this Mac, and this copy of Sauber has no helper tool. Drag it to the Trash in Finder, which asks for your password.") + nothing
+            }
         }
         if let failure = outcome?.failures.first {
             let hint = failure.localizedCaseInsensitiveContains("permission")

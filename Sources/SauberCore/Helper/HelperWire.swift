@@ -84,7 +84,7 @@ public extension HelperTask {
             ["launchctl enable system/\(label)", "launchctl bootstrap system /Library/LaunchDaemons/\(label).plist"]
         case .setSystemDaemon(let label, false):
             ["launchctl disable system/\(label)", "launchctl bootout system/\(label)"]
-        case .measureSystemJunk, .cleanSystemJunk, .removeSystemLeftover: []
+        case .measureSystemJunk, .cleanSystemJunk, .removeSystemLeftover, .trashApplication: []
         }
     }
 
@@ -93,7 +93,7 @@ public extension HelperTask {
         switch self {
         case .verifyStartupDisk: 1800
         case .resetHomePermissions: 900
-        case .thinLocalSnapshots, .cleanSystemJunk, .removeSystemLeftover: 600
+        case .thinLocalSnapshots, .cleanSystemJunk, .removeSystemLeftover, .trashApplication: 600
         case .measureSystemJunk: 300
         case .reindexSpotlight, .dumpBackgroundItems: 120
         case .listLocalSnapshots, .flushDNSCache, .setSystemDaemon: 60

@@ -64,8 +64,20 @@
 	<string>%@ a las %@, solo informe</string>
 	<key>%@ at %lld past each hour</key>
 	<string>%@, a los %lld minutos de cada hora</string>
+	<key>%@ belongs to the administrator of this Mac, and the helper tool could not move it.</key>
+	<string>%@ pertenece al administrador de este Mac, y la herramienta auxiliar no pudo moverla.</string>
+	<key>%@ belongs to the administrator of this Mac, and this copy of Sauber has no helper tool. Drag it to the Trash in Finder, which asks for your password.</key>
+	<string>%@ pertenece al administrador de este Mac, y esta copia de Sauber no tiene herramienta auxiliar. Arrástrala a la Papelera en el Finder, que te pedirá la contraseña.</string>
 	<key>%@ belongs to the administrator of this Mac, so Sauber could not move it. Drag it to the Trash in Finder, which asks for your password. Nothing of it was removed.</key>
 	<string>%@ pertenece al administrador de este Mac, así que Sauber no pudo trasladarlo. Arrástralo a la papelera en el Finder, que te pedirá la contraseña. No se eliminó nada.</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves it to the Trash for you.</key>
+	<string>%@ pertenece al administrador de este Mac. La herramienta auxiliar de Sauber la traslada a la Papelera por ti.</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves it to the Trash once you allow the helper in System Settings, Login Items.</key>
+	<string>%@ pertenece al administrador de este Mac. La herramienta auxiliar de Sauber la traslada a la Papelera cuando la permitas en Ajustes del Sistema, Ítems de inicio.</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves such apps to the Trash, and it is waiting to be allowed in System Settings, Login Items. Allow it, then uninstall again.</key>
+	<string>%@ pertenece al administrador de este Mac. La herramienta auxiliar de Sauber traslada esas apps a la Papelera, y está esperando a que la permitas en Ajustes del Sistema, Ítems de inicio. Permítela y vuelve a desinstalar.</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves such apps to the Trash: install it in Settings, General, then uninstall again.</key>
+	<string>%@ pertenece al administrador de este Mac. La herramienta auxiliar de Sauber traslada esas apps a la Papelera: instálala en Ajustes, General, y vuelve a desinstalar.</string>
 	<key>%@ belongs to the administrator of this Mac. To uninstall it, drag it to the Trash in Finder, which asks for your password.</key>
 	<string>%@ pertenece al administrador de este Mac. Para desinstalarlo, arrástralo a la papelera en el Finder, que te pedirá la contraseña.</string>
 	<key>%@ cache</key>
@@ -1482,6 +1494,8 @@
 	<string>Inspeccionar</string>
 	<key>Install</key>
 	<string>Instalar</string>
+	<key>Install Helper Tool</key>
+	<string>Instalar herramienta auxiliar</string>
 	<key>Install and Restart</key>
 	<string>Instalar y reiniciar</string>
 	<key>Install it from Settings</key>
@@ -2090,6 +2104,8 @@ analíticas.</string>
 	<string>Aquí no hay nada marcado. Esto es lo que liberaría eliminar las copias sobrantes.</string>
 	<key>Nothing it flagged is there any more.</key>
 	<string>Nada de lo que señaló sigue ahí.</string>
+	<key>Nothing of it was removed.</key>
+	<string>No se eliminó nada de ella.</string>
 	<key>Nothing opens at login or runs in the background.</key>
 	<string>Nada se abre al iniciar sesión ni se ejecuta en segundo plano.</string>
 	<key>Nothing opens at login.</key>

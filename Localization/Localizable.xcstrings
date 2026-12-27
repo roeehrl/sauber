@@ -1888,6 +1888,110 @@
         }
       }
     },
+    "%@ belongs to the administrator of this Mac, and the helper tool could not move it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gehört dem Administrator dieses Mac, und das Hilfsprogramm konnte es nicht bewegen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pertenece al administrador de este Mac, y la herramienta auxiliar no pudo moverla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ appartient à l’administrateur de ce Mac, et l’outil d’assistance n’a pas pu la déplacer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ appartiene all’amministratore di questo Mac, e lo strumento di supporto non è riuscito a spostarla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@はこのMacの管理者のものです。ヘルパーツールで移動できませんでした。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pertence ao administrador deste Mac, e a ferramenta auxiliar não conseguiu movê-lo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ принадлежит администратору этого Mac, и вспомогательная программа не смогла его переместить."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@属于这台 Mac 的管理员，辅助工具未能移动它。"
+          }
+        }
+      }
+    },
+    "%@ belongs to the administrator of this Mac, and this copy of Sauber has no helper tool. Drag it to the Trash in Finder, which asks for your password." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gehört dem Administrator dieses Mac, und diese Kopie von Sauber hat kein Hilfsprogramm. Ziehe es im Finder in den Papierkorb; der Finder fragt nach deinem Passwort."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pertenece al administrador de este Mac, y esta copia de Sauber no tiene herramienta auxiliar. Arrástrala a la Papelera en el Finder, que te pedirá la contraseña."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ appartient à l’administrateur de ce Mac, et cette copie de Sauber n’a pas d’outil d’assistance. Faites-la glisser dans la corbeille dans le Finder, qui vous demandera votre mot de passe."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ appartiene all’amministratore di questo Mac, e questa copia di Sauber non ha lo strumento di supporto. Trascinala nel Cestino nel Finder, che chiede la tua password."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@はこのMacの管理者のものです。このSauberにはヘルパーツールがありません。Finderでゴミ箱にドラッグしてください。Finderがパスワードを確認します。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pertence ao administrador deste Mac, e esta cópia do Sauber não tem ferramenta auxiliar. Arraste-o para o Lixo no Finder, que pede a sua senha."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ принадлежит администратору этого Mac, а в этой копии Sauber нет вспомогательной программы. Перетяните его в Корзину в Finder — он запросит пароль."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@属于这台 Mac 的管理员，而此 Sauber 副本没有辅助工具。请在访达中将它拖到废纸篓，访达会要求输入密码。"
+          }
+        }
+      }
+    },
     "%@ belongs to the administrator of this Mac, so Sauber could not move it. Drag it to the Trash in Finder, which asks for your password. Nothing of it was removed." : {
       "localizations" : {
         "de" : {
@@ -1936,6 +2040,214 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 属于这台 Mac 的管理员，因此 Sauber 无法移动它。请在访达中将它拖到废纸篓，访达会要求输入密码。它的任何部分都未被移除。"
+          }
+        }
+      }
+    },
+    "%@ belongs to the administrator of this Mac. Sauber's helper tool moves it to the Trash for you." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gehört dem Administrator dieses Mac. Das Hilfsprogramm von Sauber legt es für dich in den Papierkorb."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pertenece al administrador de este Mac. La herramienta auxiliar de Sauber la traslada a la Papelera por ti."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ appartient à l’administrateur de ce Mac. L’outil d’assistance de Sauber la place dans la corbeille pour vous."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ appartiene all’amministratore di questo Mac. Lo strumento di supporto di Sauber la sposta nel Cestino per te."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@はこのMacの管理者のものです。Sauberのヘルパーツールが代わりにゴミ箱に移動します。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pertence ao administrador deste Mac. A ferramenta auxiliar do Sauber o move para o Lixo por você."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ принадлежит администратору этого Mac. Вспомогательная программа Sauber переместит его в Корзину за вас."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@属于这台 Mac 的管理员。Sauber 的辅助工具会替你将它移到废纸篓。"
+          }
+        }
+      }
+    },
+    "%@ belongs to the administrator of this Mac. Sauber's helper tool moves it to the Trash once you allow the helper in System Settings, Login Items." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gehört dem Administrator dieses Mac. Das Hilfsprogramm von Sauber legt es in den Papierkorb, sobald du es in den Systemeinstellungen unter „Anmeldeobjekte“ erlaubst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pertenece al administrador de este Mac. La herramienta auxiliar de Sauber la traslada a la Papelera cuando la permitas en Ajustes del Sistema, Ítems de inicio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ appartient à l’administrateur de ce Mac. L’outil d’assistance de Sauber la placera dans la corbeille une fois que vous l’aurez autorisé dans Réglages Système, Ouverture."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ appartiene all’amministratore di questo Mac. Lo strumento di supporto di Sauber la sposta nel Cestino quando lo consenti in Impostazioni di Sistema, Elementi login."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@はこのMacの管理者のものです。システム設定の「ログイン項目」でヘルパーツールを許可すると、Sauberのヘルパーツールがゴミ箱に移動します。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pertence ao administrador deste Mac. A ferramenta auxiliar do Sauber o move para o Lixo assim que você a permitir em Ajustes do Sistema, Itens de Início."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ принадлежит администратору этого Mac. Вспомогательная программа Sauber переместит его в Корзину, когда вы разрешите её в Системных настройках, «Объекты входа»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@属于这台 Mac 的管理员。在“系统设置”的“登录项”中允许辅助工具后，Sauber 的辅助工具会将它移到废纸篓。"
+          }
+        }
+      }
+    },
+    "%@ belongs to the administrator of this Mac. Sauber's helper tool moves such apps to the Trash, and it is waiting to be allowed in System Settings, Login Items. Allow it, then uninstall again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gehört dem Administrator dieses Mac. Das Hilfsprogramm von Sauber legt solche Apps in den Papierkorb und wartet darauf, in den Systemeinstellungen unter „Anmeldeobjekte“ erlaubt zu werden. Erlaube es und deinstalliere dann erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pertenece al administrador de este Mac. La herramienta auxiliar de Sauber traslada esas apps a la Papelera, y está esperando a que la permitas en Ajustes del Sistema, Ítems de inicio. Permítela y vuelve a desinstalar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ appartient à l’administrateur de ce Mac. L’outil d’assistance de Sauber place ces apps dans la corbeille, et il attend d’être autorisé dans Réglages Système, Ouverture. Autorisez-le, puis désinstallez à nouveau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ appartiene all’amministratore di questo Mac. Lo strumento di supporto di Sauber sposta queste app nel Cestino ed è in attesa di essere consentito in Impostazioni di Sistema, Elementi login. Consentilo, poi disinstalla di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@はこのMacの管理者のものです。Sauberのヘルパーツールがこうしたアプリをゴミ箱に移動しますが、システム設定の「ログイン項目」での許可を待っています。許可してから、もう一度アンインストールしてください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pertence ao administrador deste Mac. A ferramenta auxiliar do Sauber move esses apps para o Lixo, e está aguardando ser permitida em Ajustes do Sistema, Itens de Início. Permita-a e desinstale de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ принадлежит администратору этого Mac. Вспомогательная программа Sauber перемещает такие приложения в Корзину и ждёт разрешения в Системных настройках, «Объекты входа». Разрешите её и удалите приложение ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@属于这台 Mac 的管理员。Sauber 的辅助工具会将此类 App 移到废纸篓，它正在等待你在“系统设置”的“登录项”中允许。请允许后再次卸载。"
+          }
+        }
+      }
+    },
+    "%@ belongs to the administrator of this Mac. Sauber's helper tool moves such apps to the Trash: install it in Settings, General, then uninstall again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gehört dem Administrator dieses Mac. Das Hilfsprogramm von Sauber legt solche Apps in den Papierkorb: Installiere es in den Einstellungen unter „Allgemein“ und deinstalliere dann erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pertenece al administrador de este Mac. La herramienta auxiliar de Sauber traslada esas apps a la Papelera: instálala en Ajustes, General, y vuelve a desinstalar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ appartient à l’administrateur de ce Mac. L’outil d’assistance de Sauber place ces apps dans la corbeille : installez-le dans Réglages, Général, puis désinstallez à nouveau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ appartiene all’amministratore di questo Mac. Lo strumento di supporto di Sauber sposta queste app nel Cestino: installalo in Impostazioni, Generali, poi disinstalla di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@はこのMacの管理者のものです。Sauberのヘルパーツールがこうしたアプリをゴミ箱に移動します。設定の「一般」でインストールしてから、もう一度アンインストールしてください。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pertence ao administrador deste Mac. A ferramenta auxiliar do Sauber move esses apps para o Lixo: instale-a em Ajustes, Geral, e desinstale de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ принадлежит администратору этого Mac. Вспомогательная программа Sauber перемещает такие приложения в Корзину: установите её в Настройках, «Основные», и удалите приложение ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@属于这台 Mac 的管理员。Sauber 的辅助工具会将此类 App 移到废纸篓：请在“设置”的“通用”中安装它，然后再次卸载。"
           }
         }
       }
@@ -64222,6 +64534,58 @@
         }
       }
     },
+    "Install Helper Tool" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfsprogramm installieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalar herramienta auxiliar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installer l’outil d’assistance"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installa strumento di supporto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルパーツールをインストール"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalar Ferramenta Auxiliar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установить вспомогательную программу"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装辅助工具"
+          }
+        }
+      }
+    },
     "Install and Restart" : {
       "localizations" : {
         "de" : {
@@ -81700,6 +82064,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它标记的内容都已不存在。"
+          }
+        }
+      }
+    },
+    "Nothing of it was removed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts davon wurde entfernt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se eliminó nada de ella."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’en a été supprimé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ne è stato rimosso nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何も削除されていません。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada dele foi removido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего из него не удалено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的任何部分都未被移除。"
           }
         }
       }

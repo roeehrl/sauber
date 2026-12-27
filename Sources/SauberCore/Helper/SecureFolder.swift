@@ -115,6 +115,73 @@ public final class SecureFolder {
         return out.sorted()
     }
 
+    // MARK: - Moving an app to a user's Trash
+
+    /// The volume the folder is on.
+    public var volume: dev_t { device }
+
+    /// Whether the folder itself belongs to this account.
+    public func isOwned(by owner: UInt32) -> Bool {
+        var st = stat()
+        return fstat(fd, &st) == 0 && st.st_uid == owner
+    }
+
+    /// Makes an empty folder only its maker can enter, and opens it. Nil if the name is taken
+    /// or it cannot be made.
+    public func makePrivateFolder(_ name: String) -> SecureFolder? {
+        guard Self.isPlainName(name), mkdirat(fd, name, 0o700) == 0 else { return nil }
+        return subfolder(name)
+    }
+
+    /// Removes an empty folder. False if it is not empty or not there.
+    @discardableResult
+    public func removeEmptyFolder(_ name: String) -> Bool {
+        Self.isPlainName(name) && unlinkat(fd, name, AT_REMOVEDIR) == 0
+    }
+
+    /// Moves `name` into another open folder under a new name, on the same volume, and never
+    /// over something that is there. Returns nil when it worked, else the system's error.
+    public func move(_ name: String, to other: SecureFolder, as newName: String) -> Int32? {
+        guard Self.isPlainName(name), Self.isPlainName(newName) else { return EINVAL }
+        return renameatx_np(fd, name, other.fd, newName, UInt32(RENAME_EXCL)) == 0 ? nil : errno
+    }
+
+    /// Hands `name` and everything in it to an account. Links are handed over as links and
+    /// never followed. A file that has another name elsewhere is left as it is: handing it
+    /// over would hand over that other name too. Rights that let a program run as its owner
+    /// or its group are taken away. Call this only inside a folder nobody else can enter.
+    public func hand(_ name: String, to owner: UInt32, group: UInt32, depth: Int = 0) -> SecureTally {
+        var tally = SecureTally()
+        guard let st = status(of: name) else { return tally }
+        let shown = path + "/" + name
+        if Self.isFolder(st) {
+            guard st.st_dev == device else {
+                tally.fail("\(shown) is on another volume")
+                return tally
+            }
+            guard depth < Self.maximumDepth, let folder = subfolder(name),
+                  folder.inode == st.st_ino, folder.device == st.st_dev
+            else {
+                tally.fail("\(shown) could not be opened")
+                return tally
+            }
+            for child in folder.names() {
+                tally.add(folder.hand(child, to: owner, group: group, depth: depth + 1))
+            }
+        } else if Self.isFile(st), st.st_nlink > 1 {
+            return tally
+        }
+        guard fchownat(fd, name, owner, group, AT_SYMLINK_NOFOLLOW) == 0 else {
+            tally.fail("\(shown): \(String(cString: strerror(errno)))")
+            return tally
+        }
+        if !Self.isLink(st), st.st_mode & (S_ISUID | S_ISGID) != 0 {
+            _ = fchmodat(fd, name, st.st_mode & 0o1777, 0)
+        }
+        tally.items += 1
+        return tally
+    }
+
     /// What `name` is, without following it if it is a link. Nil if nothing is there.
     public func status(of name: String) -> stat? {
         guard Self.isPlainName(name) else { return nil }

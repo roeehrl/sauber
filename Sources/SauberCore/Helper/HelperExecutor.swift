@@ -63,12 +63,15 @@ public struct HelperExecutor: Sendable {
         userExists: @escaping @Sendable (UInt32) -> Bool = { getpwuid($0) != nil },
         isAdministrator: @escaping @Sendable (UInt32) -> Bool = { AdministratorGroup.contains($0) },
         volumeSpace: (@Sendable () -> (free: Int64, purgeable: Int64))? = nil,
-        daemonOwner: UInt32 = 0
+        daemonOwner: UInt32 = 0,
+        account: (@Sendable (UInt32) -> (home: String, group: UInt32)?)? = nil
     ) {
         self.daemonOwner = daemonOwner
         self.root = root
         self.now = now
-        self.validator = HelperValidator(root: root, userExists: userExists, isAdministrator: isAdministrator)
+        var validator = HelperValidator(root: root, userExists: userExists, isAdministrator: isAdministrator)
+        if let account { validator.account = account }
+        self.validator = validator
         self.volumeSpace = volumeSpace ?? { LocalSnapshots.volumeSpace(root) }
     }
 
@@ -168,7 +171,64 @@ public struct HelperExecutor: Sendable {
             } catch {
                 return HelperReply(ok: false, output: "Refused: \(error)")
             }
+
+        case .trashApplication(let path, let uid):
+            do {
+                return try trashApplication(path, for: uid)
+            } catch {
+                return HelperReply(ok: false, output: "Refused: \(error)")
+            }
         }
+    }
+
+    // MARK: - Apps of the administrator
+
+    /// Moves an app to the Trash of the user who asked. Everything is checked again here, at
+    /// the moment of the move, and done through the folders the checks opened.
+    ///
+    /// The app is first moved into a folder beside it that only the helper can enter. There
+    /// it is handed to the user, where nobody can swap a part of it for a link while that
+    /// happens. Only then does it go to the Trash. If a step fails, the app goes back to
+    /// where it was.
+    private func trashApplication(_ path: String, for uid: UInt32) throws -> HelperReply {
+        let place = try HelperValidator.checkApplicationPath(path)
+        let folder = try validator.openApplication(place)
+        let trash = try validator.openTrash(of: uid)
+        // A move between two disks is a copy, which the helper does not make.
+        guard trash.folder.volume == folder.volume else { throw HelperRejection.otherVolume(path) }
+
+        let holding = ".sauber-moving-\(UUID().uuidString)"
+        guard let staging = folder.makePrivateFolder(holding) else {
+            return HelperReply(ok: false, output: "\(place.folder) could not be written to")
+        }
+        func giveUp(_ why: String, back: Bool) -> HelperReply {
+            if back { _ = staging.move(place.name, to: folder, as: place.name) }
+            folder.removeEmptyFolder(holding)
+            return HelperReply(ok: false, output: why)
+        }
+        if let error = folder.move(place.name, to: staging, as: place.name) {
+            return giveUp("\(path): \(String(cString: strerror(error)))", back: false)
+        }
+        let size = staging.measure(place.name)
+        let handed = staging.hand(place.name, to: uid, group: trash.group)
+        guard handed.failures.isEmpty else {
+            return giveUp(handed.failures.prefix(3).joined(separator: "\n"), back: true)
+        }
+        // The name it had, or the name with a number when the Trash has one like it.
+        let base = String(place.name.dropLast(4))
+        for attempt in 0 ..< 200 {
+            let name = attempt == 0 ? place.name : "\(base) \(attempt + 1).app"
+            switch staging.move(place.name, to: trash.folder, as: name) {
+            case nil:
+                folder.removeEmptyFolder(holding)
+                return HelperReply(ok: true, output: trash.path + "/" + name, bytes: size.bytes)
+            case EEXIST?, ENOTEMPTY?:
+                continue
+            case let error?:
+                return giveUp("\(trash.path): \(String(cString: strerror(error)))", back: true)
+            }
+        }
+        return giveUp("The Trash already has too many apps of that name", back: true)
     }
 
     // MARK: - Launch daemons

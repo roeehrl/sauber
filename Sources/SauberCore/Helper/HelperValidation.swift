@@ -21,6 +21,9 @@ public enum HelperRejection: Error, Sendable, Equatable, CustomStringConvertible
     case missing(String)
     case symlink(String)
     case notFileOrFolder(String)
+    case notAnApplication(String)
+    case noTrash(UInt32)
+    case otherVolume(String)
 
     public var description: String {
         switch self {
@@ -42,6 +45,9 @@ public enum HelperRejection: Error, Sendable, Equatable, CustomStringConvertible
         case .missing(let p): "\(p) is not there"
         case .symlink(let p): "\(p) is a link"
         case .notFileOrFolder(let p): "\(p) is neither a file nor a folder"
+        case .notAnApplication(let p): "\(p) is not an app in the Applications folder"
+        case .noTrash(let u): "User \(u) has no Trash the helper can use"
+        case .otherVolume(let p): "\(p) is on another disk than the Trash"
         }
     }
 }
@@ -56,14 +62,22 @@ public struct HelperValidator: Sendable {
     /// Whether an account is an administrator of this Mac.
     public var isAdministrator: @Sendable (UInt32) -> Bool
 
+    /// An account's home folder and main group, or nil when there is no such account.
+    public var account: @Sendable (UInt32) -> (home: String, group: UInt32)?
+
     public init(
         root: URL = URL(fileURLWithPath: "/"),
         userExists: @escaping @Sendable (UInt32) -> Bool = { getpwuid($0) != nil },
-        isAdministrator: @escaping @Sendable (UInt32) -> Bool = { AdministratorGroup.contains($0) }
+        isAdministrator: @escaping @Sendable (UInt32) -> Bool = { AdministratorGroup.contains($0) },
+        account: @escaping @Sendable (UInt32) -> (home: String, group: UInt32)? = { uid in
+            guard let entry = getpwuid(uid), let home = entry.pointee.pw_dir else { return nil }
+            return (String(cString: home), entry.pointee.pw_gid)
+        }
     ) {
         self.root = root
         self.userExists = userExists
         self.isAdministrator = isAdministrator
+        self.account = account
     }
 
     /// The only folders a leftover may be removed from, and only as a direct child.
@@ -96,7 +110,73 @@ public struct HelperValidator: Sendable {
         case .removeSystemLeftover(let path):
             let place = try Self.checkLeftoverPath(path)
             _ = try openLeftover(place)
+        case .trashApplication(let path, let uid):
+            try checkUser(uid, callerUID: callerUID)
+            let place = try Self.checkApplicationPath(path)
+            _ = try openApplication(place)
+            _ = try openTrash(of: uid)
         }
+    }
+
+    // MARK: - Applications
+
+    /// An app's place: a folder in /Applications and the app's name inside it.
+    public struct ApplicationPlace: Sendable, Equatable {
+        public var folder: String
+        public var name: String
+    }
+
+    /// Checks the path as text: a full, plain path to "Something.app" in /Applications or at
+    /// most two folders below it, and not inside another app.
+    public static func checkApplicationPath(_ path: String) throws -> ApplicationPlace {
+        guard path.hasPrefix("/") else { throw HelperRejection.notAbsolute(path) }
+        let parts = path.dropFirst().split(separator: "/", omittingEmptySubsequences: false).map(String.init)
+        guard !parts.contains(".."), !parts.contains("."), !parts.contains(""),
+              !path.unicodeScalars.contains(where: { $0.value < 0x20 || $0.value == 0x7F })
+        else { throw HelperRejection.traversal(path) }
+        guard parts.count >= 2, parts.count <= 4, parts[0] == "Applications" else {
+            throw HelperRejection.notAnApplication(path)
+        }
+        let name = parts[parts.count - 1]
+        func isApp(_ part: String) -> Bool { part.lowercased().hasSuffix(".app") }
+        guard isApp(name), name.count > 4, !parts.dropLast().contains(where: isApp) else {
+            throw HelperRejection.notAnApplication(path)
+        }
+        return ApplicationPlace(folder: "/" + parts.dropLast().joined(separator: "/"), name: name)
+    }
+
+    /// Checks the app on the disk and opens the folder it is in: a real folder all the way
+    /// down, the app a real folder with an Info.plist, not one macOS protects, and neither
+    /// Apple's own system app nor Sauber.
+    public func openApplication(_ place: ApplicationPlace) throws -> SecureFolder {
+        let path = place.folder + "/" + place.name
+        guard let folder = SecureFolder.open(place.folder, below: root) else {
+            throw HelperRejection.folderNotReal(place.folder)
+        }
+        guard let st = folder.status(of: place.name) else { throw HelperRejection.missing(path) }
+        if SecureFolder.isLink(st) { throw HelperRejection.symlink(path) }
+        guard SecureFolder.isFolder(st) else { throw HelperRejection.notAnApplication(path) }
+        // What System Integrity Protection guards is part of macOS.
+        if st.st_flags & UInt32(SF_RESTRICTED) != 0 { throw HelperRejection.applePath(path) }
+        guard let app = folder.subfolder(place.name), let contents = app.subfolder("Contents"),
+              let data = contents.contents(of: "Info.plist", limit: Self.largestPropertyList),
+              let list = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any],
+              let identifier = list["CFBundleIdentifier"] as? String, !identifier.isEmpty
+        else { throw HelperRejection.notAnApplication(path) }
+        if Self.isOwn(identifier) { throw HelperRejection.ownPath(path) }
+        return folder
+    }
+
+    /// Opens the Trash of an account: a real folder in its home folder that belongs to it.
+    public func openTrash(of uid: UInt32) throws -> (folder: SecureFolder, path: String, group: UInt32) {
+        guard let account = account(uid), account.home.hasPrefix("/"), account.home.count > 1 else {
+            throw HelperRejection.noTrash(uid)
+        }
+        let path = account.home + "/.Trash"
+        guard let trash = SecureFolder.open(path, below: root), trash.isOwned(by: uid) else {
+            throw HelperRejection.noTrash(uid)
+        }
+        return (trash, path, account.group)
     }
 
     // MARK: - Labels

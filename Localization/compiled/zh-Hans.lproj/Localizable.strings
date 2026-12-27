@@ -64,8 +64,20 @@
 	<string>%@ %@，仅报告</string>
 	<key>%@ at %lld past each hour</key>
 	<string>%@ 每小时 %lld 分</string>
+	<key>%@ belongs to the administrator of this Mac, and the helper tool could not move it.</key>
+	<string>%@属于这台 Mac 的管理员，辅助工具未能移动它。</string>
+	<key>%@ belongs to the administrator of this Mac, and this copy of Sauber has no helper tool. Drag it to the Trash in Finder, which asks for your password.</key>
+	<string>%@属于这台 Mac 的管理员，而此 Sauber 副本没有辅助工具。请在访达中将它拖到废纸篓，访达会要求输入密码。</string>
 	<key>%@ belongs to the administrator of this Mac, so Sauber could not move it. Drag it to the Trash in Finder, which asks for your password. Nothing of it was removed.</key>
 	<string>%@ 属于这台 Mac 的管理员，因此 Sauber 无法移动它。请在访达中将它拖到废纸篓，访达会要求输入密码。它的任何部分都未被移除。</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves it to the Trash for you.</key>
+	<string>%@属于这台 Mac 的管理员。Sauber 的辅助工具会替你将它移到废纸篓。</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves it to the Trash once you allow the helper in System Settings, Login Items.</key>
+	<string>%@属于这台 Mac 的管理员。在“系统设置”的“登录项”中允许辅助工具后，Sauber 的辅助工具会将它移到废纸篓。</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves such apps to the Trash, and it is waiting to be allowed in System Settings, Login Items. Allow it, then uninstall again.</key>
+	<string>%@属于这台 Mac 的管理员。Sauber 的辅助工具会将此类 App 移到废纸篓，它正在等待你在“系统设置”的“登录项”中允许。请允许后再次卸载。</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves such apps to the Trash: install it in Settings, General, then uninstall again.</key>
+	<string>%@属于这台 Mac 的管理员。Sauber 的辅助工具会将此类 App 移到废纸篓：请在“设置”的“通用”中安装它，然后再次卸载。</string>
 	<key>%@ belongs to the administrator of this Mac. To uninstall it, drag it to the Trash in Finder, which asks for your password.</key>
 	<string>%@ 属于这台 Mac 的管理员。要卸载它，请在访达中将它拖到废纸篓，访达会要求输入密码。</string>
 	<key>%@ cache</key>
@@ -1482,6 +1494,8 @@
 	<string>检查</string>
 	<key>Install</key>
 	<string>安装</string>
+	<key>Install Helper Tool</key>
+	<string>安装辅助工具</string>
 	<key>Install and Restart</key>
 	<string>安装并重新启动</string>
 	<key>Install it from Settings</key>
@@ -2090,6 +2104,8 @@ analytics.</key>
 	<string>这里没有勾选任何内容。这是移除多余副本后可释放的空间。</string>
 	<key>Nothing it flagged is there any more.</key>
 	<string>它标记的内容都已不存在。</string>
+	<key>Nothing of it was removed.</key>
+	<string>它的任何部分都未被移除。</string>
 	<key>Nothing opens at login or runs in the background.</key>
 	<string>没有项目在登录时打开或在后台运行。</string>
 	<key>Nothing opens at login.</key>

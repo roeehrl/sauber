@@ -378,6 +378,7 @@ private struct AppHeader: View {
 private struct AppInspector: View {
     @Environment(\.theme) private var t
     @Environment(\.byteUnits) private var units
+    @Environment(AppModel.self) private var sauber
     let model: ApplicationsModel
     let app: InstalledApp
 
@@ -399,6 +400,13 @@ private struct AppInspector: View {
             if let note {
                 Text(note).font(.sb(12)).lineSpacing(2).foregroundStyle(t.ink3)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            // An app of the administrator needs the helper tool: it is offered right here.
+            if app.needsAdministrator, app.protection == nil, sauber.access.helper == .notInstalled {
+                SBButton(L("Install Helper Tool"), size: .small, icon: .lock) {
+                    Task { await sauber.access.installHelper() }
+                }
+                .disabled(sauber.access.helperIsBusy)
             }
         } actions: {
             SBButton(L("Reset"), expands: true) { model.askToReset(app) }
@@ -422,7 +430,16 @@ private struct AppInspector: View {
         if app.isRunning { return L("\(app.name) is open. Quit it to uninstall or reset it.") }
         if app.hasOtherCopy { return L("Another copy of \(app.name) is installed and uses the same data, so the data stays.") }
         if app.needsAdministrator {
-            return L("\(app.name) belongs to the administrator of this Mac. To uninstall it, drag it to the Trash in Finder, which asks for your password.")
+            switch sauber.access.helper {
+            case .installed?:
+                return nil
+            case .needsApproval?:
+                return L("\(app.name) belongs to the administrator of this Mac. Sauber's helper tool moves it to the Trash once you allow the helper in System Settings, Login Items.")
+            case .notInstalled?:
+                return L("\(app.name) belongs to the administrator of this Mac. Sauber's helper tool moves it to the Trash for you.")
+            case .unavailable?, nil:
+                return L("\(app.name) belongs to the administrator of this Mac. To uninstall it, drag it to the Trash in Finder, which asks for your password.")
+            }
         }
         return nil
     }
