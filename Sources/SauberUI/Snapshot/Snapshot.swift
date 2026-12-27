@@ -68,6 +68,8 @@ public enum Snapshot {
                 $0.showsOnboarding = true
             },
             window("Light", .overview, dark: false) { $0.updates.loadDemo(.updated) },
+            cleaning("CleanActivity", stopping: false),
+            cleaning("CleanActivityStopping", stopping: true),
             guide("AccessGuide", .turnOn),
             guide("AccessGuideReopen", .reopen),
             guide("AccessGuideDone", .done),
@@ -81,6 +83,19 @@ public enum Snapshot {
             settings("UpdateInstalling", .updates, .installing),
             settings("UpdateDone", .updates, .updated),
         ]
+    }
+
+    /// The card a running clean shows, part of the way through.
+    static func cleaning(_ name: String, stopping: Bool) -> Shot {
+        Shot(name: name, size: CGSize(width: CleanActivityCard.width + 80, height: 220), dark: true,
+             view: {
+                 let app = demoModel(.results, dark: true, developer: true)
+                 let activity = CleanActivity(
+                     section: .developer, title: "Git worktrees", path: "~/Projects/worktrees/shop-agent-checkout",
+                     done: 6, total: 17, freedBytes: 38_200_000_000, isStopping: stopping)
+                 return AnyView(CleanActivityCard(activity: activity).padding(40).environment(app))
+             },
+             moment: StillMoment(turn: 0.3))
     }
 
     /// The panel that stands beside System Settings, at one of its steps.

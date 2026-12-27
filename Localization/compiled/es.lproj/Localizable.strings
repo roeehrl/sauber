@@ -934,6 +934,8 @@
 	<string>Limpiado %@</string>
 	<key>Cleaning</key>
 	<string>Limpiando</string>
+	<key>Cleaning %@</key>
+	<string>Limpiando %@</string>
 	<key>Cleaning log</key>
 	<string>Registro de limpieza</string>
 	<key>Clear</key>
@@ -1320,6 +1322,8 @@
 	<string>Finder, Dock y menús Abrir recientes</string>
 	<key>Findings</key>
 	<string>Hallazgos</string>
+	<key>Finishing the item in hand</key>
+	<string>Terminando el elemento en curso</string>
 	<key>Firefox loses its cookies and cached files, so you will be signed out of websites. Its history stays, because Firefox keeps it in the same file as your bookmarks: clear it in Firefox itself.</key>
 	<string>Firefox pierde sus cookies y sus archivos en caché, así que se cerrará tu sesión en los sitios web. Su historial se queda, porque Firefox lo guarda en el mismo archivo que tus marcadores: bórralo en el propio Firefox.</string>
 	<key>Firefox updates</key>
@@ -1388,6 +1392,8 @@
 	<string>General</string>
 	<key>Get LD Manager</key>
 	<string>Obtener LD Manager</string>
+	<key>Getting ready…</key>
+	<string>Preparando…</string>
 	<key>Git worktrees</key>
 	<string>Worktrees de git</string>
 	<key>GitHub Actions runner</key>
@@ -2400,6 +2406,8 @@ analíticas.</string>
 	<string>Eliminado</string>
 	<key>Removes only what a scan selects for you: data that rebuilds itself</key>
 	<string>Elimina solo lo que un análisis selecciona por ti: datos que se vuelven a crear solos</string>
+	<key>Removing %@</key>
+	<string>Eliminando %@</string>
 	<key>Reopen Sauber</key>
 	<string>Volver a abrir Sauber</string>
 	<key>Reopen Sauber to finish.</key>
@@ -2860,6 +2868,10 @@ analíticas.</string>
 	<string>Perfiles detenidos</string>
 	<key>Stopped.</key>
 	<string>Detenido.</string>
+	<key>Stopping…</key>
+	<string>Deteniendo…</string>
+	<key>Stops after the item in hand. What is removed stays removed.</key>
+	<string>Se detiene tras el elemento en curso. Lo eliminado queda eliminado.</string>
 	<key>Stops anything, even an administrator, from changing macOS itself. It can only be changed from macOS Recovery.</key>
 	<string>Impide que cualquiera, incluso un administrador, cambie el propio macOS. Solo se puede cambiar desde Recuperación de macOS.</string>
 	<key>Sunday</key>
@@ -3406,6 +3418,8 @@ analíticas.</string>
 	<string>Qué se elimina</string>
 	<key>What happens</key>
 	<string>Qué ocurre</string>
+	<key>What is removed stays removed. The rest stays where it is.</key>
+	<string>Lo eliminado queda eliminado. El resto se queda donde está.</string>
 	<key>What runs at login and in the background</key>
 	<string>Qué se ejecuta al iniciar sesión y en segundo plano</string>
 	<key>What runs at login and in the background. Not checked yet</key>
@@ -3588,6 +3602,8 @@ analíticas.</string>
 	<string>checksums.txt no está firmado con la clave de versiones integrada en esta copia; no se instala.</string>
 	<key>cleared</key>
 	<string>borrados</string>
+	<key>cleared so far</key>
+	<string>liberados hasta ahora</string>
 	<key>cleared, some of it to the Trash</key>
 	<string>borrados, parte a la papelera</string>
 	<key>command</key>

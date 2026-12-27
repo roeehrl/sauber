@@ -48,6 +48,8 @@ public final class AppModel {
     public var showsOnboarding = false
     /// A link that came while the first-run sheet was up. It is followed when the sheet closes.
     @ObservationIgnored var heldLink: URL?
+    /// Stop was chosen while the Overview's clean went through the sections.
+    @ObservationIgnored private var stopsClean = false
     /// Opens the Settings window on a tab. The app sets this at start-up.
     public var openSettings: (SettingsTab) -> Void = { _ in }
     public var settingsTab: SettingsTab = .general
@@ -524,6 +526,14 @@ public final class AppModel {
 
     /// Removes what is selected in the cleaning sections. Rows that hold data are left out
     /// and stay ticked, unless `includingData` says that the user was asked about them.
+    /// Stops whatever clean is running, after the item in hand. What is removed stays
+    /// removed; the rest stays where it is.
+    public func stopCleaning() {
+        stopsClean = true
+        developer.stopCleaning()
+        systemJunk.stopCleaning()
+    }
+
     public func cleanSelected(includingData: Bool = false) async {
         guard canClean else { return }
         let data = selectedRowsHoldingData
@@ -548,7 +558,10 @@ public final class AppModel {
                 id: "developer.data", section: .developer, title: SectionID.developer.title,
                 skipped: L("rows that hold data are selected")))
         }
+        stopsClean = false
         for (i, m) in work.enumerated() {
+            // Stop was chosen: the sections that were not begun stay as they are.
+            if stopsClean { break }
             cleanProgress = CleanProgress(done: i, total: work.count, title: m.section.title, freedBytes: summary.freedBytes)
             guard !m.phase.isScanning, !m.isWorking else {
                 // Started on the section's own screen while the sections before it were cleaned.

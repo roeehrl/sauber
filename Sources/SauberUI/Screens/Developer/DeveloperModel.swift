@@ -24,6 +24,11 @@ public final class DeveloperModel: CleaningSectionModel {
     public private(set) var isCleaning = false
     public var isWorking: Bool { isCleaning }
     public private(set) var cleanProgress: CleanProgress?
+    /// Stop was asked for; the item in hand is being finished.
+    public private(set) var isStopping = false
+    /// The last clean was stopped before it got to everything.
+    public private(set) var lastCleanWasStopped = false
+    @ObservationIgnored private var cleanStop: CleanStop?
     /// Something was removed since the last scan, so the rows no longer say what is there.
     public private(set) var isOutdated = false
     /// What the last clean did, until the next scan result replaces the rows.
@@ -230,22 +235,39 @@ public final class DeveloperModel: CleaningSectionModel {
     private func clean(
         _ report: DeveloperReport, _ chosen: [String: DeveloperSelection], dryRun: Bool
     ) async -> CleanSummary {
-        if !dryRun { isCleaning = true }
+        if !dryRun {
+            isCleaning = true
+            isStopping = false
+            lastCleanWasStopped = false
+        }
         defer {
             if !dryRun {
                 isCleaning = false
                 isOutdated = true
                 cleanProgress = nil
+                lastCleanWasStopped = isStopping
+                isStopping = false
+                cleanStop = nil
             }
         }
-        let summary = await DeveloperCleaner(context: context).clean(report, selection: chosen, dryRun: dryRun) { [weak self] p in
+        let stop = CleanStop()
+        if !dryRun { cleanStop = stop }
+        let summary = await DeveloperCleaner(context: context).clean(report, selection: chosen, dryRun: dryRun, stop: stop) { [weak self] p in
             guard !dryRun else { return }
             Task { @MainActor in
                 if self?.isCleaning == true { self?.cleanProgress = p }
             }
         }
-        if !dryRun { forget(summary) }
+        if !dryRun, !isStopping { forget(summary) }
         return summary
+    }
+
+    /// Stops the clean after the folder or the command in hand, which is finished and never
+    /// cut short. What is removed stays removed; the rest stays where it is.
+    public func stopCleaning() {
+        guard isCleaning, !isStopping else { return }
+        isStopping = true
+        cleanStop?.stop()
     }
 
     /// Takes the parts that were removed without a hitch out of the report, so nothing that is
