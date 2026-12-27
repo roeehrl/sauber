@@ -916,6 +916,8 @@
 	<string>Очистить</string>
 	<key>Clear %@</key>
 	<string>Очистить %@</string>
+	<key>Clear (nothing wrong)</key>
+	<string>Clear</string>
 	<key>Clear Marks</key>
 	<string>Снять отметки</string>
 	<key>Clear privacy traces</key>
@@ -2082,6 +2084,8 @@ analytics.</key>
 	<string>Открыть</string>
 	<key>Open %@</key>
 	<string>Открыть %@</string>
+	<key>Open (it is running)</key>
+	<string>Open</string>
 	<key>Open App Store</key>
 	<string>Открыть App Store</string>
 	<key>Open Login Items</key>
@@ -3152,6 +3156,8 @@ analytics.</key>
 	<string>Актуально</string>
 	<key>Update</key>
 	<string>Обновить</string>
+	<key>Update (there is one)</key>
+	<string>Update</string>
 	<key>Update Sauber</key>
 	<string>Обновить Sauber</string>
 	<key>Update files</key>

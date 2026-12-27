@@ -916,6 +916,8 @@
 	<string>Effacer</string>
 	<key>Clear %@</key>
 	<string>Effacer %@</string>
+	<key>Clear (nothing wrong)</key>
+	<string>Clear</string>
 	<key>Clear Marks</key>
 	<string>Effacer les marques</string>
 	<key>Clear privacy traces</key>
@@ -2082,6 +2084,8 @@ statistiques d’utilisation.</string>
 	<string>Ouvrir</string>
 	<key>Open %@</key>
 	<string>Ouvrir %@</string>
+	<key>Open (it is running)</key>
+	<string>Open</string>
 	<key>Open App Store</key>
 	<string>Ouvrir l’App Store</string>
 	<key>Open Login Items</key>
@@ -3152,6 +3156,8 @@ statistiques d’utilisation.</string>
 	<string>À jour</string>
 	<key>Update</key>
 	<string>Mettre à jour</string>
+	<key>Update (there is one)</key>
+	<string>Update</string>
 	<key>Update Sauber</key>
 	<string>Mettre à jour Sauber</string>
 	<key>Update files</key>

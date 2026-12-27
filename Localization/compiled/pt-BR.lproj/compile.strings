@@ -916,6 +916,8 @@
 	<string>Remover</string>
 	<key>Clear %@</key>
 	<string>Remover %@</string>
+	<key>Clear (nothing wrong)</key>
+	<string>Clear</string>
 	<key>Clear Marks</key>
 	<string>Remover Marcas</string>
 	<key>Clear privacy traces</key>
@@ -2082,6 +2084,8 @@ coleta de dados de uso.</string>
 	<string>Abrir</string>
 	<key>Open %@</key>
 	<string>Abrir %@</string>
+	<key>Open (it is running)</key>
+	<string>Open</string>
 	<key>Open App Store</key>
 	<string>Abrir App Store</string>
 	<key>Open Login Items</key>
@@ -3152,6 +3156,8 @@ coleta de dados de uso.</string>
 	<string>Atualizado</string>
 	<key>Update</key>
 	<string>Atualizar</string>
+	<key>Update (there is one)</key>
+	<string>Update</string>
 	<key>Update Sauber</key>
 	<string>Atualizar o Sauber</string>
 	<key>Update files</key>
