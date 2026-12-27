@@ -31,6 +31,7 @@ import Testing
         "appBecameActive": "when Sauber comes to the front", "becameActive": "when Sauber comes to the front", "syncSettings": "keeps two copies the same",
         "model": "finds a model",
         "stopCleaning": "the person's Stop button; an agent's clean ends with its own job",
+        "reopenAsIs": "follows the switch the person turns on in System Settings; an agent cannot grant Full Disk Access",
         "DiskMapModel.show": "where the map stands; sauber_gui_show has it", "StatsModel.start": "the clock of the menu bar figures",
     ]
 

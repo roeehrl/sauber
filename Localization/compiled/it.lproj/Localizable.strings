@@ -642,6 +642,8 @@
 	<string>Consenti</string>
 	<key>Allow %@</key>
 	<string>Consenti %@</string>
+	<key>Allow Full Disk Access</key>
+	<string>Consenti accesso completo al disco</string>
 	<key>Allow Sauber in System Settings, Login Items &amp; Extensions</key>
 	<string>Consenti Sauber in Impostazioni di Sistema, Elementi login ed estensioni</string>
 	<key>Allow Sauber in System Settings, Privacy &amp; Security, App Management, then try again.</key>
@@ -774,6 +776,8 @@
 	<string>ago</string>
 	<key>Available</key>
 	<string>Disponibile</string>
+	<key>Back</key>
+	<string>Indietro</string>
 	<key>Back to %@</key>
 	<string>Torna a %@</string>
 	<key>Below %@ free</key>
@@ -974,6 +978,8 @@
 	<string>Rimuove solo ciò che è sicuro da rimuovere</string>
 	<key>Click +, pick Sauber, and confirm the warnings macOS shows.</key>
 	<string>Fai clic su +, scegli Sauber e conferma gli avvisi mostrati da macOS.</string>
+	<key>Click Allow Full Disk Access. Sauber stays beside System Settings and shows the one switch.</key>
+	<string>Fai clic su “Consenti accesso completo al disco”. Sauber resta accanto a Impostazioni di Sistema e mostra l’unico interruttore.</string>
 	<key>Click Choose Home Folder. It opens with your home folder selected.</key>
 	<string>Fai clic su Scegli cartella Inizio. Si apre con la tua cartella Inizio già selezionata.</string>
 	<key>Click Let Sauber In, without choosing another folder.</key>
@@ -1208,6 +1214,8 @@
 	<string>Aggiornamento scaricato</string>
 	<key>Downloading ClamAV’s current signatures with freshclam.</key>
 	<string>Download delle firme aggiornate di ClamAV con freshclam.</string>
+	<key>Drag into the Full Disk Access list</key>
+	<string>Trascina nell’elenco Accesso completo al disco</string>
 	<key>Duplicates</key>
 	<string>Duplicati</string>
 	<key>Each</key>
@@ -1448,8 +1456,12 @@
 	<string>Servizio Homebrew</string>
 	<key>How to update</key>
 	<string>Come aggiornare</string>
+	<key>I Turned It On</key>
+	<string>L’ho attivato</string>
 	<key>If a check fails, nothing is installed and this version keeps running.</key>
 	<string>Se una verifica non riesce, non viene installato nulla e questa versione continua a funzionare.</string>
+	<key>If macOS asks, choose Quit &amp; Reopen. Sauber then goes on by itself.</key>
+	<string>Se macOS lo chiede, scegli “Esci e riapri”. Sauber poi prosegue da solo.</string>
 	<key>Images with a tag that no container uses. Docker can pull the ones that came from a registry again. Images you built, loaded or committed on this Mac may not be recoverable, so this is your call.</key>
 	<string>Immagini con tag non usate da alcun container. Docker può scaricare di nuovo quelle provenienti da un registro. Le immagini che hai creato, caricato o salvato con commit su questo Mac potrebbero non essere recuperabili, quindi la decisione spetta a te.</string>
 	<key>Images without a tag that no container uses. Most are what a newer build of the same image left behind.</key>
@@ -1962,6 +1974,8 @@
 	<string>Nessun residuo corrisponde a “%@”.</string>
 	<key>No leftovers. Sauber lists a folder only when it is sure no installed app uses it.</key>
 	<string>Nessun residuo. Sauber elenca una cartella solo quando è certo che nessuna app installata la usi.</string>
+	<key>No list of apps? Click Full Disk Access first.</key>
+	<string>Nessun elenco di app? Fai prima clic su “Accesso completo al disco”.</string>
 	<key>No local Time Machine snapshots right now. macOS drops them within a day of making them.</key>
 	<string>Al momento non ci sono istantanee locali di Time Machine. macOS le elimina entro un giorno dalla creazione.</string>
 	<key>No login item matches the search.</key>
@@ -2312,6 +2326,8 @@ dati di analisi.</string>
 	<string>Istantanee di avvio rapido e cache</string>
 	<key>Quit Sauber</key>
 	<string>Esci da Sauber</string>
+	<key>Quit Sauber and open it again. macOS lets an app in only after that.</key>
+	<string>Esci da Sauber e aprilo di nuovo. macOS lascia entrare un’app solo dopo.</string>
 	<key>Quit and reopen Sauber to use it.</key>
 	<string>Esci da Sauber e riaprilo per usarla.</string>
 	<key>Quit and reopen Sauber. The first scan starts on its own.</key>
@@ -2392,6 +2408,10 @@ dati di analisi.</string>
 	<string>Rimuove solo ciò che una scansione seleziona per te: dati che si ricreano da soli</string>
 	<key>Removing %@</key>
 	<string>Rimozione di %@</string>
+	<key>Reopen Sauber</key>
+	<string>Riapri Sauber</string>
+	<key>Reopen Sauber to finish.</key>
+	<string>Riapri Sauber per terminare.</string>
 	<key>Reopen now</key>
 	<string>Riapri ora</string>
 	<key>Reopening</key>
@@ -2504,6 +2524,8 @@ dati di analisi.</string>
 	<string>Sauber %@ è installato. Esci da Sauber e riaprilo per usarlo.</string>
 	<key>Sauber Settings</key>
 	<string>Impostazioni di Sauber</string>
+	<key>Sauber can see the whole disk now.</key>
+	<string>Ora Sauber può vedere tutto il disco.</string>
 	<key>Sauber cannot listen at %@: %@</key>
 	<string>Sauber non può restare in ascolto su %@: %@</string>
 	<key>Sauber cannot read this without Full Disk Access</key>
@@ -2560,6 +2582,8 @@ dati di analisi.</string>
 	<string>Icona di Sauber</string>
 	<key>Sauber icon with %@</key>
 	<string>Icona di Sauber con %@</string>
+	<key>Sauber is not in the list? Drag this icon into it.</key>
+	<string>Sauber non è nell’elenco? Trascinaci questa icona.</string>
 	<key>Sauber is not in the menu bar</key>
 	<string>Sauber non è nella barra dei menu</string>
 	<key>Sauber is not running from its app, so nothing was changed</key>
@@ -2598,6 +2622,8 @@ dati di analisi.</string>
 	<string>Sezioni di Sauber</string>
 	<key>Sauber sees nothing until you choose it</key>
 	<string>Sauber non vede nulla finché non la scegli</string>
+	<key>Sauber selects it once it has been left alone for a day.</key>
+	<string>Sauber lo seleziona dopo che è rimasto intatto per un giorno.</string>
 	<key>Sauber was updated while it was open. Quit and reopen it to use the helper tool</key>
 	<string>Sauber è stato aggiornato mentre era aperto. Esci e riaprilo per usare lo strumento di supporto</string>
 	<key>Sauber%@</key>
@@ -3228,6 +3254,10 @@ dati di analisi.</string>
 	<string>Disattiva %@</string>
 	<key>Turn on %@</key>
 	<string>Attiva %@</string>
+	<key>Turn on the switch next to Sauber.</key>
+	<string>Attiva l’interruttore accanto a Sauber.</string>
+	<key>Turn the switch on. The first scan starts on its own.</key>
+	<string>Attiva l’interruttore. La prima scansione parte da sola.</string>
 	<key>Turned off by the organisation that manages this Mac</key>
 	<string>Disattivato dall'organizzazione che gestisce questo Mac</string>
 	<key>Turning an item off keeps the app installed. It only stops starting on its own.</key>
@@ -3742,6 +3772,8 @@ dati di analisi.</string>
 	<string>macOS non mostra l'elenco degli elementi login alle app dell'App Store. Agenti e daemon di avvio sono qui sotto.</string>
 	<key>macOS keeps the thumbnail cache closed to other apps, so Sauber cannot measure it. It is left alone.</key>
 	<string>macOS tiene la cache delle miniature chiusa alle altre app, quindi Sauber non può misurarla. Non viene toccata.</string>
+	<key>macOS lets an app in only after it is opened again. Sauber picks up where it stopped.</key>
+	<string>macOS lascia entrare un’app solo dopo che è stata riaperta. Sauber riprende da dove si era fermato.</string>
 	<key>macOS lets only you change this one. System Settings is open at Login Items: look for %@.</key>
 	<string>macOS lascia modificare questo elemento solo a te. Impostazioni di Sistema è aperta su Elementi login: cerca %@.</string>
 	<key>macOS logged no scan in the last day. It runs when the Mac is idle and plugged in</key>
@@ -3750,6 +3782,8 @@ dati di analisi.</string>
 	<string>Protezioni di macOS</string>
 	<key>macOS still keeps Sauber out of %@</key>
 	<string>macOS tiene ancora Sauber fuori da %@</string>
+	<key>macOS then asks what Sauber may reach. Choose Bypass System Protections, then Turn On Full Disk Access.</key>
+	<string>macOS chiede poi a cosa può accedere Sauber. Scegli “Ignora protezioni di sistema”, poi “Attiva accesso completo al disco”.</string>
 	<key>measured so far in your home folder.</key>
 	<string>misurati finora nella tua cartella Inizio.</string>
 	<key>measured so far on %@.</key>
