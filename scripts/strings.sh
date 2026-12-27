@@ -70,10 +70,10 @@ if missing:
 PY
 
 say "Compiling"
-mkdir -p "$WORK/compiled"
+mkdir -p "$WORK/compiled" "$WORK/c"
 # A key that carries its meaning in brackets must never reach the screen: where a language has
 # no translation for it yet, the compiled files get the English.
-python3 - "$WORK/Localizable.xcstrings" "$WORK/compile.xcstrings" Localization/english.json <<'PY'
+python3 - "$WORK/Localizable.xcstrings" "$WORK/c/Localizable.xcstrings" Localization/english.json <<'PY'
 import json, sys
 catalog = json.load(open(sys.argv[1], encoding="utf-8"))
 languages = {l for entry in catalog["strings"].values() for l in entry.get("localizations", {})} - {"en"}
@@ -85,7 +85,7 @@ for key, text in json.load(open(sys.argv[3], encoding="utf-8")).items():
         entry.setdefault("localizations", {}).setdefault(language, {"stringUnit": {"state": "translated", "value": text}})
 json.dump(catalog, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False)
 PY
-xcrun xcstringstool compile "$WORK/compile.xcstrings" --output-directory "$WORK/compiled"
+xcrun xcstringstool compile "$WORK/c/Localizable.xcstrings" --output-directory "$WORK/compiled"
 # English needs a folder even when nothing in it differs from the code.
 mkdir -p "$WORK/compiled/en.lproj"
 [ -n "$(ls "$WORK/compiled/en.lproj")" ] || printf '/* English is the text in the code. */\n' > "$WORK/compiled/en.lproj/Localizable.strings"
