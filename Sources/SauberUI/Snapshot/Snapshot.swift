@@ -51,6 +51,17 @@ public enum Snapshot {
                 $0.systemJunk.selectedKind = .appCaches
             },
             window("Developer", .developer, developer: true) { $0.updates.loadDemo(.updated) },
+            // An agent looked at what could go, and says so in the window.
+            window("AgentAtWork", .developer, developer: true) {
+                $0.updates.loadDemo(.updated)
+                let agent = AgentSession(name: "Claude Code")
+                $0.agents.add(agent)
+                agent.did("clean.preview")
+                $0.agents.window.main.marks.add([AgentMark(
+                    shape: .arrow, color: .green, at: .area(CGRect(x: 0.0355, y: 0.086, width: 0.518, height: 0.038)),
+                    from: .point(CGPoint(x: 0.7, y: 0.066)),
+                    text: "164.7 GB can go. 28.7 GB of that is worktrees already merged.")])
+            },
             window("LargeFiles", .largeFiles) { $0.updates.loadDemo(.updated) },
             window("Duplicates", .duplicates) { $0.updates.loadDemo(.updated) },
             window("Applications", .applications) { $0.updates.loadDemo(.updated) },

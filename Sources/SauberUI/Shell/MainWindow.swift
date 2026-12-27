@@ -32,7 +32,7 @@ private struct MainWindowBody: View {
                 }
                 SectionView(section: app.selection)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .modifier(MarkedByAgents(view: app.context.isDemo ? nil : app.agents.window.main))
+                    .modifier(MarkedByAgents(view: app.context.isDemo && !app.agents.window.hasMarks ? nil : app.agents.window.main))
             }
         }
         .background(t.bg)
@@ -46,7 +46,8 @@ private struct MainWindowBody: View {
     }
 }
 
-/// Agents can point in this part of the window. Not in the sample data's, where there are none.
+/// Agents can point in this part of the window. Not in the sample data's, where there are none
+/// but for the picture that shows one at work.
 struct MarkedByAgents: ViewModifier {
     let view: AgentWindow.View?
 

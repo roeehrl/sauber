@@ -23,13 +23,16 @@ WHAT="${1:-all}"
 want() { [ "$WHAT" = all ] || [ "$WHAT" = "$1" ]; }
 
 if [ "$WHAT" = install ]; then
-  for name in overview-dark overview-light why large-files disk-map applications startup developer; do
+  for name in overview-dark overview-light why large-files disk-map applications startup developer agent; do
     cp "$OUT/readme/$name.png" "docs/assets/$name.png"
   done
   cp "$OUT/films/hero-dark.gif" "$OUT/films/hero-light.gif" "$OUT/cards/social-card.png" docs/assets/
   exit
 fi
 case "$WHAT" in stills|cards|films|voice|all) ;; *) sed -n '2,14p' "$0"; exit 2 ;; esac
+
+# English, whatever this Mac is set to.
+export SAUBER_LANGUAGE=en
 
 mkdir -p "$OUT"
 swiftc -O demo/Compose.swift -o "$COMPOSE"
@@ -38,10 +41,13 @@ if [ -n "${APP:-}" ]; then
 else
   swift build -c release --product SauberApp
   SAUBER="$(swift build -c release --show-bin-path)/SauberApp"
+  # A bare program has no texts beside it and would show the keys where English differs from them.
+  rm -rf "$(dirname "$SAUBER")/en.lproj"
+  cp -R Localization/compiled/en.lproj "$(dirname "$SAUBER")/"
 fi
 
 if want stills || want cards; then
-  "$SAUBER" --snapshot "$OUT/screens" Main Light Done Why LargeFiles DiskMap Applications Startup Duplicates Developer
+  "$SAUBER" --snapshot "$OUT/screens" Main Light Done Why LargeFiles DiskMap Applications Startup Duplicates Developer AgentAtWork
 fi
 
 if want stills; then
@@ -61,6 +67,7 @@ applications Applications dark
 startup Startup dark
 duplicates Duplicates dark
 developer Developer dark
+agent AgentAtWork dark
 LIST
   # For phones, where the words in a whole window cannot be read.
   "$COMPOSE" crop "$OUT/screens/Main.png" "$OUT/site/overview-close.png" 256 52 1008 470 2016
