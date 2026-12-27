@@ -64,8 +64,20 @@
 	<string>%@ %@、レポートのみ</string>
 	<key>%@ at %lld past each hour</key>
 	<string>%@ 毎時%lld分</string>
+	<key>%@ belongs to the administrator of this Mac, and the helper tool could not move it.</key>
+	<string>%@はこのMacの管理者のものです。ヘルパーツールで移動できませんでした。</string>
+	<key>%@ belongs to the administrator of this Mac, and this copy of Sauber has no helper tool. Drag it to the Trash in Finder, which asks for your password.</key>
+	<string>%@はこのMacの管理者のものです。このSauberにはヘルパーツールがありません。Finderでゴミ箱にドラッグしてください。Finderがパスワードを確認します。</string>
 	<key>%@ belongs to the administrator of this Mac, so Sauber could not move it. Drag it to the Trash in Finder, which asks for your password. Nothing of it was removed.</key>
 	<string>%@はこのMacの管理者のものであるため、Sauberは移動できませんでした。Finderでゴミ箱にドラッグしてください。パスワードの入力を求められます。何も削除されていません。</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves it to the Trash for you.</key>
+	<string>%@はこのMacの管理者のものです。Sauberのヘルパーツールが代わりにゴミ箱に移動します。</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves it to the Trash once you allow the helper in System Settings, Login Items.</key>
+	<string>%@はこのMacの管理者のものです。システム設定の「ログイン項目」でヘルパーツールを許可すると、Sauberのヘルパーツールがゴミ箱に移動します。</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves such apps to the Trash, and it is waiting to be allowed in System Settings, Login Items. Allow it, then uninstall again.</key>
+	<string>%@はこのMacの管理者のものです。Sauberのヘルパーツールがこうしたアプリをゴミ箱に移動しますが、システム設定の「ログイン項目」での許可を待っています。許可してから、もう一度アンインストールしてください。</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves such apps to the Trash: install it in Settings, General, then uninstall again.</key>
+	<string>%@はこのMacの管理者のものです。Sauberのヘルパーツールがこうしたアプリをゴミ箱に移動します。設定の「一般」でインストールしてから、もう一度アンインストールしてください。</string>
 	<key>%@ belongs to the administrator of this Mac. To uninstall it, drag it to the Trash in Finder, which asks for your password.</key>
 	<string>%@はこのMacの管理者のものです。アンインストールするには、Finderでゴミ箱にドラッグしてください。パスワードの入力を求められます。</string>
 	<key>%@ cache</key>
@@ -1482,6 +1494,8 @@
 	<string>調査</string>
 	<key>Install</key>
 	<string>インストール</string>
+	<key>Install Helper Tool</key>
+	<string>ヘルパーツールをインストール</string>
 	<key>Install and Restart</key>
 	<string>インストールして再起動</string>
 	<key>Install it from Settings</key>
@@ -2090,6 +2104,8 @@ analytics.</key>
 	<string>ここでは何もチェックされていません。これは、余分なコピーを削除した場合に解放される領域です。</string>
 	<key>Nothing it flagged is there any more.</key>
 	<string>検出されたものはもうありません。</string>
+	<key>Nothing of it was removed.</key>
+	<string>何も削除されていません。</string>
 	<key>Nothing opens at login or runs in the background.</key>
 	<string>ログイン時に開くものも、バックグラウンドで実行されるものもありません。</string>
 	<key>Nothing opens at login.</key>

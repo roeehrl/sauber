@@ -64,8 +64,20 @@
 	<string>%@ в %@, только отчёт</string>
 	<key>%@ at %lld past each hour</key>
 	<string>%@, на %lld-й минуте каждого часа</string>
+	<key>%@ belongs to the administrator of this Mac, and the helper tool could not move it.</key>
+	<string>%@ принадлежит администратору этого Mac, и вспомогательная программа не смогла его переместить.</string>
+	<key>%@ belongs to the administrator of this Mac, and this copy of Sauber has no helper tool. Drag it to the Trash in Finder, which asks for your password.</key>
+	<string>%@ принадлежит администратору этого Mac, а в этой копии Sauber нет вспомогательной программы. Перетяните его в Корзину в Finder — он запросит пароль.</string>
 	<key>%@ belongs to the administrator of this Mac, so Sauber could not move it. Drag it to the Trash in Finder, which asks for your password. Nothing of it was removed.</key>
 	<string>Приложение %@ принадлежит администратору этого Mac, поэтому Sauber не смог его переместить. Перетяните его в Корзину в Finder, который запросит пароль. Из него ничего не удалено.</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves it to the Trash for you.</key>
+	<string>%@ принадлежит администратору этого Mac. Вспомогательная программа Sauber переместит его в Корзину за вас.</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves it to the Trash once you allow the helper in System Settings, Login Items.</key>
+	<string>%@ принадлежит администратору этого Mac. Вспомогательная программа Sauber переместит его в Корзину, когда вы разрешите её в Системных настройках, «Объекты входа».</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves such apps to the Trash, and it is waiting to be allowed in System Settings, Login Items. Allow it, then uninstall again.</key>
+	<string>%@ принадлежит администратору этого Mac. Вспомогательная программа Sauber перемещает такие приложения в Корзину и ждёт разрешения в Системных настройках, «Объекты входа». Разрешите её и удалите приложение ещё раз.</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves such apps to the Trash: install it in Settings, General, then uninstall again.</key>
+	<string>%@ принадлежит администратору этого Mac. Вспомогательная программа Sauber перемещает такие приложения в Корзину: установите её в Настройках, «Основные», и удалите приложение ещё раз.</string>
 	<key>%@ belongs to the administrator of this Mac. To uninstall it, drag it to the Trash in Finder, which asks for your password.</key>
 	<string>Приложение %@ принадлежит администратору этого Mac. Чтобы удалить его, перетяните его в Корзину в Finder, который запросит пароль.</string>
 	<key>%@ cache</key>
@@ -1482,6 +1494,8 @@
 	<string>Осмотр</string>
 	<key>Install</key>
 	<string>Установить</string>
+	<key>Install Helper Tool</key>
+	<string>Установить вспомогательную программу</string>
 	<key>Install and Restart</key>
 	<string>Установить и перезапустить</string>
 	<key>Install it from Settings</key>
@@ -2090,6 +2104,8 @@ analytics.</key>
 	<string>Здесь ничего не отмечено. Столько освободит удаление лишних копий.</string>
 	<key>Nothing it flagged is there any more.</key>
 	<string>Ничего из помеченного больше нет на месте.</string>
+	<key>Nothing of it was removed.</key>
+	<string>Ничего из него не удалено.</string>
 	<key>Nothing opens at login or runs in the background.</key>
 	<string>Ничто не открывается при входе и не работает в фоне.</string>
 	<key>Nothing opens at login.</key>

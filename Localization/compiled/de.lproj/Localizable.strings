@@ -64,8 +64,20 @@
 	<string>%@ um %@, nur Bericht</string>
 	<key>%@ at %lld past each hour</key>
 	<string>%@ jeweils %lld Minuten nach der vollen Stunde</string>
+	<key>%@ belongs to the administrator of this Mac, and the helper tool could not move it.</key>
+	<string>%@ gehört dem Administrator dieses Mac, und das Hilfsprogramm konnte es nicht bewegen.</string>
+	<key>%@ belongs to the administrator of this Mac, and this copy of Sauber has no helper tool. Drag it to the Trash in Finder, which asks for your password.</key>
+	<string>%@ gehört dem Administrator dieses Mac, und diese Kopie von Sauber hat kein Hilfsprogramm. Ziehe es im Finder in den Papierkorb; der Finder fragt nach deinem Passwort.</string>
 	<key>%@ belongs to the administrator of this Mac, so Sauber could not move it. Drag it to the Trash in Finder, which asks for your password. Nothing of it was removed.</key>
 	<string>%@ gehört dem Administrator dieses Mac, daher konnte Sauber es nicht bewegen. Ziehe es im Finder in den Papierkorb; dabei wirst du nach deinem Passwort gefragt. Nichts davon wurde entfernt.</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves it to the Trash for you.</key>
+	<string>%@ gehört dem Administrator dieses Mac. Das Hilfsprogramm von Sauber legt es für dich in den Papierkorb.</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves it to the Trash once you allow the helper in System Settings, Login Items.</key>
+	<string>%@ gehört dem Administrator dieses Mac. Das Hilfsprogramm von Sauber legt es in den Papierkorb, sobald du es in den Systemeinstellungen unter „Anmeldeobjekte“ erlaubst.</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves such apps to the Trash, and it is waiting to be allowed in System Settings, Login Items. Allow it, then uninstall again.</key>
+	<string>%@ gehört dem Administrator dieses Mac. Das Hilfsprogramm von Sauber legt solche Apps in den Papierkorb und wartet darauf, in den Systemeinstellungen unter „Anmeldeobjekte“ erlaubt zu werden. Erlaube es und deinstalliere dann erneut.</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves such apps to the Trash: install it in Settings, General, then uninstall again.</key>
+	<string>%@ gehört dem Administrator dieses Mac. Das Hilfsprogramm von Sauber legt solche Apps in den Papierkorb: Installiere es in den Einstellungen unter „Allgemein“ und deinstalliere dann erneut.</string>
 	<key>%@ belongs to the administrator of this Mac. To uninstall it, drag it to the Trash in Finder, which asks for your password.</key>
 	<string>%@ gehört dem Administrator dieses Mac. Ziehe es zum Deinstallieren im Finder in den Papierkorb; dabei wirst du nach deinem Passwort gefragt.</string>
 	<key>%@ cache</key>
@@ -1482,6 +1494,8 @@
 	<string>Untersuchen</string>
 	<key>Install</key>
 	<string>Installieren</string>
+	<key>Install Helper Tool</key>
+	<string>Hilfsprogramm installieren</string>
 	<key>Install and Restart</key>
 	<string>Installieren und neu starten</string>
 	<key>Install it from Settings</key>
@@ -2090,6 +2104,8 @@ keine Nutzungsanalyse.</string>
 	<string>Hier ist nichts markiert. So viel würde das Entfernen der überzähligen Kopien freigeben.</string>
 	<key>Nothing it flagged is there any more.</key>
 	<string>Nichts von dem, was er gemeldet hat, ist noch da.</string>
+	<key>Nothing of it was removed.</key>
+	<string>Nichts davon wurde entfernt.</string>
 	<key>Nothing opens at login or runs in the background.</key>
 	<string>Nichts öffnet sich bei der Anmeldung oder läuft im Hintergrund.</string>
 	<key>Nothing opens at login.</key>

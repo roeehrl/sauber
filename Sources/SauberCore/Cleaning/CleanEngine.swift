@@ -40,11 +40,17 @@ public struct CleanRequest: Sendable, Identifiable {
     /// The request names a virtual machine or a disk of one, found and checked as such.
     /// Without this `PathSafety` refuses those kinds of file.
     public var removesMachineFiles: Bool
+    /// The request is an app the user chose to uninstall. If it belongs to the administrator,
+    /// so that this account cannot move it, the helper tool is asked to. Nothing else is
+    /// ever handed to the helper this way.
+    public var isApplication: Bool
 
     public init(
         id: String, section: SectionID, title: String, paths: [URL], method: CleanMethod,
-        requiresClosedApps: [String] = [], onlyChildren: Set<String>? = nil, removesMachineFiles: Bool = false
+        requiresClosedApps: [String] = [], onlyChildren: Set<String>? = nil, removesMachineFiles: Bool = false,
+        isApplication: Bool = false
     ) {
+        self.isApplication = isApplication
         self.id = id
         self.section = section
         self.title = title
@@ -155,6 +161,9 @@ public struct CleanEngine: Sendable {
     /// Moves one thing to the Trash and says where it ended up. Tests put a stand-in here
     /// so nothing lands in the real Trash.
     public let moveToTrash: @Sendable (URL) throws -> URL
+    /// Moves an app that belongs to the administrator to the Trash, through the helper tool.
+    /// Returns where it is in the Trash. Nil where there is no helper.
+    public let trashApplication: (@Sendable (URL) async throws -> URL)?
     /// Whether caches are deleted or moved to the Trash, as set in Settings.
     public let cacheRemoval: @Sendable () -> SauberSettings.CacheRemoval
     /// Paths the user excluded in Settings. Nothing at, below or around one is removed.
@@ -209,6 +218,7 @@ public struct CleanEngine: Sendable {
     public init(
         env: SystemEnvironment, journal: TrashJournal, log: ActivityLog,
         moveToTrash: (@Sendable (URL) throws -> URL)? = nil,
+        trashApplication: (@Sendable (URL) async throws -> URL)? = nil,
         cacheRemoval: @escaping @Sendable () -> SauberSettings.CacheRemoval = { .delete },
         exclusions: @escaping @Sendable () -> [String] = { [] }
     ) {
@@ -216,6 +226,7 @@ public struct CleanEngine: Sendable {
         self.journal = journal
         self.log = log
         self.moveToTrash = moveToTrash ?? Self.systemTrash
+        self.trashApplication = trashApplication
         self.cacheRemoval = cacheRemoval
         self.exclusions = exclusions
     }
@@ -411,7 +422,15 @@ public struct CleanEngine: Sendable {
                     note(shown, outcome.freedBytes)
                     do {
                         if toTrash {
-                            let trashed = try moveToTrash(target)
+                            let trashed: URL
+                            do {
+                                trashed = try moveToTrash(target)
+                            } catch {
+                                // An app that belongs to the administrator: this account may
+                                // not move it, the helper tool may.
+                                guard request.isApplication, let trashApplication, access(target.path, W_OK) != 0 else { throw error }
+                                trashed = try await trashApplication(target)
+                            }
                             await journal.record(original: target, trashed: trashed, bytes: size.bytes)
                         } else {
                             try FileManager.default.removeItem(at: target)
@@ -419,6 +438,8 @@ public struct CleanEngine: Sendable {
                         outcome.freedBytes += size.bytes
                         outcome.removedItems += max(size.files, 1)
                         details.append(ActivityDetail(path: shown, bytes: size.bytes))
+                    } catch let error as HelperError {
+                        outcome.failures.append("\(shown): \(error.description)")
                     } catch {
                         outcome.failures.append("\(shown): \(error.localizedDescription)")
                     }

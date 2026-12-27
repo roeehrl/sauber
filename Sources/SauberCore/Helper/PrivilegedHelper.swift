@@ -23,6 +23,10 @@ public enum HelperTask: Codable, Sendable, Equatable {
     /// Removes a leftover of an uninstalled app from /Library. The helper accepts only
     /// paths inside its short list of folders.
     case removeSystemLeftover(path: String)
+    /// Moves an app that belongs to the administrator from /Applications to the Trash of the
+    /// user who asks, and hands it to that user so it can be put back or the Trash emptied.
+    /// The reply's `output` is where it is in the Trash.
+    case trashApplication(path: String, uid: UInt32)
 }
 
 public struct HelperReply: Codable, Sendable, Equatable {

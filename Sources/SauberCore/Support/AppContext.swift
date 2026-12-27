@@ -96,6 +96,11 @@ public final class AppContext: Sendable {
         self.journal = journal
         self.engine = CleanEngine(
             env: env, journal: journal, log: log, moveToTrash: moveToTrash,
+            trashApplication: { url in
+                let reply = try await helper.run(.trashApplication(path: url.path, uid: getuid()))
+                guard reply.ok, reply.output.hasPrefix("/") else { throw HelperError.failed(reply.output) }
+                return URL(fileURLWithPath: reply.output)
+            },
             cacheRemoval: { settings.value.cacheRemoval }, exclusions: { settings.value.exclusions })
         self.helper = helper
     }

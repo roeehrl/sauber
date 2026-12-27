@@ -64,8 +64,20 @@
 	<string>%@ à %@, rapport uniquement</string>
 	<key>%@ at %lld past each hour</key>
 	<string>%@, à la minute %lld de chaque heure</string>
+	<key>%@ belongs to the administrator of this Mac, and the helper tool could not move it.</key>
+	<string>%@ appartient à l’administrateur de ce Mac, et l’outil d’assistance n’a pas pu la déplacer.</string>
+	<key>%@ belongs to the administrator of this Mac, and this copy of Sauber has no helper tool. Drag it to the Trash in Finder, which asks for your password.</key>
+	<string>%@ appartient à l’administrateur de ce Mac, et cette copie de Sauber n’a pas d’outil d’assistance. Faites-la glisser dans la corbeille dans le Finder, qui vous demandera votre mot de passe.</string>
 	<key>%@ belongs to the administrator of this Mac, so Sauber could not move it. Drag it to the Trash in Finder, which asks for your password. Nothing of it was removed.</key>
 	<string>%@ appartient à l’administrateur de ce Mac, Sauber n’a donc pas pu le déplacer. Faites-le glisser vers la Corbeille dans le Finder, qui vous demandera votre mot de passe. Rien n’en a été supprimé.</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves it to the Trash for you.</key>
+	<string>%@ appartient à l’administrateur de ce Mac. L’outil d’assistance de Sauber la place dans la corbeille pour vous.</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves it to the Trash once you allow the helper in System Settings, Login Items.</key>
+	<string>%@ appartient à l’administrateur de ce Mac. L’outil d’assistance de Sauber la placera dans la corbeille une fois que vous l’aurez autorisé dans Réglages Système, Ouverture.</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves such apps to the Trash, and it is waiting to be allowed in System Settings, Login Items. Allow it, then uninstall again.</key>
+	<string>%@ appartient à l’administrateur de ce Mac. L’outil d’assistance de Sauber place ces apps dans la corbeille, et il attend d’être autorisé dans Réglages Système, Ouverture. Autorisez-le, puis désinstallez à nouveau.</string>
+	<key>%@ belongs to the administrator of this Mac. Sauber's helper tool moves such apps to the Trash: install it in Settings, General, then uninstall again.</key>
+	<string>%@ appartient à l’administrateur de ce Mac. L’outil d’assistance de Sauber place ces apps dans la corbeille : installez-le dans Réglages, Général, puis désinstallez à nouveau.</string>
 	<key>%@ belongs to the administrator of this Mac. To uninstall it, drag it to the Trash in Finder, which asks for your password.</key>
 	<string>%@ appartient à l’administrateur de ce Mac. Pour le désinstaller, faites-le glisser vers la Corbeille dans le Finder, qui vous demandera votre mot de passe.</string>
 	<key>%@ cache</key>
@@ -1482,6 +1494,8 @@
 	<string>Inspecter</string>
 	<key>Install</key>
 	<string>Installer</string>
+	<key>Install Helper Tool</key>
+	<string>Installer l’outil d’assistance</string>
 	<key>Install and Restart</key>
 	<string>Installer et redémarrer</string>
 	<key>Install it from Settings</key>
@@ -2090,6 +2104,8 @@ statistiques d’utilisation.</string>
 	<string>Rien n’est coché ici. Voici ce que libérerait la suppression des copies superflues.</string>
 	<key>Nothing it flagged is there any more.</key>
 	<string>Rien de ce qu’elle a signalé n’est encore là.</string>
+	<key>Nothing of it was removed.</key>
+	<string>Rien n’en a été supprimé.</string>
 	<key>Nothing opens at login or runs in the background.</key>
 	<string>Rien ne s’ouvre à l’ouverture de session ni ne s’exécute en arrière-plan.</string>
 	<key>Nothing opens at login.</key>
