@@ -172,7 +172,7 @@ private struct AppsListPanel: View {
                         Num(AppsFormat.columnSize(app.totalBytes, units), strong: app.id == focused)
                     },
                 ],
-                rows: rows, rowHeight: 48, selection: focused,
+                rows: rows, rowHeight: 48, selection: focused, places: { [$0.url] },
                 onSelect: { model.focusedApp = $0.id })
         }
     }
@@ -209,7 +209,7 @@ private struct AppsListPanel: View {
                         Num(Fmt.size(item.bytes, units), strong: item.id == focused)
                     },
                 ],
-                rows: rows, rowHeight: 48, selection: focused,
+                rows: rows, rowHeight: 48, selection: focused, places: { $0.places.map(\.url) },
                 onSelect: { model.focusedLeftover = $0.id })
         }
     }
@@ -245,7 +245,7 @@ private struct AppsListPanel: View {
                         }
                     },
                 ],
-                rows: rows, rowHeight: 48, selection: focused,
+                rows: rows, rowHeight: 48, selection: focused, places: { [$0.url] },
                 onSelect: { model.focusedUpdate = $0.id })
         }
     }
@@ -450,7 +450,7 @@ private struct AppInspector: View {
                 PartRow(
                     state: CheckState(part.kind == .bundle ? app.protection == nil : model.isSelected(part, of: app)),
                     enabled: model.canToggle(part, of: app) || (part.kind == .bundle && app.protection == nil),
-                    title: part.title, evidence: part.evidence,
+                    title: part.title, evidence: part.evidence, places: part.paths,
                     size: part.bytes == 0 && part.blocked != nil ? L("Not read") : Fmt.size(part.bytes, units),
                     pill: pill(part), help: part.blocked ?? part.paths.map { model.context.env.display($0) }.joined(separator: "\n")
                 ) {
@@ -475,6 +475,7 @@ private struct PartRow: View {
     var enabled = true
     let title: String
     let evidence: String
+    let places: [URL]
     let size: String
     var pill: (String, Tone, Icon?)?
     var help = ""
@@ -489,7 +490,7 @@ private struct PartRow: View {
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(.sb(13, .medium)).lineLimit(1)
-                Text(evidence).font(.sbMono(11)).foregroundStyle(t.ink3).lineLimit(1).truncationMode(.tail)
+                PathText(evidence, places: places).font(.sbMono(11)).foregroundStyle(t.ink3).lineLimit(1).truncationMode(.tail)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let pill { Pill(pill.0, tone: pill.1, icon: pill.2) }
@@ -536,7 +537,7 @@ private struct LeftoverInspector: View {
     private var places: some View {
         VStack(spacing: 0) {
             ForEach(item.places) { place in
-                PartRow(state: nil, title: place.title, evidence: place.evidence, size: Fmt.size(place.bytes, units),
+                PartRow(state: nil, title: place.title, evidence: place.evidence, places: [place.url], size: Fmt.size(place.bytes, units),
                         help: place.evidence)
             }
         }

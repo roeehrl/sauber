@@ -268,8 +268,7 @@ private struct DiskMapFooter: View {
             // Under each other: side by side, a long note left no room for the path.
             VStack(alignment: .leading, spacing: 4) {
                 if !path.isEmpty {
-                    Text(path).font(.sbMono(12)).foregroundStyle(t.ink).lineLimit(1).truncationMode(.middle)
-                        .textSelection(.enabled)
+                    PathText(path).font(.sbMono(12)).foregroundStyle(t.ink).lineLimit(1).truncationMode(.middle)
                 }
                 Text(model.focusNote(units: app.units)).font(.sb(12)).foregroundStyle(t.ink3).lineLimit(2)
             }

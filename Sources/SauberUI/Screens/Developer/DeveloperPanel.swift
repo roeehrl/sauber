@@ -118,7 +118,7 @@ struct DeveloperRowView: View {
             case .oneLine:
                 Text(row.title).font(.sb(13, .medium)).lineLimit(1).fixedSize().raised()
                 // Set a touch tighter, so the evidence takes the width it has in the design.
-                Text(row.detail).font(.sbMono(11)).tracking(-0.16).foregroundStyle(t.ink3)
+                PathText(row.detail, places: showsPath ? places : []).font(.sbMono(11)).tracking(-0.16).foregroundStyle(t.ink3)
                     .lineLimit(1).truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .raised()
@@ -149,6 +149,7 @@ struct DeveloperRowView: View {
         .contentShape(Rectangle())
         .hoverRow()
         .onTapGesture { model.toggle(row) }
+        .pathMenu(places)
         .help(help)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(row.holdsData
@@ -159,6 +160,12 @@ struct DeveloperRowView: View {
         .agentPlace(.row, row.title, id: row.id, value: app.size(shown.figure))
         .id(row.id)
     }
+
+    /// The detail is a folder, not a command or a sentence: only then a click opens it.
+    private var showsPath: Bool { row.detail.hasPrefix("~") || row.detail.hasPrefix("/") }
+
+    /// Every folder and file the row stands for.
+    private var places: [URL] { row.parts.flatMap(\.paths) }
 
     /// The figure the row shows, and the whole it is a part of when that is more.
     ///

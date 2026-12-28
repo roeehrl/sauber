@@ -160,11 +160,14 @@ public struct TwoLine: View {
     let monoDetail: Bool
     let spacing: CGFloat
     let truncation: Text.TruncationMode
+    /// What the detail stands for on the disk, when it is a path to click.
+    let places: [URL]
 
     public init(
         _ name: String, _ detail: String, strong: Bool = false, monoDetail: Bool = true, spacing: CGFloat = 1,
-        truncation: Text.TruncationMode = .middle
+        truncation: Text.TruncationMode = .middle, places: [URL] = []
     ) {
+        self.places = places
         self.name = name
         self.detail = detail
         self.strong = strong
@@ -177,7 +180,7 @@ public struct TwoLine: View {
         VStack(alignment: .leading, spacing: spacing) {
             Text(name).font(.sb(12.5, strong ? .semibold : .medium)).foregroundStyle(t.ink)
                 .lineLimit(1).truncationMode(truncation)
-            Text(detail).font(monoDetail ? .sbMono(11) : .sb(11.5)).foregroundStyle(t.ink3)
+            PathText(detail, places: places).font(monoDetail ? .sbMono(11) : .sb(11.5)).foregroundStyle(t.ink3)
                 .lineLimit(1).truncationMode(truncation)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -212,9 +215,12 @@ public struct InspectorHeader: View {
     let name: String
     let kind: String
     let path: String?
+    let places: [URL]
     let tone: Tone
 
-    public init(_ icon: Icon, name: String, kind: String, path: String? = nil, tone: Tone = .neutral) {
+    /// `places` is what the path stands for on the disk; with it the path can be clicked.
+    public init(_ icon: Icon, name: String, kind: String, path: String? = nil, places: [URL] = [], tone: Tone = .neutral) {
+        self.places = places
         self.icon = icon
         self.name = name
         self.kind = kind
@@ -232,7 +238,7 @@ public struct InspectorHeader: View {
                 }
             }
             if let path {
-                Text(path).font(.sbMono(11)).lineSpacing(3).foregroundStyle(t.ink3)
+                PathText(path, places: places).font(.sbMono(11)).lineSpacing(3).foregroundStyle(t.ink3)
                     .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
             }
         }
@@ -295,12 +301,16 @@ public struct SBTable<Row: Identifiable>: View {
     let showsHeader: Bool
     let selection: Row.ID?
     let scrolls: Bool
+    /// Where a row's things are on the disk, for the menu of a right click.
+    let places: ((Row) -> [URL])?
     let onSelect: ((Row) -> Void)?
 
     public init(
         columns: [SBColumn<Row>], rows: [Row], rowHeight: CGFloat = 44, showsHeader: Bool = true,
-        selection: Row.ID? = nil, scrolls: Bool = true, onSelect: ((Row) -> Void)? = nil
+        selection: Row.ID? = nil, scrolls: Bool = true, places: ((Row) -> [URL])? = nil,
+        onSelect: ((Row) -> Void)? = nil
     ) {
+        self.places = places
         self.columns = columns
         self.rows = rows
         self.rowHeight = rowHeight
@@ -352,6 +362,7 @@ public struct SBTable<Row: Identifiable>: View {
                 .contentShape(Rectangle())
                 .hoverRow()
                 .onTapGesture { onSelect?(row) }
+                .pathMenu(places?(row) ?? [])
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(selection == row.id ? .isSelected : [])
                 .agentPlace(.row, agentLabel(row), id: "\(row.id)", value: selection == row.id ? "selected" : nil)

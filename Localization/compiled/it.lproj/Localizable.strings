@@ -998,6 +998,8 @@
 	<string>Fai clic su Fai entrare Sauber, senza scegliere un'altra cartella.</string>
 	<key>Click the icon for the disk, a scan and what needs a look</key>
 	<string>Fai clic sull'icona per il disco, una scansione e ciò che è da controllare</string>
+	<key>Click to reveal in Finder. Right-click to copy the path.</key>
+	<string>Fai clic per mostrare nel Finder. Clic destro per copiare il percorso.</string>
 	<key>Close</key>
 	<string>Chiudi</string>
 	<key>CocoaPods empties its own cache.</key>
@@ -1068,6 +1070,8 @@
 	<string>Copia</string>
 	<key>Copy Command</key>
 	<string>Copia comando</string>
+	<key>Copy Path</key>
+	<string>Copia percorso</string>
 	<key>Copy to keep</key>
 	<string>Copia da tenere</string>
 	<key>Could not be read</key>

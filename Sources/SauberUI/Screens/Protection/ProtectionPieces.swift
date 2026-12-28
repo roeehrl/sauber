@@ -227,8 +227,7 @@ struct ProtectionFindingRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name).font(.sb(13, .medium)).lineLimit(1).truncationMode(.middle)
                     Text(problem).font(.sb(12)).foregroundStyle(t.ink2).fixedSize(horizontal: false, vertical: true)
-                    Text(path).font(.sbMono(11)).foregroundStyle(t.ink3).lineLimit(2).truncationMode(.middle)
-                        .textSelection(.enabled)
+                    PathText(path).font(.sbMono(11)).foregroundStyle(t.ink3).lineLimit(2).truncationMode(.middle)
                     if let verdict {
                         HStack(spacing: 6) {
                             SBIcon(.globe, size: 13).foregroundStyle(Tone(verdict.tone).colors(t).fg)

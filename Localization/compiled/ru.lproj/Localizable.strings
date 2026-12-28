@@ -998,6 +998,8 @@
 	<string>Нажмите «Дать доступ Sauber», не выбирая другую папку.</string>
 	<key>Click the icon for the disk, a scan and what needs a look</key>
 	<string>Нажмите значок, чтобы увидеть диск, сканирование и то, что стоит проверить</string>
+	<key>Click to reveal in Finder. Right-click to copy the path.</key>
+	<string>Нажмите, чтобы показать в Finder. Нажмите правой кнопкой, чтобы скопировать путь.</string>
 	<key>Close</key>
 	<string>Закрыть</string>
 	<key>CocoaPods empties its own cache.</key>
@@ -1068,6 +1070,8 @@
 	<string>Скопировать</string>
 	<key>Copy Command</key>
 	<string>Скопировать команду</string>
+	<key>Copy Path</key>
+	<string>Скопировать путь</string>
 	<key>Copy to keep</key>
 	<string>Какую копию оставлять</string>
 	<key>Could not be read</key>

@@ -194,13 +194,13 @@ public struct ProtectionScreen: View {
                         .padding(.horizontal, 14)
                         .frame(height: 44)
                 } else {
-                    SBTable(columns: traceColumns, rows: traces, rowHeight: 44, scrolls: false) { trace in
+                    SBTable(columns: traceColumns, rows: traces, rowHeight: 44, scrolls: false, onSelect: { trace in
                         if trace.clearable {
                             model.toggle(trace)
                         } else if trace.settingsURL != nil {
                             model.openSettings(trace.settingsURL)
                         }
-                    }
+                    })
                     .frame(height: 33 + CGFloat(traces.count) * 44)
                     .padding(.horizontal, 4)
                     .padding(.bottom, 4)
@@ -440,7 +440,7 @@ private struct PlacesSheet: View {
                         Hairline()
                         HStack(spacing: 11) {
                             SBIcon(.folder, size: 16).foregroundStyle(t.ink3)
-                            Text(folder).font(.sbMono(12)).foregroundStyle(t.ink).lineLimit(1).truncationMode(.middle)
+                            PathText(folder).font(.sbMono(12)).foregroundStyle(t.ink).lineLimit(1).truncationMode(.middle)
                             Spacer(minLength: 0)
                             if isMissing(folder) { Pill(L("Not found"), tone: .amber) }
                             SBIconButton(.close, label: L("Remove \(folder)"), size: 26) { remove(folder) }
