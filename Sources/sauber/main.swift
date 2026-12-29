@@ -1,6 +1,10 @@
 import Foundation
 import SauberCore
 
+// Before anything else: started by an Intel program, go on as Apple silicon code.
+NativeCode.switchIfTranslated()
+NativeCode.forgetSwitch()
+
 // The `sauber` command. Everything it does is in SauberCore/CLI, where it is tested; this
 // file only hands over the arguments and passes the exit status back to the shell.
 //

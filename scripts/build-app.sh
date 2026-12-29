@@ -119,6 +119,8 @@ $LANGUAGES	</array>
 	<string>$VERSION</string>
 	<key>CFBundleVersion</key>
 	<string>$BUILD_NUMBER</string>
+	<key>LSRequiresNativeExecution</key>
+	<true/>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
