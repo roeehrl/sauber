@@ -261,7 +261,7 @@ private struct JunkItemsPanel: View {
                 if rows.isEmpty {
                     placeholder
                 } else {
-                    SBTable(columns: columns, rows: rows, rowHeight: 46, selection: inspectedID) { row in
+                    SBTable(columns: columns, rows: rows, rowHeight: 46, selection: inspectedID, places: { $0.item.places }) { row in
                         model.inspectedID = row.id
                     }
                     .padding(.horizontal, 4)
@@ -304,7 +304,7 @@ private struct JunkItemsPanel: View {
                 if let reason = row.item.blocked {
                     JunkHeldName(name: row.item.title, reason: reason)
                 } else {
-                    TwoLine(row.item.title, row.item.evidence, truncation: .tail)
+                    TwoLine(row.item.title, row.item.evidence, truncation: .tail, places: row.item.places)
                 }
             },
             SBColumn(L("Changed"), width: 0.21) { row in
@@ -423,7 +423,7 @@ private struct JunkInspector: View {
         let item = model.inspected
         Inspector {
             if let item {
-                InspectorHeader(icon(item.kind), name: item.title, kind: item.what, path: path(item))
+                InspectorHeader(icon(item.kind), name: item.title, kind: item.what, path: path(item), places: item.places)
                 KeyValueList(facts(item))
                 Hairline()
                 if item.blocked == SystemJunkItem.holdsProfile {

@@ -182,7 +182,7 @@ private struct StartupLists: View {
         let scrolls = items.count > rows
         return SBTable(
             columns: columns, rows: items, rowHeight: Self.pitch, selection: model.selectedItem?.id,
-            scrolls: scrolls, onSelect: { model.select($0) }
+            scrolls: scrolls, places: { $0.path.map { [URL(fileURLWithPath: $0)] } ?? [] }, onSelect: { model.select($0) }
         )
         .frame(height: Self.tableHead + CGFloat(rows) * Self.pitch)
         .padding(.horizontal, 4)
@@ -295,7 +295,7 @@ private struct StartupInspector: View {
                 InspectorHeader(
                     look.icon, name: item.name,
                     kind: "\(item.kind.title) · \(item.runsCommand ? L("command") : item.signing.word)",
-                    path: item.displayPath, tone: look.tone)
+                    path: item.displayPath, places: item.path.map { [URL(fileURLWithPath: $0)] } ?? [], tone: look.tone)
                 StartupFacts(item: item, now: report.scannedAt)
                 Hairline()
                 NoteBlock(L("Sauber's read"), item.read)

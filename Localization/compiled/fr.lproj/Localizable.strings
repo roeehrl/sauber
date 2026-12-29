@@ -998,6 +998,8 @@
 	<string>Cliquez sur Autoriser Sauber, sans choisir un autre dossier.</string>
 	<key>Click the icon for the disk, a scan and what needs a look</key>
 	<string>Cliquez sur l’icône pour voir le disque, lancer une analyse et voir ce qui est à vérifier</string>
+	<key>Click to reveal in Finder. Right-click to copy the path.</key>
+	<string>Cliquez pour afficher dans le Finder. Clic droit pour copier le chemin.</string>
 	<key>Close</key>
 	<string>Fermer</string>
 	<key>CocoaPods empties its own cache.</key>
@@ -1068,6 +1070,8 @@
 	<string>Copier</string>
 	<key>Copy Command</key>
 	<string>Copier la commande</string>
+	<key>Copy Path</key>
+	<string>Copier le chemin</string>
 	<key>Copy to keep</key>
 	<string>Copie à conserver</string>
 	<key>Could not be read</key>

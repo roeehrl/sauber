@@ -101,7 +101,7 @@ public struct LargeFilesScreen: View {
                     SBColumn("", width: 0.06) { (file: LargeFile) in
                         SBCheckbox(CheckState(model.isSelected(file)), label: L("Select \(file.name)")) { model.toggle(file) }
                     },
-                    SBColumn(L("Name"), width: 0.44) { file in TwoLine(file.name, file.folder) },
+                    SBColumn(L("Name"), width: 0.44) { file in TwoLine(file.name, file.folder, places: [file.url]) },
                     SBColumn(L("Kind"), width: 0.17) { file in Num(file.kindTitle).minimumScaleFactor(0.75) },
                     // In the smallest window a date is a few points wider than its column, and may
                     // use the free space beside the size.
@@ -110,7 +110,7 @@ public struct LargeFilesScreen: View {
                         Num(app.size(file.bytes), strong: file.id == focused)
                     },
                 ],
-                rows: rows, rowHeight: 46, selection: focused,
+                rows: rows, rowHeight: 46, selection: focused, places: { [$0.url] },
                 onSelect: { model.focusedID = $0.id })
         }
     }
@@ -126,7 +126,7 @@ public struct LargeFilesScreen: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(file.name).font(.sb(14, .semibold)).fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
-                    Text(file.folder).font(.sbMono(11)).foregroundStyle(t.ink3).lineLimit(2).truncationMode(.middle)
+                    PathText(file.folder, places: [file.url]).font(.sbMono(11)).foregroundStyle(t.ink3).lineLimit(2).truncationMode(.middle)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 FactList(facts(file))

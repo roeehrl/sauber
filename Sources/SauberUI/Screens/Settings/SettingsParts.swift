@@ -163,9 +163,8 @@ struct SettingsPathRows: View {
                 if index > 0 { Hairline() }
                 HStack(spacing: 10) {
                     SBIcon(.folder, size: 16).foregroundStyle(t.ink3)
-                    Text(path).font(.sbMono(12)).foregroundStyle(t.ink)
+                    PathText(path).font(.sbMono(12)).foregroundStyle(t.ink)
                         .lineLimit(1).truncationMode(.middle)
-                        .textSelection(.enabled)
                     Spacer(minLength: 0)
                     Button {
                         onRemove(path)

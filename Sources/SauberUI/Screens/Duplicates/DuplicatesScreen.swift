@@ -157,7 +157,7 @@ public struct DuplicatesScreen: View {
                     FreesCell(model.frees(sets(row)), strong: row.id == focused)
                 },
             ],
-            rows: model.rows, rowHeight: 42, selection: focused,
+            rows: model.rows, rowHeight: 42, selection: focused, places: { set($0)?.copies.map(\.url) ?? [] },
             onSelect: { row in
                 switch row.content {
                 case .set(let set): model.focus(set)
@@ -209,8 +209,7 @@ public struct DuplicatesScreen: View {
                             CopyRow(
                                 copy: copy, isKept: copy.id == kept.id, isRemoving: plan.isRemoving(copy, in: set),
                                 when: when(copy, kept: kept, in: set, rule: model.keepRule),
-                                toggle: { model.toggle(copy, in: set) },
-                                reveal: live ? { NSWorkspace.shared.activateFileViewerSelecting([copy.url]) } : nil)
+                                toggle: { model.toggle(copy, in: set) })
                         }
                         ForEach(notes(set), id: \.self) { note in
                             Text(note).font(.sb(11.5)).foregroundStyle(t.ink3)
@@ -293,13 +292,12 @@ private struct CopyRow: View {
     let isRemoving: Bool
     let when: String
     let toggle: () -> Void
-    let reveal: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 10) {
             SBCheckbox(CheckState(isRemoving), label: L("Remove \(copy.displayPath)"), action: toggle)
             VStack(alignment: .leading, spacing: 3) {
-                Text(breakable(copy.displayPath))
+                PathText(breakable(copy.displayPath), places: [copy.url])
                     .font(.sbMono(11)).lineSpacing(2.5).foregroundStyle(t.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(when).font(.sb(11.5)).lineSpacing(1).foregroundStyle(t.ink3)
@@ -315,9 +313,7 @@ private struct CopyRow: View {
         .padding(.vertical, 9)
         .padding(.horizontal, 10)
         .background(t.panel2, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .contextMenu {
-            if let reveal { Button("Reveal in Finder", action: reveal) }
-        }
+        .pathMenu([copy.url])
         .accessibilityElement(children: .contain)
     }
 
